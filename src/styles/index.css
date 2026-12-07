@@ -1730,3 +1730,20 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-orbit-segment:last-of-type {
   border-right: 0;
 }
+
+
+/* Divider strokes do not participate in flex sizing: all N cells stay equal. */
+.hangar-orbit-segment + .hangar-orbit-segment {
+  border-left: 0;
+}
+
+.hangar-orbit-segment + .hangar-orbit-segment::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: rgba(167, 163, 155, 0.62);
+  content: "";
+  pointer-events: none;
+}
