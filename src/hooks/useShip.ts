@@ -50,9 +50,9 @@ export function useShip() {
       const { data: systemData, error: systemError } = await supabase
         .from("systems")
         .select("*")
-        .eq("x", shipData.system_x)
-        .eq("y", shipData.system_y)
-        .eq("z", shipData.system_z)
+        .eq("x", shipData.x)
+        .eq("y", shipData.y)
+        .eq("z", shipData.z)
         .maybeSingle();
 
       if (!active) return;
