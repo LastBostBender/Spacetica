@@ -1,18 +1,21 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "Spacetica — Exploración persistente",
   "short_name": "Spacetica",
   "description": "Una nave. Una tripulación por reunir. Una frontera por descubrir.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait-primary",
   "background_color": "#F5F2EA",
   "theme_color": "#F5F2EA",
   "icons": [
     {
-      "src": "/spacetica-icon.svg",
+      "src": "./spacetica-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
