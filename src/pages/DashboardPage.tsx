@@ -76,7 +76,7 @@ function ResourceIndicator({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percentage}
-      title={`${label}: ${current} / ${maximum}`}
+      title={`${label}: ${Number.isInteger(current) ? current : current.toFixed(2)} / ${maximum}`}
     >
       <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
       <span>{percentage} %</span>
@@ -237,13 +237,28 @@ export function DashboardPage() {
       if (syncing) return;
       syncing = true;
 
-      const { error: resolveError } = await supabase.rpc("resolve_planetary_travel");
+      const clockRequestStartedAt = Date.now();
+      const [resolveResult, clockResult] = await Promise.all([
+        supabase.rpc("resolve_planetary_travel"),
+        supabase.rpc("get_server_time"),
+      ]);
+      const clockRequestFinishedAt = Date.now();
+
       if (!active) {
         syncing = false;
         return;
       }
-      if (resolveError) {
-        setTravelError(resolveError.message);
+
+      if (!clockResult.error && clockResult.data) {
+        const serverTimeMs = Date.parse(clockResult.data);
+        if (Number.isFinite(serverTimeMs)) {
+          const clientMidpoint = (clockRequestStartedAt + clockRequestFinishedAt) / 2;
+          setServerClockOffsetMs(serverTimeMs - clientMidpoint);
+        }
+      }
+
+      if (resolveResult.error) {
+        setTravelError(resolveResult.error.message);
         syncing = false;
         return;
       }
@@ -557,7 +572,7 @@ export function DashboardPage() {
               <div className="port-profile-grid">
                 <div><span>Clase</span><strong>{ship.class}</strong></div>
                 <div><span>Integridad</span><strong>{ship.hull_integrity} / {ship.max_hull}</strong></div>
-                <div><span>Combustible</span><strong>{ship.fuel} / {ship.max_fuel}</strong></div>
+                <div><span>Combustible</span><strong>{ship.fuel.toFixed(2)} / {ship.max_fuel}</strong></div>
                 <div><span>Alimento</span><strong>{ship.food} / {ship.max_food}</strong></div>
                 <div><span>Créditos</span><strong>{ship.credits.toLocaleString("es-ES")}</strong></div>
                 <div><span>Ubicación</span><strong>[{coordinate}] · P{ship.planet_number}</strong></div>
