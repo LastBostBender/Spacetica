@@ -152,7 +152,6 @@ export function DashboardPage() {
     formatAxisCoordinate(system.z),
   ].join(", ");
   const isAtJumpPort = ship.planet_number === system.jump_port_planet;
-  const activeItem = navigationItems.find((item) => item.id === activeSection);
 
   return (
     <main className="port-layout">
