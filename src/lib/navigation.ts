@@ -12,7 +12,7 @@ export function withWindowContext(path: string): string {
 }
 
 export function getAuthCallbackUrl(): string {
-  return `${window.location.origin}${withWindowContext("/auth/callback")}`;
+  return new URL(`${import.meta.env.BASE_URL}auth/callback${windowContextSuffix()}`, window.location.origin).toString();
 }
 
 export async function getUserEntryRoute(userId: string): Promise<"/dashboard" | "/create-ship"> {
