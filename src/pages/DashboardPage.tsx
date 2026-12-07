@@ -162,6 +162,10 @@ export function DashboardPage() {
         return;
       }
 
+      // Re-read authoritative ship coordinates after the server-side arrival
+      // check, including the case where Cron completed the trip first.
+      refresh();
+
       const [planetResult, configResult, travelResult] = await Promise.all([
         supabase
           .from("planets")
@@ -228,6 +232,27 @@ export function DashboardPage() {
       }
 
       if ((resolvedCount ?? 0) > 0) {
+        setActiveTravel(null);
+        setTravelError(null);
+        refresh();
+        return;
+      }
+
+      // Cron may have resolved the same trip just before this client RPC.
+      const { data: remainingTrip, error: tripError } = await supabase
+        .from("ship_planetary_travels")
+        .select("id")
+        .eq("id", tripId)
+        .is("completed_at", null)
+        .maybeSingle();
+
+      if (tripError) {
+        setTravelError(tripError.message);
+        resolvingTrip.current = null;
+        return;
+      }
+
+      if (!remainingTrip) {
         setActiveTravel(null);
         setTravelError(null);
         refresh();
