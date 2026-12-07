@@ -12,13 +12,13 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages-development
+  group: github-pages-preview-development
   cancel-in-progress: true
 
 jobs:
   deploy:
     environment:
-      name: github-pages
+      name: github-pages-preview
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Build for GitHub Pages
-        run: npm run build -- --mode github-pages
+        run: npm run build -- --mode github-pages-preview
       - name: Add SPA route fallback
         run: cp dist/index.html dist/404.html
       - name: Configure GitHub Pages
