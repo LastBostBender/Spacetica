@@ -78,29 +78,15 @@ En Authentication > Providers > Email:
 
 La aplicación envía `emailRedirectTo` a `/auth/callback`. Si el usuario está en la ventana flotante, añade `?spaceticaWindow=1` para volver a la misma ventana tras verificar el correo.
 
-### Google OAuth
-
-Se necesitan credenciales de un OAuth Client ID de tipo Web application. No se deben almacenar en el frontend.
-
-1. En Google Cloud Console, crea un OAuth Client ID de tipo Web application.
-2. En Authorized JavaScript origins añade `http://localhost:5173` y el origen HTTPS de producción cuando exista.
-3. En Authorized redirect URIs añade exactamente:
-   `https://vqdjnwqntzvgkibbqsyv.supabase.co/auth/v1/callback`
-4. Copia Client ID y Client Secret en Supabase > Authentication > Providers > Google.
-5. Habilita Google y guarda los cambios.
-6. Comprueba que las URLs de callback de la aplicación están en la lista de Redirect URLs de Supabase.
-
-El frontend solicita OAuth mediante `signInWithOAuth` y el callback de aplicación `/auth/callback`. La URI que Google debe aceptar es la del servicio Auth de Supabase, no la URL de callback del frontend.
-
 ### Límites de configuración
 
-La aplicación está preparada para los flujos anteriores. La activación de Confirm email y Google, la carga de secretos OAuth y la asignación del Site URL son ajustes del panel de Supabase/Google; no se guardan en este repositorio ni se pueden inferir desde el cliente web.
+La aplicación utiliza exclusivamente autenticación mediante correo electrónico y contraseña. La activación de Confirm email y la asignación del Site URL son ajustes del panel de Supabase; no se guardan en este repositorio ni se pueden inferir desde el cliente web.
 
 ## Flujo implementado
 
 - Registro con email, contraseña y username.
 - Confirmación de correo gestionada por Supabase Auth.
-- Login con email/contraseña y Google OAuth.
+- Login con email y contraseña.
 - Callback de autenticación.
 - Rutas protegidas /dashboard y /create-ship.
 - Creación del perfil por trigger.
@@ -114,13 +100,13 @@ La facción inicial es fundadores. El rol authenticated no tiene permisos de UPD
 - npm run typecheck
 - npm run build
 - Probar registro y confirmación de correo.
-- Probar login por email y Google.
+- Probar login y registro mediante email y contraseña.
 - Comprobar que una cuenta nueva va a /create-ship.
 - Crear una nave y comprobar IC 100/100, combustible 100/100 y créditos 0.
 - Intentar una segunda creación y comprobar que la base de datos la rechaza.
 - Verificar que dos usuarios no pueden consultar las naves del otro.
 - Comprobar la interfaz en móvil portrait, móvil landscape y escritorio.
-- Probar que la ventana emergente conserva el parámetro spaceticaWindow durante OAuth y confirmación de correo.
+- Probar que la ventana emergente conserva el parámetro spaceticaWindow durante la confirmación de correo.
 
 ## Módulos siguientes
 
