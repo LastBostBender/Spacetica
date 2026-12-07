@@ -1,8 +1,19 @@
-import { Coins, Fuel, Shield, Ship as ShipIcon } from "lucide-react";
-import type { Ship } from "../../types/database";
+import { Coins, Fuel, Shield, Ship as ShipIcon, MapPin } from "lucide-react";
+import type { Ship, System } from "../../types/database";
 import { Panel } from "../ui";
 
-export function ShipCard({ ship }: { ship: Ship }) {
+function formatAxisCoordinate(value: number): string {
+  if (value === 0) return "A";
+  return `${value < 0 ? "-" : ""}${String.fromCharCode(65 + Math.abs(value))}`;
+}
+
+export function ShipCard({ ship, system }: { ship: Ship; system: System }) {
+  const coordinate = [
+    formatAxisCoordinate(system.x),
+    formatAxisCoordinate(system.y),
+    formatAxisCoordinate(system.z),
+  ].join(", ");
+
   const stats = [
     { label: "Integridad del casco", value: ship.hull_integrity, max: ship.max_hull, icon: Shield, unit: "IC" },
     { label: "Combustible", value: ship.fuel, max: ship.max_fuel, icon: Fuel, unit: "UN" },
@@ -17,6 +28,15 @@ export function ShipCard({ ship }: { ship: Ship }) {
           <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted">Cangrejo espacial · Fragata neo-modular</p>
         </div>
         <ShipIcon size={28} strokeWidth={1.5} />
+      </div>
+      <div className="border-t border-hairline pt-5">
+        <p className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+          <MapPin size={14} strokeWidth={1.5} /> Ubicación actual
+        </p>
+        <h3 className="text-2xl font-semibold tracking-swiss">Estás en {system.name}</h3>
+        <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+          [{coordinate}] · Planeta {ship.planet_number}
+        </p>
       </div>
       <div className="grid gap-6 border-t border-hairline pt-6 sm:grid-cols-2">
         {stats.map((stat) => {
