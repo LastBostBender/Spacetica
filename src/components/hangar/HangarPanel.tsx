@@ -181,37 +181,34 @@ function PlanetaryTravelView({
     setSelectedPlanet(null);
   }, [ship.planet_number, activeTravel?.id]);
 
-  const configurationReady = Boolean(
-    travelConfig
-      && travelConfig.orbital_time_unit_seconds
-      && travelConfig.ship_speed
-      && travelConfig.fuel_per_distance
-      && travelConfig.orbital_time_unit_seconds > 0
-      && travelConfig.ship_speed > 0
-      && travelConfig.fuel_per_distance > 0,
+  const orbitalClockReady = Boolean(
+    travelConfig?.orbital_time_unit_seconds && travelConfig.orbital_time_unit_seconds > 0,
   );
+  const shipSpeedReady = Boolean(travelConfig?.ship_speed && travelConfig.ship_speed > 0);
+  const fuelRateReady = Boolean(travelConfig?.fuel_per_distance && travelConfig.fuel_per_distance > 0);
+  const travelRulesReady = orbitalClockReady && shipSpeedReady && fuelRateReady;
   const orbitalTimeUnit = travelConfig?.orbital_time_unit_seconds ?? null;
-  const elapsedUnits = configurationReady && orbitalTimeUnit
+  const elapsedUnits = orbitalClockReady && orbitalTimeUnit
     ? elapsedOrbitalUnits(now, system, orbitalTimeUnit)
     : 0;
 
   const origin = planets.find((planet) => planet.planet_number === ship.planet_number) ?? null;
   const destination = planets.find((planet) => planet.planet_number === selectedPlanet) ?? null;
-  const distance = configurationReady && origin && destination
+  const distance = orbitalClockReady && origin && destination
     ? getOrbitalDistance(origin, destination, elapsedUnits)
     : null;
-  const durationSeconds = distance !== null && configurationReady && travelConfig
-    ? distance / travelConfig.ship_speed! * travelConfig.orbital_time_unit_seconds!
+  const durationSeconds = distance !== null && shipSpeedReady && orbitalTimeUnit
+    ? distance / travelConfig!.ship_speed! * orbitalTimeUnit
     : null;
-  const requiredFuel = distance !== null && configurationReady && travelConfig
-    ? Math.ceil(distance * travelConfig.fuel_per_distance!)
+  const requiredFuel = distance !== null && fuelRateReady
+    ? Math.ceil(distance * travelConfig!.fuel_per_distance!)
     : null;
   const fuelAfter = requiredFuel !== null ? ship.fuel - requiredFuel : null;
   const hasEnoughFuel = fuelAfter !== null && fuelAfter >= 0;
   const missingParameters = [
-    !travelConfig?.orbital_time_unit_seconds ? "escala temporal orbital" : null,
-    !travelConfig?.ship_speed ? "velocidad de la nave" : null,
-    !travelConfig?.fuel_per_distance ? "consumo de combustible" : null,
+    !orbitalClockReady ? "escala temporal orbital" : null,
+    !shipSpeedReady ? "velocidad de la nave" : null,
+    !fuelRateReady ? "consumo de combustible" : null,
   ].filter((value): value is string => value !== null);
 
   return (
@@ -244,10 +241,10 @@ function PlanetaryTravelView({
             now={now}
             onSelectPlanet={setSelectedPlanet}
           />
-          {!configurationReady ? (
+          {!orbitalClockReady ? (
             <div className="hangar-config-note">
               <AlertTriangle size={13} />
-              <span>Fase inicial. Para mostrar posiciones actuales faltan: {missingParameters.join(", ")}.</span>
+              <span>Se muestra la fase inicial. Falta configurar la escala temporal orbital para resolver las posiciones actuales.</span>
             </div>
           ) : (
             <p className="hangar-map-hint">Selecciona un planeta para calcular el viaje.</p>
@@ -265,29 +262,29 @@ function PlanetaryTravelView({
             <p className="hangar-travel-empty">Selecciona uno de los planetas del mapa. Tu nave está en el planeta {ship.planet_number}.</p>
           ) : null}
 
-          {destination && configurationReady && distance !== null && durationSeconds !== null && requiredFuel !== null && fuelAfter !== null ? (
+          {destination && distance !== null ? (
             <div className="hangar-travel-stats">
               <StatLine label="Distancia" value={`${distance.toFixed(2)} u`} />
-              <StatLine label="Tiempo" value={formatDuration(durationSeconds)} />
-              <StatLine label="Combustible" value={`${requiredFuel} u`} />
-              <StatLine label="Restante" value={`${fuelAfter} u`} />
+              <StatLine label="Tiempo" value={durationSeconds !== null ? formatDuration(durationSeconds) : "Por configurar"} />
+              <StatLine label="Combustible" value={requiredFuel !== null ? `${requiredFuel} u` : "Por configurar"} />
+              <StatLine label="Restante" value={fuelAfter !== null ? `${fuelAfter} u` : "Por configurar"} />
             </div>
           ) : null}
 
-          {destination && !configurationReady ? (
+          {destination && !travelRulesReady ? (
             <div className="hangar-travel-warning">
               <AlertTriangle size={14} />
               <span>No se puede estimar el viaje hasta definir {missingParameters.join(", ")}.</span>
             </div>
           ) : null}
 
-          {destination && configurationReady && !hasEnoughFuel ? (
+          {destination && requiredFuel !== null && !hasEnoughFuel ? (
             <p className="hangar-travel-warning">
               Combustible insuficiente. Faltan {Math.abs(fuelAfter ?? 0)} unidades.
             </p>
           ) : null}
 
-          {destination && configurationReady && hasEnoughFuel ? (
+          {destination && travelRulesReady && hasEnoughFuel ? (
             <p className="hangar-travel-explanation">El destino se calcula en su posición de llegada. No se persigue durante el trayecto.</p>
           ) : null}
 
@@ -296,7 +293,7 @@ function PlanetaryTravelView({
           <button
             type="button"
             className="hangar-confirm-button"
-            disabled={!destination || !configurationReady || !hasEnoughFuel || starting}
+            disabled={!destination || !travelRulesReady || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasEnoughFuel || starting}
             onClick={() => destination && onStartTravel(destination.planet_number)}
           >
             {starting ? "Calculando…" : "Confirmar viaje"}
