@@ -61,7 +61,7 @@ Las migraciones aplicadas al proyecto Supabase Spacetica son:
 - 20261207220100_schedule_server_side_planetary_arrivals
 - 20261207222207_set_three_minute_orbital_time_unit_and_travel_speed
 - 20261207222429_normalize_orbital_distance_precision
-- 20261207223000_set_fuel_consumption_rate
+- 20261207225621_set_fuel_consumption_rate
 
 La migración 20261207152354 revoca privilegios excesivos heredados por defecto y reotorga solo SELECT sobre profiles y SELECT/INSERT sobre ships a authenticated. La migración 20261207152850 limita INSERT sobre ships a las columnas player_id y name; las estadísticas y la clase se asignan mediante valores por defecto en PostgreSQL.
 
