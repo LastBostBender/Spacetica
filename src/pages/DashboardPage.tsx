@@ -346,37 +346,6 @@ export function DashboardPage() {
     setStoppingTravel(false);
   }
 
-  async function handleStartTravel(destinationPlanet: number) {
-    setStartingTravel(true);
-    setTravelError(null);
-
-    const requestStartedAt = Date.now();
-    const { data, error: startError } = await supabase.rpc("start_planetary_travel", {
-      p_destination_planet: destinationPlanet,
-    });
-    const requestFinishedAt = Date.now();
-
-    if (startError) {
-      setTravelError(travelErrorMessage(startError.message));
-      setStartingTravel(false);
-      return;
-    }
-
-    if (data) {
-      const serverDepartureMs = Date.parse(data.departed_at);
-      if (Number.isFinite(serverDepartureMs)) {
-        const clientMidpoint = (requestStartedAt + requestFinishedAt) / 2;
-        setServerClockOffsetMs(serverDepartureMs - clientMidpoint);
-      }
-      setActiveTravel(data);
-      refresh();
-    } else {
-      setTravelError("El servidor no devolvió el registro del viaje.");
-    }
-
-    setStartingTravel(false);
-  }
-
   async function handleSignOut() {
     const { error: signOutError } = await supabase.auth.signOut();
     if (!signOutError) navigate(withWindowContext("/login"), { replace: true });
