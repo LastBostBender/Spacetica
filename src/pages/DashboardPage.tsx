@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   ClipboardList,
@@ -6,6 +6,7 @@ import {
   Fuel,
   Globe2,
   LogOut,
+  MapPin,
   Orbit,
   Shield,
   Ship as ShipIcon,
@@ -14,17 +15,19 @@ import {
   Warehouse,
   Wrench,
   X,
-  MapPin,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { HangarPanel, type HangarView } from "../components/hangar/HangarPanel";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
+import type { Planet, Tables } from "../types/database";
 
 type SectionId = "carrier" | "hangar" | "workshop" | "crew" | "missions" | "research" | "ship";
-type HangarView = "planetary" | "zones";
+type TravelConfig = Tables<"planetary_travel_config">;
+type PlanetaryTravel = Tables<"ship_planetary_travels">;
 
 type NavigationItem = {
   id: SectionId;
@@ -99,18 +102,163 @@ function SectionIntro({
   );
 }
 
+function travelErrorMessage(message: string): string {
+  if (message.includes("TRAVEL_RULES_NOT_CONFIGURED")) {
+    return "El sistema de viaje todavía no tiene configuradas sus reglas de tiempo, velocidad y consumo.";
+  }
+  if (message.includes("INSUFFICIENT_FUEL")) {
+    return "Combustible insuficiente para completar este viaje.";
+  }
+  if (message.includes("SHIP_ALREADY_IN_TRANSIT")) {
+    return "La nave ya está realizando un viaje.";
+  }
+  if (message.includes("DESTINATION_IS_CURRENT_PLANET")) {
+    return "La nave ya se encuentra en ese planeta.";
+  }
+  if (message.includes("DESTINATION_NOT_FOUND")) {
+    return "El planeta seleccionado no pertenece al sistema actual.";
+  }
+  return "No se pudo iniciar el viaje. Vuelve a intentarlo.";
+}
+
 export function DashboardPage() {
   const { user } = useAuth();
-  const { ship, system, loading, error } = useShip();
+  const { ship, system, loading, error, refresh } = useShip();
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<SectionId | null>("hangar");
   const [hangarView, setHangarView] = useState<HangarView>("planetary");
+  const [planets, setPlanets] = useState<Planet[]>([]);
+  const [travelConfig, setTravelConfig] = useState<TravelConfig | null>(null);
+  const [activeTravel, setActiveTravel] = useState<PlanetaryTravel | null>(null);
+  const [hangarLoading, setHangarLoading] = useState(false);
+  const [startingTravel, setStartingTravel] = useState(false);
+  const [travelError, setTravelError] = useState<string | null>(null);
+  const [now, setNow] = useState(Date.now());
+  const resolvingTrip = useRef<string | null>(null);
 
   useEffect(() => {
     if (!loading && !error && !ship) {
       navigate(withWindowContext("/create-ship"), { replace: true });
     }
   }, [loading, error, ship, navigate]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadHangarState() {
+      if (!ship || !system) return;
+
+      setHangarLoading(true);
+      const { data: resolvedCount, error: resolveError } = await supabase.rpc("resolve_planetary_travel");
+
+      const [planetResult, configResult, travelResult] = await Promise.all([
+        supabase
+          .from("planets")
+          .select("*")
+          .eq("system_x", system.x)
+          .eq("system_y", system.y)
+          .eq("system_z", system.z)
+          .order("planet_number"),
+        supabase
+          .from("planetary_travel_config")
+          .select("*")
+          .eq("singleton", true)
+          .maybeSingle(),
+        supabase
+          .from("ship_planetary_travels")
+          .select("*")
+          .eq("ship_id", ship.id)
+          .is("completed_at", null)
+          .maybeSingle(),
+      ]);
+
+      if (!active) return;
+
+      if (resolveError || planetResult.error || configResult.error || travelResult.error) {
+        setTravelError(
+          resolveError?.message
+            ?? planetResult.error?.message
+            ?? configResult.error?.message
+            ?? travelResult.error?.message
+            ?? "No se pudo cargar el estado del hangar.",
+        );
+      } else {
+        setPlanets(planetResult.data ?? []);
+        setTravelConfig(configResult.data);
+        setActiveTravel(travelResult.data);
+        setTravelError(null);
+      }
+
+      setHangarLoading(false);
+      if ((resolvedCount ?? 0) > 0) refresh();
+    }
+
+    void loadHangarState();
+    return () => { active = false; };
+  }, [ship?.id, ship?.planet_number, system?.x, system?.y, system?.z, refresh]);
+
+  useEffect(() => {
+    if (!activeTravel) {
+      resolvingTrip.current = null;
+      return;
+    }
+
+    const tripId = activeTravel.id;
+    const arrivalTime = new Date(activeTravel.arrives_at).getTime();
+
+    async function resolveArrival() {
+      if (Date.now() < arrivalTime || resolvingTrip.current === tripId) return;
+      resolvingTrip.current = tripId;
+
+      const { data: resolvedCount, error: resolveError } = await supabase.rpc("resolve_planetary_travel");
+      if (resolveError) {
+        setTravelError(resolveError.message);
+        resolvingTrip.current = null;
+        return;
+      }
+
+      if ((resolvedCount ?? 0) > 0) {
+        setActiveTravel(null);
+        setTravelError(null);
+        refresh();
+      } else {
+        resolvingTrip.current = null;
+      }
+    }
+
+    const timer = window.setInterval(() => { void resolveArrival(); }, 1000);
+    void resolveArrival();
+    return () => window.clearInterval(timer);
+  }, [activeTravel?.id, activeTravel?.arrives_at, refresh]);
+
+  async function handleStartTravel(destinationPlanet: number) {
+    setStartingTravel(true);
+    setTravelError(null);
+
+    const { data, error: startError } = await supabase.rpc("start_planetary_travel", {
+      p_destination_planet: destinationPlanet,
+    });
+
+    if (startError) {
+      setTravelError(travelErrorMessage(startError.message));
+      setStartingTravel(false);
+      return;
+    }
+
+    if (data) {
+      setActiveTravel(data);
+      refresh();
+    } else {
+      setTravelError("El servidor no devolvió el registro del viaje.");
+    }
+
+    setStartingTravel(false);
+  }
 
   async function handleSignOut() {
     const { error: signOutError } = await supabase.auth.signOut();
@@ -214,22 +362,23 @@ export function DashboardPage() {
             <button
               type="button"
               className={`port-subnav__button${hangarView === "planetary" ? " is-active" : ""}`}
+              aria-label="Viaje de planeta a planeta"
               aria-pressed={hangarView === "planetary"}
               onClick={() => setHangarView("planetary")}
               title="Viaje de planeta a planeta"
             >
-              <ArrowLeftRight size={19} strokeWidth={1.7} />
-              <span>Planeta a planeta</span>
+              <ArrowLeftRight size={16} strokeWidth={1.8} />
             </button>
             <button
               type="button"
               className={`port-subnav__button${hangarView === "zones" ? " is-active" : ""}`}
+              aria-label="Zonas interplanetarias"
               aria-pressed={hangarView === "zones"}
+              disabled={Boolean(activeTravel)}
               onClick={() => setHangarView("zones")}
-              title="Desplazamiento por zonas interplanetarias"
+              title={activeTravel ? "La gradilla no está activa durante el tránsito" : "Zonas interplanetarias"}
             >
-              <Orbit size={19} strokeWidth={1.7} />
-              <span>Zonas interplanetarias</span>
+              <Orbit size={16} strokeWidth={1.8} />
             </button>
           </nav>
         ) : null}
@@ -260,34 +409,22 @@ export function DashboardPage() {
 
           {activeSection === "hangar" ? (
             <div className="port-hangar-view">
-              <div className="port-location-heading">
-                <p className="port-eyebrow">Hangar / Ubicación actual</p>
-                <h1>{system.name}</h1>
-                <p className="port-coordinate">[{coordinate}]</p>
-                <div className="port-location-card">
-                  <MapPin size={17} />
-                  <div>
-                    <strong>Planeta {ship.planet_number}</strong>
-                    <span>{isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria"}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="port-view-panel">
-                <p className="port-eyebrow">Vista del hangar</p>
-                {hangarView === "planetary" ? (
-                  <>
-                    <h2>Viaje planeta a planeta</h2>
-                    <p>Esta vista corresponderá al tránsito orbital entre los planetas del sistema solar actual.</p>
-                  </>
-                ) : (
-                  <>
-                    <h2>Zonas interplanetarias</h2>
-                    <p>Esta vista corresponderá al espacio local que rodea los planetas y a sus zonas de referencia.</p>
-                  </>
-                )}
-                <span className="port-module-status">Vista seleccionada · Navegación aún no habilitada</span>
-              </div>
+              {hangarLoading ? (
+                <div className="hangar-loading">Resolviendo ubicación y estado del tránsito…</div>
+              ) : (
+                <HangarPanel
+                  view={hangarView}
+                  ship={ship}
+                  system={system}
+                  planets={planets}
+                  travelConfig={travelConfig}
+                  activeTravel={activeTravel}
+                  now={now}
+                  starting={startingTravel}
+                  travelError={travelError}
+                  onStartTravel={(destinationPlanet) => { void handleStartTravel(destinationPlanet); }}
+                />
+              )}
             </div>
           ) : null}
 
