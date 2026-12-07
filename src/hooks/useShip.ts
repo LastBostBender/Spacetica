@@ -9,7 +9,8 @@ export function useShip() {
   const [system, setSystem] = useState<System | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [reloadVersion, setReloadVersion] = useState(0);\n  const hasLoadedOnce = useRef(false);
+  const [reloadVersion, setReloadVersion] = useState(0);
+  const hasLoadedOnce = useRef(false);
 
   const refresh = useCallback(() => {
     setReloadVersion((version) => version + 1);
@@ -24,10 +25,12 @@ export function useShip() {
         setSystem(null);
         setError(null);
         setLoading(false);
+        hasLoadedOnce.current = true;
         return;
       }
 
       if (!hasLoadedOnce.current) setLoading(true);
+
       const { data: shipData, error: shipError } = await supabase
         .from("ships")
         .select("*")
@@ -41,6 +44,7 @@ export function useShip() {
         setSystem(null);
         setError(shipError.message);
         setLoading(false);
+        hasLoadedOnce.current = true;
         return;
       }
 
@@ -49,6 +53,7 @@ export function useShip() {
         setSystem(null);
         setError(null);
         setLoading(false);
+        hasLoadedOnce.current = true;
         return;
       }
 
@@ -73,6 +78,7 @@ export function useShip() {
       }
 
       setLoading(false);
+      hasLoadedOnce.current = true;
     }
 
     void loadShip();
