@@ -77,9 +77,11 @@ export type Database = {
           class: string
           created_at: string
           credits: number
+          food: number
           fuel: number
           hull_integrity: number
           id: string
+          max_food: number
           max_fuel: number
           max_hull: number
           name: string
@@ -94,9 +96,11 @@ export type Database = {
           class?: string
           created_at?: string
           credits?: number
+          food?: number
           fuel?: number
           hull_integrity?: number
           id?: string
+          max_food?: number
           max_fuel?: number
           max_hull?: number
           name: string
@@ -110,9 +114,11 @@ export type Database = {
           class?: string
           created_at?: string
           credits?: number
+          food?: number
           fuel?: number
           hull_integrity?: number
           id?: string
+          max_food?: number
           max_fuel?: number
           max_hull?: number
           name?: string
@@ -186,9 +192,11 @@ export type Database = {
           class: string
           created_at: string
           credits: number
+          food: number
           fuel: number
           hull_integrity: number
           id: string
+          max_food: number
           max_fuel: number
           max_hull: number
           name: string
