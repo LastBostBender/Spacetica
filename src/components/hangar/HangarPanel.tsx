@@ -130,7 +130,7 @@ function PlanetaryMap({
   return (
     <div
       className={"hangar-orbit-map hangar-orbit-map--line" + (transit ? " is-transit" : "")}
-      aria-label="Segmentos de fase orbital del sistema solar"
+      aria-label={`Pista orbital con ${orderedPlanets.length} segmentos iguales, uno por planeta`}
     >
       <div className="hangar-orbit-map__direction hangar-orbit-map__direction--inner">
         <span>Interior</span>
@@ -139,12 +139,7 @@ function PlanetaryMap({
         <span>Exterior</span>
       </div>
 
-      <div
-        className="hangar-orbit-track"
-        style={{
-          gridTemplateColumns: `repeat(${Math.max(orderedPlanets.length, 1)}, minmax(0, 1fr))`,
-        }}
-      >
+      <div className="hangar-orbit-track">
         <div className="hangar-orbit-track__line" aria-hidden="true" />
 
         {markers.map(({ planet, phase }) => {
