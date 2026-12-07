@@ -156,6 +156,12 @@ export function DashboardPage() {
       setHangarLoading(true);
       const { data: resolvedCount, error: resolveError } = await supabase.rpc("resolve_planetary_travel");
 
+      if (!active) return;
+      if ((resolvedCount ?? 0) > 0) {
+        refresh();
+        return;
+      }
+
       const [planetResult, configResult, travelResult] = await Promise.all([
         supabase
           .from("planets")
@@ -195,7 +201,6 @@ export function DashboardPage() {
       }
 
       setHangarLoading(false);
-      if ((resolvedCount ?? 0) > 0) refresh();
     }
 
     void loadHangarState();
