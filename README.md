@@ -63,6 +63,9 @@ Las migraciones aplicadas al proyecto Supabase Spacetica son:
 - 20261207222429_normalize_orbital_distance_precision
 - 20261207225621_set_fuel_consumption_rate
 - 20261207230838_add_authoritative_server_clock
+- 20261207232745_consume_travel_fuel_gradually_and_allow_route_changes
+- 20261207233136_allow_return_routes_from_open_space
+- 20261207233256_clear_persisted_space_marker_on_route_start
 
 La migración 20261207152354 revoca privilegios excesivos heredados por defecto y reotorga solo SELECT sobre profiles y SELECT/INSERT sobre ships a authenticated. La migración 20261207152850 limita INSERT sobre ships a las columnas player_id y name; las estadísticas y la clase se asignan mediante valores por defecto en PostgreSQL.
 
@@ -71,15 +74,17 @@ Si PostgREST responde que las tablas no están expuestas, revisa Settings > API 
 
 ## Viaje orbital
 
-La vista de viaje planeta-planeta divide una única pista horizontal en tantos segmentos contiguos e iguales como planetas tenga el sistema, ordenados del interior al exterior. En [A,A,A] se muestran 10 segmentos porque el sistema tiene 10 planetas. Cada planeta ocupa exclusivamente su propio segmento y el marcador recorre su fase dentro de ese espacio; el ancho se reparte automáticamente sin cambiar el tamaño del panel. Al completar la fase, el marcador cruza al extremo opuesto de su propio segmento mediante un fundido corto. No son coordenadas de una ruta espacial ni celdas de la gradilla local.
+La vista orbital contiene una fila horizontal independiente para cada planeta del sistema. Las filas se apilan verticalmente y cada una conserva una línea de fase de longitud completa. En [A,A,A] se muestran 10 filas; en cualquier otro sistema se muestran exactamente tantas filas como planetas tenga, desde 7 hasta 13. El marcador de cada planeta se desplaza únicamente sobre su propia línea según su fase orbital y vuelve al extremo opuesto al completar la vuelta, mediante un fundido corto. No se colocan todos los planetas en una única pista compartida.
 
 La escala temporal orbital configurada es de 180 segundos por unidad normalizada. Por tanto, el planeta de radio 1 completa una vuelta cada 3 minutos y los demás siguen el periodo de Kepler (180 × radio^1.5 segundos). Los planetas interiores se desplazan más rápido que los exteriores.
 
-La velocidad de referencia de la nave es 1 unidad de distancia normalizada por unidad temporal orbital. Dos planetas consecutivos, con diferencia radial de una unidad y alineados al confirmar, producen un trayecto de 180 segundos. La distancia de otros pares se calcula con la ley de cosenos en el instante de salida.
+La velocidad de referencia de la nave es 1 unidad de distancia normalizada por unidad temporal orbital. Dos planetas consecutivos, con diferencia radial de una unidad y alineados al confirmar, producen un trayecto de 180 segundos. La distancia de otros pares se calcula al iniciar cada tramo, usando la posición de la nave y la posición del planeta de destino en ese momento.
 
-La tasa fuel_per_distance está configurada en 5 unidades de combustible por unidad de distancia normalizada. Dos planetas contiguos alineados tienen una separación de 1 y consumen exactamente 5 unidades; para otras separaciones se aplica el mismo coste proporcional con redondeo superior. La estimación y la confirmación de viaje usan la misma regla que la RPC del servidor.
+La tasa `fuel_per_distance` es de 5 unidades de combustible por unidad de distancia normalizada. Una separación de una unidad consume 5 unidades en total. **El combustible no se descuenta al despegar**: la base de datos acumula el consumo proporcional a la distancia recorrida y actualiza el saldo fraccionario cada cinco segundos, tanto si el navegador está abierto como si está cerrado. La interfaz muestra el combustible consumido y el saldo que sigue a bordo.
 
-La llegada se persiste en PostgreSQL y se procesa con Supabase Cron cada cinco segundos, independientemente de que el jugador mantenga abierta la ventana. El cliente sincroniza su reloj con `get_server_time()` para calcular el tiempo restante y resolver la llegada con la hora autoritativa de PostgreSQL, sin depender de que el reloj del dispositivo esté perfectamente ajustado. La posición del destino se fija al instante de llegada y no se persigue durante el trayecto.
+Durante el tránsito, el jugador puede detener la nave en cualquier instante. El servidor contabiliza el combustible hasta el instante de detención, guarda las coordenadas exactas de la nave en el plano orbital y cierra ese tramo como detenido. Al elegir otro destino, la siguiente ruta parte de esas coordenadas —no del planeta de referencia anterior— y cobra únicamente el combustible que se consuma en el nuevo tramo. También se permite regresar al planeta que sirvió como referencia antes de detenerse. Si el combustible se agota, la nave queda detenida en la posición alcanzada, sin teletransportarse al destino.
+
+La llegada, el consumo gradual y la detención se procesan en PostgreSQL mediante la tarea de Supabase Cron cada cinco segundos. El cliente también solicita el procesamiento y actualiza el combustible mientras el vuelo está abierto. El reloj de la interfaz se sincroniza con `get_server_time()` para que el contador use la hora autoritativa de PostgreSQL y no dependa del reloj del dispositivo. Durante cada tramo, el punto de destino queda fijado en la posición orbital calculada para la llegada; no se persigue durante el vuelo.
 
 ## Vista de pruebas en GitHub Pages
 
