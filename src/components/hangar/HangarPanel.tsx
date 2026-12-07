@@ -147,7 +147,7 @@ function PlanetaryMap({
       >
         <div className="hangar-orbit-track__line" aria-hidden="true" />
 
-        {markers.map(({ planet, phase }, index) => {
+        {markers.map(({ planet, phase }) => {
           const isSelected = planet.planet_number === selectedPlanet;
           const isCurrent = planet.planet_number === currentPlanet;
           const lane = planet.planet_number % 2 === 0 ? "below" : "above";
