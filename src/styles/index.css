@@ -1747,3 +1747,278 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   content: "";
   pointer-events: none;
 }
+
+
+/* Planetary hangar: N separate, full-length orbital phase lanes stacked vertically. */
+.hangar-orbit-map--line {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 190px;
+  max-width: none;
+  flex: 1 1 auto;
+  overflow: visible;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.hangar-orbit-track {
+  position: absolute;
+  inset: 0 0 25px;
+  display: flex;
+  height: auto;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 1px;
+  transform: none;
+}
+
+.hangar-orbit-segment {
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  align-items: stretch;
+  border: 0;
+  border-bottom: 1px solid rgba(167, 163, 155, 0.35);
+  background: transparent;
+}
+
+.hangar-orbit-segment:nth-of-type(even) {
+  background: rgba(216, 212, 203, 0.12);
+}
+
+.hangar-orbit-segment__label {
+  display: flex;
+  width: 19px;
+  min-width: 19px;
+  flex: 0 0 19px;
+  align-items: center;
+  justify-content: flex-start;
+  color: #77736B;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.hangar-orbit-segment__track {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  flex: 1 1 auto;
+}
+
+.hangar-orbit-segment__line {
+  position: absolute;
+  top: 50%;
+  right: 1px;
+  left: 1px;
+  height: 1px;
+  border-radius: 1px;
+  background: #A7A39B;
+  transform: translateY(-50%);
+}
+
+.hangar-orbit-marker-wrap {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -50%);
+  transition: left 950ms linear, opacity 140ms linear;
+}
+
+.hangar-orbit-marker {
+  display: flex;
+  width: 12px;
+  min-width: 12px;
+  height: 12px;
+  min-height: 12px;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid #A7A39B;
+  border-radius: 50%;
+  background: #F5F2EA;
+  padding: 0;
+  color: #49453E;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 6px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hangar-orbit-marker.is-current {
+  border: 2px solid #111111;
+  background: #D8D4CB;
+  color: #111111;
+}
+
+.hangar-orbit-marker.is-selected {
+  z-index: 5;
+  border: 2px solid #D32F2F;
+  background: #D32F2F;
+  color: #FFFFFF;
+}
+
+.hangar-orbit-marker:disabled {
+  cursor: default;
+}
+
+.hangar-orbit-marker-wrap--ghost {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hangar-orbit-marker__ghost {
+  display: flex;
+  width: 12px;
+  height: 12px;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid #A7A39B;
+  border-radius: 50%;
+  background: #F5F2EA;
+  color: #49453E;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 6px;
+  font-weight: 600;
+}
+
+.hangar-orbit-free-ship {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  background: #D32F2F;
+  box-shadow: 0 0 0 1px rgba(211, 47, 47, 0.36), 0 0 7px rgba(211, 47, 47, 0.42);
+  transform: translate(-50%, -50%);
+}
+
+.hangar-orbit-track__ship-layer {
+  position: absolute;
+  z-index: 7;
+  inset: 0 0 0 19px;
+  pointer-events: none;
+}
+
+.hangar-orbit-track__ship {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  background: #D32F2F;
+  box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.28), 0 0 10px rgba(211, 47, 47, 0.48);
+  transform: translate(-50%, -50%);
+}
+
+.hangar-orbit-map__legend {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  color: #77736B;
+  font-size: 7px;
+  line-height: 1.2;
+}
+
+.hangar-orbit-map__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.hangar-orbit-map__legend i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #A7A39B;
+}
+
+.hangar-orbit-map__legend i.is-origin {
+  background: #111111;
+}
+
+.hangar-orbit-map__legend i.is-destination {
+  background: #D32F2F;
+}
+
+.hangar-orbit-map--line.is-transit .hangar-orbit-segment__line,
+.hangar-orbit-map--line.is-transit .hangar-orbit-marker-wrap {
+  opacity: 0.22;
+}
+
+.hangar-stop-button {
+  display: flex;
+  width: 100%;
+  min-height: 29px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #D32F2F;
+  border-radius: 3px;
+  background: transparent;
+  color: #B3261E;
+  font-family: "Inter Tight", sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.hangar-stop-button:hover:not(:disabled) {
+  background: #FCE8E5;
+}
+
+.hangar-stop-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+@media (max-width: 360px) {
+  .hangar-orbit-map--line {
+    min-height: 178px;
+  }
+
+  .hangar-orbit-segment__label {
+    width: 17px;
+    min-width: 17px;
+    flex-basis: 17px;
+    font-size: 6px;
+  }
+
+  .hangar-orbit-marker,
+  .hangar-orbit-marker__ghost {
+    width: 10px;
+    min-width: 10px;
+    height: 10px;
+    min-height: 10px;
+    font-size: 5px;
+  }
+
+  .hangar-orbit-track__ship {
+    width: 11px;
+    height: 11px;
+  }
+}
