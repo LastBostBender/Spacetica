@@ -12,6 +12,8 @@
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
+          origin_was_in_space: boolean
+          origin_was_in_space: boolean
           route_start_x: number
           route_start_y: number
           route_end_x: number
@@ -61,6 +63,7 @@
           id?: string
           orbital_time_unit_seconds?: number
           origin_planet?: number
+          origin_was_in_space?: boolean
           route_start_x?: number
           route_start_y?: number
           route_end_x?: number
