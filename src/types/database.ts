@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      planets: {
+        Row: {
+          initial_phase: number
+          orbital_radius: number
+          planet_number: number
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        ComputedFields: never
+        Insert: {
+          initial_phase: number
+          orbital_radius: number
+          planet_number: number
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        Update: {
+          initial_phase?: number
+          orbital_radius?: number
+          planet_number?: number
+          system_x?: number
+          system_y?: number
+          system_z?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planets_system_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: false
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -83,6 +119,37 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      systems: {
+        Row: {
+          jump_port_planet: number
+          name: string
+          orbit_epoch: string
+          planet_count: number
+          x: number
+          y: number
+          z: number
+        }
+        ComputedFields: never
+        Insert: {
+          jump_port_planet: number
+          name: string
+          orbit_epoch?: string
+          planet_count: number
+          x: number
+          y: number
+          z: number
+        }
+        Update: {
+          jump_port_planet?: number
+          name?: string
+          orbit_epoch?: string
+          planet_count?: number
+          x?: number
+          y?: number
+          z?: number
+        }
+        Relationships: []
       }
     }
     Views: {
@@ -246,4 +313,6 @@ export const Constants = {
 
 export type Ship = Tables<"ships">;
 export type Profile = Tables<"profiles">;
+export type System = Tables<"systems">;
+export type Planet = Tables<"planets">;
 export type Faction = Profile["faction"];
