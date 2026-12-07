@@ -237,13 +237,13 @@ function PlanetaryTravelView({
   const origin = planets.find((planet) => planet.planet_number === ship.planet_number) ?? null;
   const destination = planets.find((planet) => planet.planet_number === selectedPlanet) ?? null;
   const distance = orbitalClockReady && origin && destination
-    ? getOrbitalDistance(origin, destination, elapsedUnits)
+    ? Math.round(getOrbitalDistance(origin, destination, elapsedUnits) * 100_000_000) / 100_000_000
     : null;
   const durationSeconds = distance !== null && shipSpeedReady && orbitalTimeUnit && shipSpeed
     ? distance / shipSpeed * orbitalTimeUnit
     : null;
   const requiredFuel = distance !== null && fuelRateReady && fuelRate
-    ? Math.ceil(distance * fuelRate)
+    ? Math.ceil(distance * fuelRate - 0.00000001)
     : null;
   const fuelAfter = requiredFuel !== null ? ship.fuel - requiredFuel : null;
   const hasEnoughFuel = fuelAfter !== null && fuelAfter >= 0;
