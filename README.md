@@ -52,6 +52,22 @@ La migración 20261207152354 revoca privilegios excesivos heredados por defecto 
 
 Si PostgREST responde que las tablas no están expuestas, revisa Settings > API / Data API y confirma que public está expuesto. La exposición del esquema en Data API es una configuración separada.
 
+## Vista de pruebas en GitHub Pages
+
+La rama `feat/auth-and-ship-onboarding` se publica como entorno de pruebas; cada push a esa rama dispara un nuevo despliegue. No se integra `main` ni se marca el proyecto como lanzamiento.
+
+URL prevista: https://lastbostbender.github.io/Spacetica/
+
+Para activar Pages una sola vez:
+
+1. Abre Settings > Pages en el repositorio.
+2. En Build and deployment, selecciona **GitHub Actions** como Source.
+3. Comprueba en Actions que el flujo **Deploy development preview to GitHub Pages** termina correctamente. La URL también aparece en Settings > Pages.
+
+El proyecto está en un repositorio privado. GitHub Pages permite publicar desde repositorios privados con GitHub Pro o superior; en GitHub Free, el repositorio debe ser público. Aunque el repositorio pueda permanecer privado con un plan compatible, el sitio publicado es público y accesible por internet. No se cambiará la visibilidad del repositorio para activar Pages.
+
+El workflow compila Vite con la ruta base `/Spacetica/` y sirve `404.html` como fallback para las rutas de React Router. El sitio es un entorno de ensayo y no una versión de producción.
+
 ## Configuración de Supabase Auth
 
 Proyecto: https://supabase.com/dashboard/project/vqdjnwqntzvgkibbqsyv
@@ -62,8 +78,9 @@ En Authentication > URL Configuration configura:
 
 - Site URL (desarrollo): `http://localhost:5173`
 - Additional Redirect URLs (desarrollo): `http://localhost:5173/auth/callback`
-- Para el modo de ventana, permite también `http://localhost:5173/auth/callback?spaceticaWindow=1` o usa temporalmente `http://localhost:5173/**` solo en desarrollo.
-- Cuando exista un dominio de producción, usa ese origen como Site URL y permite las dos rutas de callback exactas en HTTPS.
+- Callback de GitHub Pages: `https://lastbostbender.github.io/Spacetica/auth/callback`
+- Para el modo de ventana, permite también `http://localhost:5173/auth/callback?spaceticaWindow=1` y `https://lastbostbender.github.io/Spacetica/auth/callback?spaceticaWindow=1`.
+- Mantén el Site URL de desarrollo en `http://localhost:5173`; ambos callbacks se incluyen en Additional Redirect URLs para que los correos de confirmación regresen al entorno desde el que se registró la cuenta.
 
 No uses un comodín amplio en producción.
 
