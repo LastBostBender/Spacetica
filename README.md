@@ -47,6 +47,18 @@ Las migraciones aplicadas al proyecto Supabase Spacetica son:
 - 20261207152300_initial_auth_and_ships
 - 20261207152354_restrict_default_table_privileges
 - 20261207152850_limit_ship_insert_columns
+- 20261207201453_create_systems_table
+- 20261207202004_seed_central_system
+- 20261207204008_generate_persistent_universe_systems
+- 20261207204209_create_and_seed_planets
+- 20261207204327_add_ship_starting_location
+- 20261207204511_index_ship_current_location
+- 20261207210254_align_ship_coordinates_and_spawn_at_jump_port
+- 20261207212918_add_ship_food_resource
+- 20261207215209_add_persistent_planetary_travel
+- 20261207215320_snapshot_orbital_scale_for_trips
+- 20261207215812_fix_orbital_phase_double_precision
+- 20261207220100_schedule_server_side_planetary_arrivals
 
 La migración 20261207152354 revoca privilegios excesivos heredados por defecto y reotorga solo SELECT sobre profiles y SELECT/INSERT sobre ships a authenticated. La migración 20261207152850 limita INSERT sobre ships a las columnas player_id y name; las estadísticas y la clase se asignan mediante valores por defecto en PostgreSQL.
 
