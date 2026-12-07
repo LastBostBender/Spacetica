@@ -27,8 +27,25 @@ export function DashboardPage() {
     if (!signOutError) navigate("/login", { replace: true });
   }
 
-  if (loading || !ship) {
+  if (loading) {
     return <main className="flex min-h-screen items-center justify-center bg-cream"><p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">Sincronizando hangar…</p></main>;
+  }
+
+  if (error) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-cream px-6">
+        <div className="w-full max-w-lg border-2 border-swissred p-7">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-swissred">Error de sincronización</p>
+          <h1 className="mt-4 text-3xl font-semibold tracking-swiss">No se pudo cargar tu nave.</h1>
+          <p role="alert" className="mt-4 break-words text-sm text-muted">{error}</p>
+          <Button className="mt-7" onClick={() => window.location.reload()}>Reintentar</Button>
+        </div>
+      </main>
+    );
+  }
+
+  if (!ship) {
+    return <main className="flex min-h-screen items-center justify-center bg-cream"><p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">Abriendo hangar…</p></main>;
   }
 
   return (
@@ -46,7 +63,6 @@ export function DashboardPage() {
           <h1 className="text-5xl font-semibold leading-[0.94] tracking-swiss md:text-7xl">Tu expedición comienza.</h1>
           <p className="mt-5 max-w-xl text-sm leading-6 text-muted">Estado operativo de tu nave y accesos a los módulos de Spacetica.</p>
         </section>
-        {error ? <div role="alert" className="mb-8 border-2 border-swissred p-4 text-sm text-swissred">{error}</div> : null}
         <div className="grid gap-10 md:grid-cols-12">
           <section className="md:col-span-7"><ShipCard ship={ship} /></section>
           <section className="md:col-span-5">
