@@ -1520,7 +1520,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: #D32F2F;
   box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.28), 0 0 10px rgba(211, 47, 47, 0.48);
   transform: translate(-50%, -50%);
-  transition: left 220ms linear;
+  transition: left 950ms linear;
 }
 
 .hangar-travel-card {
