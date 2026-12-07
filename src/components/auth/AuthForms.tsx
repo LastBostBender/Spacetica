@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, MailCheck } from "lucide-react";
+import { ArrowRight, MailCheck } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import {
   getAuthCallbackUrl,
@@ -8,34 +8,6 @@ import {
   withWindowContext,
 } from "../../lib/navigation";
 import { Button, TextField } from "../ui";
-
-export function OAuthButtons() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function signInWithGoogle() {
-    setBusy(true);
-    setError(null);
-    const { error: authError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: getAuthCallbackUrl() },
-    });
-    if (authError) {
-      setError(authError.message);
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="space-y-3">
-      <Button variant="secondary" className="w-full" onClick={signInWithGoogle} disabled={busy}>
-        {busy ? "Conectando…" : "Continuar con Google"}
-        <ArrowUpRight size={16} strokeWidth={1.5} />
-      </Button>
-      {error ? <p role="alert" className="text-xs text-swissred">{error}</p> : null}
-    </div>
-  );
-}
 
 export function LoginForm() {
   const navigate = useNavigate();
@@ -72,10 +44,6 @@ export function LoginForm() {
           {busy ? "Accediendo…" : "Entrar"} <ArrowRight size={16} strokeWidth={1.5} />
         </Button>
       </form>
-      <div className="flex items-center gap-4 text-[10px] uppercase tracking-[0.18em] text-muted">
-        <span className="h-px flex-1 bg-hairline" /><span>O utiliza</span><span className="h-px flex-1 bg-hairline" />
-      </div>
-      <OAuthButtons />
       <p className="text-sm text-muted">
         ¿Aún no tienes cuenta?{" "}
         <Link to={withWindowContext("/register")} className="font-semibold text-carbon underline decoration-swissred decoration-2 underline-offset-4">Regístrate</Link>
@@ -155,10 +123,6 @@ export function RegisterForm() {
           {busy ? "Creando cuenta…" : "Crear cuenta"} <ArrowRight size={16} strokeWidth={1.5} />
         </Button>
       </form>
-      <div className="flex items-center gap-4 text-[10px] uppercase tracking-[0.18em] text-muted">
-        <span className="h-px flex-1 bg-hairline" /><span>O utiliza</span><span className="h-px flex-1 bg-hairline" />
-      </div>
-      <OAuthButtons />
       <p className="text-sm text-muted">
         ¿Ya tienes cuenta?{" "}
         <Link to={withWindowContext("/login")} className="font-semibold text-carbon underline decoration-swissred decoration-2 underline-offset-4">Inicia sesión</Link>
