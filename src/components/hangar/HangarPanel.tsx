@@ -121,7 +121,7 @@ function PlanetaryMap({
             <div
               className={"hangar-orbit-marker-wrap hangar-orbit-marker-wrap--" + lane}
               key={planet.planet_number}
-              style={{ left: (phase * 100) + "%", opacity: nearEdge }}
+              style={{ left: (phase * 100) + "%", opacity: nearEdge * (transit ? 0.22 : 1) }}
             >
               <button
                 type="button"
@@ -151,7 +151,7 @@ function PlanetaryMap({
             <div
               className="hangar-orbit-marker-wrap hangar-orbit-marker-wrap--ghost"
               key={"outer-" + planet.planet_number}
-              style={{ left: (100 - ((0.035 - phase) / 0.035) * 3.5) + "%", opacity }}
+              style={{ left: (100 - ((0.035 - phase) / 0.035) * 3.5) + "%", opacity: opacity * (transit ? 0.22 : 1) }}
               aria-hidden="true"
             >
               <span className={
@@ -174,7 +174,7 @@ function PlanetaryMap({
             <div
               className="hangar-orbit-marker-wrap hangar-orbit-marker-wrap--ghost"
               key={"inner-" + planet.planet_number}
-              style={{ left: (((phase - 0.965) / 0.035) * 3.5) + "%", opacity }}
+              style={{ left: (((phase - 0.965) / 0.035) * 3.5) + "%", opacity: opacity * (transit ? 0.22 : 1) }}
               aria-hidden="true"
             >
               <span className={
