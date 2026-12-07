@@ -106,8 +106,14 @@ function travelErrorMessage(message: string): string {
   if (message.includes("TRAVEL_RULES_NOT_CONFIGURED")) {
     return "El sistema de viaje todavía no tiene configuradas sus reglas de tiempo, velocidad y consumo.";
   }
-  if (message.includes("INSUFFICIENT_FUEL")) {
-    return "Combustible insuficiente para completar este viaje.";
+  if (message.includes("INSUFFICIENT_FUEL") || message.includes("NO_FUEL_TO_MOVE")) {
+    return "No queda combustible suficiente para iniciar el movimiento.";
+  }
+  if (message.includes("NO_ACTIVE_TRIP")) {
+    return "La nave ya no tiene un viaje activo que detener.";
+  }
+  if (message.includes("TRIP_ALREADY_ARRIVED")) {
+    return "La nave ya ha llegado al destino.";
   }
   if (message.includes("SHIP_ALREADY_IN_TRANSIT")) {
     return "La nave ya está realizando un viaje.";
@@ -132,6 +138,7 @@ export function DashboardPage() {
   const [activeTravel, setActiveTravel] = useState<PlanetaryTravel | null>(null);
   const [hangarLoading, setHangarLoading] = useState(false);
   const [startingTravel, setStartingTravel] = useState(false);
+  const [stoppingTravel, setStoppingTravel] = useState(false);
   const [travelError, setTravelError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
@@ -158,14 +165,9 @@ export function DashboardPage() {
       const { data: resolvedCount, error: resolveError } = await supabase.rpc("resolve_planetary_travel");
 
       if (!active) return;
-      if ((resolvedCount ?? 0) > 0) {
-        refresh();
-        return;
-      }
-
-      // Re-read authoritative ship coordinates after the server-side arrival
-      // check, including the case where Cron completed the trip first.
-      refresh();
+      // Re-read ship state even when the worker just completed or interrupted
+      // a route, then continue loading the orbital lanes and travel config.
+      if ((resolvedCount ?? 0) > 0) refresh();
 
       // Use PostgreSQL time rather than assuming the device clock is exact.
       const clockRequestStartedAt = Date.now();
@@ -226,59 +228,123 @@ export function DashboardPage() {
   }, [ship?.id, ship?.planet_number, system?.x, system?.y, system?.z, refresh]);
 
   useEffect(() => {
-    if (!activeTravel) {
-      resolvingTrip.current = null;
-      return;
-    }
+    if (!activeTravel) return;
 
     const tripId = activeTravel.id;
-    const arrivalTime = new Date(activeTravel.arrives_at).getTime();
+    let active = true;
+    let syncing = false;
 
-    async function resolveArrival() {
-      if (Date.now() + serverClockOffsetMs < arrivalTime || resolvingTrip.current === tripId) return;
-      resolvingTrip.current = tripId;
+    async function syncTravelState() {
+      if (syncing) return;
+      syncing = true;
 
-      const { data: resolvedCount, error: resolveError } = await supabase.rpc("resolve_planetary_travel");
+      const { error: resolveError } = await supabase.rpc("resolve_planetary_travel");
+      if (!active) {
+        syncing = false;
+        return;
+      }
       if (resolveError) {
         setTravelError(resolveError.message);
-        resolvingTrip.current = null;
+        syncing = false;
         return;
       }
 
-      if ((resolvedCount ?? 0) > 0) {
-        setActiveTravel(null);
-        setTravelError(null);
-        refresh();
-        return;
-      }
-
-      // Cron may have resolved the same trip just before this client RPC.
-      const { data: remainingTrip, error: tripError } = await supabase
+      const { data: currentTrip, error: tripError } = await supabase
         .from("ship_planetary_travels")
-        .select("id")
+        .select("*")
         .eq("id", tripId)
         .is("completed_at", null)
         .maybeSingle();
 
+      if (!active) {
+        syncing = false;
+        return;
+      }
       if (tripError) {
         setTravelError(tripError.message);
-        resolvingTrip.current = null;
+        syncing = false;
         return;
       }
 
-      if (!remainingTrip) {
-        setActiveTravel(null);
-        setTravelError(null);
-        refresh();
+      if (currentTrip) {
+        setActiveTravel(currentTrip);
       } else {
-        resolvingTrip.current = null;
+        const { data: closedTrip } = await supabase
+          .from("ship_planetary_travels")
+          .select("status")
+          .eq("id", tripId)
+          .maybeSingle();
+
+        if (active) {
+          if (closedTrip?.status === "out_of_fuel") {
+            setTravelError("La nave agotó el combustible y quedó detenida en el espacio.");
+          } else {
+            setTravelError(null);
+          }
+          setActiveTravel(null);
+        }
       }
+
+      refresh();
+      syncing = false;
     }
 
-    const timer = window.setInterval(() => { void resolveArrival(); }, 1000);
-    void resolveArrival();
-    return () => window.clearInterval(timer);
-  }, [activeTravel?.id, activeTravel?.arrives_at, refresh, serverClockOffsetMs]);
+    const timer = window.setInterval(() => { void syncTravelState(); }, 5000);
+    void syncTravelState();
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [activeTravel?.id, refresh]);
+
+  async function handleStartTravel(destinationPlanet: number) {
+    setStartingTravel(true);
+    setTravelError(null);
+
+    const requestStartedAt = Date.now();
+    const { data, error: startError } = await supabase.rpc("start_planetary_travel", {
+      p_destination_planet: destinationPlanet,
+    });
+    const requestFinishedAt = Date.now();
+
+    if (startError) {
+      setTravelError(travelErrorMessage(startError.message));
+      setStartingTravel(false);
+      return;
+    }
+
+    if (data) {
+      const serverDepartureMs = Date.parse(data.departed_at);
+      if (Number.isFinite(serverDepartureMs)) {
+        const clientMidpoint = (requestStartedAt + requestFinishedAt) / 2;
+        setServerClockOffsetMs(serverDepartureMs - clientMidpoint);
+      }
+      setActiveTravel(data);
+      refresh();
+    } else {
+      setTravelError("El servidor no devolvió el registro del viaje.");
+    }
+
+    setStartingTravel(false);
+  }
+
+  async function handleStopTravel() {
+    setStoppingTravel(true);
+    setTravelError(null);
+
+    const { error: stopError } = await supabase.rpc("stop_planetary_travel");
+    if (stopError) {
+      setTravelError(travelErrorMessage(stopError.message));
+      setStoppingTravel(false);
+      return;
+    }
+
+    setActiveTravel(null);
+    setHangarView("planetary");
+    refresh();
+    setStoppingTravel(false);
+  }
 
   async function handleStartTravel(destinationPlanet: number) {
     setStartingTravel(true);
@@ -472,8 +538,10 @@ export function DashboardPage() {
                   activeTravel={activeTravel}
                   now={now + serverClockOffsetMs}
                   starting={startingTravel}
+                  stopping={stoppingTravel}
                   travelError={travelError}
                   onStartTravel={(destinationPlanet) => { void handleStartTravel(destinationPlanet); }}
+                  onStopTravel={() => { void handleStopTravel(); }}
                 />
               )}
             </div>
