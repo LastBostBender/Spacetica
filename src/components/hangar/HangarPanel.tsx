@@ -38,13 +38,19 @@ function formatDuration(seconds: number): string {
   return `${remainingSeconds} s`;
 }
 
-function toMapPoint(x: number, y: number, maximumRadius: number) {
-  const scale = 132 / Math.max(1, maximumRadius);
-  return {
-    x: 150 + x * scale,
-    y: 150 - y * scale,
-  };
+function StatLine({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="hangar-travel-stat">
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </div>
+  );
 }
+
+type TrackMarker = {
+  planet: Planet;
+  phase: number;
+};
 
 function PlanetaryMap({
   planets,
@@ -65,92 +71,138 @@ function PlanetaryMap({
   now: number;
   onSelectPlanet?: (planetNumber: number) => void;
 }) {
-  const maximumRadius = Math.max(1, ...planets.map((planet) => planet.orbital_radius));
-  const positions = planets.map((planet) => {
-    const position = getOrbitalPosition(planet, elapsedUnits);
-    return { planet, ...toMapPoint(position.x, position.y, maximumRadius) };
-  });
+  const markers: TrackMarker[] = planets.map((planet) => ({
+    planet,
+    phase: getOrbitalPosition(planet, elapsedUnits).phase,
+  }));
 
-  let transitMarker: { x: number; y: number } | null = null;
-  let transitRoute: { start: { x: number; y: number }; end: { x: number; y: number } } | null = null;
-
+  let transitPosition: number | null = null;
   if (transit) {
     const origin = planets.find((planet) => planet.planet_number === transit.origin_planet);
     const destination = planets.find((planet) => planet.planet_number === transit.destination_planet);
+
     if (origin && destination) {
-      const unitSeconds = transit.orbital_time_unit_seconds;
       const epoch = new Date(system.orbit_epoch).getTime();
+      const unitSeconds = transit.orbital_time_unit_seconds;
       const departureUnits = Math.max(0, (new Date(transit.departed_at).getTime() - epoch) / 1000 / unitSeconds);
       const arrivalUnits = Math.max(0, (new Date(transit.arrives_at).getTime() - epoch) / 1000 / unitSeconds);
-      const originPosition = getOrbitalPosition(origin, departureUnits);
-      const destinationPosition = getOrbitalPosition(destination, arrivalUnits);
-      const start = toMapPoint(originPosition.x, originPosition.y, maximumRadius);
-      const end = toMapPoint(destinationPosition.x, destinationPosition.y, maximumRadius);
+      const start = getOrbitalPosition(origin, departureUnits).phase * 100;
+      const end = getOrbitalPosition(destination, arrivalUnits).phase * 100;
       const totalMs = new Date(transit.arrives_at).getTime() - new Date(transit.departed_at).getTime();
-      const progress = totalMs <= 0 ? 1 : Math.max(0, Math.min(1, (now - new Date(transit.departed_at).getTime()) / totalMs));
-      transitRoute = { start, end };
-      transitMarker = {
-        x: start.x + (end.x - start.x) * progress,
-        y: start.y + (end.y - start.y) * progress,
-      };
+      const progress = totalMs <= 0
+        ? 1
+        : Math.max(0, Math.min(1, (now - new Date(transit.departed_at).getTime()) / totalMs));
+      transitPosition = start + (end - start) * progress;
     }
   }
 
   return (
-    <div className={`hangar-orbit-map${transit ? " is-transit" : ""}`} aria-label="Vista cenital del sistema solar">
-      <svg className="hangar-orbit-map__drawing" viewBox="0 0 300 300" aria-hidden="true">
-        {planets.map((planet) => (
-          <circle
-            key={`orbit-${planet.planet_number}`}
-            cx="150"
-            cy="150"
-            r={132 * planet.orbital_radius / maximumRadius}
-            className="hangar-orbit-map__orbit"
-          />
-        ))}
-        {transitRoute ? (
-          <line
-            x1={transitRoute.start.x}
-            y1={transitRoute.start.y}
-            x2={transitRoute.end.x}
-            y2={transitRoute.end.y}
-            className="hangar-orbit-map__route"
-          />
-        ) : null}
-      </svg>
-
-      <div className="hangar-orbit-map__sun" aria-label="Sol" title="Sol">
-        <span />
+    <div
+      className={"hangar-orbit-map hangar-orbit-map--line" + (transit ? " is-transit" : "")}
+      aria-label="Línea de fases orbitales del sistema solar"
+    >
+      <div className="hangar-orbit-map__direction hangar-orbit-map__direction--inner">
+        <span>Interior</span>
+      </div>
+      <div className="hangar-orbit-map__direction hangar-orbit-map__direction--outer">
+        <span>Exterior</span>
       </div>
 
-      {positions.map(({ planet, x, y }) => (
-        <button
-          key={planet.planet_number}
-          type="button"
-          className={[
-            "hangar-orbit-map__planet",
-            planet.planet_number === currentPlanet ? "is-current" : "",
-            planet.planet_number === selectedPlanet ? "is-selected" : "",
-          ].filter(Boolean).join(" ")}
-          style={{ left: `${x / 3}%`, top: `${y / 3}%` }}
-          aria-label={`Planeta ${planet.planet_number}${planet.planet_number === currentPlanet ? ", ubicación actual" : ""}`}
-          aria-pressed={planet.planet_number === selectedPlanet}
-          title={`Planeta ${planet.planet_number}${planet.planet_number === currentPlanet ? " · ubicación actual" : ""}`}
-          disabled={!onSelectPlanet || planet.planet_number === currentPlanet || Boolean(transit)}
-          onClick={() => onSelectPlanet?.(planet.planet_number)}
-        >
-          {planet.planet_number}
-        </button>
-      ))}
+      <div className="hangar-orbit-track">
+        <div className="hangar-orbit-track__line" />
 
-      {transitMarker ? (
-        <div
-          className="hangar-orbit-map__ship-marker"
-          style={{ left: `${transitMarker.x / 3}%`, top: `${transitMarker.y / 3}%` }}
-          aria-label="Nave en tránsito"
-          title="Nave en tránsito"
-        />
-      ) : null}
+        {markers.map(({ planet, phase }) => {
+          const isSelected = planet.planet_number === selectedPlanet;
+          const isCurrent = planet.planet_number === currentPlanet;
+          const lane = planet.planet_number % 2 === 0 ? "below" : "above";
+          const nearEdge = phase < 0.035 ? phase / 0.035 : phase > 0.965 ? (1 - phase) / 0.035 : 1;
+
+          return (
+            <div
+              className={"hangar-orbit-marker-wrap hangar-orbit-marker-wrap--" + lane}
+              key={planet.planet_number}
+              style={{ left: (phase * 100) + "%", opacity: nearEdge }}
+            >
+              <button
+                type="button"
+                className={
+                  "hangar-orbit-marker" +
+                  (isCurrent ? " is-current" : "") +
+                  (isSelected ? " is-selected" : "")
+                }
+                aria-label={"Planeta " + planet.planet_number + (isCurrent ? ", ubicación actual" : "")}
+                aria-pressed={isSelected}
+                title={"Planeta " + planet.planet_number}
+                disabled={!onSelectPlanet || isCurrent || Boolean(transit)}
+                onClick={() => onSelectPlanet?.(planet.planet_number)}
+              >
+                {planet.planet_number}
+              </button>
+            </div>
+          );
+        })}
+
+        {markers.map(({ planet, phase }) => {
+          if (phase >= 0.035) return null;
+          const isCurrent = planet.planet_number === currentPlanet;
+          const isSelected = planet.planet_number === selectedPlanet;
+          const opacity = 1 - phase / 0.035;
+          return (
+            <div
+              className="hangar-orbit-marker-wrap hangar-orbit-marker-wrap--ghost"
+              key={"outer-" + planet.planet_number}
+              style={{ left: (100 - ((0.035 - phase) / 0.035) * 3.5) + "%", opacity }}
+              aria-hidden="true"
+            >
+              <span className={
+                "hangar-orbit-marker__ghost" +
+                (isCurrent ? " is-current" : "") +
+                (isSelected ? " is-selected" : "")
+              }>
+                {planet.planet_number}
+              </span>
+            </div>
+          );
+        })}
+
+        {markers.map(({ planet, phase }) => {
+          if (phase <= 0.965) return null;
+          const isCurrent = planet.planet_number === currentPlanet;
+          const isSelected = planet.planet_number === selectedPlanet;
+          const opacity = 1 - (1 - phase) / 0.035;
+          return (
+            <div
+              className="hangar-orbit-marker-wrap hangar-orbit-marker-wrap--ghost"
+              key={"inner-" + planet.planet_number}
+              style={{ left: (((phase - 0.965) / 0.035) * 3.5) + "%", opacity }}
+              aria-hidden="true"
+            >
+              <span className={
+                "hangar-orbit-marker__ghost" +
+                (isCurrent ? " is-current" : "") +
+                (isSelected ? " is-selected" : "")
+              }>
+                {planet.planet_number}
+              </span>
+            </div>
+          );
+        })}
+
+        {transitPosition !== null ? (
+          <div
+            className="hangar-orbit-track__ship"
+            style={{ left: transitPosition + "%" }}
+            title="Nave en tránsito"
+            aria-label="Nave en tránsito"
+          />
+        ) : null}
+      </div>
+
+      <div className="hangar-orbit-map__legend">
+        <span><i className="is-origin" /> Nave</span>
+        <span><i className="is-destination" /> Destino</span>
+        <span>Fase orbital</span>
+      </div>
     </div>
   );
 }
