@@ -26,13 +26,13 @@ No uses una clave service_role ni una secret key en variables VITE_*. El navegad
 
 ## Base de datos
 
-La migración inicial se encuentra en supabase/migrations/20261207000000_initial_auth_and_ships.sql.
+La migración inicial se encuentra en supabase/migrations/20261207152300_initial_auth_and_ships.sql.
 
 Crea profiles, ships, restricciones, índices, políticas RLS, trigger de perfil y RPC create_ship. La RPC es SECURITY INVOKER; la autorización procede de auth.uid(), permisos mínimos y RLS. La restricción UNIQUE de player_id es la garantía definitiva de una nave por usuario, incluso ante solicitudes simultáneas.
 
 Aplica la migración en el entorno de desarrollo después de verificar que es el proyecto correcto. No ejecutes el SQL sobre producción sin revisar antes el destino y el momento de despliegue.
 
-Si PostgREST responde que las tablas no están expuestas, revisa Settings > API / Data API y confirma que public está expuesto. La migración incluye GRANT explícitos para authenticated; la exposición del esquema en Data API es una configuración separada.
+Si PostgREST responde que las tablas no están expuestas, revisa Settings > API / Data API y confirma que public está expuesto. La migración inicial incluye GRANT explícitos. La migración 20261207152354 restringe privilegios excesivos heredados por defecto y reotorga solo SELECT sobre profiles y SELECT/INSERT sobre ships a authenticated. La exposición del esquema en Data API es una configuración separada.
 
 ## Configuración de Auth
 
