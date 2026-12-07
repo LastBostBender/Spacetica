@@ -1589,3 +1589,78 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     font-size: 6px;
   }
 }
+
+
+/* Each planet owns an adaptive, fixed-width orbital phase segment. */
+.hangar-orbit-track {
+  display: grid;
+  align-items: stretch;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+.hangar-orbit-track__line {
+  top: 50%;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  z-index: 0;
+  transform: translateY(-50%);
+}
+
+.hangar-orbit-segment {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  height: 100%;
+  border-right: 1px solid rgba(167, 163, 155, 0.62);
+}
+
+.hangar-orbit-segment:nth-of-type(even) {
+  background: rgba(216, 212, 203, 0.16);
+}
+
+.hangar-orbit-marker-wrap--above {
+  top: calc(50% - 10px);
+}
+
+.hangar-orbit-marker-wrap--below {
+  top: calc(50% + 10px);
+}
+
+.hangar-orbit-marker {
+  width: 15px;
+  min-width: 15px;
+  height: 15px;
+  min-height: 15px;
+  font-size: 7px;
+}
+
+.hangar-orbit-marker__ghost {
+  width: 15px;
+  height: 15px;
+  font-size: 7px;
+}
+
+.hangar-orbit-marker-wrap--ghost {
+  z-index: 2;
+}
+
+.hangar-orbit-track__ship {
+  z-index: 6;
+}
+
+@media (max-width: 360px) {
+  .hangar-orbit-track {
+    height: 40px;
+  }
+
+  .hangar-orbit-marker,
+  .hangar-orbit-marker__ghost {
+    width: 13px;
+    min-width: 13px;
+    height: 13px;
+    min-height: 13px;
+    font-size: 6px;
+  }
+}
