@@ -59,10 +59,25 @@ Las migraciones aplicadas al proyecto Supabase Spacetica son:
 - 20261207215320_snapshot_orbital_scale_for_trips
 - 20261207215812_fix_orbital_phase_double_precision
 - 20261207220100_schedule_server_side_planetary_arrivals
+- 20261207222207_set_three_minute_orbital_time_unit_and_travel_speed
+- 20261207222429_normalize_orbital_distance_precision
 
 La migración 20261207152354 revoca privilegios excesivos heredados por defecto y reotorga solo SELECT sobre profiles y SELECT/INSERT sobre ships a authenticated. La migración 20261207152850 limita INSERT sobre ships a las columnas player_id y name; las estadísticas y la clase se asignan mediante valores por defecto en PostgreSQL.
 
 Si PostgREST responde que las tablas no están expuestas, revisa Settings > API / Data API y confirma que public está expuesto. La exposición del esquema en Data API es una configuración separada.
+
+
+## Viaje orbital
+
+La vista de viaje planeta-planeta representa la fase de cada planeta como un marcador en una línea horizontal: interior a la izquierda y exterior a la derecha. Los marcadores avanzan con el reloj del sistema y cruzan el límite mediante una transición de borde; no son coordenadas de una ruta espacial ni celdas de la gradilla local.
+
+La escala temporal orbital configurada es de 180 segundos por unidad normalizada. Por tanto, el planeta de radio 1 completa una vuelta cada 3 minutos y los demás siguen el periodo de Kepler (180 × radio^1.5 segundos). Los planetas interiores se desplazan más rápido que los exteriores.
+
+La velocidad de referencia de la nave es 1 unidad de distancia normalizada por unidad temporal orbital. Dos planetas consecutivos, con diferencia radial de una unidad y alineados al confirmar, producen un trayecto de 180 segundos. La distancia de otros pares se calcula con la ley de cosenos en el instante de salida.
+
+La tasa fuel_per_distance sigue sin configurarse. La estimación de tiempo y distancia está disponible, pero la confirmación de viaje permanece deshabilitada hasta establecer la tasa de combustible; no se ha introducido un coste arbitrario.
+
+La llegada se persiste en PostgreSQL y se procesa con Supabase Cron cada cinco segundos, independientemente de que el jugador mantenga abierta la ventana. La posición del destino se fija al instante de llegada y no se persigue durante el trayecto.
 
 ## Vista de pruebas en GitHub Pages
 
