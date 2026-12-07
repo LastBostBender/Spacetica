@@ -6,8 +6,8 @@ import { Panel } from "../components/ui";
 function AuthLayout({ mode }: { mode: "login" | "register" }) {
   const isLogin = mode === "login";
   return (
-    <main className="page-grid min-h-screen bg-cream">
-      <div className="mx-auto grid min-h-screen w-full max-w-7xl grid-cols-1 md:grid-cols-12">
+    <main className="page-grid min-h-full bg-cream">
+      <div className="mx-auto grid min-h-full w-full max-w-7xl grid-cols-1 md:grid-cols-12">
         <aside className="hidden border-r border-hairline p-8 md:col-span-5 md:flex md:flex-col md:justify-between">
           <Link to="/" className="flex items-center gap-3 text-sm font-bold uppercase tracking-[0.2em]"><Orbit size={19} strokeWidth={1.5} /> Spacetica</Link>
           <div className="max-w-sm">

@@ -24,35 +24,77 @@ Frontend local: http://localhost:5173.
 
 No uses una clave service_role ni una secret key en variables VITE_*. El navegador solo debe recibir una publishable key.
 
+## Presentación vertical / móvil primero
+
+Spacetica utiliza un lienzo de juego de proporción vertical 9:19.5.
+
+- En móviles, el lienzo ocupa el viewport completo.
+- En escritorio, el juego aparece centrado dentro de un marco vertical de anchura máxima 430 px.
+- El botón «Abrir ventana de juego» abre una ventana emergente independiente de tamaño telefónico. El navegador puede bloquearla; el jugador debe autorizar ventanas emergentes para el sitio.
+- En orientación horizontal, el área de juego conserva su proporción vertical y se centra con espacio libre a los lados.
+- El manifiesto PWA solicita `portrait-primary` y `standalone`. La preferencia de orientación depende del soporte del navegador y del modo de instalación; no puede imponerse de forma universal en todas las pestañas de navegador.
+
+En móviles compatibles, el jugador puede instalar Spacetica desde el menú del navegador («Añadir a pantalla de inicio» o equivalente) para abrirla como aplicación independiente.
+
 ## Base de datos
 
-La migración inicial se encuentra en supabase/migrations/20261207152300_initial_auth_and_ships.sql.
+Las migraciones se encuentran en supabase/migrations/.
 
 Crea profiles, ships, restricciones, índices, políticas RLS, trigger de perfil y RPC create_ship. La RPC es SECURITY INVOKER; la autorización procede de auth.uid(), permisos mínimos y RLS. La restricción UNIQUE de player_id es la garantía definitiva de una nave por usuario, incluso ante solicitudes simultáneas.
 
-Aplica la migración en el entorno de desarrollo después de verificar que es el proyecto correcto. No ejecutes el SQL sobre producción sin revisar antes el destino y el momento de despliegue.
+Las migraciones aplicadas al proyecto Supabase Spacetica son:
 
-Si PostgREST responde que las tablas no están expuestas, revisa Settings > API / Data API y confirma que public está expuesto. La migración inicial incluye GRANT explícitos. La migración 20261207152354 restringe privilegios excesivos heredados por defecto y reotorga solo SELECT sobre profiles y SELECT/INSERT sobre ships a authenticated. La migración 20261207152850 limita INSERT sobre ships a las columnas player_id y name; las estadísticas y la clase se asignan mediante valores por defecto en PostgreSQL. La exposición del esquema en Data API es una configuración separada.
+- 20261207152300_initial_auth_and_ships
+- 20261207152354_restrict_default_table_privileges
+- 20261207152850_limit_ship_insert_columns
 
-## Configuración de Auth
+La migración 20261207152354 revoca privilegios excesivos heredados por defecto y reotorga solo SELECT sobre profiles y SELECT/INSERT sobre ships a authenticated. La migración 20261207152850 limita INSERT sobre ships a las columnas player_id y name; las estadísticas y la clase se asignan mediante valores por defecto en PostgreSQL.
 
-En Supabase > Authentication > URL Configuration:
+Si PostgREST responde que las tablas no están expuestas, revisa Settings > API / Data API y confirma que public está expuesto. La exposición del esquema en Data API es una configuración separada.
 
-- Site URL local: http://localhost:5173
-- Redirect URL local: http://localhost:5173/auth/callback
-- Añade el dominio exacto de producción cuando exista.
+## Configuración de Supabase Auth
 
-Mantén activada la confirmación de correo para registro por email. El enlace debe regresar a /auth/callback.
+Proyecto: https://supabase.com/dashboard/project/vqdjnwqntzvgkibbqsyv
+
+### URL Configuration
+
+En Authentication > URL Configuration configura:
+
+- Site URL (desarrollo): `http://localhost:5173`
+- Additional Redirect URLs (desarrollo): `http://localhost:5173/auth/callback`
+- Para el modo de ventana, permite también `http://localhost:5173/auth/callback?spaceticaWindow=1` o usa temporalmente `http://localhost:5173/**` solo en desarrollo.
+- Cuando exista un dominio de producción, usa ese origen como Site URL y permite las dos rutas de callback exactas en HTTPS.
+
+No uses un comodín amplio en producción.
+
+### Email / Password
+
+En Authentication > Providers > Email:
+
+- Mantén Email habilitado.
+- Activa Confirm email para exigir verificación de correo antes de iniciar sesión.
+- Configura una longitud mínima de contraseña de 8 caracteres.
+- Conserva el enlace de confirmación predeterminado de Supabase o asegúrate de que respeta el RedirectTo enviado por el cliente.
+
+La aplicación envía `emailRedirectTo` a `/auth/callback`. Si el usuario está en la ventana flotante, añade `?spaceticaWindow=1` para volver a la misma ventana tras verificar el correo.
 
 ### Google OAuth
 
-1. En Google Cloud Console, crea un OAuth Client ID tipo Web application.
-2. Como URI de redirección autorizada, utiliza el callback que muestra Supabase en Authentication > Providers > Google. El formato es https://<project-ref>.supabase.co/auth/v1/callback.
-3. Copia Client ID y Client Secret en el proveedor Google dentro de Supabase.
-4. Habilita Google y guarda los cambios.
-5. Verifica que http://localhost:5173/auth/callback esté permitido en las URLs de Supabase.
+Se necesitan credenciales de un OAuth Client ID de tipo Web application. No se deben almacenar en el frontend.
 
-El frontend solicita OAuth con redirectTo apuntando a /auth/callback.
+1. En Google Cloud Console, crea un OAuth Client ID de tipo Web application.
+2. En Authorized JavaScript origins añade `http://localhost:5173` y el origen HTTPS de producción cuando exista.
+3. En Authorized redirect URIs añade exactamente:
+   `https://vqdjnwqntzvgkibbqsyv.supabase.co/auth/v1/callback`
+4. Copia Client ID y Client Secret en Supabase > Authentication > Providers > Google.
+5. Habilita Google y guarda los cambios.
+6. Comprueba que las URLs de callback de la aplicación están en la lista de Redirect URLs de Supabase.
+
+El frontend solicita OAuth mediante `signInWithOAuth` y el callback de aplicación `/auth/callback`. La URI que Google debe aceptar es la del servicio Auth de Supabase, no la URL de callback del frontend.
+
+### Límites de configuración
+
+La aplicación está preparada para los flujos anteriores. La activación de Confirm email y Google, la carga de secretos OAuth y la asignación del Site URL son ajustes del panel de Supabase/Google; no se guardan en este repositorio ni se pueden inferir desde el cliente web.
 
 ## Flujo implementado
 
@@ -77,6 +119,8 @@ La facción inicial es fundadores. El rol authenticated no tiene permisos de UPD
 - Crear una nave y comprobar IC 100/100, combustible 100/100 y créditos 0.
 - Intentar una segunda creación y comprobar que la base de datos la rechaza.
 - Verificar que dos usuarios no pueden consultar las naves del otro.
+- Comprobar la interfaz en móvil portrait, móvil landscape y escritorio.
+- Probar que la ventana emergente conserva el parámetro spaceticaWindow durante OAuth y confirmación de correo.
 
 ## Módulos siguientes
 

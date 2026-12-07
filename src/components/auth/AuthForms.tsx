@@ -2,7 +2,11 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, MailCheck } from "lucide-react";
 import { supabase } from "../../lib/supabase";
-import { getUserEntryRoute } from "../../lib/navigation";
+import {
+  getAuthCallbackUrl,
+  getUserEntryRoute,
+  withWindowContext,
+} from "../../lib/navigation";
 import { Button, TextField } from "../ui";
 
 export function OAuthButtons() {
@@ -14,7 +18,7 @@ export function OAuthButtons() {
     setError(null);
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin + "/auth/callback" },
+      options: { redirectTo: getAuthCallbackUrl() },
     });
     if (authError) {
       setError(authError.message);
@@ -50,7 +54,7 @@ export function LoginForm() {
         password,
       });
       if (authError) throw authError;
-      navigate(await getUserEntryRoute(data.user.id), { replace: true });
+      navigate(withWindowContext(await getUserEntryRoute(data.user.id)), { replace: true });
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "No se pudo iniciar sesión.");
     } finally {
@@ -74,7 +78,7 @@ export function LoginForm() {
       <OAuthButtons />
       <p className="text-sm text-muted">
         ¿Aún no tienes cuenta?{" "}
-        <Link to="/register" className="font-semibold text-carbon underline decoration-swissred decoration-2 underline-offset-4">Regístrate</Link>
+        <Link to={withWindowContext("/register")} className="font-semibold text-carbon underline decoration-swissred decoration-2 underline-offset-4">Regístrate</Link>
       </p>
     </div>
   );
@@ -99,12 +103,12 @@ export function RegisterForm() {
         password,
         options: {
           data: { username: username.trim().toLowerCase() },
-          emailRedirectTo: window.location.origin + "/auth/callback",
+          emailRedirectTo: getAuthCallbackUrl(),
         },
       });
       if (authError) throw authError;
       if (data.session && data.user) {
-        navigate(await getUserEntryRoute(data.user.id), { replace: true });
+        navigate(withWindowContext(await getUserEntryRoute(data.user.id)), { replace: true });
       } else {
         setConfirmationPending(true);
       }
@@ -121,7 +125,7 @@ export function RegisterForm() {
         <MailCheck size={28} strokeWidth={1.5} />
         <h2 className="text-2xl font-semibold tracking-swiss">Confirma tu correo</h2>
         <p className="text-sm leading-6 text-muted">Hemos enviado un enlace de confirmación. Activa tu cuenta desde ese correo y después inicia sesión.</p>
-        <Link to="/login" className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] underline decoration-swissred decoration-2 underline-offset-4">
+        <Link to={withWindowContext("/login")} className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] underline decoration-swissred decoration-2 underline-offset-4">
           Ir al acceso <ArrowRight size={14} />
         </Link>
       </div>
@@ -157,7 +161,7 @@ export function RegisterForm() {
       <OAuthButtons />
       <p className="text-sm text-muted">
         ¿Ya tienes cuenta?{" "}
-        <Link to="/login" className="font-semibold text-carbon underline decoration-swissred decoration-2 underline-offset-4">Inicia sesión</Link>
+        <Link to={withWindowContext("/login")} className="font-semibold text-carbon underline decoration-swissred decoration-2 underline-offset-4">Inicia sesión</Link>
       </p>
     </div>
   );

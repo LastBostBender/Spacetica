@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { getUserEntryRoute } from "../lib/navigation";
+import { getUserEntryRoute, withWindowContext } from "../lib/navigation";
 
 export function AuthCallbackPage() {
   const navigate = useNavigate();
@@ -11,17 +11,27 @@ export function AuthCallbackPage() {
     let active = true;
 
     async function completeSignIn() {
+      const callbackParams = new URLSearchParams(window.location.hash.slice(1));
+      const callbackError =
+        callbackParams.get("error_description") ??
+        new URLSearchParams(window.location.search).get("error_description");
+
+      if (callbackError) {
+        setMessage(callbackError);
+        return;
+      }
+
       const { data, error } = await supabase.auth.getSession();
       if (!active) return;
 
       if (error || !data.session?.user) {
-        setMessage("No se pudo completar la autenticación. Regresa al acceso e inténtalo de nuevo.");
+        setMessage("No se pudo completar la autenticación. El enlace puede haber caducado. Regresa al acceso e inténtalo de nuevo.");
         return;
       }
 
       try {
         const destination = await getUserEntryRoute(data.session.user.id);
-        if (active) navigate(destination, { replace: true });
+        if (active) navigate(withWindowContext(destination), { replace: true });
       } catch {
         if (active) setMessage("La sesión se inició, pero no se pudo consultar el registro de la nave.");
       }
@@ -32,11 +42,11 @@ export function AuthCallbackPage() {
   }, [navigate]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-cream px-6">
+    <main className="flex min-h-full items-center justify-center bg-cream px-6">
       <div className="max-w-md space-y-4 text-center">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">Spacetica / Auth callback</p>
         <h1 className="text-3xl font-semibold tracking-swiss">{message}</h1>
-        <a href="/login" className="text-xs font-semibold uppercase tracking-[0.14em] underline decoration-swissred decoration-2 underline-offset-4">Volver al acceso</a>
+        <a href={withWindowContext("/login")} className="text-xs font-semibold uppercase tracking-[0.14em] underline decoration-swissred decoration-2 underline-offset-4">Volver al acceso</a>
       </div>
     </main>
   );
