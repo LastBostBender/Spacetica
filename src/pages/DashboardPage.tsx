@@ -75,7 +75,7 @@ export function DashboardPage() {
 
         <section className="mb-8">
           <p className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-swissred">
-            <MapPin size={14} strokeWidth={1.7} /> Puerto de salto
+            <MapPin size={14} strokeWidth={1.7} /> {isAtJumpPort ? "Puerto de salto" : "Instalación planetaria"}
           </p>
           <h1 className="text-5xl font-semibold leading-[0.94] tracking-swiss">{system.name}</h1>
           <p className="mt-4 font-mono text-xs uppercase tracking-[0.14em] text-muted">[{coordinate}]</p>
