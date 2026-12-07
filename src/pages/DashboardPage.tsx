@@ -1,25 +1,115 @@
-import { useEffect } from "react";
+import { useEffect, useState, type ComponentType, type SVGProps } from "react";
+import {
+  ArrowLeftRight,
+  ClipboardList,
+  FlaskConical,
+  Fuel,
+  Globe2,
+  LogOut,
+  Orbit,
+  Shield,
+  Ship as ShipIcon,
+  Utensils,
+  Users,
+  Warehouse,
+  Wrench,
+  X,
+  MapPin,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, MapPin } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
-import { ShipCard } from "../components/ship/ShipCard";
-import { Button, Panel } from "../components/ui";
+
+type SectionId = "carrier" | "hangar" | "workshop" | "crew" | "missions" | "research" | "ship";
+type HangarView = "planetary" | "zones";
+
+type NavigationItem = {
+  id: SectionId;
+  label: string;
+  icon: LucideIcon;
+};
+
+const navigationItems: NavigationItem[] = [
+  { id: "carrier", label: "Perfil de porta-nave", icon: Globe2 },
+  { id: "hangar", label: "Hangar", icon: Warehouse },
+  { id: "workshop", label: "Taller", icon: Wrench },
+  { id: "crew", label: "Tripulación", icon: Users },
+  { id: "missions", label: "Misiones", icon: ClipboardList },
+  { id: "research", label: "Investigación", icon: FlaskConical },
+  { id: "ship", label: "Perfil de nave", icon: ShipIcon },
+];
 
 function formatAxisCoordinate(value: number): string {
   if (value === 0) return "A";
   return `${value < 0 ? "-" : ""}${String.fromCharCode(65 + Math.abs(value))}`;
 }
 
+function resourcePercentage(current: number, maximum: number): number {
+  if (maximum <= 0) return 0;
+  return Math.round((current / maximum) * 100);
+}
+
+function ResourceIndicator({
+  icon: Icon,
+  label,
+  current,
+  maximum,
+}: {
+  icon: LucideIcon;
+  label: string;
+  current: number;
+  maximum: number;
+}) {
+  const percentage = resourcePercentage(current, maximum);
+
+  return (
+    <div
+      className="port-resource"
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percentage}
+      title={`${label}: ${current} / ${maximum}`}
+    >
+      <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
+      <span>{percentage} %</span>
+    </div>
+  );
+}
+
+function SectionIntro({
+  eyebrow,
+  title,
+  description,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <section className="port-section-intro">
+      <p className="port-eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </section>
+  );
+}
+
 export function DashboardPage() {
   const { user } = useAuth();
   const { ship, system, loading, error } = useShip();
   const navigate = useNavigate();
+  const [activeSection, setActiveSection] = useState<SectionId | null>("hangar");
+  const [hangarView, setHangarView] = useState<HangarView>("planetary");
 
   useEffect(() => {
-    if (!loading && !error && !ship) navigate(withWindowContext("/create-ship"), { replace: true });
+    if (!loading && !error && !ship) {
+      navigate(withWindowContext("/create-ship"), { replace: true });
+    }
   }, [loading, error, ship, navigate]);
 
   async function handleSignOut() {
@@ -28,28 +118,32 @@ export function DashboardPage() {
   }
 
   if (loading) {
-    return <main className="flex min-h-full items-center justify-center bg-cream"><p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">Localizando nave…</p></main>;
+    return <main className="port-state"><p>Localizando nave…</p></main>;
   }
 
   if (error) {
     return (
-      <main className="flex min-h-full items-center justify-center bg-cream px-6 py-10">
-        <div className="w-full max-w-lg border-2 border-swissred p-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-swissred">Error de localización</p>
-          <h1 className="mt-4 text-3xl font-semibold tracking-swiss">No se pudo localizar tu nave.</h1>
-          <p role="alert" className="mt-4 break-words text-sm text-muted">{error}</p>
-          <Button className="mt-7" onClick={() => window.location.reload()}>Reintentar</Button>
+      <main className="port-state">
+        <div className="port-state__message">
+          <p className="port-eyebrow">Error de localización</p>
+          <h1>No se pudo localizar tu nave.</h1>
+          <p role="alert">{error}</p>
+          <button type="button" onClick={() => window.location.reload()}>Reintentar</button>
         </div>
       </main>
     );
   }
 
   if (!ship) {
-    return <main className="flex min-h-full items-center justify-center bg-cream"><p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">Abriendo puerto…</p></main>;
+    return <main className="port-state"><p>Abriendo puerto…</p></main>;
   }
 
   if (!system) {
-    return <main className="flex min-h-full items-center justify-center bg-cream"><p role="alert" className="px-6 text-center text-sm text-swissred">No se pudo resolver el sistema de la ubicación actual.</p></main>;
+    return (
+      <main className="port-state">
+        <p role="alert">No se pudo resolver el sistema de la ubicación actual.</p>
+      </main>
+    );
   }
 
   const coordinate = [
@@ -58,54 +152,196 @@ export function DashboardPage() {
     formatAxisCoordinate(system.z),
   ].join(", ");
   const isAtJumpPort = ship.planet_number === system.jump_port_planet;
+  const activeItem = navigationItems.find((item) => item.id === activeSection);
 
   return (
-    <main className="page-grid min-h-full bg-cream px-5 py-7">
-      <div className="mx-auto max-w-2xl">
-        <header className="mb-10 flex items-center justify-between gap-4 border-b-2 border-carbon pb-4">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.2em]">Spacetica</p>
-            <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">Puerto / Centro de operaciones</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden max-w-[130px] truncate text-[10px] text-muted sm:inline">{user?.email}</span>
-            <Button variant="secondary" className="min-h-10 px-3 py-2 text-[10px]" onClick={handleSignOut}>Salir <LogOut size={14} strokeWidth={1.5} /></Button>
-          </div>
-        </header>
+    <main className="port-layout">
+      <header className="port-head">
+        <div className="port-head__brand" aria-label="Spacetica">SPT</div>
+        <div className="port-head__resources" aria-label="Estado de recursos">
+          <ResourceIndicator icon={Fuel} label="Combustible" current={ship.fuel} maximum={ship.max_fuel} />
+          <ResourceIndicator icon={Utensils} label="Alimento" current={ship.food} maximum={ship.max_food} />
+          <ResourceIndicator icon={Shield} label="Integridad del casco" current={ship.hull_integrity} maximum={ship.max_hull} />
+        </div>
+      </header>
 
-        <section className="mb-8">
-          <p className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-swissred">
-            <MapPin size={14} strokeWidth={1.7} /> {isAtJumpPort ? "Puerto de salto" : "Instalación planetaria"}
-          </p>
-          <h1 className="text-5xl font-semibold leading-[0.94] tracking-swiss">{system.name}</h1>
-          <p className="mt-4 font-mono text-xs uppercase tracking-[0.14em] text-muted">[{coordinate}]</p>
+      <div className="port-workspace">
+        <aside className="port-sidebar" aria-label="Secciones del juego">
+          <nav className="port-sidebar__navigation">
+            {navigationItems.map((item) => {
+              const Icon = item.icon;
+              const selected = activeSection === item.id;
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`port-sidebar__button${selected ? " is-active" : ""}`}
+                  aria-label={item.label}
+                  aria-pressed={selected}
+                  title={item.label}
+                  onClick={() => setActiveSection(item.id)}
+                >
+                  <Icon size={19} strokeWidth={1.7} />
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="port-sidebar__footer">
+            <button
+              type="button"
+              className="port-sidebar__button"
+              aria-label="Cerrar sección"
+              title="Cerrar sección"
+              onClick={() => setActiveSection(null)}
+            >
+              <X size={19} strokeWidth={1.7} />
+            </button>
+            <button
+              type="button"
+              className="port-sidebar__button"
+              aria-label="Cerrar sesión"
+              title={user?.email ? `Cerrar sesión: ${user.email}` : "Cerrar sesión"}
+              onClick={handleSignOut}
+            >
+              <LogOut size={18} strokeWidth={1.7} />
+            </button>
+          </div>
+        </aside>
+
+        {activeSection === "hangar" ? (
+          <nav className="port-subnav" aria-label="Vistas del hangar">
+            <button
+              type="button"
+              className={`port-subnav__button${hangarView === "planetary" ? " is-active" : ""}`}
+              aria-pressed={hangarView === "planetary"}
+              onClick={() => setHangarView("planetary")}
+              title="Viaje de planeta a planeta"
+            >
+              <ArrowLeftRight size={19} strokeWidth={1.7} />
+              <span>Planeta a planeta</span>
+            </button>
+            <button
+              type="button"
+              className={`port-subnav__button${hangarView === "zones" ? " is-active" : ""}`}
+              aria-pressed={hangarView === "zones"}
+              onClick={() => setHangarView("zones")}
+              title="Desplazamiento por zonas interplanetarias"
+            >
+              <Orbit size={19} strokeWidth={1.7} />
+              <span>Zonas interplanetarias</span>
+            </button>
+          </nav>
+        ) : null}
+
+        <section className="port-main" aria-live="polite">
+          {!activeSection ? (
+            <div className="port-overview">
+              <p className="port-eyebrow">Puerto / Ubicación actual</p>
+              <h1>{system.name}</h1>
+              <p className="port-coordinate">[{coordinate}]</p>
+              <div className="port-location-card">
+                <MapPin size={17} />
+                <div>
+                  <strong>Planeta {ship.planet_number}</strong>
+                  <span>{isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria"}</span>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {activeSection === "carrier" ? (
+            <SectionIntro
+              eyebrow="Transporte entre sistemas"
+              title="Perfil de porta-nave"
+              description="El porta-nave permitirá realizar saltos entre sistemas solares y conectar las coordenadas del universo. Su funcionamiento y sus operaciones se definirán en una etapa posterior."
+            />
+          ) : null}
+
+          {activeSection === "hangar" ? (
+            <div className="port-hangar-view">
+              <div className="port-location-heading">
+                <p className="port-eyebrow">Hangar / Ubicación actual</p>
+                <h1>{system.name}</h1>
+                <p className="port-coordinate">[{coordinate}]</p>
+                <div className="port-location-card">
+                  <MapPin size={17} />
+                  <div>
+                    <strong>Planeta {ship.planet_number}</strong>
+                    <span>{isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria"}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="port-view-panel">
+                <p className="port-eyebrow">Vista del hangar</p>
+                {hangarView === "planetary" ? (
+                  <>
+                    <h2>Viaje planeta a planeta</h2>
+                    <p>Esta vista corresponderá al tránsito orbital entre los planetas del sistema solar actual.</p>
+                  </>
+                ) : (
+                  <>
+                    <h2>Zonas interplanetarias</h2>
+                    <p>Esta vista corresponderá al espacio local que rodea los planetas y a sus zonas de referencia.</p>
+                  </>
+                )}
+                <span className="port-module-status">Vista seleccionada · Navegación aún no habilitada</span>
+              </div>
+            </div>
+          ) : null}
+
+          {activeSection === "workshop" ? (
+            <SectionIntro
+              eyebrow="Servicios planetarios"
+              title="Taller"
+              description="Aquí se gestionarán las reparaciones y mejoras de la nave. La disponibilidad dependerá de las instalaciones asignadas al planeta."
+            />
+          ) : null}
+
+          {activeSection === "crew" ? (
+            <SectionIntro
+              eyebrow="Personal de a bordo"
+              title="Tripulación"
+              description="Esta sección reunirá la información y la gestión de los tripulantes que acompañan al comandante."
+            />
+          ) : null}
+
+          {activeSection === "missions" ? (
+            <SectionIntro
+              eyebrow="Tablón del puerto"
+              title="Misiones"
+              description="Aquí se publicarán los encargos disponibles y el seguimiento de las misiones aceptadas. El primer ciclo será aceptar, transportar y entregar bienes."
+            />
+          ) : null}
+
+          {activeSection === "research" ? (
+            <SectionIntro
+              eyebrow="Desarrollo tecnológico"
+              title="Investigación"
+              description="Esta sección reunirá los proyectos de investigación y el progreso tecnológico de la nave."
+            />
+          ) : null}
+
+          {activeSection === "ship" ? (
+            <div className="port-ship-profile">
+              <SectionIntro
+                eyebrow="Registro de nave"
+                title={ship.name}
+                description="Perfil y capacidades actuales de tu nave."
+              />
+              <div className="port-profile-grid">
+                <div><span>Clase</span><strong>{ship.class}</strong></div>
+                <div><span>Integridad</span><strong>{ship.hull_integrity} / {ship.max_hull}</strong></div>
+                <div><span>Combustible</span><strong>{ship.fuel} / {ship.max_fuel}</strong></div>
+                <div><span>Alimento</span><strong>{ship.food} / {ship.max_food}</strong></div>
+                <div><span>Créditos</span><strong>{ship.credits.toLocaleString("es-ES")}</strong></div>
+                <div><span>Ubicación</span><strong>[{coordinate}] · P{ship.planet_number}</strong></div>
+              </div>
+            </div>
+          ) : null}
         </section>
-
-        <Panel className="mb-8 space-y-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">Ubicación de la nave</p>
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-2xl font-semibold tracking-swiss">Planeta {ship.planet_number}</h2>
-            <span className="text-right text-[9px] font-semibold uppercase tracking-[0.14em] text-swissred">
-              {isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria"}
-            </span>
-          </div>
-          <p className="text-xs leading-5 text-muted">
-            {isAtJumpPort
-              ? "Tu nave está atracada en el puerto de salto de este sistema."
-              : "Tu nave se encuentra en este planeta."}
-          </p>
-        </Panel>
-
-        <section>
-          <div className="mb-3 border-b border-carbon pb-3">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">Tu nave</h2>
-          </div>
-          <ShipCard ship={ship} />
-        </section>
-
-        <footer className="mt-10 border-t border-hairline pt-4 font-mono text-[9px] uppercase tracking-[0.15em] text-muted">
-          Spacetica / Universo compartido / Build 0.2.0
-        </footer>
       </div>
     </main>
   );
