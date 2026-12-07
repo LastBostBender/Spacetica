@@ -83,7 +83,11 @@ export type Database = {
           max_fuel: number
           max_hull: number
           name: string
+          planet_number: number
           player_id: string
+          system_x: number
+          system_y: number
+          system_z: number
         }
         ComputedFields: never
         Insert: {
@@ -96,7 +100,11 @@ export type Database = {
           max_fuel?: number
           max_hull?: number
           name: string
+          planet_number?: number
           player_id: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
         }
         Update: {
           class?: string
@@ -108,9 +116,25 @@ export type Database = {
           max_fuel?: number
           max_hull?: number
           name?: string
+          planet_number?: number
           player_id?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "ships_planet_location_fkey"
+            columns: ["system_x", "system_y", "system_z", "planet_number"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
           {
             foreignKeyName: "ships_player_id_fkey"
             columns: ["player_id"]
@@ -168,7 +192,11 @@ export type Database = {
           max_fuel: number
           max_hull: number
           name: string
+          planet_number: number
           player_id: string
+          system_x: number
+          system_y: number
+          system_z: number
         }
         SetofOptions: {
           from: "*"
