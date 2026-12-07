@@ -362,7 +362,7 @@ export function DashboardPage() {
           </div>
         </aside>
 
-        {activeSection === "hangar" ? (
+        {activeSection === "hangar" && !activeTravel ? (
           <nav className="port-subnav" aria-label="Vistas del hangar">
             <button
               type="button"
