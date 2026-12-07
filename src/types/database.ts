@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      planetary_travel_config: {
+        Row: {
+          fuel_per_distance: number | null
+          orbital_time_unit_seconds: number | null
+          ship_speed: number | null
+          singleton: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          fuel_per_distance?: number | null
+          orbital_time_unit_seconds?: number | null
+          ship_speed?: number | null
+          singleton?: boolean
+          updated_at?: string
+        }
+        Update: {
+          fuel_per_distance?: number | null
+          orbital_time_unit_seconds?: number | null
+          ship_speed?: number | null
+          singleton?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       planets: {
         Row: {
           initial_phase: number
@@ -71,6 +96,90 @@ export type Database = {
           username?: string | null
         }
         Relationships: []
+      }
+      ship_planetary_travels: {
+        Row: {
+          arrives_at: string
+          completed_at: string | null
+          departed_at: string
+          destination_planet: number
+          distance: number
+          fuel_cost: number
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          ship_id: string
+          ship_speed: number
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        ComputedFields: never
+        Insert: {
+          arrives_at: string
+          completed_at?: string | null
+          departed_at: string
+          destination_planet: number
+          distance: number
+          fuel_cost: number
+          id?: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          ship_id: string
+          ship_speed: number
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        Update: {
+          arrives_at?: string
+          completed_at?: string | null
+          departed_at?: string
+          destination_planet?: number
+          distance?: number
+          fuel_cost?: number
+          id?: string
+          orbital_time_unit_seconds?: number
+          origin_planet?: number
+          ship_id?: string
+          ship_speed?: number
+          system_x?: number
+          system_y?: number
+          system_z?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_planetary_travels_destination_fkey"
+            columns: ["system_x", "system_y", "system_z", "destination_planet"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "ship_planetary_travels_origin_fkey"
+            columns: ["system_x", "system_y", "system_z", "origin_planet"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "ship_planetary_travels_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ships: {
         Row: {
@@ -213,6 +322,35 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      resolve_planetary_travel: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      start_planetary_travel: {
+        Args: { p_destination_planet: number }
+        Returns: {
+          arrives_at: string
+          completed_at: string | null
+          departed_at: string
+          destination_planet: number
+          distance: number
+          fuel_cost: number
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          ship_id: string
+          ship_speed: number
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ship_planetary_travels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       [_ in never]: never
@@ -345,10 +483,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
-
-export type Ship = Tables<"ships">;
-export type Profile = Tables<"profiles">;
-export type System = Tables<"systems">;
-export type Planet = Tables<"planets">;
-export type Faction = Profile["faction"];
