@@ -184,3 +184,414 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     height: 100dvh;
   }
 }
+
+
+/* Fixed game interface: resource glass header, section rail and content body. */
+.port-layout {
+  display: grid;
+  grid-template-rows: 46px minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: #F5F2EA;
+  color: #111111;
+}
+
+.port-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.12);
+  background: rgba(250, 249, 245, 0.76);
+  padding: 0 12px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.port-head__brand {
+  flex: 0 0 auto;
+  color: #D32F2F;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.port-head__resources {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.port-resource {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  color: #262626;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.port-resource svg {
+  flex: 0 0 auto;
+  color: #77736B;
+}
+
+.port-workspace {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.port-sidebar {
+  display: flex;
+  width: 50px;
+  min-width: 50px;
+  flex: 0 0 50px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border-right: 1px solid #D8D4CB;
+  background: #F0EEE8;
+  padding: 8px 4px;
+}
+
+.port-sidebar__navigation,
+.port-sidebar__footer {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.port-sidebar__footer {
+  border-top: 1px solid #D8D4CB;
+  padding-top: 7px;
+}
+
+.port-sidebar__button {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #77736B;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.port-sidebar__button:hover {
+  border-color: #D8D4CB;
+  background: #E8E5DD;
+  color: #111111;
+}
+
+.port-sidebar__button.is-active {
+  border-color: rgba(211, 47, 47, 0.22);
+  background: rgba(211, 47, 47, 0.09);
+  color: #D32F2F;
+}
+
+.port-subnav {
+  display: flex;
+  width: 76px;
+  min-width: 76px;
+  flex: 0 0 76px;
+  flex-direction: column;
+  gap: 7px;
+  border-right: 1px solid #D8D4CB;
+  background: #F5F2EA;
+  padding: 9px 5px;
+}
+
+.port-subnav__button {
+  display: flex;
+  min-height: 76px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  padding: 6px 3px;
+  color: #77736B;
+  cursor: pointer;
+}
+
+.port-subnav__button span {
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.port-subnav__button:hover {
+  background: #EEECE5;
+  color: #111111;
+}
+
+.port-subnav__button.is-active {
+  border-color: rgba(211, 47, 47, 0.2);
+  background: rgba(211, 47, 47, 0.07);
+  color: #D32F2F;
+}
+
+.port-main {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  background:
+    linear-gradient(to right, rgba(17, 17, 17, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.02) 1px, transparent 1px),
+    #F5F2EA;
+  background-size: 32px 100%, 100% 32px, auto;
+  padding: clamp(12px, 3vw, 22px);
+}
+
+.port-eyebrow {
+  margin: 0 0 10px;
+  color: #D32F2F;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.port-main h1 {
+  margin: 0;
+  font-size: clamp(25px, 7vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+}
+
+.port-main h2 {
+  margin: 0;
+  font-size: clamp(17px, 4.6vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.port-coordinate {
+  margin: 12px 0 0;
+  color: #77736B;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.port-overview,
+.port-hangar-view,
+.port-ship-profile {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  gap: 18px;
+  overflow: hidden;
+}
+
+.port-location-heading {
+  flex: 0 0 auto;
+}
+
+.port-location-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #D8D4CB;
+  background: rgba(255, 255, 255, 0.44);
+  padding: 11px;
+}
+
+.port-location-card svg {
+  flex: 0 0 auto;
+  color: #D32F2F;
+}
+
+.port-location-card div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.port-location-card strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.port-location-card span {
+  color: #77736B;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.port-view-panel {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #D8D4CB;
+  background: rgba(255, 255, 255, 0.42);
+  padding: 14px;
+}
+
+.port-view-panel > p:not(.port-eyebrow) {
+  margin: 0;
+  color: #77736B;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.port-module-status {
+  align-self: flex-start;
+  border-top: 1px solid #D8D4CB;
+  padding-top: 9px;
+  color: #77736B;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.port-section-intro {
+  max-width: 420px;
+}
+
+.port-section-intro > p:last-child {
+  margin: 16px 0 0;
+  color: #77736B;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.port-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.port-profile-grid > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid #D8D4CB;
+  background: rgba(255, 255, 255, 0.4);
+  padding: 10px;
+}
+
+.port-profile-grid span {
+  color: #77736B;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.port-profile-grid strong {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.port-state {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #F5F2EA;
+  padding: 20px;
+  text-align: center;
+}
+
+.port-state__message {
+  width: min(100%, 340px);
+}
+
+.port-state__message h1 {
+  margin: 8px 0;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.port-state__message p:not(.port-eyebrow) {
+  color: #77736B;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.port-state__message button {
+  margin-top: 14px;
+  border: 1px solid #111111;
+  padding: 10px 16px;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 360px) {
+  .port-head {
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .port-resource {
+    gap: 3px;
+    font-size: 9px;
+  }
+
+  .port-sidebar {
+    width: 46px;
+    min-width: 46px;
+    flex-basis: 46px;
+    padding-right: 3px;
+    padding-left: 3px;
+  }
+
+  .port-sidebar__button {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+
+  .port-subnav {
+    width: 68px;
+    min-width: 68px;
+    flex-basis: 68px;
+  }
+
+  .port-main {
+    padding: 10px;
+  }
+}
