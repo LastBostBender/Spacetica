@@ -61,6 +61,7 @@ Las migraciones aplicadas al proyecto Supabase Spacetica son:
 - 20261207220100_schedule_server_side_planetary_arrivals
 - 20261207222207_set_three_minute_orbital_time_unit_and_travel_speed
 - 20261207222429_normalize_orbital_distance_precision
+- 20261207223000_set_fuel_consumption_rate
 
 La migración 20261207152354 revoca privilegios excesivos heredados por defecto y reotorga solo SELECT sobre profiles y SELECT/INSERT sobre ships a authenticated. La migración 20261207152850 limita INSERT sobre ships a las columnas player_id y name; las estadísticas y la clase se asignan mediante valores por defecto en PostgreSQL.
 
@@ -69,13 +70,13 @@ Si PostgREST responde que las tablas no están expuestas, revisa Settings > API 
 
 ## Viaje orbital
 
-La vista de viaje planeta-planeta representa la fase de cada planeta como un marcador en una línea horizontal: interior a la izquierda y exterior a la derecha. Los marcadores avanzan con el reloj del sistema y cruzan el límite mediante un fundido corto entre ambos extremos para evitar un salto visual brusco; no son coordenadas de una ruta espacial ni celdas de la gradilla local.
+La vista de viaje planeta-planeta divide la línea horizontal en tantos segmentos como planetas tenga el sistema, ordenados del interior al exterior. Cada planeta conserva su propio segmento y el marcador recorre solo esa fase; el ancho se distribuye automáticamente entre el número real de planetas sin cambiar el tamaño del panel. Al completar la fase, el marcador cruza al extremo opuesto mediante un fundido corto. No son coordenadas de una ruta espacial ni celdas de la gradilla local.
 
 La escala temporal orbital configurada es de 180 segundos por unidad normalizada. Por tanto, el planeta de radio 1 completa una vuelta cada 3 minutos y los demás siguen el periodo de Kepler (180 × radio^1.5 segundos). Los planetas interiores se desplazan más rápido que los exteriores.
 
 La velocidad de referencia de la nave es 1 unidad de distancia normalizada por unidad temporal orbital. Dos planetas consecutivos, con diferencia radial de una unidad y alineados al confirmar, producen un trayecto de 180 segundos. La distancia de otros pares se calcula con la ley de cosenos en el instante de salida.
 
-La tasa fuel_per_distance sigue sin configurarse. La estimación de tiempo y distancia está disponible, pero la confirmación de viaje permanece deshabilitada hasta establecer la tasa de combustible; no se ha introducido un coste arbitrario.
+La tasa fuel_per_distance está configurada en 5 unidades de combustible por unidad de distancia normalizada. Dos planetas contiguos alineados tienen una separación de 1 y consumen exactamente 5 unidades; para otras separaciones se aplica el mismo coste proporcional con redondeo superior. La estimación y la confirmación de viaje usan la misma regla que la RPC del servidor.
 
 La llegada se persiste en PostgreSQL y se procesa con Supabase Cron cada cinco segundos, independientemente de que el jugador mantenga abierta la ventana. La posición del destino se fija al instante de llegada y no se persigue durante el trayecto.
 
