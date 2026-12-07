@@ -19,8 +19,10 @@ type HangarPanelProps = {
   activeTravel: PlanetaryTravel | null;
   now: number;
   starting: boolean;
+  stopping: boolean;
   travelError: string | null;
   onStartTravel: (destinationPlanet: number) => void;
+  onStopTravel: () => void;
 };
 
 function elapsedOrbitalUnits(at: number, system: System, secondsPerUnit: number): number {
@@ -244,12 +246,13 @@ function PlanetaryTravelView({
   starting,
   travelError,
   onStartTravel,
-}: Omit<HangarPanelProps, "view">) {
+}: Omit<HangarPanelProps, "view" | "stopping" | "onStopTravel">) {
   const [selectedPlanet, setSelectedPlanet] = useState<number | null>(null);
+  const shipIsInSpace = ship.space_x !== null && ship.space_y !== null;
 
   useEffect(() => {
     setSelectedPlanet(null);
-  }, [ship.planet_number, activeTravel?.id]);
+  }, [ship.planet_number, ship.space_x, ship.space_y, activeTravel?.id]);
 
   const orbitalTimeUnit = travelConfig?.orbital_time_unit_seconds ?? null;
   const orbitalClockReady = Boolean(orbitalTimeUnit && orbitalTimeUnit > 0);
@@ -263,14 +266,26 @@ function PlanetaryTravelView({
 
   const origin = planets.find((planet) => planet.planet_number === ship.planet_number) ?? null;
   const destination = planets.find((planet) => planet.planet_number === selectedPlanet) ?? null;
-  const distance = orbitalClockReady && origin && destination
-    ? Math.round(getOrbitalDistance(origin, destination, elapsedUnits) * 100_000_000) / 100_000_000
+  const destinationPosition = destination
+    ? getOrbitalPosition(destination, elapsedUnits)
+    : null;
+
+  const rawDistance = orbitalClockReady && origin && destination && destinationPosition
+    ? shipIsInSpace
+      ? Math.hypot(
+          Number(ship.space_x) - destinationPosition.x,
+          Number(ship.space_y) - destinationPosition.y,
+        )
+      : getOrbitalDistance(origin, destination, elapsedUnits)
+    : null;
+  const distance = rawDistance !== null
+    ? Math.round(rawDistance * 100_000_000) / 100_000_000
     : null;
   const durationSeconds = distance !== null && shipSpeedReady && orbitalTimeUnit && shipSpeed
     ? distance / shipSpeed * orbitalTimeUnit
     : null;
   const requiredFuel = distance !== null && fuelRateReady && fuelRate
-    ? Math.ceil(distance * fuelRate - 0.00000001)
+    ? Math.round(distance * fuelRate * 100_000_000) / 100_000_000
     : null;
   const fuelAfter = requiredFuel !== null ? ship.fuel - requiredFuel : null;
   const hasEnoughFuel = fuelAfter !== null && fuelAfter >= 0;
@@ -279,9 +294,15 @@ function PlanetaryTravelView({
     <div className="hangar-view hangar-orbital-view">
       <div className="hangar-location-strip">
         <div>
-          <p className="port-eyebrow">Hangar / Nave atracada</p>
+          <p className="port-eyebrow">
+            {shipIsInSpace ? "Hangar / Nave detenida en espacio" : "Hangar / Nave atracada"}
+          </p>
           <strong>{system.name}</strong>
-          <span>Planeta {ship.planet_number} · {ship.name}</span>
+          <span>
+            {shipIsInSpace
+              ? `Posición libre · referencia P${ship.planet_number} · ${ship.name}`
+              : `Planeta ${ship.planet_number} · ${ship.name}`}
+          </span>
         </div>
         <MapPin size={17} aria-hidden="true" />
       </div>
@@ -291,18 +312,17 @@ function PlanetaryTravelView({
           <div className="hangar-view-heading">
             <span className="hangar-view-heading__icon"><Orbit size={14} /></span>
             <div>
-              <strong>Fase orbital</strong>
-              <span>Interior → exterior</span>
+              <strong>Fases orbitales</strong>
+              <span>{planets.length} segmentos independientes · Interior → exterior</span>
             </div>
           </div>
 
           <PlanetaryMap
             planets={planets}
             elapsedUnits={elapsedUnits}
-            currentPlanet={ship.planet_number}
+            ship={ship}
             selectedPlanet={selectedPlanet}
             transit={null}
-            system={system}
             now={now}
             onSelectPlanet={setSelectedPlanet}
           />
@@ -316,18 +336,20 @@ function PlanetaryTravelView({
         </section>
 
         <aside className="hangar-travel-card" aria-label="Confirmación del viaje">
-          <p className="port-eyebrow">Destino</p>
+          <p className="port-eyebrow">{shipIsInSpace ? "Nuevo rumbo" : "Destino"}</p>
           <h2>{destination ? "P" + destination.planet_number : "—"}</h2>
 
           <div className="hangar-travel-stats">
             <StatLine label="Distancia" value={distance !== null ? distance.toFixed(2) + " u" : "—"} />
             <StatLine label="Tiempo" value={durationSeconds !== null ? formatDuration(durationSeconds) : "—"} />
-            <StatLine label="Combustible" value={requiredFuel !== null ? requiredFuel + " u" : "Pendiente"} />
-            <StatLine label="Restante" value={fuelAfter !== null ? fuelAfter + " u" : "—"} />
+            <StatLine label="Consumo previsto" value={requiredFuel !== null ? requiredFuel.toFixed(2) + " u" : "—"} />
+            <StatLine label="Al llegar" value={fuelAfter !== null ? Math.max(0, fuelAfter).toFixed(2) + " u" : "—"} />
           </div>
 
           {!destination ? (
-            <p className="hangar-travel-empty">Selecciona planeta.</p>
+            <p className="hangar-travel-empty">
+              {shipIsInSpace ? "Selecciona un nuevo rumbo." : "Selecciona planeta."}
+            </p>
           ) : null}
 
           {destination && !shipSpeedReady ? (
@@ -339,7 +361,13 @@ function PlanetaryTravelView({
           ) : null}
 
           {destination && fuelAfter !== null && !hasEnoughFuel ? (
-            <p className="hangar-travel-warning">Combustible insuficiente: faltan {Math.abs(fuelAfter)} u.</p>
+            <p className="hangar-travel-warning">
+              Combustible insuficiente: faltan {Math.abs(fuelAfter).toFixed(2)} u.
+            </p>
+          ) : null}
+
+          {shipIsInSpace ? (
+            <p className="hangar-travel-empty">La nueva ruta parte de la posición donde se detuvo la nave.</p>
           ) : null}
 
           {travelError ? <p className="hangar-travel-error" role="alert">{travelError}</p> : null}
@@ -350,7 +378,7 @@ function PlanetaryTravelView({
             disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasEnoughFuel || starting}
             onClick={() => destination && onStartTravel(destination.planet_number)}
           >
-            {starting ? "…" : "Confirmar"}
+            {starting ? "…" : shipIsInSpace ? "Fijar nuevo rumbo" : "Confirmar"}
           </button>
         </aside>
       </div>
@@ -365,10 +393,12 @@ function TransitView({
   travelConfig,
   activeTravel,
   now,
+  stopping,
+  onStopTravel,
 }: Omit<HangarPanelProps, "view" | "starting" | "travelError" | "onStartTravel">) {
   if (!activeTravel) return null;
 
-  const orbitalTimeUnit = travelConfig?.orbital_time_unit_seconds ?? activeTravel.orbital_time_unit_seconds;
+  const orbitalTimeUnit = activeTravel.orbital_time_unit_seconds;
   const elapsedUnits = elapsedOrbitalUnits(now, system, orbitalTimeUnit);
   const departure = new Date(activeTravel.departed_at).getTime();
   const arrival = new Date(activeTravel.arrives_at).getTime();
@@ -399,13 +429,12 @@ function TransitView({
           <PlanetaryMap
             planets={planets}
             elapsedUnits={elapsedUnits}
-            currentPlanet={ship.planet_number}
+            ship={ship}
             selectedPlanet={null}
             transit={activeTravel}
-            system={system}
             now={now}
           />
-          <p className="hangar-map-hint">El mapa orbital está atenuado durante el tránsito.</p>
+          <p className="hangar-map-hint">Puedes detener la nave en cualquier punto y fijar otro rumbo.</p>
         </section>
 
         <section className="hangar-travel-card hangar-transit-card" aria-label="Estado del tránsito">
@@ -432,8 +461,18 @@ function TransitView({
             <span>Llegada</span>
           </div>
           <StatLine label="Distancia" value={`${Number(activeTravel.distance).toFixed(2)} u`} />
-          <StatLine label="Combustible usado" value={`${activeTravel.fuel_cost} u`} />
-          <p className="hangar-transit-note">El viaje continúa en el servidor. Puedes cerrar esta ventana; al volver, se resolverá cualquier llegada pendiente y se abrirá el puerto de destino.</p>
+          <StatLine label="Combustible consumido" value={`${Number(activeTravel.fuel_consumed).toFixed(2)} u`} />
+          <StatLine label="Consumo total previsto" value={`${Number(activeTravel.fuel_cost).toFixed(2)} u`} />
+          <StatLine label="Combustible a bordo" value={`${Number(ship.fuel).toFixed(2)} u`} />
+          <p className="hangar-transit-note">El combustible se descuenta gradualmente en el servidor. Detener la nave conserva el saldo no consumido.</p>
+          <button
+            type="button"
+            className="hangar-stop-button"
+            disabled={stopping}
+            onClick={onStopTravel}
+          >
+            {stopping ? "Deteniendo…" : "Detener nave"}
+          </button>
         </section>
       </div>
     </div>
