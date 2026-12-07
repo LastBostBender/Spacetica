@@ -32,7 +32,7 @@ Crea profiles, ships, restricciones, índices, políticas RLS, trigger de perfil
 
 Aplica la migración en el entorno de desarrollo después de verificar que es el proyecto correcto. No ejecutes el SQL sobre producción sin revisar antes el destino y el momento de despliegue.
 
-Si PostgREST responde que las tablas no están expuestas, revisa Settings > API / Data API y confirma que public está expuesto. La migración inicial incluye GRANT explícitos. La migración 20261207152354 restringe privilegios excesivos heredados por defecto y reotorga solo SELECT sobre profiles y SELECT/INSERT sobre ships a authenticated. La exposición del esquema en Data API es una configuración separada.
+Si PostgREST responde que las tablas no están expuestas, revisa Settings > API / Data API y confirma que public está expuesto. La migración inicial incluye GRANT explícitos. La migración 20261207152354 restringe privilegios excesivos heredados por defecto y reotorga solo SELECT sobre profiles y SELECT/INSERT sobre ships a authenticated. La migración 20261207152850 limita INSERT sobre ships a las columnas player_id y name; las estadísticas y la clase se asignan mediante valores por defecto en PostgreSQL. La exposición del esquema en Data API es una configuración separada.
 
 ## Configuración de Auth
 
@@ -65,7 +65,7 @@ El frontend solicita OAuth con redirectTo apuntando a /auth/callback.
 - Creación de una nave por usuario mediante RPC.
 - Dashboard con integridad del casco, combustible y créditos.
 
-La facción inicial es fundadores. El frontend no tiene permisos de escritura sobre faction ni sobre estadísticas de la nave.
+La facción inicial es fundadores. El rol authenticated no tiene permisos de UPDATE ni DELETE sobre profiles o ships. En ships, solo puede insertar player_id y name; la clase y las estadísticas iniciales se asignan mediante defaults de PostgreSQL.
 
 ## Comprobaciones antes de integrar a main
 
