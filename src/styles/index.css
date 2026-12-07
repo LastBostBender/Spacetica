@@ -1664,3 +1664,55 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     font-size: 6px;
   }
 }
+
+
+/* The orbital body is a single fixed-width strip split into N equal cells. */
+.hangar-orbit-track {
+  display: flex;
+  align-items: stretch;
+  height: 44px;
+  transform: translateY(-50%);
+  isolation: isolate;
+}
+
+.hangar-orbit-track__line {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  z-index: 0;
+  height: 2px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.hangar-orbit-segment {
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  border-right: 1px solid rgba(167, 163, 155, 0.62);
+}
+
+.hangar-orbit-segment:nth-of-type(even) {
+  background: rgba(216, 212, 203, 0.16);
+}
+
+.hangar-orbit-segment:last-of-type {
+  border-right: 0;
+}
+
+.hangar-orbit-marker-wrap {
+  will-change: left;
+}
+
+@media (max-width: 360px) {
+  .hangar-orbit-track {
+    height: 40px;
+  }
+}
