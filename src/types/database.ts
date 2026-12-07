@@ -295,6 +295,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_server_time: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       create_ship: {
         Args: { p_ship_name: string }
         Returns: {
