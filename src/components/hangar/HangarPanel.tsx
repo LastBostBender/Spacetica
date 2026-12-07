@@ -207,15 +207,6 @@ function PlanetaryMap({
   );
 }
 
-function StatLine({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="hangar-travel-stat">
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
-  );
-}
-
 function PlanetaryTravelView({
   ship,
   system,
