@@ -16,7 +16,7 @@ const futureModules = [
 
 export function DashboardPage() {
   const { user } = useAuth();
-  const { ship, loading, error } = useShip();
+  const { ship, system, loading, error } = useShip();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -49,6 +49,10 @@ export function DashboardPage() {
     return <main className="flex min-h-full items-center justify-center bg-cream"><p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">Abriendo hangar…</p></main>;
   }
 
+  if (!system) {
+    return <main className="flex min-h-full items-center justify-center bg-cream"><p role="alert" className="px-6 text-center text-sm text-swissred">No se pudo resolver el sistema de la ubicación actual.</p></main>;
+  }
+
   return (
     <main className="page-grid min-h-full bg-cream px-5 py-7">
       <div className="mx-auto max-w-6xl">
@@ -65,7 +69,7 @@ export function DashboardPage() {
           <p className="mt-4 max-w-xl text-sm leading-6 text-muted">Estado operativo de tu nave y accesos a los módulos de Spacetica.</p>
         </section>
         <div className="grid gap-8 md:grid-cols-12">
-          <section className="md:col-span-7"><ShipCard ship={ship} /></section>
+          <section className="md:col-span-7"><ShipCard ship={ship} system={system} /></section>
           <section className="md:col-span-5">
             <div className="mb-3 flex items-center justify-between border-b border-carbon pb-3"><h2 className="text-xs font-semibold uppercase tracking-[0.16em]">Módulos de navegación</h2><span className="font-mono text-[10px] text-muted">03 / 03</span></div>
             <div className="divide-y divide-hairline border-y border-hairline">
