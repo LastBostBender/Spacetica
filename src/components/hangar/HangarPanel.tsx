@@ -354,7 +354,6 @@ function TransitView({
             transit={activeTravel}
             system={system}
             now={now}
-            orbitalTimeUnitSeconds={orbitalTimeUnit}
           />
           <p className="hangar-map-hint">El mapa orbital está atenuado durante el tránsito.</p>
         </section>
