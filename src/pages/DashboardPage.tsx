@@ -134,6 +134,7 @@ export function DashboardPage() {
   const [startingTravel, setStartingTravel] = useState(false);
   const [travelError, setTravelError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
+  const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
   const resolvingTrip = useRef<string | null>(null);
 
   useEffect(() => {
@@ -165,6 +166,19 @@ export function DashboardPage() {
       // Re-read authoritative ship coordinates after the server-side arrival
       // check, including the case where Cron completed the trip first.
       refresh();
+
+      // Use PostgreSQL time rather than assuming the device clock is exact.
+      const clockRequestStartedAt = Date.now();
+      const { data: serverTime, error: serverTimeError } = await supabase.rpc("get_server_time");
+      const clockRequestFinishedAt = Date.now();
+      if (!serverTimeError && serverTime) {
+        const serverTimeMs = Date.parse(serverTime);
+        if (Number.isFinite(serverTimeMs)) {
+          const clientMidpoint = (clockRequestStartedAt + clockRequestFinishedAt) / 2;
+          setServerClockOffsetMs(serverTimeMs - clientMidpoint);
+        }
+      }
+      if (!active) return;
 
       const [planetResult, configResult, travelResult] = await Promise.all([
         supabase
@@ -221,7 +235,7 @@ export function DashboardPage() {
     const arrivalTime = new Date(activeTravel.arrives_at).getTime();
 
     async function resolveArrival() {
-      if (Date.now() < arrivalTime || resolvingTrip.current === tripId) return;
+      if (Date.now() + serverClockOffsetMs < arrivalTime || resolvingTrip.current === tripId) return;
       resolvingTrip.current = tripId;
 
       const { data: resolvedCount, error: resolveError } = await supabase.rpc("resolve_planetary_travel");
@@ -264,15 +278,17 @@ export function DashboardPage() {
     const timer = window.setInterval(() => { void resolveArrival(); }, 1000);
     void resolveArrival();
     return () => window.clearInterval(timer);
-  }, [activeTravel?.id, activeTravel?.arrives_at, refresh]);
+  }, [activeTravel?.id, activeTravel?.arrives_at, refresh, serverClockOffsetMs]);
 
   async function handleStartTravel(destinationPlanet: number) {
     setStartingTravel(true);
     setTravelError(null);
 
+    const requestStartedAt = Date.now();
     const { data, error: startError } = await supabase.rpc("start_planetary_travel", {
       p_destination_planet: destinationPlanet,
     });
+    const requestFinishedAt = Date.now();
 
     if (startError) {
       setTravelError(travelErrorMessage(startError.message));
@@ -281,6 +297,11 @@ export function DashboardPage() {
     }
 
     if (data) {
+      const serverDepartureMs = Date.parse(data.departed_at);
+      if (Number.isFinite(serverDepartureMs)) {
+        const clientMidpoint = (requestStartedAt + requestFinishedAt) / 2;
+        setServerClockOffsetMs(serverDepartureMs - clientMidpoint);
+      }
       setActiveTravel(data);
       refresh();
     } else {
@@ -449,7 +470,7 @@ export function DashboardPage() {
                   planets={planets}
                   travelConfig={travelConfig}
                   activeTravel={activeTravel}
-                  now={now}
+                  now={now + serverClockOffsetMs}
                   starting={startingTravel}
                   travelError={travelError}
                   onStartTravel={(destinationPlanet) => { void handleStartTravel(destinationPlanet); }}
