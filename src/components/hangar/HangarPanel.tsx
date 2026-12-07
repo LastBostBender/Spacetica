@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, Clock3, Fuel, MapPin, Orbit } from "lucide-react";
+import { AlertTriangle, Clock3, MapPin, Orbit } from "lucide-react";
 import {
   getOrbitalDistance,
   getOrbitalPosition,
@@ -54,7 +54,6 @@ function PlanetaryMap({
   transit,
   system,
   now,
-  orbitalTimeUnitSeconds,
   onSelectPlanet,
 }: {
   planets: Planet[];
@@ -64,7 +63,6 @@ function PlanetaryMap({
   transit: PlanetaryTravel | null;
   system: System;
   now: number;
-  orbitalTimeUnitSeconds: number | null;
   onSelectPlanet?: (planetNumber: number) => void;
 }) {
   const maximumRadius = Math.max(1, ...planets.map((planet) => planet.orbital_radius));
@@ -244,7 +242,6 @@ function PlanetaryTravelView({
             transit={null}
             system={system}
             now={now}
-            orbitalTimeUnitSeconds={orbitalTimeUnit}
             onSelectPlanet={setSelectedPlanet}
           />
           {!configurationReady ? (
