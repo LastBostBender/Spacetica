@@ -85,9 +85,9 @@ export type Database = {
           name: string
           planet_number: number
           player_id: string
-          system_x: number
-          system_y: number
-          system_z: number
+          x: number
+          y: number
+          z: number
         }
         ComputedFields: never
         Insert: {
@@ -102,9 +102,9 @@ export type Database = {
           name: string
           planet_number?: number
           player_id: string
-          system_x?: number
-          system_y?: number
-          system_z?: number
+          x?: number
+          y?: number
+          z?: number
         }
         Update: {
           class?: string
@@ -118,14 +118,14 @@ export type Database = {
           name?: string
           planet_number?: number
           player_id?: string
-          system_x?: number
-          system_y?: number
-          system_z?: number
+          x?: number
+          y?: number
+          z?: number
         }
         Relationships: [
           {
             foreignKeyName: "ships_planet_location_fkey"
-            columns: ["system_x", "system_y", "system_z", "planet_number"]
+            columns: ["x", "y", "z", "planet_number"]
             isOneToOne: false
             referencedRelation: "planets"
             referencedColumns: [
@@ -194,9 +194,9 @@ export type Database = {
           name: string
           planet_number: number
           player_id: string
-          system_x: number
-          system_y: number
-          system_z: number
+          x: number
+          y: number
+          z: number
         }
         SetofOptions: {
           from: "*"
