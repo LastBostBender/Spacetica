@@ -1,0 +1,71 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { LogOut, Radar, Store, Users } from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
+import { useShip } from "../hooks/useShip";
+import { supabase } from "../lib/supabase";
+import { ShipCard } from "../components/ship/ShipCard";
+import { Button } from "../components/ui";
+
+const futureModules = [
+  { title: "Misiones", description: "Rutas, encargos y exploración.", icon: Radar },
+  { title: "Mercado", description: "Intercambio y economía galáctica.", icon: Store },
+  { title: "Agencia de tripulación", description: "Reclutamiento y especializaciones.", icon: Users },
+];
+
+export function DashboardPage() {
+  const { user } = useAuth();
+  const { ship, loading, error } = useShip();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && !error && !ship) navigate("/create-ship", { replace: true });
+  }, [loading, error, ship, navigate]);
+
+  async function handleSignOut() {
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (!signOutError) navigate("/login", { replace: true });
+  }
+
+  if (loading || !ship) {
+    return <main className="flex min-h-screen items-center justify-center bg-cream"><p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">Sincronizando hangar…</p></main>;
+  }
+
+  return (
+    <main className="page-grid min-h-screen bg-cream px-5 py-8 md:px-10 md:py-12">
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-14 flex flex-wrap items-center justify-between gap-5 border-b-2 border-carbon pb-5">
+          <div><p className="text-sm font-bold uppercase tracking-[0.2em]">Spacetica</p><p className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">Centro de mando</p></div>
+          <div className="flex items-center gap-5">
+            <span className="hidden text-xs text-muted sm:inline">{user?.email}</span>
+            <Button variant="secondary" onClick={handleSignOut}>Cerrar sesión <LogOut size={15} strokeWidth={1.5} /></Button>
+          </div>
+        </header>
+        <section className="mb-14">
+          <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-swissred">Panel del comandante / 001</p>
+          <h1 className="text-5xl font-semibold leading-[0.94] tracking-swiss md:text-7xl">Tu expedición comienza.</h1>
+          <p className="mt-5 max-w-xl text-sm leading-6 text-muted">Estado operativo de tu nave y accesos a los módulos de Spacetica.</p>
+        </section>
+        {error ? <div role="alert" className="mb-8 border-2 border-swissred p-4 text-sm text-swissred">{error}</div> : null}
+        <div className="grid gap-10 md:grid-cols-12">
+          <section className="md:col-span-7"><ShipCard ship={ship} /></section>
+          <section className="md:col-span-5">
+            <div className="mb-4 flex items-center justify-between border-b border-carbon pb-3"><h2 className="text-xs font-semibold uppercase tracking-[0.16em]">Módulos de navegación</h2><span className="font-mono text-[10px] text-muted">03 / 03</span></div>
+            <div className="divide-y divide-hairline border-y border-hairline">
+              {futureModules.map((module, index) => {
+                const Icon = module.icon;
+                return (
+                  <div key={module.title} className="flex items-start gap-4 py-5 opacity-55">
+                    <span className="font-mono text-[10px] text-muted">0{index + 1}</span><Icon size={18} strokeWidth={1.5} />
+                    <div><h3 className="text-sm font-semibold uppercase tracking-[0.08em]">{module.title}</h3><p className="mt-1 text-xs text-muted">{module.description}</p><span className="mt-3 inline-block text-[9px] font-semibold uppercase tracking-[0.16em] text-swissred">Próximamente</span></div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+        <footer className="mt-16 border-t border-hairline pt-5 font-mono text-[9px] uppercase tracking-[0.15em] text-muted">Spacetica / Interfaz de mando / Build 0.1.0</footer>
+      </div>
+    </main>
+  );
+}
