@@ -1,114 +1,3 @@
-      ship_planetary_travels: {
-        Row: {
-          arrives_at: string
-          completed_at: string | null
-          departed_at: string
-          destination_planet: number
-          distance: number
-          fuel_cost: number
-          fuel_per_distance: number
-          fuel_consumed: number
-          fuel_accounted_until: string
-          id: string
-          orbital_time_unit_seconds: number
-          origin_planet: number
-          origin_was_in_space: boolean
-          origin_was_in_space: boolean
-          route_start_x: number
-          route_start_y: number
-          route_end_x: number
-          route_end_y: number
-          status: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
-          ship_id: string
-          ship_speed: number
-          system_x: number
-          system_y: number
-          system_z: number
-        }
-        ComputedFields: never
-        Insert: {
-          arrives_at: string
-          completed_at?: string | null
-          departed_at: string
-          destination_planet: number
-          distance: number
-          fuel_cost: number
-          fuel_per_distance: number
-          fuel_consumed?: number
-          fuel_accounted_until: string
-          id?: string
-          orbital_time_unit_seconds: number
-          origin_planet: number
-          route_start_x: number
-          route_start_y: number
-          route_end_x: number
-          route_end_y: number
-          status?: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
-          ship_id: string
-          ship_speed: number
-          system_x: number
-          system_y: number
-          system_z: number
-        }
-        Update: {
-          arrives_at?: string
-          completed_at?: string | null
-          departed_at?: string
-          destination_planet?: number
-          distance?: number
-          fuel_cost?: number
-          fuel_per_distance?: number
-          fuel_consumed?: number
-          fuel_accounted_until?: string
-          id?: string
-          orbital_time_unit_seconds?: number
-          origin_planet?: number
-          origin_was_in_space?: boolean
-          route_start_x?: number
-          route_start_y?: number
-          route_end_x?: number
-          route_end_y?: number
-          status?: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
-          ship_id?: string
-          ship_speed?: number
-          system_x?: number
-          system_y?: number
-          system_z?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "ship_planetary_travels_destination_fkey"
-            columns: ["system_x", "system_y", "system_z", "destination_planet"]
-            isOneToOne: false
-            referencedRelation: "planets"
-            referencedColumns: [
-              "system_x",
-              "system_y",
-              "system_z",
-              "planet_number",
-            ]
-          },
-          {
-            foreignKeyName: "ship_planetary_travels_origin_fkey"
-            columns: ["system_x", "system_y", "system_z", "origin_planet"]
-            isOneToOne: false
-            referencedRelation: "planets"
-            referencedColumns: [
-              "system_x",
-              "system_y",
-              "system_z",
-              "planet_number",
-            ]
-          },
-          {
-            foreignKeyName: "ship_planetary_travels_ship_id_fkey"
-            columns: ["ship_id"]
-            isOneToOne: false
-            referencedRelation: "ships"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
 export type Json =
   | string
   | number
@@ -216,9 +105,18 @@ export type Database = {
           destination_planet: number
           distance: number
           fuel_cost: number
+          fuel_per_distance: number
+          fuel_consumed: number
+          fuel_accounted_until: string
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
+          origin_was_in_space: boolean
+          route_start_x: number
+          route_start_y: number
+          route_end_x: number
+          route_end_y: number
+          status: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
           ship_id: string
           ship_speed: number
           system_x: number
@@ -233,9 +131,18 @@ export type Database = {
           destination_planet: number
           distance: number
           fuel_cost: number
+          fuel_per_distance: number
+          fuel_consumed?: number
+          fuel_accounted_until: string
           id?: string
           orbital_time_unit_seconds: number
           origin_planet: number
+          origin_was_in_space?: boolean
+          route_start_x: number
+          route_start_y: number
+          route_end_x: number
+          route_end_y: number
+          status?: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
           ship_id: string
           ship_speed: number
           system_x: number
@@ -249,9 +156,18 @@ export type Database = {
           destination_planet?: number
           distance?: number
           fuel_cost?: number
+          fuel_per_distance?: number
+          fuel_consumed?: number
+          fuel_accounted_until?: string
           id?: string
           orbital_time_unit_seconds?: number
           origin_planet?: number
+          origin_was_in_space?: boolean
+          route_start_x?: number
+          route_start_y?: number
+          route_end_x?: number
+          route_end_y?: number
+          status?: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
           ship_id?: string
           ship_speed?: number
           system_x?: number
@@ -432,6 +348,8 @@ export type Database = {
           name: string
           planet_number: number
           player_id: string
+          space_x: number | null
+          space_y: number | null
           x: number
           y: number
           z: number
@@ -449,7 +367,31 @@ export type Database = {
       }
       start_planetary_travel: {
         Args: { p_destination_planet: number }
-        Returns: Database["public"]["Tables"]["ship_planetary_travels"]["Row"]
+        Returns: {
+          arrives_at: string
+          completed_at: string | null
+          departed_at: string
+          destination_planet: number
+          distance: number
+          fuel_cost: number
+          fuel_per_distance: number
+          fuel_consumed: number
+          fuel_accounted_until: string
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          origin_was_in_space: boolean
+          route_start_x: number
+          route_start_y: number
+          route_end_x: number
+          route_end_y: number
+          status: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
+          ship_id: string
+          ship_speed: number
+          system_x: number
+          system_y: number
+          system_z: number
+        }
         SetofOptions: {
           from: "*"
           to: "ship_planetary_travels"
@@ -459,7 +401,31 @@ export type Database = {
       }
       stop_planetary_travel: {
         Args: Record<PropertyKey, never>
-        Returns: Database["public"]["Tables"]["ship_planetary_travels"]["Row"]
+        Returns: {
+          arrives_at: string
+          completed_at: string | null
+          departed_at: string
+          destination_planet: number
+          distance: number
+          fuel_cost: number
+          fuel_per_distance: number
+          fuel_consumed: number
+          fuel_accounted_until: string
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          origin_was_in_space: boolean
+          route_start_x: number
+          route_start_y: number
+          route_end_x: number
+          route_end_y: number
+          status: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
+          ship_id: string
+          ship_speed: number
+          system_x: number
+          system_y: number
+          system_z: number
+        }
         SetofOptions: {
           from: "*"
           to: "ship_planetary_travels"
