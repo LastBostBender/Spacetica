@@ -1271,3 +1271,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     min-width: 12px;
   }
 }
+
+.hangar-orbital-view,
+.hangar-zones-view {
+  box-sizing: border-box;
+  padding-top: 32px;
+}
+
+.hangar-zones-view {
+  overflow-y: hidden;
+}
