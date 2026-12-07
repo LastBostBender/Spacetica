@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Build for GitHub Pages
-        run: npm run build -- --mode github-pages-preview
+        run: npm run build -- --mode github-pages
       - name: Add SPA route fallback
         run: cp dist/index.html dist/404.html
       - name: Configure GitHub Pages
