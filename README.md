@@ -69,7 +69,7 @@ Si PostgREST responde que las tablas no están expuestas, revisa Settings > API 
 
 ## Viaje orbital
 
-La vista de viaje planeta-planeta representa la fase de cada planeta como un marcador en una línea horizontal: interior a la izquierda y exterior a la derecha. Los marcadores avanzan con el reloj del sistema y cruzan el límite mediante una transición de borde; no son coordenadas de una ruta espacial ni celdas de la gradilla local.
+La vista de viaje planeta-planeta representa la fase de cada planeta como un marcador en una línea horizontal: interior a la izquierda y exterior a la derecha. Los marcadores avanzan con el reloj del sistema y cruzan el límite mediante un fundido corto entre ambos extremos para evitar un salto visual brusco; no son coordenadas de una ruta espacial ni celdas de la gradilla local.
 
 La escala temporal orbital configurada es de 180 segundos por unidad normalizada. Por tanto, el planeta de radio 1 completa una vuelta cada 3 minutos y los demás siguen el periodo de Kepler (180 × radio^1.5 segundos). Los planetas interiores se desplazan más rápido que los exteriores.
 
