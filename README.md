@@ -66,6 +66,9 @@ Las migraciones aplicadas al proyecto Supabase Spacetica son:
 - 20261207232745_consume_travel_fuel_gradually_and_allow_route_changes
 - 20261207233136_allow_return_routes_from_open_space
 - 20261207233256_clear_persisted_space_marker_on_route_start
+- 20261207232745_consume_travel_fuel_gradually_and_allow_route_changes
+- 20261207233136_allow_return_routes_from_open_space
+- 20261207233256_clear_persisted_space_marker_on_route_start
 
 La migración 20261207152354 revoca privilegios excesivos heredados por defecto y reotorga solo SELECT sobre profiles y SELECT/INSERT sobre ships a authenticated. La migración 20261207152850 limita INSERT sobre ships a las columnas player_id y name; las estadísticas y la clase se asignan mediante valores por defecto en PostgreSQL.
 
