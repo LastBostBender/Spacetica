@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "./useAuth";
 import type { Ship, System } from "../types/database";
@@ -9,7 +9,7 @@ export function useShip() {
   const [system, setSystem] = useState<System | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [reloadVersion, setReloadVersion] = useState(0);
+  const [reloadVersion, setReloadVersion] = useState(0);\n  const hasLoadedOnce = useRef(false);
 
   const refresh = useCallback(() => {
     setReloadVersion((version) => version + 1);
@@ -27,7 +27,7 @@ export function useShip() {
         return;
       }
 
-      setLoading(true);
+      if (!hasLoadedOnce.current) setLoading(true);
       const { data: shipData, error: shipError } = await supabase
         .from("ships")
         .select("*")
