@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeftRight,
   ClipboardList,
@@ -142,7 +142,6 @@ export function DashboardPage() {
   const [travelError, setTravelError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
-  const resolvingTrip = useRef<string | null>(null);
 
   useEffect(() => {
     if (!loading && !error && !ship) {
