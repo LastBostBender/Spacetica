@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { getUserEntryRoute, withWindowContext } from "../lib/navigation";
 
@@ -46,7 +46,7 @@ export function AuthCallbackPage() {
       <div className="max-w-md space-y-4 text-center">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">Spacetica / Auth callback</p>
         <h1 className="text-3xl font-semibold tracking-swiss">{message}</h1>
-        <a href={withWindowContext("/login")} className="text-xs font-semibold uppercase tracking-[0.14em] underline decoration-swissred decoration-2 underline-offset-4">Volver al acceso</a>
+        <Link to={withWindowContext("/login")} className="text-xs font-semibold uppercase tracking-[0.14em] underline decoration-swissred decoration-2 underline-offset-4">Volver al acceso</Link>
       </div>
     </main>
   );
