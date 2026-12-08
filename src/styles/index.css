@@ -844,6 +844,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #586D8F transparent;
+  overscroll-behavior-y: contain;
 }
 
 .hangar-travel-card .port-eyebrow {
