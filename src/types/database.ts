@@ -14,6 +14,67 @@ export type Database = {
   }
   public: {
     Tables: {
+      interstellar_carriers: {
+        Row: {
+          a_x: number
+          a_y: number
+          a_z: number
+          b_x: number
+          b_y: number
+          b_z: number
+          current_port_side: string
+          id: string
+          passenger_count: number
+          phase: string
+          phase_started_at: string
+          seat_capacity: number
+        }
+        ComputedFields: never
+        Insert: {
+          a_x: number
+          a_y: number
+          a_z: number
+          b_x: number
+          b_y: number
+          b_z: number
+          current_port_side?: string
+          id?: string
+          passenger_count?: number
+          phase?: string
+          phase_started_at?: string
+          seat_capacity?: number
+        }
+        Update: {
+          a_x?: number
+          a_y?: number
+          a_z?: number
+          b_x?: number
+          b_y?: number
+          b_z?: number
+          current_port_side?: string
+          id?: string
+          passenger_count?: number
+          phase?: string
+          phase_started_at?: string
+          seat_capacity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interstellar_carriers_endpoint_a_fkey"
+            columns: ["a_x", "a_y", "a_z"]
+            isOneToOne: false
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
+          },
+          {
+            foreignKeyName: "interstellar_carriers_endpoint_b_fkey"
+            columns: ["b_x", "b_y", "b_z"]
+            isOneToOne: false
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
+          },
+        ]
+      }
       planetary_travel_config: {
         Row: {
           fuel_per_distance: number | null
