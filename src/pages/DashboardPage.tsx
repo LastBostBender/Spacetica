@@ -278,6 +278,7 @@ export function DashboardPage() {
     const tripId = activeTravel.id;
     let active = true;
     let syncing = false;
+    let lastShipRefreshAt = Date.now();
 
     async function syncTravelState() {
       if (syncing) return;
@@ -322,6 +323,10 @@ export function DashboardPage() {
 
       if (currentTrip) {
         setActiveTravel(currentTrip);
+        if (Date.now() - lastShipRefreshAt >= 5000) {
+          lastShipRefreshAt = Date.now();
+          refresh();
+        }
       } else {
         const { data: closedTrip } = await supabase
           .from("ship_planetary_travels")
@@ -336,10 +341,10 @@ export function DashboardPage() {
             setTravelError(null);
           }
           setActiveTravel(null);
+          refresh();
         }
       }
 
-      refresh();
       syncing = false;
     }
 
@@ -358,6 +363,7 @@ export function DashboardPage() {
     const tripId = interplanetaryTravel.id;
     let active = true;
     let syncing = false;
+    let lastShipRefreshAt = Date.now();
 
     async function syncInterplanetaryTravel() {
       if (syncing) return;
@@ -399,6 +405,10 @@ export function DashboardPage() {
 
       if (currentTrip) {
         setInterplanetaryTravel(currentTrip);
+        if (Date.now() - lastShipRefreshAt >= 5000) {
+          lastShipRefreshAt = Date.now();
+          refresh();
+        }
       } else {
         const { data: closedTrip } = await supabase
           .from("ship_interplanetary_travels")
