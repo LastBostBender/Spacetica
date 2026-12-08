@@ -567,13 +567,15 @@ function ZoneBand({
   endpointName,
   selection,
   onSelectCell,
+  nearPlanetAt,
 }: {
   side: ZoneSide;
   endpointName: string;
   selection: ZoneCellSelection | null;
   onSelectCell: (selection: ZoneCellSelection) => void;
+  nearPlanetAt: "start" | "end";
 }) {
-  const rows = side === "inner" ? [6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6];
+  const rows = nearPlanetAt === "end" ? [6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6];
 
   return (
     <section className={`hangar-zone-band is-${side}`}>
@@ -695,45 +697,60 @@ function InterplanetaryZonesView({
 
       <div className="hangar-zone-shell">
         <div className="hangar-zone-sequence">
-          {hasInnerNeighbor ? (
-            <ZoneEndpoint
-              kind="planet"
-              label="Planeta anterior"
-              name={innerNeighbor?.name ?? "—"}
-            />
+          {!hasInnerNeighbor ? (
+            <>
+              <ZoneEndpoint
+                kind="planet"
+                label="Planeta actual"
+                name={currentPlanetName}
+                current
+              />
+              <ZoneBand
+                side="inner"
+                endpointName="Sol"
+                selection={selection}
+                onSelectCell={setSelection}
+                nearPlanetAt="start"
+              />
+              <ZoneEndpoint kind="sun" label="Límite interior" name="Sol" />
+            </>
           ) : (
-            <ZoneEndpoint kind="sun" label="Límite interior" name="Sol" />
-          )}
-
-          <ZoneBand
-            side="inner"
-            endpointName={hasInnerNeighbor ? currentPlanetName : "Sol"}
-            selection={selection}
-            onSelectCell={setSelection}
-          />
-
-          <ZoneEndpoint
-            kind="planet"
-            label="Planeta actual"
-            name={currentPlanetName}
-            current
-          />
-
-          <ZoneBand
-            side="outer"
-            endpointName={hasOuterNeighbor ? outerNeighbor?.name ?? "—" : "Sistema intergaláctico"}
-            selection={selection}
-            onSelectCell={setSelection}
-          />
-
-          {hasOuterNeighbor ? (
-            <ZoneEndpoint
-              kind="planet"
-              label="Planeta posterior"
-              name={outerNeighbor?.name ?? "—"}
-            />
-          ) : (
-            <ZoneEndpoint kind="galaxy" label="Límite exterior" name="Sistema intergaláctico" />
+            <>
+              <ZoneEndpoint
+                kind="planet"
+                label="Planeta anterior"
+                name={innerNeighbor?.name ?? "—"}
+              />
+              <ZoneBand
+                side="inner"
+                endpointName={currentPlanetName}
+                selection={selection}
+                onSelectCell={setSelection}
+                nearPlanetAt="end"
+              />
+              <ZoneEndpoint
+                kind="planet"
+                label="Planeta actual"
+                name={currentPlanetName}
+                current
+              />
+              <ZoneBand
+                side="outer"
+                endpointName={hasOuterNeighbor ? outerNeighbor?.name ?? "—" : "Sistema intergaláctico"}
+                selection={selection}
+                onSelectCell={setSelection}
+                nearPlanetAt="start"
+              />
+              {hasOuterNeighbor ? (
+                <ZoneEndpoint
+                  kind="planet"
+                  label="Planeta posterior"
+                  name={outerNeighbor?.name ?? "—"}
+                />
+              ) : (
+                <ZoneEndpoint kind="galaxy" label="Límite exterior" name="Sistema intergaláctico" />
+              )}
+            </>
           )}
         </div>
       </div>
