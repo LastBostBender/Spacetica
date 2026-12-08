@@ -7,6 +7,8 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "17.1"
   }
@@ -98,6 +100,112 @@ export type Database = {
         }
         Relationships: []
       }
+      ship_interplanetary_travels: {
+        Row: {
+          arrives_at: string
+          completed_at: string | null
+          coordinate: string
+          departed_at: string
+          direction: string
+          distance: number
+          fuel_accounted_until: string
+          fuel_consumed: number
+          fuel_cost: number
+          fuel_per_distance: number
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          reference_distance: number
+          return_of_trip_id: string | null
+          ship_id: string
+          ship_speed: number
+          side: string
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+          tier_percent: number
+        }
+        ComputedFields: never
+        Insert: {
+          arrives_at: string
+          completed_at?: string | null
+          coordinate: string
+          departed_at: string
+          direction: string
+          distance: number
+          fuel_accounted_until: string
+          fuel_consumed?: number
+          fuel_cost: number
+          fuel_per_distance: number
+          id?: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          reference_distance: number
+          return_of_trip_id?: string | null
+          ship_id: string
+          ship_speed: number
+          side: string
+          status?: string
+          system_x: number
+          system_y: number
+          system_z: number
+          tier_percent: number
+        }
+        Update: {
+          arrives_at?: string
+          completed_at?: string | null
+          coordinate?: string
+          departed_at?: string
+          direction?: string
+          distance?: number
+          fuel_accounted_until?: string
+          fuel_consumed?: number
+          fuel_cost?: number
+          fuel_per_distance?: number
+          id?: string
+          orbital_time_unit_seconds?: number
+          origin_planet?: number
+          reference_distance?: number
+          return_of_trip_id?: string | null
+          ship_id?: string
+          ship_speed?: number
+          side?: string
+          status?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          tier_percent?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_interplanetary_travels_origin_fkey"
+            columns: ["system_x", "system_y", "system_z", "origin_planet"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "ship_interplanetary_travels_return_of_trip_id_fkey"
+            columns: ["return_of_trip_id"]
+            isOneToOne: false
+            referencedRelation: "ship_interplanetary_travels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_interplanetary_travels_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ship_planetary_travels: {
         Row: {
           arrives_at: string
@@ -105,21 +213,21 @@ export type Database = {
           departed_at: string
           destination_planet: number
           distance: number
+          fuel_accounted_until: string
+          fuel_consumed: number
           fuel_cost: number
           fuel_per_distance: number
-          fuel_consumed: number
-          fuel_accounted_until: string
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
           origin_was_in_space: boolean
-          route_start_x: number
-          route_start_y: number
           route_end_x: number
           route_end_y: number
-          status: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
+          route_start_x: number
+          route_start_y: number
           ship_id: string
           ship_speed: number
+          status: string
           system_x: number
           system_y: number
           system_z: number
@@ -131,21 +239,21 @@ export type Database = {
           departed_at: string
           destination_planet: number
           distance: number
-          fuel_cost: number
-          fuel_per_distance: number
-          fuel_consumed?: number
           fuel_accounted_until: string
+          fuel_consumed?: number
+          fuel_cost: number
+          fuel_per_distance?: number
           id?: string
           orbital_time_unit_seconds: number
           origin_planet: number
           origin_was_in_space?: boolean
-          route_start_x: number
-          route_start_y: number
           route_end_x: number
           route_end_y: number
-          status?: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
+          route_start_x: number
+          route_start_y: number
           ship_id: string
           ship_speed: number
+          status?: string
           system_x: number
           system_y: number
           system_z: number
@@ -156,21 +264,21 @@ export type Database = {
           departed_at?: string
           destination_planet?: number
           distance?: number
+          fuel_accounted_until?: string
+          fuel_consumed?: number
           fuel_cost?: number
           fuel_per_distance?: number
-          fuel_consumed?: number
-          fuel_accounted_until?: string
           id?: string
           orbital_time_unit_seconds?: number
           origin_planet?: number
           origin_was_in_space?: boolean
-          route_start_x?: number
-          route_start_y?: number
           route_end_x?: number
           route_end_y?: number
-          status?: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
+          route_start_x?: number
+          route_start_y?: number
           ship_id?: string
           ship_speed?: number
+          status?: string
           system_x?: number
           system_y?: number
           system_z?: number
@@ -218,6 +326,9 @@ export type Database = {
           fuel: number
           hull_integrity: number
           id: string
+          local_zone_coordinate: string | null
+          local_zone_side: string | null
+          local_zone_trip_id: string | null
           max_food: number
           max_fuel: number
           max_hull: number
@@ -239,6 +350,9 @@ export type Database = {
           fuel?: number
           hull_integrity?: number
           id?: string
+          local_zone_coordinate?: string | null
+          local_zone_side?: string | null
+          local_zone_trip_id?: string | null
           max_food?: number
           max_fuel?: number
           max_hull?: number
@@ -259,6 +373,9 @@ export type Database = {
           fuel?: number
           hull_integrity?: number
           id?: string
+          local_zone_coordinate?: string | null
+          local_zone_side?: string | null
+          local_zone_trip_id?: string | null
           max_food?: number
           max_fuel?: number
           max_hull?: number
@@ -272,6 +389,13 @@ export type Database = {
           z?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "ships_local_zone_trip_fkey"
+            columns: ["local_zone_trip_id"]
+            isOneToOne: false
+            referencedRelation: "ship_interplanetary_travels"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ships_planet_location_fkey"
             columns: ["x", "y", "z", "planet_number"]
@@ -329,10 +453,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_server_time: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
       create_ship: {
         Args: { p_ship_name: string }
         Returns: {
@@ -343,6 +463,9 @@ export type Database = {
           fuel: number
           hull_integrity: number
           id: string
+          local_zone_coordinate: string | null
+          local_zone_side: string | null
+          local_zone_trip_id: string | null
           max_food: number
           max_fuel: number
           max_hull: number
@@ -362,9 +485,82 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_server_time: { Args: Record<PropertyKey, never>; Returns: string }
+      resolve_interplanetary_travel: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       resolve_planetary_travel: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      start_interplanetary_return: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          arrives_at: string
+          completed_at: string | null
+          coordinate: string
+          departed_at: string
+          direction: string
+          distance: number
+          fuel_accounted_until: string
+          fuel_consumed: number
+          fuel_cost: number
+          fuel_per_distance: number
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          reference_distance: number
+          return_of_trip_id: string | null
+          ship_id: string
+          ship_speed: number
+          side: string
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+          tier_percent: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ship_interplanetary_travels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      start_interplanetary_travel: {
+        Args: { p_coordinate: string; p_side: string }
+        Returns: {
+          arrives_at: string
+          completed_at: string | null
+          coordinate: string
+          departed_at: string
+          direction: string
+          distance: number
+          fuel_accounted_until: string
+          fuel_consumed: number
+          fuel_cost: number
+          fuel_per_distance: number
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          reference_distance: number
+          return_of_trip_id: string | null
+          ship_id: string
+          ship_speed: number
+          side: string
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+          tier_percent: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ship_interplanetary_travels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       start_planetary_travel: {
         Args: { p_destination_planet: number }
@@ -374,21 +570,21 @@ export type Database = {
           departed_at: string
           destination_planet: number
           distance: number
+          fuel_accounted_until: string
+          fuel_consumed: number
           fuel_cost: number
           fuel_per_distance: number
-          fuel_consumed: number
-          fuel_accounted_until: string
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
           origin_was_in_space: boolean
-          route_start_x: number
-          route_start_y: number
           route_end_x: number
           route_end_y: number
-          status: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
+          route_start_x: number
+          route_start_y: number
           ship_id: string
           ship_speed: number
+          status: string
           system_x: number
           system_y: number
           system_z: number
@@ -408,21 +604,21 @@ export type Database = {
           departed_at: string
           destination_planet: number
           distance: number
+          fuel_accounted_until: string
+          fuel_consumed: number
           fuel_cost: number
           fuel_per_distance: number
-          fuel_consumed: number
-          fuel_accounted_until: string
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
           origin_was_in_space: boolean
-          route_start_x: number
-          route_start_y: number
           route_end_x: number
           route_end_y: number
-          status: "in_transit" | "arrived" | "stopped" | "out_of_fuel"
+          route_start_x: number
+          route_start_y: number
           ship_id: string
           ship_speed: number
+          status: string
           system_x: number
           system_y: number
           system_z: number
@@ -566,9 +762,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
-export type Ship = Tables<"ships">;
-export type Profile = Tables<"profiles">;
-export type System = Tables<"systems">;
-export type Planet = Tables<"planets">;
-export type Faction = Profile["faction"];
