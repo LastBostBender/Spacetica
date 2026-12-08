@@ -1345,14 +1345,17 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-orbit-marker__ghost.is-current {
-  border: 2px solid #8F7CE8;
-  background: #263651;
+  border: 0;
+  background: transparent;
+  color: #C9B9FF;
+  filter: drop-shadow(0 0 3px rgba(181, 156, 255, 0.72));
 }
 
 .hangar-orbit-marker__ghost.is-selected {
-  border: 2px solid #B59CFF;
-  background: #A88BF4;
-  color: #F5F7FF;
+  border: 0;
+  background: transparent;
+  color: #F5F0FF;
+  filter: drop-shadow(0 0 4px rgba(181, 156, 255, 0.95));
 }
 
 .hangar-orbit-map__direction {
