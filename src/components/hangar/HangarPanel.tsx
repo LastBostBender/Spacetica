@@ -943,7 +943,6 @@ export function HangarPanel(props: HangarPanelProps) {
           now={props.now}
           startingInterplanetaryTravel={props.startingInterplanetaryTravel}
           returningInterplanetaryTravel={props.returningInterplanetaryTravel}
-          travelError={props.travelError}
           onStartInterplanetaryTravel={props.onStartInterplanetaryTravel}
           onReturnInterplanetaryTravel={props.onReturnInterplanetaryTravel}
         />
