@@ -23,6 +23,8 @@ export type Database = {
           b_y: number
           b_z: number
           current_port_side: string
+          fare_from_a_credits: number | null
+          fare_from_b_credits: number | null
           id: string
           passenger_count: number
           phase: string
@@ -38,6 +40,8 @@ export type Database = {
           b_y: number
           b_z: number
           current_port_side?: string
+          fare_from_a_credits?: number | null
+          fare_from_b_credits?: number | null
           id?: string
           passenger_count?: number
           phase?: string
@@ -52,6 +56,8 @@ export type Database = {
           b_y?: number
           b_z?: number
           current_port_side?: string
+          fare_from_a_credits?: number | null
+          fare_from_b_credits?: number | null
           id?: string
           passenger_count?: number
           phase?: string
