@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useState } from "react";
-import { AlertTriangle, ArrowLeftRight, Clock3, Globe2, Orbit, Rocket, Sun } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, Clock3, Orbit, Rocket } from "lucide-react";
 import type { LucideIcon, LucideProps } from "lucide-react";
 import {
   getOrbitalDistance,
@@ -30,7 +30,7 @@ type HangarPanelProps = {
   onStopTravel: () => void;
   startingInterplanetaryTravel: boolean;
   returningInterplanetaryTravel: boolean;
-  onStartInterplanetaryTravel: (side: ZoneSide, coordinate: string) => void;
+  onStartInterplanetaryTravel: (coordinate: string) => void;
   onReturnInterplanetaryTravel: () => void;
 };
 
@@ -558,98 +558,104 @@ function TransitView({
 
 type ZoneSide = "inner" | "outer";
 
-type ZoneCellSelection = {
-  side: ZoneSide;
+type ZonePoint = {
   coordinate: string;
   row: number;
   column: number;
+};
+
+type ZoneCellSelection = ZonePoint & {
   steps: number;
   percentage: number;
 };
 
-function getZoneCellTravelTier(row: number, column: number) {
-  const lateralSteps = Math.min(Math.abs(column - 2), Math.abs(column - 3));
-  const steps = row + lateralSteps;
-  const percentage = steps === 1 ? 15 : steps === 2 ? 25 : steps === 3 ? 50 : 75;
+function getZoneCellTravelTier(
+  row: number,
+  column: number,
+  origin: ZonePoint | null = null,
+) {
+  const steps = origin
+    ? Math.abs(row - origin.row) + Math.abs(column - origin.column)
+    : 1
+      + Math.min(Math.abs(row - 6), Math.abs(row - 7))
+      + Math.min(Math.abs(column - 3), Math.abs(column - 4));
+  const percentage = steps <= 1 ? 15 : steps === 2 ? 25 : steps === 3 ? 50 : 75;
 
   return { steps, percentage, fraction: percentage / 100 };
 }
 
-function ZoneEndpoint({
-  kind,
-  name,
-  current = false,
-}: {
-  kind: "planet" | "sun" | "galaxy";
-  name: string;
-  current?: boolean;
-}) {
-  const Icon = kind === "planet" ? Globe2 : kind === "sun" ? Sun : Orbit;
+function parseZoneCoordinate(coordinate: string | null): ZonePoint | null {
+  if (!coordinate || !/^[A-F]([1-9]|1[0-2])$/.test(coordinate)) return null;
 
-  return (
-    <div className={`hangar-zone-endpoint is-${kind}${current ? " is-current" : ""}`}>
-      <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
-      <strong title={name}>{name}</strong>
-    </div>
-  );
+  return {
+    coordinate,
+    row: Number(coordinate.slice(1)),
+    column: coordinate.charCodeAt(0) - 65,
+  };
 }
 
-function ZoneBand({
-  side,
+function getZoneSide(row: number): ZoneSide {
+  return row <= 6 ? "inner" : "outer";
+}
+
+function GlobalZoneGrid({
   selection,
-  onSelectCell,
-  nearPlanetAt,
+  currentCoordinate,
+  currentPoint,
   disabled,
+  onSelectCell,
 }: {
-  side: ZoneSide;
   selection: ZoneCellSelection | null;
-  onSelectCell: (selection: ZoneCellSelection) => void;
-  nearPlanetAt: "start" | "end";
+  currentCoordinate: string | null;
+  currentPoint: ZonePoint | null;
   disabled: boolean;
+  onSelectCell: (selection: ZoneCellSelection) => void;
 }) {
-  const rows = nearPlanetAt === "end" ? [6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6];
-
   return (
-    <section className={`hangar-zone-band is-${side}`}>
-      <div
-        className="hangar-zone-grid"
-        role="group"
-        aria-label={side === "inner" ? "Gradilla interior" : "Gradilla exterior"}
-      >
-        {rows.flatMap((row) =>
-          Array.from({ length: 6 }, (_, column) => {
-            const coordinate = `${String.fromCharCode(65 + column)}${row}`;
-            const tier = getZoneCellTravelTier(row, column);
-            const isSelected = selection?.side === side && selection.coordinate === coordinate;
+    <div
+      className="hangar-zone-grid"
+      role="group"
+      aria-label="Coordenadas globales del espacio interplanetario"
+    >
+      {Array.from({ length: 12 }, (_, rowIndex) => {
+        const row = rowIndex + 1;
 
-            return (
-              <button
-                type="button"
-                className={`hangar-zone-cell${isSelected ? " is-selected" : ""}`}
-                key={coordinate}
-                data-cost-tier={tier.percentage}
-                aria-label={coordinate}
-                aria-pressed={isSelected}
-                title={coordinate}
-                disabled={disabled}
-                onClick={() =>
-                  onSelectCell({
-                    side,
-                    coordinate,
-                    row,
-                    column,
-                    steps: tier.steps,
-                    percentage: tier.percentage,
-                  })
-                }
-              >
-                {coordinate}
-              </button>
-            );
-          }),
-        )}
-      </div>
-    </section>
+        return Array.from({ length: 6 }, (_, column) => {
+          const coordinate = String.fromCharCode(65 + column) + row;
+          const tier = getZoneCellTravelTier(row, column, currentPoint);
+          const isSelected = selection?.coordinate === coordinate;
+          const isCurrent = currentCoordinate === coordinate;
+
+          return (
+            <button
+              type="button"
+              className={
+                "hangar-zone-cell"
+                + (isSelected ? " is-selected" : "")
+                + (isCurrent ? " is-current" : "")
+            }
+              key={coordinate}
+              data-cost-tier={tier.percentage}
+              aria-label={coordinate + (isCurrent ? ", ubicación actual" : "")}
+              aria-pressed={isSelected}
+              title={coordinate}
+              disabled={disabled || isCurrent}
+              onClick={() =>
+                onSelectCell({
+                  coordinate,
+                  row,
+                  column,
+                  steps: tier.steps,
+                  percentage: tier.percentage,
+                })
+              }
+            >
+              {coordinate}
+            </button>
+          );
+        });
+      })}
+    </div>
   );
 }
 
@@ -662,7 +668,6 @@ function InterplanetaryZonesView({
   now,
   startingInterplanetaryTravel,
   returningInterplanetaryTravel,
-  travelError,
   onStartInterplanetaryTravel,
   onReturnInterplanetaryTravel,
 }: {
@@ -674,60 +679,44 @@ function InterplanetaryZonesView({
   now: number;
   startingInterplanetaryTravel: boolean;
   returningInterplanetaryTravel: boolean;
-  travelError: string | null;
-  onStartInterplanetaryTravel: (side: ZoneSide, coordinate: string) => void;
+  onStartInterplanetaryTravel: (coordinate: string) => void;
   onReturnInterplanetaryTravel: () => void;
 }) {
   const [selection, setSelection] = useState<ZoneCellSelection | null>(null);
   const currentPlanet = planets.find((planet) => planet.planet_number === ship.planet_number) ?? null;
   const innerNeighbor = planets.find((planet) => planet.planet_number === ship.planet_number - 1) ?? null;
   const outerNeighbor = planets.find((planet) => planet.planet_number === ship.planet_number + 1) ?? null;
-  const hasInnerNeighbor = Boolean(innerNeighbor);
-  const hasOuterNeighbor = Boolean(outerNeighbor);
-  const isInLocalZone = ship.local_zone_side !== null && ship.local_zone_coordinate !== null;
-  const activeTrip = interplanetaryTravel?.completed_at === null ? interplanetaryTravel : null;
-  const isReturning = activeTrip?.direction === "returning";
-  const isLocked = Boolean(activeTrip || isInLocalZone);
+  const currentPoint = parseZoneCoordinate(ship.local_zone_coordinate);
+  const isInLocalZone = Boolean(
+    currentPoint && ship.local_zone_side && ship.local_zone_trip_id,
+  );
+  const activeTrip = interplanetaryTravel?.completed_at === null
+    ? interplanetaryTravel
+    : null;
 
   useEffect(() => {
-    if (activeTrip) {
-      const row = Number(activeTrip.coordinate.slice(1));
-      const column = activeTrip.coordinate.charCodeAt(0) - 65;
-      const tier = getZoneCellTravelTier(row, column);
-      setSelection({
-        side: activeTrip.side as ZoneSide,
-        coordinate: activeTrip.coordinate,
-        row,
-        column,
-        steps: tier.steps,
-        percentage: activeTrip.tier_percent,
-      });
+    const coordinate = activeTrip?.coordinate ?? (
+      isInLocalZone ? ship.local_zone_coordinate : null
+    );
+    const point = parseZoneCoordinate(coordinate);
+
+    if (!point) {
+      setSelection(null);
       return;
     }
 
-    if (isInLocalZone && ship.local_zone_side && ship.local_zone_coordinate) {
-      const row = Number(ship.local_zone_coordinate.slice(1));
-      const column = ship.local_zone_coordinate.charCodeAt(0) - 65;
-      const tier = getZoneCellTravelTier(row, column);
-      setSelection({
-        side: ship.local_zone_side as ZoneSide,
-        coordinate: ship.local_zone_coordinate,
-        row,
-        column,
-        steps: tier.steps,
-        percentage: interplanetaryTravel?.tier_percent ?? tier.percentage,
-      });
-      return;
-    }
-
-    if (!isLocked) setSelection(null);
+    const tier = getZoneCellTravelTier(point.row, point.column, currentPoint);
+    setSelection({
+      ...point,
+      steps: tier.steps,
+      percentage: tier.percentage,
+    });
   }, [
     activeTrip?.id,
+    activeTrip?.coordinate,
     isInLocalZone,
-    ship.local_zone_side,
     ship.local_zone_coordinate,
-    interplanetaryTravel?.tier_percent,
-    isLocked,
+    currentPoint?.coordinate,
   ]);
 
   const orbitalTimeUnit = travelConfig?.orbital_time_unit_seconds ?? null;
@@ -737,20 +726,36 @@ function InterplanetaryZonesView({
     ? elapsedOrbitalUnits(now, system, orbitalTimeUnit)
     : 0;
 
-  const innerReferencePlanet = innerNeighbor ?? outerNeighbor;
-  const outerReferencePlanet = outerNeighbor ?? innerNeighbor;
-  const innerReferenceDistance = currentPlanet && innerReferencePlanet
-    ? getOrbitalDistance(currentPlanet, innerReferencePlanet, elapsedUnits)
+  const referenceDistanceFor = (side: ZoneSide): number | null => {
+    const referencePlanet = side === "inner"
+      ? innerNeighbor ?? outerNeighbor
+      : outerNeighbor ?? innerNeighbor;
+
+    return currentPlanet && referencePlanet
+      ? getOrbitalDistance(currentPlanet, referencePlanet, elapsedUnits)
+      : null;
+  };
+
+  const selectionIsCurrent = Boolean(
+    isInLocalZone
+    && selection
+    && selection.coordinate === currentPoint?.coordinate,
+  );
+  const selectedTier = selection
+    ? getZoneCellTravelTier(
+        selection.row,
+        selection.column,
+        currentPoint,
+      )
     : null;
-  const outerReferenceDistance = currentPlanet && outerReferencePlanet
-    ? getOrbitalDistance(currentPlanet, outerReferencePlanet, elapsedUnits)
+  const selectedReferenceDistance = selection
+    ? referenceDistanceFor(getZoneSide(selection.row))
     : null;
-  const referenceDistance = selection
-    ? selection.side === "inner" ? innerReferenceDistance : outerReferenceDistance
-    : null;
-  const travelFraction = selection ? selection.percentage / 100 : null;
-  const previewDistance = referenceDistance !== null && travelFraction !== null
-    ? referenceDistance * travelFraction
+  const previewDistance = selection
+    && !selectionIsCurrent
+    && selectedTier
+    && selectedReferenceDistance !== null
+    ? selectedReferenceDistance * selectedTier.fraction
     : null;
   const previewDurationSeconds = previewDistance !== null
     && orbitalTimeUnit !== null
@@ -763,44 +768,74 @@ function InterplanetaryZonesView({
     ? previewDistance * fuelRate
     : null;
 
-  const displayDistance = activeTrip?.distance ?? interplanetaryTravel?.distance ?? previewDistance;
-  const displayDuration = activeTrip
-    ? Math.max(0, (new Date(activeTrip.arrives_at).getTime() - now) / 1000)
-    : activeTrip === null && isInLocalZone
-      ? interplanetaryTravel
-        ? Number(interplanetaryTravel.distance) / Number(interplanetaryTravel.ship_speed)
-          * Number(interplanetaryTravel.orbital_time_unit_seconds)
-        : null
-      : previewDurationSeconds;
-  const displayFuel = activeTrip?.fuel_cost ?? interplanetaryTravel?.fuel_cost ?? previewFuel;
-  const fuelStillRequired = activeTrip
-    ? Math.max(0, Number(activeTrip.fuel_cost) - Number(activeTrip.fuel_consumed))
-    : displayFuel;
-  const fuelAfter = fuelStillRequired !== null && fuelStillRequired !== undefined
-    ? ship.fuel - Number(fuelStillRequired)
+  const returnTier = currentPoint
+    ? getZoneCellTravelTier(currentPoint.row, currentPoint.column)
     : null;
-  const needsReturn = isInLocalZone && !activeTrip;
-  const cannotAfford = displayFuel !== null && displayFuel !== undefined && fuelAfter !== null && fuelAfter < 0;
+  const returnReferenceDistance = currentPoint
+    ? referenceDistanceFor(getZoneSide(currentPoint.row))
+    : null;
+  const returnDistance = returnTier && returnReferenceDistance !== null
+    ? returnReferenceDistance * returnTier.fraction
+    : null;
+  const returnDurationSeconds = returnDistance !== null
+    && orbitalTimeUnit !== null
+    && orbitalTimeUnit > 0
+    && shipSpeed !== null
+    && shipSpeed > 0
+    ? returnDistance / shipSpeed * orbitalTimeUnit
+    : null;
+  const returnFuel = returnDistance !== null && fuelRate !== null && fuelRate > 0
+    ? returnDistance * fuelRate
+    : null;
 
-  const nowLabel = activeTrip
-    ? `En tránsito · ${formatDuration(Math.max(0, (new Date(activeTrip.arrives_at).getTime() - now) / 1000))}`
+  const activeTripRemaining = activeTrip
+    ? Math.max(0, (new Date(activeTrip.arrives_at).getTime() - now) / 1000)
     : null;
-  const actionLabel = activeTrip
-    ? isReturning ? "Regresando" : "En ruta"
-    : returningInterplanetaryTravel
-      ? "Regresando…"
-      : startingInterplanetaryTravel
-        ? "Despegando…"
-        : needsReturn
-          ? "Regresar"
-          : "Despegar";
-  const actionDisabled = Boolean(
+  const showingReturnEstimate = Boolean(isInLocalZone && selectionIsCurrent && !activeTrip);
+  const displayDistance = activeTrip
+    ? Number(activeTrip.distance)
+    : showingReturnEstimate ? returnDistance : previewDistance;
+  const displayDuration = activeTrip
+    ? activeTripRemaining
+    : showingReturnEstimate ? returnDurationSeconds : previewDurationSeconds;
+  const displayFuel = activeTrip
+    ? Number(activeTrip.fuel_cost)
+    : showingReturnEstimate ? returnFuel : previewFuel;
+  const fuelAfter = displayFuel !== null && displayFuel !== undefined
+    ? ship.fuel - Number(activeTrip
+      ? Math.max(0, Number(activeTrip.fuel_cost) - Number(activeTrip.fuel_consumed))
+      : displayFuel)
+    : null;
+  const cannotAfford = fuelAfter !== null && fuelAfter < 0;
+
+  const startDisabled = Boolean(
     activeTrip
     || startingInterplanetaryTravel
     || returningInterplanetaryTravel
-    || (needsReturn && (!interplanetaryTravel || cannotAfford))
-    || (!needsReturn && (!selection || previewDurationSeconds === null || previewFuel === null || cannotAfford))
+    || !selection
+    || selectionIsCurrent
+    || previewDurationSeconds === null
+    || previewFuel === null
+    || previewFuel > ship.fuel,
   );
+  const returnDisabled = Boolean(
+    !isInLocalZone
+    || activeTrip
+    || startingInterplanetaryTravel
+    || returningInterplanetaryTravel
+    || returnDurationSeconds === null
+    || returnFuel === null
+    || returnFuel > ship.fuel,
+  );
+
+  const actionLabel = activeTrip
+    ? activeTrip.direction === "returning" ? "Regresando" : "En ruta"
+    : startingInterplanetaryTravel
+      ? "Despegando…"
+      : isInLocalZone ? "Desplazarse" : "Despegar";
+  const destinationLabel = activeTrip?.direction === "returning"
+    ? "Planeta"
+    : selection?.coordinate ?? "—";
 
   return (
     <div className="hangar-view hangar-zones-view">
@@ -812,47 +847,24 @@ function InterplanetaryZonesView({
       </div>
 
       <div className="hangar-zone-shell">
-        <div className="hangar-zone-sequence">
-          {hasInnerNeighbor ? (
-            <ZoneEndpoint kind="planet" name={innerNeighbor?.name ?? "—"} />
-          ) : (
-            <ZoneEndpoint kind="planet" name={currentPlanet?.name ?? "—"} current />
-          )}
-          <ZoneBand
-            side="inner"
-            selection={selection}
-            onSelectCell={setSelection}
-            nearPlanetAt={hasInnerNeighbor ? "end" : "start"}
-            disabled={isLocked}
-          />
-          {hasInnerNeighbor ? (
-            <ZoneEndpoint kind="planet" name={currentPlanet?.name ?? "—"} current />
-          ) : (
-            <ZoneEndpoint kind="sun" name="Sol" />
-          )}
-          {hasInnerNeighbor ? (
-            <>
-              <ZoneBand
-                side="outer"
-                selection={selection}
-                onSelectCell={setSelection}
-                nearPlanetAt="start"
-                disabled={isLocked}
-              />
-              {hasOuterNeighbor ? (
-                <ZoneEndpoint kind="planet" name={outerNeighbor?.name ?? "—"} />
-              ) : (
-                <ZoneEndpoint kind="galaxy" name="Sistema intergaláctico" />
-              )}
-            </>
-          ) : null}
-        </div>
+        <GlobalZoneGrid
+          selection={selection}
+          currentCoordinate={ship.local_zone_coordinate}
+          currentPoint={currentPoint}
+          disabled={Boolean(activeTrip || startingInterplanetaryTravel || returningInterplanetaryTravel)}
+          onSelectCell={setSelection}
+        />
       </div>
 
-      <section className="hangar-travel-card hangar-travel-footer hangar-zone-travel-footer" aria-label="Viaje interplanetario">
+      <section
+        className="hangar-travel-card hangar-travel-footer hangar-zone-travel-footer"
+        aria-label="Desplazamiento interplanetario"
+      >
         <p className="port-eyebrow hangar-travel-footer__heading">
-          Destino: <strong>{selection?.coordinate ?? "—"}</strong>
-          {activeTrip ? <span>{nowLabel}</span> : null}
+          Destino: <strong>{destinationLabel}</strong>
+          {activeTripRemaining !== null ? (
+            <span>{formatDuration(activeTripRemaining)}</span>
+          ) : null}
         </p>
 
         <div className="hangar-travel-footer__body">
@@ -860,7 +872,7 @@ function InterplanetaryZonesView({
             <StatLine
               label="Distancia"
               value={displayDistance !== null && displayDistance !== undefined
-                ? `${Number(displayDistance).toFixed(2)} u`
+                ? Number(displayDistance).toFixed(2) + " u"
                 : "—"}
             />
             <StatLine
@@ -872,36 +884,45 @@ function InterplanetaryZonesView({
             <StatLine
               label={activeTrip ? "Combustible consumido" : "Consumo previsto"}
               value={activeTrip
-                ? `${Number(activeTrip.fuel_consumed).toFixed(2)} / ${Number(activeTrip.fuel_cost).toFixed(2)} u`
+                ? Number(activeTrip.fuel_consumed).toFixed(2)
+                  + " / " + Number(activeTrip.fuel_cost).toFixed(2) + " u"
                 : displayFuel !== null && displayFuel !== undefined
-                  ? `${Number(displayFuel).toFixed(2)} u`
+                  ? Number(displayFuel).toFixed(2) + " u"
                   : "—"}
             />
             <StatLine
               label="Al llegar"
-              value={fuelAfter !== null ? `${Math.max(0, fuelAfter).toFixed(2)} u` : "—"}
+              value={fuelAfter !== null ? Math.max(0, fuelAfter).toFixed(2) + " u" : "—"}
             />
           </div>
-          <button
-            type="button"
-            className="hangar-confirm-button"
-            disabled={actionDisabled}
-            onClick={() => {
-              if (needsReturn) onReturnInterplanetaryTravel();
-              else if (selection) onStartInterplanetaryTravel(selection.side, selection.coordinate);
-            }}
-          >
-            {actionLabel}
-          </button>
+
+          <div className="hangar-zone-actions">
+            <button
+              type="button"
+              className="hangar-confirm-button"
+              disabled={startDisabled}
+              onClick={() => {
+                if (selection) onStartInterplanetaryTravel(selection.coordinate);
+              }}
+            >
+              {actionLabel}
+            </button>
+            {isInLocalZone ? (
+              <button
+                type="button"
+                className="hangar-zone-return-button"
+                disabled={returnDisabled}
+                onClick={onReturnInterplanetaryTravel}
+              >
+                {returningInterplanetaryTravel ? "Regresando…" : "Regresar"}
+              </button>
+            ) : null}
+          </div>
         </div>
 
         {cannotAfford ? (
           <p className="hangar-travel-warning">Combustible insuficiente para este desplazamiento.</p>
         ) : null}
-        {isInLocalZone && interplanetaryTravel?.status === "out_of_fuel" ? (
-          <p className="hangar-travel-warning">Sin combustible. La nave permanece en el espacio interplanetario.</p>
-        ) : null}
-        {travelError ? <p className="hangar-travel-error" role="alert">{travelError}</p> : null}
       </section>
     </div>
   );
