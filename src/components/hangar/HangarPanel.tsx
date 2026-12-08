@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { forwardRef, useEffect, useState } from "react";
 import { AlertTriangle, ArrowLeftRight, Clock3, Globe2, Orbit, Rocket, Sun } from "lucide-react";
+import type { LucideIcon, LucideProps } from "lucide-react";
 import {
   getOrbitalDistance,
   getOrbitalPosition,
@@ -105,49 +106,46 @@ function HangarHeader({
   );
 }
 
-export function PlanetGlyph({
-  size = 21,
-  strokeWidth = 1.35,
-}: {
-  size?: number;
-  strokeWidth?: number;
-} = {}) {
-  return (
-    <svg
-      className="hangar-orbit-marker__icon"
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="none"
-      aria-hidden="true"
-    >
-      <ellipse
-        cx="12"
-        cy="12"
-        rx="10.2"
-        ry="4.1"
-        transform="rotate(-28 12 12)"
-        stroke="currentColor"
-        strokeWidth={strokeWidth}
-        opacity="0.9"
-      />
-      <circle cx="12" cy="12" r="5.5" fill="currentColor" opacity="0.2" />
-      <path
-        d="M8.2 9.2c1.2-1.7 3.5-2.8 5.8-2.3M7 12.8c1.8 1 4.2 1.3 6.4.6"
-        stroke="currentColor"
-        strokeWidth="1.15"
-        strokeLinecap="round"
-        opacity="0.95"
-      />
-      <path
-        d="M4.3 15.9c2.2 1.2 5.1 1.3 7.7.4"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
+export const PlanetGlyph: LucideIcon = forwardRef<SVGSVGElement, LucideProps>(
+  function PlanetGlyph({ size = 21, strokeWidth = 1.35, className }, ref) {
+    return (
+      <svg
+        ref={ref}
+        className={className ?? "hangar-orbit-marker__icon"}
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill="none"
+        aria-hidden="true"
+      >
+        <ellipse
+          cx="12"
+          cy="12"
+          rx="10.2"
+          ry="4.1"
+          transform="rotate(-28 12 12)"
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          opacity="0.9"
+        />
+        <circle cx="12" cy="12" r="5.5" fill="currentColor" opacity="0.2" />
+        <path
+          d="M8.2 9.2c1.2-1.7 3.5-2.8 5.8-2.3M7 12.8c1.8 1 4.2 1.3 6.4 0.6"
+          stroke="currentColor"
+          strokeWidth="1.15"
+          strokeLinecap="round"
+          opacity="0.95"
+        />
+        <path
+          d="M4.3 15.9c2.2 1.2 5.1 1.3 7.7 0.4"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  },
+);
 
 function PlanetaryMap({
   planets,
