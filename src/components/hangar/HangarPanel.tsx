@@ -773,8 +773,11 @@ function InterplanetaryZonesView({
         : null
       : previewDurationSeconds;
   const displayFuel = activeTrip?.fuel_cost ?? interplanetaryTravel?.fuel_cost ?? previewFuel;
-  const fuelAfter = displayFuel !== null && displayFuel !== undefined
-    ? ship.fuel - Number(displayFuel)
+  const fuelStillRequired = activeTrip
+    ? Math.max(0, Number(activeTrip.fuel_cost) - Number(activeTrip.fuel_consumed))
+    : displayFuel;
+  const fuelAfter = fuelStillRequired !== null && fuelStillRequired !== undefined
+    ? ship.fuel - Number(fuelStillRequired)
     : null;
   const needsReturn = isInLocalZone && !activeTrip;
   const cannotAfford = displayFuel !== null && displayFuel !== undefined && fuelAfter !== null && fuelAfter < 0;
@@ -784,11 +787,13 @@ function InterplanetaryZonesView({
     : null;
   const actionLabel = activeTrip
     ? isReturning ? "Regresando" : "En ruta"
-    : needsReturn
-      ? "Regresar"
+    : returningInterplanetaryTravel
+      ? "Regresando…"
       : startingInterplanetaryTravel
         ? "Despegando…"
-        : "Despegar";
+        : needsReturn
+          ? "Regresar"
+          : "Despegar";
   const actionDisabled = Boolean(
     activeTrip
     || startingInterplanetaryTravel
@@ -810,43 +815,28 @@ function InterplanetaryZonesView({
         <div className="hangar-zone-sequence">
           {hasInnerNeighbor ? (
             <ZoneEndpoint kind="planet" name={innerNeighbor?.name ?? "—"} />
-          ) : null}
-
-          {!hasInnerNeighbor ? (
-            <>
-              <ZoneEndpoint kind="planet" name={currentPlanet?.name ?? "—"} current />
-              <ZoneBand
-                side="inner"
-                selection={selection}
-                onSelectCell={setSelection}
-                nearPlanetAt="start"
-                disabled={isLocked}
-              />
-              <ZoneEndpoint kind="sun" name="Sol" />
-            </>
           ) : (
-            <>
-              <ZoneBand
-                side="inner"
-                selection={selection}
-                onSelectCell={setSelection}
-                nearPlanetAt="end"
-                disabled={isLocked}
-              />
-              <ZoneEndpoint kind="planet" name={currentPlanet?.name ?? "—"} current />
-              <ZoneBand
-                side="outer"
-                selection={selection}
-                onSelectCell={setSelection}
-                nearPlanetAt="start"
-                disabled={isLocked}
-              />
-              {hasOuterNeighbor ? (
-                <ZoneEndpoint kind="planet" name={outerNeighbor?.name ?? "—"} />
-              ) : (
-                <ZoneEndpoint kind="galaxy" name="Sistema intergaláctico" />
-              )}
-            </>
+            <ZoneEndpoint kind="sun" name="Sol" />
+          )}
+          <ZoneBand
+            side="inner"
+            selection={selection}
+            onSelectCell={setSelection}
+            nearPlanetAt="end"
+            disabled={isLocked}
+          />
+          <ZoneEndpoint kind="planet" name={currentPlanet?.name ?? "—"} current />
+          <ZoneBand
+            side="outer"
+            selection={selection}
+            onSelectCell={setSelection}
+            nearPlanetAt="start"
+            disabled={isLocked}
+          />
+          {hasOuterNeighbor ? (
+            <ZoneEndpoint kind="planet" name={outerNeighbor?.name ?? "—"} />
+          ) : (
+            <ZoneEndpoint kind="galaxy" name="Sistema intergaláctico" />
           )}
         </div>
       </div>
@@ -900,7 +890,7 @@ function InterplanetaryZonesView({
         {cannotAfford ? (
           <p className="hangar-travel-warning">Combustible insuficiente para este desplazamiento.</p>
         ) : null}
-        {activeTrip?.status === "out_of_fuel" ? (
+        {isInLocalZone && interplanetaryTravel?.status === "out_of_fuel" ? (
           <p className="hangar-travel-warning">Sin combustible. La nave permanece en el espacio interplanetario.</p>
         ) : null}
         {travelError ? <p className="hangar-travel-error" role="alert">{travelError}</p> : null}
@@ -940,6 +930,7 @@ export function HangarPanel(props: HangarPanelProps) {
         disabled={Boolean(
           props.activeTravel
           || props.interplanetaryTravel?.completed_at === null
+          || (props.interplanetaryTravel?.direction === "outbound" && props.interplanetaryTravel?.completed_at !== null)
           || props.ship.local_zone_trip_id
         )}
         onToggleView={props.onToggleView}
