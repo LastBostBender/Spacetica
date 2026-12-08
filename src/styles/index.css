@@ -3044,3 +3044,171 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     font-size: 6px;
   }
 }
+
+
+/* Orbital context remains visible around one continuous global grid. */
+.hangar-zone-world {
+  display: flex;
+  width: min(100%, 460px);
+  min-width: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  padding: 2px 0 5px;
+}
+
+.hangar-zone-endpoint {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #9CB0D0;
+}
+
+.hangar-zone-endpoint__glyph {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+.hangar-zone-endpoint > strong {
+  max-width: min(72%, 250px);
+  overflow: hidden;
+  color: #DCE5F5;
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hangar-zone-endpoint.is-sun {
+  color: #E6BD79;
+}
+
+.hangar-zone-endpoint.is-galaxy {
+  color: #8E9EEA;
+}
+
+.hangar-zone-endpoint__trace {
+  position: absolute;
+  right: 8%;
+  bottom: -4px;
+  left: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(104, 214, 206, 0.2), transparent);
+}
+
+.hangar-zone-endpoint.is-outer .hangar-zone-endpoint__trace {
+  top: -4px;
+  bottom: auto;
+}
+
+.hangar-zone-grid {
+  display: grid;
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 6 / 12.58;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows:
+    repeat(6, minmax(0, 1fr))
+    minmax(28px, 0.58fr)
+    repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0 auto;
+  padding: 0;
+  background:
+    linear-gradient(90deg, transparent 49.88%, rgba(104, 214, 206, 0.08) 50%, transparent 50.12%),
+    linear-gradient(rgba(104, 214, 206, 0.018), rgba(104, 214, 206, 0.018));
+}
+
+.hangar-zone-cell {
+  border: 1px solid rgba(104, 214, 206, 0.095);
+  border-radius: 2px;
+  background: linear-gradient(145deg, rgba(104, 214, 206, 0.035), rgba(104, 214, 206, 0.012));
+}
+
+.hangar-zone-center {
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  border-top: 1px solid rgba(181, 156, 255, 0.26);
+  border-bottom: 1px solid rgba(181, 156, 255, 0.26);
+  background: linear-gradient(90deg, transparent, rgba(20, 31, 55, 0.96) 18%, rgba(20, 31, 55, 0.96) 82%, transparent);
+  color: #C9B9FF;
+}
+
+.hangar-zone-center__orbit {
+  width: clamp(12px, 7vw, 34px);
+  height: 1px;
+  flex: 0 1 34px;
+  background: linear-gradient(90deg, transparent, rgba(181, 156, 255, 0.72));
+}
+
+.hangar-zone-center__orbit:last-child {
+  transform: rotate(180deg);
+}
+
+.hangar-zone-center__planet {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: #D6C6FF;
+  filter: drop-shadow(0 0 6px rgba(181, 156, 255, 0.72));
+}
+
+.hangar-zone-center > strong {
+  max-width: min(42%, 180px);
+  overflow: hidden;
+  color: #EEE8FF;
+  font-size: 9px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hangar-zone-cell__current {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #D8FFFA;
+}
+
+.hangar-zone-cell__current svg {
+  filter: drop-shadow(0 0 4px rgba(104, 214, 206, 0.8));
+}
+
+@media (max-width: 360px) {
+  .hangar-zone-world {
+    gap: 5px;
+  }
+
+  .hangar-zone-endpoint {
+    min-height: 29px;
+  }
+
+  .hangar-zone-center {
+    gap: 5px;
+  }
+
+  .hangar-zone-center > strong,
+  .hangar-zone-endpoint > strong {
+    font-size: 8px;
+  }
+}
