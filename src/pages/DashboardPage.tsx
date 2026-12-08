@@ -266,7 +266,17 @@ export function DashboardPage() {
 
     void loadHangarState();
     return () => { active = false; };
-  }, [ship?.id, ship?.planet_number, system?.x, system?.y, system?.z, refresh]);
+  }, [
+    ship?.id,
+    ship?.planet_number,
+    ship?.local_zone_side,
+    ship?.local_zone_coordinate,
+    ship?.local_zone_trip_id,
+    system?.x,
+    system?.y,
+    system?.z,
+    refresh,
+  ]);
 
   useEffect(() => {
     if (!activeTravel) return;
