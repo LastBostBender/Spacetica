@@ -2441,3 +2441,233 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   width: 17px;
   height: 17px;
 }
+
+
+/* Holographic interplanetary coordinate system */
+.hangar-zones-view {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+  padding-bottom: 1px;
+}
+
+.hangar-zones-view .hangar-view-heading {
+  flex: 0 0 auto;
+}
+
+.hangar-zone-shell {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 0;
+}
+
+.hangar-zone-sequence {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.hangar-zone-endpoint {
+  display: flex;
+  min-width: 0;
+  min-height: 24px;
+  align-items: center;
+  gap: 7px;
+  color: #91A4C4;
+}
+
+.hangar-zone-endpoint > svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  opacity: 0.8;
+}
+
+.hangar-zone-endpoint > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hangar-zone-endpoint > div > span {
+  color: #7185A7;
+  font-size: 6px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.hangar-zone-endpoint > div > strong {
+  overflow: hidden;
+  color: #DCE5F5;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hangar-zone-endpoint.is-current {
+  color: #C9B9FF;
+}
+
+.hangar-zone-endpoint.is-current > svg {
+  filter: drop-shadow(0 0 4px rgba(181, 156, 255, 0.7));
+  opacity: 1;
+}
+
+.hangar-zone-endpoint.is-current > div > strong {
+  color: #F0EAFE;
+}
+
+.hangar-zone-endpoint.is-sun {
+  color: #D2AA6B;
+}
+
+.hangar-zone-endpoint.is-galaxy {
+  color: #68D6CE;
+}
+
+.hangar-zone-band {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hangar-zone-band__heading {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: #A8B6D0;
+  line-height: 1.2;
+}
+
+.hangar-zone-band__heading strong {
+  color: #91A4C4;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hangar-zone-band__heading span {
+  overflow: hidden;
+  color: #7185A7;
+  font-size: 6px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hangar-zone-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(15px, 1fr));
+  gap: 2px;
+  padding: 1px 0;
+}
+
+.hangar-zone-cell {
+  display: flex;
+  min-width: 0;
+  min-height: 15px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 2px;
+  background: rgba(104, 214, 206, 0.025);
+  color: rgba(168, 182, 208, 0.48);
+  font-family: "Inter Tight", sans-serif;
+  font-size: 7px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, text-shadow 120ms ease;
+}
+
+.hangar-zone-cell[data-cost-tier="15"] {
+  background: rgba(104, 214, 206, 0.045);
+}
+
+.hangar-zone-cell[data-cost-tier="25"] {
+  background: rgba(104, 214, 206, 0.035);
+}
+
+.hangar-zone-cell[data-cost-tier="50"] {
+  background: rgba(104, 214, 206, 0.025);
+}
+
+.hangar-zone-cell[data-cost-tier="75"] {
+  background: rgba(104, 214, 206, 0.018);
+}
+
+.hangar-zone-cell:hover,
+.hangar-zone-cell:focus-visible {
+  outline: none;
+  background: rgba(181, 156, 255, 0.12);
+  color: #DCD0FF;
+  text-shadow: 0 0 6px rgba(181, 156, 255, 0.4);
+}
+
+.hangar-zone-cell.is-selected {
+  background: rgba(181, 156, 255, 0.19);
+  color: #F0EAFE;
+  text-shadow: 0 0 7px rgba(181, 156, 255, 0.58);
+  box-shadow: inset 0 0 12px rgba(181, 156, 255, 0.08), 0 0 9px rgba(181, 156, 255, 0.12);
+}
+
+.hangar-zone-cell:focus-visible {
+  box-shadow: inset 0 0 0 1px rgba(181, 156, 255, 0.5);
+}
+
+.hangar-zone-travel-footer {
+  flex: 0 0 auto;
+}
+
+.hangar-zone-travel-footer .hangar-travel-footer__body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 360px) {
+  .hangar-zones-view {
+    gap: 5px;
+  }
+
+  .hangar-zone-sequence {
+    gap: 3px;
+  }
+
+  .hangar-zone-grid {
+    grid-template-rows: repeat(6, minmax(13px, 1fr));
+    gap: 1px;
+  }
+
+  .hangar-zone-cell {
+    min-height: 13px;
+    font-size: 6px;
+  }
+
+  .hangar-zone-endpoint {
+    min-height: 21px;
+  }
+
+  .hangar-zone-travel-footer {
+    gap: 5px;
+    padding: 6px;
+  }
+}
