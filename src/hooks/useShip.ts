@@ -11,6 +11,7 @@ export function useShip() {
   const [error, setError] = useState<string | null>(null);
   const [reloadVersion, setReloadVersion] = useState(0);
   const hasLoadedOnce = useRef(false);
+  const systemCache = useRef<System | null>(null);
 
   const refresh = useCallback(() => {
     setReloadVersion((version) => version + 1);
@@ -23,6 +24,7 @@ export function useShip() {
       if (!user) {
         setShip(null);
         setSystem(null);
+        systemCache.current = null;
         setError(null);
         setLoading(false);
         hasLoadedOnce.current = true;
@@ -42,6 +44,7 @@ export function useShip() {
       if (shipError) {
         setShip(null);
         setSystem(null);
+        systemCache.current = null;
         setError(shipError.message);
         setLoading(false);
         hasLoadedOnce.current = true;
@@ -51,6 +54,22 @@ export function useShip() {
       if (!shipData) {
         setShip(null);
         setSystem(null);
+        systemCache.current = null;
+        setError(null);
+        setLoading(false);
+        hasLoadedOnce.current = true;
+        return;
+      }
+
+      const cachedSystem = systemCache.current;
+      if (
+        cachedSystem
+        && cachedSystem.x === shipData.x
+        && cachedSystem.y === shipData.y
+        && cachedSystem.z === shipData.z
+      ) {
+        setShip(shipData);
+        setSystem(cachedSystem);
         setError(null);
         setLoading(false);
         hasLoadedOnce.current = true;
@@ -70,10 +89,12 @@ export function useShip() {
       if (systemError || !systemData) {
         setShip(null);
         setSystem(null);
+        systemCache.current = null;
         setError(systemError?.message ?? "No se encontró el sistema de la ubicación actual.");
       } else {
         setShip(shipData);
         setSystem(systemData);
+        systemCache.current = systemData;
         setError(null);
       }
 
