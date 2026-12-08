@@ -6,13 +6,13 @@
 
 :root {
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  color: #111111;
-  background: #171717;
+  color: #E8EDF8;
+  background: #080D1D;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -20,7 +20,7 @@ html, body, #root { width: 100%; height: 100%; min-width: 320px; margin: 0; }
 body { min-height: 100%; overflow: hidden; background: #171717; }
 button, input { font: inherit; }
 button:focus-visible, a:focus-visible, input:focus-visible {
-  outline: 2px solid #D32F2F;
+  outline: 2px solid #B59CFF;
   outline-offset: 3px;
 }
 ::selection { color: #F5F2EA; background: #D32F2F; }
@@ -33,15 +33,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #171717;
+  background: #080D1D;
 }
 
 .game-launcher {
   display: flex;
   width: min(100% - 48px, 480px);
   flex-direction: column;
-  border: 1px solid #393939;
-  background: #F5F2EA;
+  border: 1px solid #354563;
+  background: #111A32;
   padding: clamp(28px, 4vw, 44px);
 }
 
@@ -56,11 +56,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .game-launcher__separator,
 .game-launcher__mode {
-  color: #A7A39B;
+  color: #91A4C4;
 }
 
 .game-launcher__mode {
-  font-family: "JetBrains Mono", monospace;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 9px;
   font-weight: 400;
   letter-spacing: 0.1em;
@@ -72,7 +72,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .game-launcher__eyebrow {
   margin-bottom: 18px;
-  color: #D32F2F;
+  color: #B59CFF;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -90,7 +90,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .game-launcher__content p:last-child {
   max-width: 350px;
   margin-top: 22px;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -101,10 +101,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border: 2px solid #111111;
-  background: #111111;
+  border: 2px solid #8F7CE8;
+  background: #9A82EF;
   padding: 0 16px;
-  color: #F5F2EA;
+  color: #F2F5FF;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -113,23 +113,23 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .game-launcher__button:hover {
-  border-color: #D32F2F;
-  background: #D32F2F;
+  border-color: #B59CFF;
+  background: #A88BF4;
 }
 
 .game-launcher__message {
   margin-top: 14px;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 11px;
   line-height: 1.5;
 }
 
 .game-launcher__footer {
   margin-top: 42px;
-  border-top: 1px solid #D8D4CB;
+  border-top: 1px solid #394B6D;
   padding-top: 16px;
-  color: #A7A39B;
-  font-family: "JetBrains Mono", monospace;
+  color: #91A4C4;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -140,8 +140,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   height: min(932px, 100dvh, calc(100vw * 19.5 / 9));
   flex: 0 0 auto;
   overflow: hidden;
-  border: 1px solid #393939;
-  background: #F5F2EA;
+  border: 1px solid #354563;
+  background: #111A32;
 }
 
 .portrait-device__screen {
@@ -150,7 +150,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: #A7A39B #F5F2EA;
+  scrollbar-color: #7D90B2 #F5F2EA;
   scrollbar-width: thin;
 }
 
@@ -186,7 +186,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* Fixed game interface: resource glass header, section rail and content body. */
+
 .port-layout {
   display: grid;
   grid-template-rows: 46px minmax(0, 1fr);
@@ -194,8 +194,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: #F5F2EA;
-  color: #111111;
+  background: #111A32;
+  color: #E8EDF8;
 }
 
 .port-head {
@@ -205,8 +205,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid rgba(17, 17, 17, 0.12);
-  background: rgba(250, 249, 245, 0.76);
+  border-bottom: 1px solid rgba(132, 155, 195, 0.12);
+  background: rgba(20, 31, 56, 0.76);
   padding: 0 12px;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -214,8 +214,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .port-head__brand {
   flex: 0 0 auto;
-  color: #D32F2F;
-  font-family: "JetBrains Mono", monospace;
+  color: #B59CFF;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -235,8 +235,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   align-items: center;
   gap: 5px;
-  color: #262626;
-  font-family: "JetBrains Mono", monospace;
+  color: #DCE5F5;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 10px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -245,7 +245,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .port-resource svg {
   flex: 0 0 auto;
-  color: #77736B;
+  color: #A8B6D0;
 }
 
 .port-workspace {
@@ -263,8 +263,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  border-right: 1px solid #D8D4CB;
-  background: #F0EEE8;
+  border-right: 1px solid #394B6D;
+  background: #17223B;
   padding: 8px 4px;
 }
 
@@ -278,7 +278,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .port-sidebar__footer {
-  border-top: 1px solid #D8D4CB;
+  border-top: 1px solid #394B6D;
   padding-top: 7px;
 }
 
@@ -292,21 +292,21 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   border: 1px solid transparent;
   border-radius: 9px;
   background: transparent;
-  color: #77736B;
+  color: #A8B6D0;
   cursor: pointer;
   transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .port-sidebar__button:hover {
-  border-color: #D8D4CB;
-  background: #E8E5DD;
-  color: #111111;
+  border-color: #394B6D;
+  background: #1E2B49;
+  color: #E8EDF8;
 }
 
 .port-sidebar__button.is-active {
-  border-color: rgba(211, 47, 47, 0.22);
-  background: rgba(211, 47, 47, 0.09);
-  color: #D32F2F;
+  border-color: rgba(181, 156, 255, 0.22);
+  background: rgba(181, 156, 255, 0.09);
+  color: #B59CFF;
 }
 
 .port-subnav {
@@ -316,8 +316,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 0 76px;
   flex-direction: column;
   gap: 7px;
-  border-right: 1px solid #D8D4CB;
-  background: #F5F2EA;
+  border-right: 1px solid #394B6D;
+  background: #111A32;
   padding: 9px 5px;
 }
 
@@ -332,7 +332,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   border-radius: 8px;
   background: transparent;
   padding: 6px 3px;
-  color: #77736B;
+  color: #A8B6D0;
   cursor: pointer;
 }
 
@@ -344,14 +344,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .port-subnav__button:hover {
-  background: #EEECE5;
-  color: #111111;
+  background: #182440;
+  color: #E8EDF8;
 }
 
 .port-subnav__button.is-active {
-  border-color: rgba(211, 47, 47, 0.2);
-  background: rgba(211, 47, 47, 0.07);
-  color: #D32F2F;
+  border-color: rgba(181, 156, 255, 0.2);
+  background: rgba(181, 156, 255, 0.07);
+  color: #B59CFF;
 }
 
 .port-main {
@@ -360,17 +360,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-height: 0;
   flex: 1 1 auto;
   overflow: hidden;
-  background:
-    linear-gradient(to right, rgba(17, 17, 17, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 17, 17, 0.02) 1px, transparent 1px),
-    #F5F2EA;
+  background: linear-gradient(to right, rgba(132, 155, 195, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(132, 155, 195, 0.06) 1px, transparent 1px),
+    #111A32;
   background-size: 32px 100%, 100% 32px, auto;
   padding: clamp(12px, 3vw, 22px);
 }
 
 .port-eyebrow {
   margin: 0 0 10px;
-  color: #D32F2F;
+  color: #B59CFF;
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -398,8 +397,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .port-coordinate {
   margin: 12px 0 0;
-  color: #77736B;
-  font-family: "JetBrains Mono", monospace;
+  color: #A8B6D0;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 10px;
   letter-spacing: 0.1em;
 }
@@ -424,14 +423,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   align-items: center;
   gap: 10px;
-  border: 1px solid #D8D4CB;
-  background: rgba(255, 255, 255, 0.44);
+  border: 1px solid #394B6D;
+  background: rgba(62, 84, 132, 0.44);
   padding: 11px;
 }
 
 .port-location-card svg {
   flex: 0 0 auto;
-  color: #D32F2F;
+  color: #B59CFF;
 }
 
 .port-location-card div {
@@ -447,7 +446,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .port-location-card span {
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 9px;
   line-height: 1.35;
 }
@@ -459,24 +458,24 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex-direction: column;
   justify-content: center;
   gap: 12px;
-  border: 1px solid #D8D4CB;
-  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid #394B6D;
+  background: rgba(62, 84, 132, 0.42);
   padding: 14px;
 }
 
 .port-view-panel > p:not(.port-eyebrow) {
   margin: 0;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 11px;
   line-height: 1.55;
 }
 
 .port-module-status {
   align-self: flex-start;
-  border-top: 1px solid #D8D4CB;
+  border-top: 1px solid #394B6D;
   padding-top: 9px;
-  color: #77736B;
-  font-family: "JetBrains Mono", monospace;
+  color: #A8B6D0;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 8px;
   line-height: 1.4;
   text-transform: uppercase;
@@ -488,7 +487,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .port-section-intro > p:last-child {
   margin: 16px 0 0;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 12px;
   line-height: 1.65;
 }
@@ -505,20 +504,20 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   flex-direction: column;
   gap: 6px;
-  border: 1px solid #D8D4CB;
-  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid #394B6D;
+  background: rgba(62, 84, 132, 0.4);
   padding: 10px;
 }
 
 .port-profile-grid span {
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 8px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .port-profile-grid strong {
-  font-family: "JetBrains Mono", monospace;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 11px;
   overflow-wrap: anywhere;
 }
@@ -530,7 +529,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #F5F2EA;
+  background: #111A32;
   padding: 20px;
   text-align: center;
 }
@@ -546,7 +545,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .port-state__message p:not(.port-eyebrow) {
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -554,7 +553,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .port-state__message button {
   margin-top: 14px;
-  border: 1px solid #111111;
+  border: 1px solid #8F7CE8;
   padding: 10px 16px;
   font-size: 10px;
   text-transform: uppercase;
@@ -597,7 +596,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* Hangar controls float over the work area without creating a second rail. */
+
 .port-workspace {
   position: relative;
 }
@@ -613,11 +612,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 0 auto;
   flex-direction: row;
   gap: 4px;
-  border: 1px solid rgba(216, 212, 203, 0.95);
+  border: 1px solid rgba(98, 120, 158, 0.95);
   border-radius: 9px;
-  background: rgba(250, 249, 245, 0.9);
+  background: rgba(20, 31, 56, 0.9);
   padding: 3px;
-  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.06);
+  box-shadow: 0 2px 8px rgba(132, 155, 195, 0.06);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -672,7 +671,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-bottom: 1px solid #D8D4CB;
+  border-bottom: 1px solid #394B6D;
   padding: 0 1px 8px;
 }
 
@@ -696,7 +695,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-location-strip span {
   overflow: hidden;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -704,7 +703,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-location-strip > svg {
   flex: 0 0 auto;
-  color: #D32F2F;
+  color: #B59CFF;
 }
 
 .hangar-orbital-layout {
@@ -742,9 +741,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 0 25px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #D8D4CB;
+  border: 1px solid #394B6D;
   border-radius: 7px;
-  color: #D32F2F;
+  color: #B59CFF;
 }
 
 .hangar-view-heading > div {
@@ -760,7 +759,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-view-heading span:not(.hangar-view-heading__icon) {
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 8px;
 }
 
@@ -771,11 +770,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 1 auto;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid #D8D4CB;
+  border: 1px solid #394B6D;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at center, rgba(211, 47, 47, 0.045), transparent 35%),
-    rgba(255, 255, 255, 0.36);
+  background: radial-gradient(circle at center, rgba(181, 156, 255, 0.045), transparent 35%),
+    rgba(62, 84, 132, 0.36);
 }
 
 .hangar-orbit-map__drawing {
@@ -787,13 +785,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-orbit-map__orbit {
   fill: none;
-  stroke: #D8D4CB;
+  stroke: #394B6D;
   stroke-width: 0.8;
   stroke-dasharray: 2 3;
 }
 
 .hangar-orbit-map__route {
-  stroke: #D32F2F;
+  stroke: #B59CFF;
   stroke-width: 1.7;
   stroke-dasharray: 4 3;
   opacity: 0.8;
@@ -810,9 +808,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   transform: translate(-50%, -50%);
-  border: 1px solid #B98A35;
+  border: 1px solid #D2AA6B;
   border-radius: 50%;
-  background: #E6BD65;
+  background: #E2BB77;
   box-shadow: 0 0 12px rgba(230, 189, 101, 0.45);
 }
 
@@ -820,7 +818,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #FFF4D8;
+  background: #F5DDA7;
 }
 
 .hangar-orbit-map__planet {
@@ -833,12 +831,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   transform: translate(-50%, -50%);
-  border: 1px solid #A7A39B;
+  border: 1px solid #7D90B2;
   border-radius: 50%;
-  background: #F5F2EA;
+  background: #111A32;
   padding: 0;
-  color: #49453E;
-  font-family: "JetBrains Mono", monospace;
+  color: #DCE5F5;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 6px;
   font-weight: 600;
   line-height: 1;
@@ -847,21 +845,21 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-orbit-map__planet:hover:not(:disabled) {
   z-index: 5;
-  border-color: #D32F2F;
-  background: #FCE8E5;
+  border-color: #B59CFF;
+  background: #312951;
 }
 
 .hangar-orbit-map__planet.is-current {
-  border: 2px solid #111111;
-  background: #D8D4CB;
-  color: #111111;
+  border: 2px solid #8F7CE8;
+  background: #263651;
+  color: #E8EDF8;
 }
 
 .hangar-orbit-map__planet.is-selected {
   z-index: 6;
-  border: 2px solid #D32F2F;
-  background: #D32F2F;
-  color: #FFFFFF;
+  border: 2px solid #B59CFF;
+  background: #A88BF4;
+  color: #F5F7FF;
 }
 
 .hangar-orbit-map__planet:disabled {
@@ -880,16 +878,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   width: 11px;
   height: 11px;
   transform: translate(-50%, -50%);
-  border: 2px solid #FFFFFF;
+  border: 2px solid #DCE6F7;
   border-radius: 50%;
-  background: #D32F2F;
-  box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.3), 0 0 10px rgba(211, 47, 47, 0.5);
+  background: #A88BF4;
+  box-shadow: 0 0 0 2px rgba(181, 156, 255, 0.3), 0 0 10px rgba(181, 156, 255, 0.5);
 }
 
 .hangar-map-hint {
   width: 100%;
   margin: auto 0 0;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 8px;
   line-height: 1.45;
   text-align: center;
@@ -901,16 +899,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: flex-start;
   gap: 5px;
   margin-top: auto;
-  border-top: 1px solid #D8D4CB;
+  border-top: 1px solid #394B6D;
   padding-top: 7px;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 8px;
   line-height: 1.4;
 }
 
 .hangar-config-note svg {
   flex: 0 0 auto;
-  color: #B17B25;
+  color: #E4BA75;
 }
 
 .hangar-travel-card {
@@ -919,12 +917,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-height: 0;
   flex-direction: column;
   gap: 8px;
-  border: 1px solid #D8D4CB;
-  background: rgba(255, 255, 255, 0.48);
+  border: 1px solid #394B6D;
+  background: rgba(62, 84, 132, 0.48);
   padding: 9px 8px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #C6C0B5 transparent;
+  scrollbar-color: #586D8F transparent;
 }
 
 .hangar-travel-card .port-eyebrow {
@@ -943,7 +941,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-travel-empty {
   margin: 0;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 9px;
   line-height: 1.5;
 }
@@ -952,8 +950,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  border-top: 1px solid #D8D4CB;
-  border-bottom: 1px solid #D8D4CB;
+  border-top: 1px solid #394B6D;
+  border-bottom: 1px solid #394B6D;
 }
 
 .hangar-travel-stat {
@@ -961,7 +959,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   flex-direction: column;
   gap: 2px;
-  border-bottom: 1px solid rgba(216, 212, 203, 0.65);
+  border-bottom: 1px solid rgba(98, 120, 158, 0.65);
   padding: 6px 0;
 }
 
@@ -970,14 +968,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-travel-stat > span {
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 8px;
   line-height: 1.2;
 }
 
 .hangar-travel-stat > strong {
-  color: #262626;
-  font-family: "JetBrains Mono", monospace;
+  color: #DCE5F5;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 10px;
   font-weight: 600;
   line-height: 1.2;
@@ -989,7 +987,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: flex-start;
   gap: 5px;
   margin: 0;
-  color: #94651E;
+  color: #E4BA75;
   font-size: 8px;
   line-height: 1.4;
 }
@@ -1006,11 +1004,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-travel-explanation {
-  color: #77736B;
+  color: #A8B6D0;
 }
 
 .hangar-travel-error {
-  color: #B42318;
+  color: #FF9BAE;
 }
 
 .hangar-confirm-button {
@@ -1020,10 +1018,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  border: 1px solid #111111;
-  background: #111111;
+  border: 1px solid #8F7CE8;
+  background: #9A82EF;
   padding: 6px 5px;
-  color: #F5F2EA;
+  color: #F2F5FF;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -1033,20 +1031,20 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-confirm-button:hover:not(:disabled) {
-  border-color: #D32F2F;
-  background: #D32F2F;
+  border-color: #B59CFF;
+  background: #A88BF4;
 }
 
 .hangar-confirm-button:disabled {
-  border-color: #C6C0B5;
-  background: #E4E0D8;
-  color: #969087;
+  border-color: #586D8F;
+  background: #202E49;
+  color: #8190AC;
   cursor: not-allowed;
 }
 
 .hangar-travel-footnote {
   margin-top: auto;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 7px;
   line-height: 1.4;
 }
@@ -1059,7 +1057,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-transit-card h2 span {
-  color: #D32F2F;
+  color: #B59CFF;
 }
 
 .hangar-transit-time {
@@ -1067,17 +1065,17 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   flex-wrap: wrap;
   gap: 4px;
-  color: #D32F2F;
+  color: #B59CFF;
 }
 
 .hangar-transit-time strong {
-  font-family: "JetBrains Mono", monospace;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 15px;
   font-weight: 600;
 }
 
 .hangar-transit-time span {
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 8px;
 }
 
@@ -1085,16 +1083,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   width: 100%;
   height: 7px;
   overflow: hidden;
-  border: 1px solid #D8D4CB;
+  border: 1px solid #394B6D;
   border-radius: 8px;
-  background: #E8E5DD;
+  background: #1E2B49;
 }
 
 .hangar-progress span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #D32F2F;
+  background: #A88BF4;
   transition: width 250ms linear;
 }
 
@@ -1102,19 +1100,19 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #77736B;
-  font-family: "JetBrains Mono", monospace;
+  color: #A8B6D0;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 7px;
 }
 
 .hangar-transit-progress-label strong {
-  color: #111111;
+  color: #E8EDF8;
   font-size: 8px;
 }
 
 .hangar-transit-note {
   margin: 0;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 8px;
   line-height: 1.5;
 }
@@ -1122,7 +1120,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-zones-view {
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #C6C0B5 transparent;
+  scrollbar-color: #586D8F transparent;
 }
 
 .hangar-zone-intro {
@@ -1138,7 +1136,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-zone-intro p {
   margin: 8px 0 0;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 10px;
   line-height: 1.5;
 }
@@ -1163,18 +1161,18 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 8px;
 }
 
 .hangar-zone-band__heading strong {
-  color: #262626;
+  color: #DCE5F5;
   font-size: 9px;
   font-weight: 600;
 }
 
 .hangar-zone-band__heading span {
-  font-family: "JetBrains Mono", monospace;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   white-space: nowrap;
 }
 
@@ -1192,15 +1190,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  border: 1px solid #D8D4CB;
-  background: rgba(255, 255, 255, 0.38);
-  color: #77736B;
-  font-family: "JetBrains Mono", monospace;
+  border: 1px solid #394B6D;
+  background: rgba(62, 84, 132, 0.38);
+  color: #A8B6D0;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 8px;
 }
 
 .hangar-zone-cell span:first-child {
-  color: #D32F2F;
+  color: #B59CFF;
   font-weight: 600;
 }
 
@@ -1209,7 +1207,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #D32F2F;
+  color: #B59CFF;
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -1219,13 +1217,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-zone-planet span {
   height: 1px;
   flex: 1 1 auto;
-  background: #D8D4CB;
+  background: #263651;
 }
 
 .hangar-zone-footnote {
-  border-top: 1px solid #D8D4CB;
+  border-top: 1px solid #394B6D;
   padding-top: 8px;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 8px;
   line-height: 1.45;
 }
@@ -1235,7 +1233,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   height: 100%;
   align-items: center;
   justify-content: center;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 10px;
   text-align: center;
 }
@@ -1283,7 +1281,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* Orbital travel is represented as a horizontal phase strip, not a top-down map. */
+
 .hangar-orbital-layout {
   grid-template-columns: minmax(0, 1fr) minmax(96px, 108px);
   gap: 8px;
@@ -1336,7 +1334,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   inset: 0;
   height: 2px;
   border-radius: 2px;
-  background: #A7A39B;
+  background: #7185A7;
 }
 
 .hangar-orbit-track__line::before,
@@ -1345,9 +1343,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   top: 50%;
   width: 5px;
   height: 5px;
-  border: 1px solid #77736B;
+  border: 1px solid #667A9A;
   border-radius: 50%;
-  background: #F5F2EA;
+  background: #111A32;
   content: "";
   transform: translateY(-50%);
 }
@@ -1379,12 +1377,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   transform: translate(-50%, -50%);
-  border: 1px solid #A7A39B;
+  border: 1px solid #7D90B2;
   border-radius: 50%;
-  background: #F5F2EA;
+  background: #111A32;
   padding: 0;
-  color: #49453E;
-  font-family: "JetBrains Mono", monospace;
+  color: #DCE5F5;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 8px;
   font-weight: 600;
   line-height: 1;
@@ -1393,21 +1391,21 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-orbit-marker:hover:not(:disabled) {
   z-index: 4;
-  border-color: #D32F2F;
-  background: #FCE8E5;
+  border-color: #B59CFF;
+  background: #312951;
 }
 
 .hangar-orbit-marker.is-current {
-  border: 2px solid #111111;
-  background: #D8D4CB;
-  color: #111111;
+  border: 2px solid #8F7CE8;
+  background: #263651;
+  color: #E8EDF8;
 }
 
 .hangar-orbit-marker.is-selected {
   z-index: 5;
-  border: 2px solid #D32F2F;
-  background: #D32F2F;
-  color: #FFFFFF;
+  border: 2px solid #B59CFF;
+  background: #A88BF4;
+  color: #F5F7FF;
 }
 
 .hangar-orbit-marker:disabled {
@@ -1426,31 +1424,31 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   transform: translate(-50%, -50%);
-  border: 1px solid #A7A39B;
+  border: 1px solid #7D90B2;
   border-radius: 50%;
-  background: #F5F2EA;
-  color: #49453E;
-  font-family: "JetBrains Mono", monospace;
+  background: #111A32;
+  color: #DCE5F5;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 8px;
   font-weight: 600;
 }
 
 .hangar-orbit-marker__ghost.is-current {
-  border: 2px solid #111111;
-  background: #D8D4CB;
+  border: 2px solid #8F7CE8;
+  background: #263651;
 }
 
 .hangar-orbit-marker__ghost.is-selected {
-  border: 2px solid #D32F2F;
-  background: #D32F2F;
-  color: #FFFFFF;
+  border: 2px solid #B59CFF;
+  background: #A88BF4;
+  color: #F5F7FF;
 }
 
 .hangar-orbit-map__direction {
   position: absolute;
   top: calc(50% + 23px);
   z-index: 1;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -1476,7 +1474,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 5px;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 7px;
   line-height: 1.2;
 }
@@ -1493,15 +1491,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #A7A39B;
+  background: #7185A7;
 }
 
 .hangar-orbit-map__legend i.is-origin {
-  background: #111111;
+  background: #9A82EF;
 }
 
 .hangar-orbit-map__legend i.is-destination {
-  background: #D32F2F;
+  background: #A88BF4;
 }
 
 .hangar-orbit-map--line.is-transit .hangar-orbit-track__line,
@@ -1515,10 +1513,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   top: 50%;
   width: 13px;
   height: 13px;
-  border: 2px solid #FFFFFF;
+  border: 2px solid #DCE6F7;
   border-radius: 50%;
-  background: #D32F2F;
-  box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.28), 0 0 10px rgba(211, 47, 47, 0.48);
+  background: #A88BF4;
+  box-shadow: 0 0 0 2px rgba(181, 156, 255, 0.28), 0 0 10px rgba(181, 156, 255, 0.48);
   transform: translate(-50%, -50%);
   transition: left 950ms linear;
 }
@@ -1591,7 +1589,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* Each planet owns an adaptive, fixed-width orbital phase segment. */
+
 .hangar-orbit-track {
   display: grid;
   align-items: stretch;
@@ -1613,11 +1611,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   z-index: 1;
   min-width: 0;
   height: 100%;
-  border-right: 1px solid rgba(167, 163, 155, 0.62);
+  border-right: 1px solid rgba(117, 139, 181, 0.62);
 }
 
 .hangar-orbit-segment:nth-of-type(even) {
-  background: rgba(216, 212, 203, 0.16);
+  background: rgba(98, 120, 158, 0.16);
 }
 
 .hangar-orbit-marker-wrap--above {
@@ -1666,7 +1664,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* The orbital body is a single fixed-width strip split into N equal cells. */
+
 .hangar-orbit-track {
   display: flex;
   align-items: stretch;
@@ -1696,11 +1694,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   width: 0;
   min-width: 0;
   height: 100%;
-  border-right: 1px solid rgba(167, 163, 155, 0.62);
+  border-right: 1px solid rgba(117, 139, 181, 0.62);
 }
 
 .hangar-orbit-segment:nth-of-type(even) {
-  background: rgba(216, 212, 203, 0.16);
+  background: rgba(98, 120, 158, 0.16);
 }
 
 .hangar-orbit-segment:last-of-type {
@@ -1718,13 +1716,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* Draw only the N-1 internal dividers between equal planet cells. */
+
 .hangar-orbit-segment {
   border-right: 0;
 }
 
 .hangar-orbit-segment + .hangar-orbit-segment {
-  border-left: 1px solid rgba(167, 163, 155, 0.62);
+  border-left: 1px solid rgba(117, 139, 181, 0.62);
 }
 
 .hangar-orbit-segment:last-of-type {
@@ -1732,7 +1730,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* Divider strokes do not participate in flex sizing: all N cells stay equal. */
+
 .hangar-orbit-segment + .hangar-orbit-segment {
   border-left: 0;
 }
@@ -1743,13 +1741,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   bottom: 0;
   left: 0;
   width: 1px;
-  background: rgba(167, 163, 155, 0.62);
+  background: rgba(117, 139, 181, 0.62);
   content: "";
   pointer-events: none;
 }
 
 
-/* Planetary hangar: N separate, full-length orbital phase lanes stacked vertically. */
+
 .hangar-orbit-map--line {
   position: relative;
   display: block;
@@ -1787,12 +1785,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 1 1 0;
   align-items: stretch;
   border: 0;
-  border-bottom: 1px solid rgba(167, 163, 155, 0.35);
+  border-bottom: 1px solid rgba(117, 139, 181, 0.35);
   background: transparent;
 }
 
 .hangar-orbit-segment:nth-of-type(even) {
-  background: rgba(216, 212, 203, 0.12);
+  background: rgba(98, 120, 158, 0.12);
 }
 
 .hangar-orbit-segment__label {
@@ -1802,8 +1800,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 0 19px;
   align-items: center;
   justify-content: flex-start;
-  color: #77736B;
-  font-family: "JetBrains Mono", monospace;
+  color: #A8B6D0;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 7px;
   font-weight: 600;
   letter-spacing: -0.04em;
@@ -1823,7 +1821,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   left: 1px;
   height: 1px;
   border-radius: 1px;
-  background: #A7A39B;
+  background: #7185A7;
   transform: translateY(-50%);
 }
 
@@ -1846,12 +1844,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   transform: translate(-50%, -50%);
-  border: 1px solid #A7A39B;
+  border: 1px solid #7D90B2;
   border-radius: 50%;
-  background: #F5F2EA;
+  background: #111A32;
   padding: 0;
-  color: #49453E;
-  font-family: "JetBrains Mono", monospace;
+  color: #DCE5F5;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 6px;
   font-weight: 600;
   line-height: 1;
@@ -1859,16 +1857,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-orbit-marker.is-current {
-  border: 2px solid #111111;
-  background: #D8D4CB;
-  color: #111111;
+  border: 2px solid #8F7CE8;
+  background: #263651;
+  color: #E8EDF8;
 }
 
 .hangar-orbit-marker.is-selected {
   z-index: 5;
-  border: 2px solid #D32F2F;
-  background: #D32F2F;
-  color: #FFFFFF;
+  border: 2px solid #B59CFF;
+  background: #A88BF4;
+  color: #F5F7FF;
 }
 
 .hangar-orbit-marker:disabled {
@@ -1887,11 +1885,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   transform: translate(-50%, -50%);
-  border: 1px solid #A7A39B;
+  border: 1px solid #7D90B2;
   border-radius: 50%;
-  background: #F5F2EA;
-  color: #49453E;
-  font-family: "JetBrains Mono", monospace;
+  background: #111A32;
+  color: #DCE5F5;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 6px;
   font-weight: 600;
 }
@@ -1902,10 +1900,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   top: 50%;
   width: 9px;
   height: 9px;
-  border: 2px solid #FFFFFF;
+  border: 2px solid #DCE6F7;
   border-radius: 50%;
-  background: #D32F2F;
-  box-shadow: 0 0 0 1px rgba(211, 47, 47, 0.36), 0 0 7px rgba(211, 47, 47, 0.42);
+  background: #A88BF4;
+  box-shadow: 0 0 0 1px rgba(181, 156, 255, 0.36), 0 0 7px rgba(181, 156, 255, 0.42);
   transform: translate(-50%, -50%);
 }
 
@@ -1920,10 +1918,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   position: absolute;
   width: 13px;
   height: 13px;
-  border: 2px solid #FFFFFF;
+  border: 2px solid #DCE6F7;
   border-radius: 50%;
-  background: #D32F2F;
-  box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.28), 0 0 10px rgba(211, 47, 47, 0.48);
+  background: #A88BF4;
+  box-shadow: 0 0 0 2px rgba(181, 156, 255, 0.28), 0 0 10px rgba(181, 156, 255, 0.48);
   transform: translate(-50%, -50%);
 }
 
@@ -1936,7 +1934,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 5px;
-  color: #77736B;
+  color: #A8B6D0;
   font-size: 7px;
   line-height: 1.2;
 }
@@ -1953,15 +1951,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #A7A39B;
+  background: #7185A7;
 }
 
 .hangar-orbit-map__legend i.is-origin {
-  background: #111111;
+  background: #9A82EF;
 }
 
 .hangar-orbit-map__legend i.is-destination {
-  background: #D32F2F;
+  background: #A88BF4;
 }
 
 .hangar-orbit-map--line.is-transit .hangar-orbit-segment__line,
@@ -1975,10 +1973,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-height: 29px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #D32F2F;
+  border: 1px solid #B59CFF;
   border-radius: 3px;
   background: transparent;
-  color: #B3261E;
+  color: #FF9BAE;
   font-family: "Inter Tight", sans-serif;
   font-size: 8px;
   font-weight: 700;
@@ -1988,7 +1986,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-stop-button:hover:not(:disabled) {
-  background: #FCE8E5;
+  background: #312951;
 }
 
 .hangar-stop-button:disabled {
@@ -2024,7 +2022,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* Planet names replace the old numeric labels on the orbital lanes. */
+
 .hangar-orbit-segment__label {
   box-sizing: border-box;
   width: 76px;
@@ -2053,4 +2051,19 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .hangar-orbit-track__ship-layer {
     left: 62px;
   }
+}
+
+
+.font-mono {
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.port-resource,
+.hangar-travel-stat > strong,
+.hangar-transit-time strong,
+.hangar-transit-progress-label,
+.hangar-zone-band__heading span,
+.hangar-zone-cell {
+  font-variant-numeric: tabular-nums;
 }

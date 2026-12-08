@@ -1,7 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#F5F2EA"/>
-  <rect x="34" y="34" width="444" height="444" fill="none" stroke="#111111" stroke-width="16"/>
-  <circle cx="256" cy="256" r="118" fill="none" stroke="#111111" stroke-width="12"/>
-  <path d="M256 92 L281 231 L420 256 L281 281 L256 420 L231 281 L92 256 L231 231 Z" fill="#D32F2F"/>
-  <circle cx="256" cy="256" r="20" fill="#111111"/>
+  <defs>
+    <linearGradient id="crystal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C8B7FF"/>
+      <stop offset="0.55" stop-color="#9278E8"/>
+      <stop offset="1" stop-color="#57CFC8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#080D1D"/>
+  <rect x="34" y="34" width="444" height="444" fill="none" stroke="#627799" stroke-width="12"/>
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#7389AD" stroke-width="8" stroke-dasharray="4 18"/>
+  <path d="M256 76 L286 219 L436 256 L286 293 L256 436 L226 293 L76 256 L226 219 Z" fill="none" stroke="#91A4C4" stroke-width="8" stroke-linejoin="bevel"/>
+  <path d="M256 145 L326 222 L300 320 L256 369 L194 294 L184 224 Z" fill="url(#crystal)" stroke="#D8E3F5" stroke-width="8" stroke-linejoin="bevel"/>
+  <path d="M256 145 L256 369 M184 224 L326 222 M194 294 L300 320" fill="none" stroke="#E9E3FF" stroke-width="5" opacity="0.76"/>
+  <circle cx="256" cy="256" r="13" fill="#E2BB77"/>
 </svg>

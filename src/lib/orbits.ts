@@ -12,10 +12,7 @@ export type OrbitalPosition = {
   radius: number;
 };
 
-/**
- * Kepler approximation in normalized time units:
- * a body with radius 1 completes one orbit per time unit.
- */
+
 export function getOrbitalPeriod(radius: number): number {
   if (!Number.isFinite(radius) || radius <= MINIMUM_RADIUS) {
     throw new RangeError("El radio orbital debe ser un número positivo y finito.");
@@ -24,10 +21,7 @@ export function getOrbitalPeriod(radius: number): number {
   return radius ** 1.5;
 }
 
-/**
- * Returns the normalized orbital phase in [0, 1).
- * elapsedTimeUnits is measured from the system's orbit_epoch.
- */
+
 export function getOrbitalPhase(
   body: OrbitalBody,
   elapsedTimeUnits: number,
@@ -44,9 +38,7 @@ export function getOrbitalPhase(
   return ((phase % 1) + 1) % 1;
 }
 
-/**
- * Calculates the planet's position in its coplanar orbital reference frame.
- */
+
 export function getOrbitalPosition(
   body: OrbitalBody,
   elapsedTimeUnits: number,
@@ -63,9 +55,7 @@ export function getOrbitalPosition(
   };
 }
 
-/**
- * Calculates the instantaneous separation using the law of cosines.
- */
+
 export function getOrbitalDistance(
   first: OrbitalBody,
   second: OrbitalBody,

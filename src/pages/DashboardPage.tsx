@@ -164,11 +164,7 @@ export function DashboardPage() {
       const { data: resolvedCount, error: resolveError } = await supabase.rpc("resolve_planetary_travel");
 
       if (!active) return;
-      // Re-read ship state even when the worker just completed or interrupted
-      // a route, then continue loading the orbital lanes and travel config.
       if ((resolvedCount ?? 0) > 0) refresh();
-
-      // Use PostgreSQL time rather than assuming the device clock is exact.
       const clockRequestStartedAt = Date.now();
       const { data: serverTime, error: serverTimeError } = await supabase.rpc("get_server_time");
       const clockRequestFinishedAt = Date.now();

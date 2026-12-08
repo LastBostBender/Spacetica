@@ -11,8 +11,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait-primary",
-  "background_color": "#F5F2EA",
-  "theme_color": "#F5F2EA",
+  "background_color": "#080D1D",
+  "theme_color": "#080D1D",
   "icons": [
     {
       "src": "./spacetica-icon.svg",
