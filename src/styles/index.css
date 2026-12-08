@@ -2678,3 +2678,234 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   width: 19px;
   height: 19px;
 }
+
+
+/* Square, full-width interplanetary grids with scroll contained in the Hangar body. */
+.hangar-panel-content > .hangar-zones-view {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 0 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #586D8F transparent;
+}
+
+.hangar-zones-view .hangar-view-heading {
+  flex: 0 0 auto;
+}
+
+.hangar-zone-shell {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 0;
+}
+
+.hangar-zone-sequence {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.hangar-zone-endpoint {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 24px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #91A4C4;
+}
+
+.hangar-zone-endpoint > svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  opacity: 0.85;
+}
+
+.hangar-zone-endpoint > strong {
+  overflow: hidden;
+  color: #DCE5F5;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hangar-zone-endpoint.is-current {
+  color: #C9B9FF;
+}
+
+.hangar-zone-endpoint.is-current > svg {
+  filter: drop-shadow(0 0 4px rgba(181, 156, 255, 0.7));
+  opacity: 1;
+}
+
+.hangar-zone-endpoint.is-current > strong {
+  color: #F0EAFE;
+}
+
+.hangar-zone-endpoint.is-sun {
+  color: #D2AA6B;
+}
+
+.hangar-zone-endpoint.is-galaxy {
+  color: #68D6CE;
+}
+
+.hangar-zone-band {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.hangar-zone-band__heading {
+  display: none;
+}
+
+.hangar-zone-grid {
+  display: grid;
+  width: min(100%, 460px);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  padding: 0;
+}
+
+.hangar-zone-cell {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 2px;
+  background: rgba(104, 214, 206, 0.025);
+  color: rgba(168, 182, 208, 0.48);
+  font-family: "Inter Tight", sans-serif;
+  font-size: clamp(8px, 2.6vw, 10px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, text-shadow 120ms ease;
+}
+
+.hangar-zone-cell[data-cost-tier="15"] {
+  background: rgba(104, 214, 206, 0.045);
+}
+
+.hangar-zone-cell[data-cost-tier="25"] {
+  background: rgba(104, 214, 206, 0.035);
+}
+
+.hangar-zone-cell[data-cost-tier="50"] {
+  background: rgba(104, 214, 206, 0.025);
+}
+
+.hangar-zone-cell[data-cost-tier="75"] {
+  background: rgba(104, 214, 206, 0.018);
+}
+
+.hangar-zone-cell:hover:not(:disabled),
+.hangar-zone-cell:focus-visible {
+  outline: none;
+  background: rgba(181, 156, 255, 0.12);
+  color: #DCD0FF;
+  text-shadow: 0 0 6px rgba(181, 156, 255, 0.4);
+}
+
+.hangar-zone-cell.is-selected {
+  background: rgba(181, 156, 255, 0.19);
+  color: #F0EAFE;
+  text-shadow: 0 0 7px rgba(181, 156, 255, 0.58);
+  box-shadow: inset 0 0 12px rgba(181, 156, 255, 0.08), 0 0 9px rgba(181, 156, 255, 0.12);
+}
+
+.hangar-zone-cell:focus-visible {
+  box-shadow: inset 0 0 0 1px rgba(181, 156, 255, 0.5);
+}
+
+.hangar-zone-cell:disabled {
+  cursor: default;
+}
+
+.hangar-zone-travel-footer {
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.hangar-zone-travel-footer .hangar-travel-footer__body {
+  grid-template-columns: minmax(0, 1fr) 88px;
+}
+
+.hangar-zone-travel-footer .hangar-confirm-button {
+  width: 100%;
+  min-height: 36px;
+  align-self: center;
+  padding: 6px 4px;
+  font-size: 7px;
+}
+
+.hangar-zone-travel-footer .hangar-travel-footer__heading > span {
+  flex: 0 0 auto;
+  color: #A8B6D0;
+  font-size: 7px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .hangar-panel-content > .hangar-zones-view {
+    gap: 6px;
+  }
+
+  .hangar-zone-sequence {
+    gap: 4px;
+  }
+
+  .hangar-zone-grid {
+    gap: 1px;
+  }
+
+  .hangar-zone-endpoint {
+    min-height: 21px;
+  }
+
+  .hangar-zone-travel-footer {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .hangar-zone-travel-footer .hangar-travel-footer__body {
+    grid-template-columns: minmax(0, 1fr) 76px;
+    gap: 6px;
+  }
+}
