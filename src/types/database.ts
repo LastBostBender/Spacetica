@@ -823,3 +823,6 @@ export const Constants = {
 export type Planet = Tables<"planets">;
 export type Ship = Tables<"ships">;
 export type System = Tables<"systems">;
+export type InterstellarCarrier = Tables<"interstellar_carriers">;
+export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
+export type InterstellarCarrierPortSide = "a" | "b";
