@@ -2671,3 +2671,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     padding: 6px;
   }
 }
+
+
+/* Reuse the original orbital planet glyph in the carrier sidebar item. */
+.port-sidebar__button .hangar-orbit-marker__icon {
+  width: 19px;
+  height: 19px;
+}
