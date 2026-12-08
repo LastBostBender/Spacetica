@@ -816,28 +816,36 @@ function InterplanetaryZonesView({
           {hasInnerNeighbor ? (
             <ZoneEndpoint kind="planet" name={innerNeighbor?.name ?? "—"} />
           ) : (
-            <ZoneEndpoint kind="sun" name="Sol" />
+            <ZoneEndpoint kind="planet" name={currentPlanet?.name ?? "—"} current />
           )}
           <ZoneBand
             side="inner"
             selection={selection}
             onSelectCell={setSelection}
-            nearPlanetAt="end"
+            nearPlanetAt={hasInnerNeighbor ? "end" : "start"}
             disabled={isLocked}
           />
-          <ZoneEndpoint kind="planet" name={currentPlanet?.name ?? "—"} current />
-          <ZoneBand
-            side="outer"
-            selection={selection}
-            onSelectCell={setSelection}
-            nearPlanetAt="start"
-            disabled={isLocked}
-          />
-          {hasOuterNeighbor ? (
-            <ZoneEndpoint kind="planet" name={outerNeighbor?.name ?? "—"} />
+          {hasInnerNeighbor ? (
+            <ZoneEndpoint kind="planet" name={currentPlanet?.name ?? "—"} current />
           ) : (
-            <ZoneEndpoint kind="galaxy" name="Sistema intergaláctico" />
+            <ZoneEndpoint kind="sun" name="Sol" />
           )}
+          {hasInnerNeighbor ? (
+            <>
+              <ZoneBand
+                side="outer"
+                selection={selection}
+                onSelectCell={setSelection}
+                nearPlanetAt="start"
+                disabled={isLocked}
+              />
+              {hasOuterNeighbor ? (
+                <ZoneEndpoint kind="planet" name={outerNeighbor?.name ?? "—"} />
+              ) : (
+                <ZoneEndpoint kind="galaxy" name="Sistema intergaláctico" />
+              )}
+            </>
+          ) : null}
         </div>
       </div>
 
