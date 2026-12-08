@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import {
-  ArrowLeftRight,
   ClipboardList,
   FlaskConical,
   Fuel,
   Globe2,
   LogOut,
   MapPin,
-  Orbit,
   Shield,
   Ship as ShipIcon,
   Utensils,
@@ -362,7 +360,7 @@ export function DashboardPage() {
   }
 
   if (loading) {
-    return <main className="port-state"><p>Localizando nave…</p></main>;
+    return <main className="port-state"><p className="loading-label">Localizando nave…</p></main>;
   }
 
   if (error) {
@@ -455,32 +453,6 @@ export function DashboardPage() {
           </div>
         </aside>
 
-        {activeSection === "hangar" && !activeTravel ? (
-          <nav className="port-subnav" aria-label="Vistas del hangar">
-            <button
-              type="button"
-              className={`port-subnav__button${hangarView === "planetary" ? " is-active" : ""}`}
-              aria-label="Viaje de planeta a planeta"
-              aria-pressed={hangarView === "planetary"}
-              onClick={() => setHangarView("planetary")}
-              title="Viaje de planeta a planeta"
-            >
-              <ArrowLeftRight size={16} strokeWidth={1.8} />
-            </button>
-            <button
-              type="button"
-              className={`port-subnav__button${hangarView === "zones" ? " is-active" : ""}`}
-              aria-label="Zonas interplanetarias"
-              aria-pressed={hangarView === "zones"}
-              disabled={Boolean(activeTravel)}
-              onClick={() => setHangarView("zones")}
-              title={activeTravel ? "La gradilla no está activa durante el tránsito" : "Zonas interplanetarias"}
-            >
-              <Orbit size={16} strokeWidth={1.8} />
-            </button>
-          </nav>
-        ) : null}
-
         <section className="port-main" aria-live="polite">
           {!activeSection ? (
             <div className="port-overview">
@@ -508,7 +480,7 @@ export function DashboardPage() {
           {activeSection === "hangar" ? (
             <div className="port-hangar-view">
               {hangarLoading ? (
-                <div className="hangar-loading">Resolviendo ubicación y estado del tránsito…</div>
+                <div className="hangar-loading loading-label">Resolviendo ubicación y estado del tránsito…</div>
               ) : (
                 <HangarPanel
                   view={hangarView}
@@ -518,6 +490,8 @@ export function DashboardPage() {
                   travelConfig={travelConfig}
                   activeTravel={activeTravel}
                   now={now + serverClockOffsetMs}
+                   systemCoordinate={coordinate}
+                   onToggleView={() => setHangarView((currentView) => currentView === "planetary" ? "zones" : "planetary")}
                   starting={startingTravel}
                   stopping={stoppingTravel}
                   travelError={travelError}

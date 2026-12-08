@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, Clock3, MapPin, Orbit } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, Clock3, Orbit } from "lucide-react";
 import {
   getOrbitalDistance,
   getOrbitalPosition,
@@ -18,6 +18,8 @@ type HangarPanelProps = {
   travelConfig: TravelConfig | null;
   activeTravel: PlanetaryTravel | null;
   now: number;
+  systemCoordinate: string;
+  onToggleView: () => void;
   starting: boolean;
   stopping: boolean;
   travelError: string | null;
@@ -57,6 +59,50 @@ function phaseFromCoordinates(x: number, y: number): number {
 function getPlanetName(planets: Planet[], planetNumber: number): string {
   return planets.find((planet) => planet.planet_number === planetNumber)?.name
     ?? "Nombre desconocido";
+}
+
+function HangarHeader({
+  planetName,
+  systemCoordinate,
+  view,
+  disabled,
+  onToggleView,
+}: {
+  planetName: string;
+  systemCoordinate: string;
+  view: HangarView;
+  disabled: boolean;
+  onToggleView: () => void;
+}) {
+  const NavigationIcon = view === "planetary" ? Orbit : ArrowLeftRight;
+  const actionLabel = view === "planetary"
+    ? "Mostrar espacio interplanetario"
+    : "Mostrar viajes planeta a planeta";
+
+  return (
+    <header className="hangar-header">
+      <div className="hangar-header__location">
+        <span className="hangar-header__prefix">Hangar:</span>
+        <strong title={planetName}>{planetName}</strong>
+        <span className="hangar-header__separator">•</span>
+        <span className="hangar-header__coordinates">[{systemCoordinate}]</span>
+      </div>
+      <div className="hangar-header__navigation">
+        <span>Panel de navegación</span>
+        <button
+          type="button"
+          className="hangar-header__toggle"
+          aria-label={actionLabel}
+          aria-pressed={view === "zones"}
+          title={disabled ? "Disponible al finalizar el tránsito" : actionLabel}
+          disabled={disabled}
+          onClick={onToggleView}
+        >
+          <NavigationIcon size={16} strokeWidth={1.8} />
+        </button>
+      </div>
+    </header>
+  );
 }
 
 function PlanetaryMap({
@@ -264,7 +310,6 @@ function PlanetaryTravelView({
     : 0;
 
   const origin = planets.find((planet) => planet.planet_number === ship.planet_number) ?? null;
-  const currentPlanetName = getPlanetName(planets, ship.planet_number);
   const destination = planets.find((planet) => planet.planet_number === selectedPlanet) ?? null;
   const destinationPosition = destination
     ? getOrbitalPosition(destination, elapsedUnits)
@@ -292,29 +337,13 @@ function PlanetaryTravelView({
 
   return (
     <div className="hangar-view hangar-orbital-view">
-      <div className="hangar-location-strip">
-        <div>
-          <p className="port-eyebrow">
-            {shipIsInSpace ? "Hangar / Nave detenida en espacio" : "Hangar / Nave atracada"}
-          </p>
-          <strong>{system.name}</strong>
-          <span>
-            {shipIsInSpace
-              ? `Posición libre · referencia ${currentPlanetName} · ${ship.name}`
-              : `${currentPlanetName} · ${ship.name}`}
-          </span>
-        </div>
-        <MapPin size={17} aria-hidden="true" />
-      </div>
-
       <div className="hangar-orbital-layout">
         <section className="hangar-orbit-column">
           <div className="hangar-view-heading">
             <span className="hangar-view-heading__icon"><Orbit size={14} /></span>
             <div>
               <strong>Fases orbitales</strong>
-              <span>{planets.length} segmentos independientes · Interior → exterior</span>
-            </div>
+                </div>
           </div>
 
           <PlanetaryMap
@@ -410,22 +439,12 @@ function TransitView({
 
   return (
     <div className="hangar-view hangar-transit-view">
-      <div className="hangar-location-strip">
-        <div>
-          <p className="port-eyebrow">Hangar / Tránsito activo</p>
-          <strong>{system.name}</strong>
-          <span>{originName} → {destinationName}</span>
-        </div>
-        <Orbit size={17} aria-hidden="true" />
-      </div>
-
       <div className="hangar-orbital-layout">
         <section className="hangar-orbit-column">
           <div className="hangar-view-heading">
             <span className="hangar-view-heading__icon"><Orbit size={14} /></span>
             <div>
               <strong>Trayectoria</strong>
-              <span>Destino fijado al confirmar</span>
             </div>
           </div>
           <PlanetaryMap
@@ -436,7 +455,6 @@ function TransitView({
             transit={activeTravel}
             now={now}
           />
-          <p className="hangar-map-hint">Puedes detener la nave en cualquier punto y fijar otro rumbo.</p>
         </section>
 
         <section className="hangar-travel-card hangar-transit-card" aria-label="Estado del tránsito">
@@ -535,18 +553,8 @@ function InterplanetaryZonesView({
 
   return (
     <div className="hangar-view hangar-zones-view">
-      <div className="hangar-location-strip">
-        <div>
-          <p className="port-eyebrow">Hangar / Espacio local</p>
-          <strong>{system.name}</strong>
-          <span>{currentPlanetName} · Gradilla de referencia</span>
-        </div>
-        <MapPin size={17} aria-hidden="true" />
-      </div>
-
       <div className="hangar-zone-intro">
         <h2>Espacio entre planetas</h2>
-        <p>Las celdas identifican zonas compartidas. El movimiento local es continuo; no son puntos de desplazamiento ni rutas de viaje orbital.</p>
       </div>
 
       <div className="hangar-zone-shell">
@@ -577,23 +585,28 @@ function InterplanetaryZonesView({
         ) : null}
       </div>
 
-      <div className="hangar-zone-footnote">
-        {hasInnerNeighbor && hasOuterNeighbor
-          ? "Las seis filas de cada banda coinciden con las seis filas de la banda opuesta del planeta adyacente."
-          : "En el extremo del sistema solo existe la mitad de la gradilla orientada hacia el interior."}
-      </div>
     </div>
   );
 }
 
 export function HangarPanel(props: HangarPanelProps) {
-  if (props.activeTravel) {
-    return <TransitView {...props} />;
-  }
+  const currentPlanetName = getPlanetName(props.planets, props.ship.planet_number);
+  const content = props.activeTravel
+    ? <TransitView {...props} />
+    : props.view === "zones"
+      ? <InterplanetaryZonesView ship={props.ship} system={props.system} planets={props.planets} />
+      : <PlanetaryTravelView {...props} />;
 
-  if (props.view === "zones") {
-    return <InterplanetaryZonesView ship={props.ship} system={props.system} planets={props.planets} />;
-  }
-
-  return <PlanetaryTravelView {...props} />;
+  return (
+    <div className="hangar-panel-shell">
+      <HangarHeader
+        planetName={currentPlanetName}
+        systemCoordinate={props.systemCoordinate}
+        view={props.view}
+        disabled={Boolean(props.activeTravel)}
+        onToggleView={props.onToggleView}
+      />
+      <div className="hangar-panel-content">{content}</div>
+    </div>
+  );
 }

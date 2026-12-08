@@ -10,7 +10,7 @@ export function ProtectedRoute({ children }: PropsWithChildren) {
   if (loading) {
     return (
       <main className="flex min-h-full items-center justify-center bg-cream px-6">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">Verificando identidad…</p>
+        <p className="loading-label">Verificando identidad…</p>
       </main>
     );
   }

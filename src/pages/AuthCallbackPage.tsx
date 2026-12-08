@@ -45,7 +45,7 @@ export function AuthCallbackPage() {
     <main className="flex min-h-full items-center justify-center bg-cream px-6">
       <div className="max-w-md space-y-4 text-center">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">Spacetica / Auth callback</p>
-        <h1 className="text-3xl font-semibold tracking-swiss">{message}</h1>
+        {message === "Validando credenciales…" ? <p className="loading-label">{message}</p> : <h1 className="text-3xl font-semibold tracking-swiss">{message}</h1>}
         <Link to={withWindowContext("/login")} className="text-xs font-semibold uppercase tracking-[0.14em] underline decoration-swissred decoration-2 underline-offset-4">Volver al acceso</Link>
       </div>
     </main>

@@ -46,7 +46,7 @@ export function CreateShipPage() {
   }
 
   if (loading || ship) {
-    return <main className="flex min-h-full items-center justify-center bg-cream"><p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">Preparando hangar…</p></main>;
+    return <main className="flex min-h-full items-center justify-center bg-cream"><p className="loading-label">Preparando hangar…</p></main>;
   }
 
   return (
