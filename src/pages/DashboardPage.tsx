@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useState } from "react";
 import {
   ClipboardList,
   FlaskConical,
@@ -29,7 +29,7 @@ type PlanetaryTravel = Tables<"ship_planetary_travels">;
 type NavigationItem = {
   id: SectionId;
   label: string;
-  icon: ComponentType<{ size?: number; strokeWidth?: number }>;
+  icon: LucideIcon;
 };
 
 const navigationItems: NavigationItem[] = [
