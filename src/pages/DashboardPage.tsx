@@ -224,11 +224,10 @@ export function DashboardPage() {
 
       if (!active) return;
 
-      if (planetaryResolve.error || interplanetaryResolve.error || planetResult.error
+      if (planetaryResolve.error || planetResult.error
         || configResult.error || travelResult.error || localTravelResult.error || shipZoneResult.error) {
         setTravelError(
           planetaryResolve.error?.message
-            ?? interplanetaryResolve.error?.message
             ?? planetResult.error?.message
             ?? configResult.error?.message
             ?? travelResult.error?.message
@@ -381,12 +380,6 @@ export function DashboardPage() {
           const clientMidpoint = (clockRequestStartedAt + clockRequestFinishedAt) / 2;
           setServerClockOffsetMs(serverTimeMs - clientMidpoint);
         }
-      }
-
-      if (resolveResult.error) {
-        setTravelError(resolveResult.error.message);
-        syncing = false;
-        return;
       }
 
       const { data: currentTrip, error: tripError } = await supabase
@@ -720,7 +713,7 @@ export function DashboardPage() {
                   onStopTravel={() => { void handleStopTravel(); }}
                   startingInterplanetaryTravel={startingInterplanetaryTravel}
                   returningInterplanetaryTravel={returningInterplanetaryTravel}
-                  onStartInterplanetaryTravel={(side, cell) => { void handleStartInterplanetaryTravel(side, cell); }}
+                  onStartInterplanetaryTravel={(coordinate) => { void handleStartInterplanetaryTravel(coordinate); }}
                   onReturnInterplanetaryTravel={() => { void handleReturnInterplanetaryTravel(); }}
                 />
               )}
