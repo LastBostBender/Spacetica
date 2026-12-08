@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useState } from "react";
-import { AlertTriangle, ArrowLeftRight, Clock3, Orbit, Rocket } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, Clock3, Orbit, Rocket, Sparkles, Sun } from "lucide-react";
 import type { LucideIcon, LucideProps } from "lucide-react";
 import {
   getOrbitalDistance,
@@ -598,63 +598,116 @@ function getZoneSide(row: number): ZoneSide {
   return row <= 6 ? "inner" : "outer";
 }
 
+type ZoneEndpointKind = "planet" | "sun" | "galaxy";
+
+function ZoneEndpoint({
+  label,
+  kind,
+  position,
+}: {
+  label: string;
+  kind: ZoneEndpointKind;
+  position: "inner" | "outer";
+}) {
+  return (
+    <div className={"hangar-zone-endpoint is-" + kind + " is-" + position}>
+      <span className="hangar-zone-endpoint__glyph">
+        {kind === "planet" ? (
+          <PlanetGlyph size={20} strokeWidth={1.4} />
+        ) : kind === "sun" ? (
+          <Sun size={18} strokeWidth={1.35} />
+        ) : (
+          <Sparkles size={18} strokeWidth={1.35} />
+        )}
+      </span>
+      <strong title={label}>{label}</strong>
+      <span className="hangar-zone-endpoint__trace" aria-hidden="true" />
+    </div>
+  );
+}
+
 function GlobalZoneGrid({
   selection,
   currentCoordinate,
   currentPoint,
+  currentPlanetName,
+  innerEndpoint,
+  outerEndpoint,
   disabled,
   onSelectCell,
 }: {
   selection: ZoneCellSelection | null;
   currentCoordinate: string | null;
   currentPoint: ZonePoint | null;
+  currentPlanetName: string;
+  innerEndpoint: { label: string; kind: ZoneEndpointKind };
+  outerEndpoint: { label: string; kind: ZoneEndpointKind };
   disabled: boolean;
   onSelectCell: (selection: ZoneCellSelection) => void;
 }) {
   return (
-    <div
-      className="hangar-zone-grid"
-      role="group"
-      aria-label="Coordenadas globales del espacio interplanetario"
-    >
-      {Array.from({ length: 12 }, (_, rowIndex) => {
-        const row = rowIndex + 1;
+    <div className="hangar-zone-world">
+      <ZoneEndpoint {...innerEndpoint} position="inner" />
+      <div
+        className="hangar-zone-grid"
+        role="group"
+        aria-label="Coordenadas globales del espacio interplanetario"
+      >
+        {Array.from({ length: 12 }, (_, rowIndex) => {
+          const row = rowIndex + 1;
 
-        return Array.from({ length: 6 }, (_, column) => {
-          const coordinate = String.fromCharCode(65 + column) + row;
-          const tier = getZoneCellTravelTier(row, column, currentPoint);
-          const isSelected = selection?.coordinate === coordinate;
-          const isCurrent = currentCoordinate === coordinate;
+          return Array.from({ length: 6 }, (_, column) => {
+            const coordinate = String.fromCharCode(65 + column) + row;
+            const tier = getZoneCellTravelTier(row, column, currentPoint);
+            const isSelected = selection?.coordinate === coordinate;
+            const isCurrent = currentCoordinate === coordinate;
 
-          return (
-            <button
-              type="button"
-              className={
-                "hangar-zone-cell"
-                + (isSelected ? " is-selected" : "")
-                + (isCurrent ? " is-current" : "")
-            }
-              key={coordinate}
-              data-cost-tier={tier.percentage}
-              aria-label={coordinate + (isCurrent ? ", ubicación actual" : "")}
-              aria-pressed={isSelected}
-              title={coordinate}
-              disabled={disabled || isCurrent}
-              onClick={() =>
-                onSelectCell({
-                  coordinate,
-                  row,
-                  column,
-                  steps: tier.steps,
-                  percentage: tier.percentage,
-                })
-              }
-            >
-              {coordinate}
-            </button>
-          );
-        });
-      })}
+            return (
+              <button
+                type="button"
+                className={
+                  "hangar-zone-cell"
+                  + (isSelected ? " is-selected" : "")
+                  + (isCurrent ? " is-current" : "")
+                }
+                key={coordinate}
+                style={{
+                  gridColumn: column + 1,
+                  gridRow: row <= 6 ? row : row + 1,
+                }}
+                data-cost-tier={tier.percentage}
+                aria-label={coordinate + (isCurrent ? ", ubicación actual" : "")}
+                aria-pressed={isSelected}
+                title={coordinate}
+                disabled={disabled || isCurrent}
+                onClick={() =>
+                  onSelectCell({
+                    coordinate,
+                    row,
+                    column,
+                    steps: tier.steps,
+                    percentage: tier.percentage,
+                  })
+                }
+              >
+                {isCurrent ? (
+                  <span className="hangar-zone-cell__current">
+                    <Rocket size={10} strokeWidth={1.8} aria-hidden="true" />
+                    <span>{coordinate}</span>
+                  </span>
+                ) : coordinate}
+              </button>
+            );
+          });
+        })}
+        <div className="hangar-zone-center" style={{ gridColumn: "1 / -1", gridRow: 7 }}>
+          <span className="hangar-zone-center__orbit" aria-hidden="true" />
+          <span className="hangar-zone-center__planet"><PlanetGlyph size={22} strokeWidth={1.25} /></span>
+          <strong title={currentPlanetName}>{currentPlanetName}</strong>
+          <span className="hangar-zone-center__orbit" aria-hidden="true" />
+        </div>
+      </div>
+      <ZoneEndpoint {...outerEndpoint} position="outer" />
     </div>
   );
 }
@@ -851,6 +904,13 @@ function InterplanetaryZonesView({
           selection={selection}
           currentCoordinate={ship.local_zone_coordinate}
           currentPoint={currentPoint}
+          currentPlanetName={currentPlanet?.name ?? "Planeta"}
+          innerEndpoint={innerNeighbor
+            ? { label: innerNeighbor.name, kind: "planet" }
+            : { label: "Sol", kind: "sun" }}
+          outerEndpoint={outerNeighbor
+            ? { label: outerNeighbor.name, kind: "planet" }
+            : { label: "Sistema intergaláctico", kind: "galaxy" }}
           disabled={Boolean(activeTrip || startingInterplanetaryTravel || returningInterplanetaryTravel)}
           onSelectCell={setSelection}
         />
