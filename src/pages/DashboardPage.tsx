@@ -400,6 +400,8 @@ export function DashboardPage() {
     formatAxisCoordinate(system.z),
   ].join(", ");
   const isAtJumpPort = ship.planet_number === system.jump_port_planet;
+  const currentPlanetName = planets.find((planet) => planet.planet_number === ship.planet_number)?.name
+    ?? "Nombre desconocido";
 
   return (
     <main className="port-layout">
@@ -492,7 +494,7 @@ export function DashboardPage() {
               <div className="port-location-card">
                 <MapPin size={17} />
                 <div>
-                  <strong>Planeta {ship.planet_number}</strong>
+                  <strong>{currentPlanetName}</strong>
                   <span>{isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria"}</span>
                 </div>
               </div>
@@ -575,7 +577,7 @@ export function DashboardPage() {
                 <div><span>Combustible</span><strong>{ship.fuel.toFixed(2)} / {ship.max_fuel}</strong></div>
                 <div><span>Alimento</span><strong>{ship.food} / {ship.max_food}</strong></div>
                 <div><span>Créditos</span><strong>{ship.credits.toLocaleString("es-ES")}</strong></div>
-                <div><span>Ubicación</span><strong>[{coordinate}] · P{ship.planet_number}</strong></div>
+                <div><span>Ubicación</span><strong>[{coordinate}] · {currentPlanetName}</strong></div>
               </div>
             </div>
           ) : null}

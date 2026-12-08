@@ -2022,3 +2022,35 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     height: 11px;
   }
 }
+
+
+/* Planet names replace the old numeric labels on the orbital lanes. */
+.hangar-orbit-segment__label {
+  box-sizing: border-box;
+  width: 76px;
+  min-width: 76px;
+  flex: 0 0 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Inter Tight", sans-serif;
+  font-size: 6.5px;
+  letter-spacing: 0;
+}
+
+.hangar-orbit-track__ship-layer {
+  left: 76px;
+}
+
+@media (max-width: 360px) {
+  .hangar-orbit-segment__label {
+    width: 62px;
+    min-width: 62px;
+    flex-basis: 62px;
+    font-size: 6px;
+  }
+
+  .hangar-orbit-track__ship-layer {
+    left: 62px;
+  }
+}

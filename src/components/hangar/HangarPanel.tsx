@@ -54,6 +54,11 @@ function phaseFromCoordinates(x: number, y: number): number {
   return ((phase % 1) + 1) % 1;
 }
 
+function getPlanetName(planets: Planet[], planetNumber: number): string {
+  return planets.find((planet) => planet.planet_number === planetNumber)?.name
+    ?? "Nombre desconocido";
+}
+
 function PlanetaryMap({
   planets,
   elapsedUnits,
@@ -142,7 +147,7 @@ function PlanetaryMap({
 
           return (
             <div className="hangar-orbit-segment" key={planet.planet_number}>
-              <span className="hangar-orbit-segment__label">P{planet.planet_number}</span>
+              <span className="hangar-orbit-segment__label" title={planet.name}>{planet.name}</span>
               <div className="hangar-orbit-segment__track">
                 <span className="hangar-orbit-segment__line" aria-hidden="true" />
                 <div
@@ -156,17 +161,15 @@ function PlanetaryMap({
                     type="button"
                     className={markerClass}
                     aria-label={
-                      "Planeta " +
-                      planet.planet_number +
+                      "Seleccionar " +
+                      planet.name +
                       (isCurrent ? ", ubicación actual" : "")
                     }
                     aria-pressed={isSelected}
-                    title={"Fase orbital del planeta " + planet.planet_number}
+                    title={planet.name}
                     disabled={!onSelectPlanet || isCurrent || Boolean(transit)}
                     onClick={() => onSelectPlanet?.(planet.planet_number)}
-                  >
-                    {planet.planet_number}
-                  </button>
+                  />
                 </div>
 
                 {phase < 0.035 ? (
@@ -178,9 +181,7 @@ function PlanetaryMap({
                     }}
                     aria-hidden="true"
                   >
-                    <span className={markerClass + " hangar-orbit-marker__ghost"}>
-                      {planet.planet_number}
-                    </span>
+                    <span className={markerClass + " hangar-orbit-marker__ghost"} />
                   </div>
                 ) : null}
 
@@ -265,6 +266,7 @@ function PlanetaryTravelView({
     : 0;
 
   const origin = planets.find((planet) => planet.planet_number === ship.planet_number) ?? null;
+  const currentPlanetName = getPlanetName(planets, ship.planet_number);
   const destination = planets.find((planet) => planet.planet_number === selectedPlanet) ?? null;
   const destinationPosition = destination
     ? getOrbitalPosition(destination, elapsedUnits)
@@ -300,8 +302,8 @@ function PlanetaryTravelView({
           <strong>{system.name}</strong>
           <span>
             {shipIsInSpace
-              ? `Posición libre · referencia P${ship.planet_number} · ${ship.name}`
-              : `Planeta ${ship.planet_number} · ${ship.name}`}
+              ? `Posición libre · referencia ${currentPlanetName} · ${ship.name}`
+              : `${currentPlanetName} · ${ship.name}`}
           </span>
         </div>
         <MapPin size={17} aria-hidden="true" />
@@ -337,7 +339,7 @@ function PlanetaryTravelView({
 
         <aside className="hangar-travel-card" aria-label="Confirmación del viaje">
           <p className="port-eyebrow">{shipIsInSpace ? "Nuevo rumbo" : "Destino"}</p>
-          <h2>{destination ? "P" + destination.planet_number : "—"}</h2>
+          <h2>{destination?.name ?? "—"}</h2>
 
           <div className="hangar-travel-stats">
             <StatLine label="Distancia" value={distance !== null ? distance.toFixed(2) + " u" : "—"} />
@@ -348,7 +350,7 @@ function PlanetaryTravelView({
 
           {!destination ? (
             <p className="hangar-travel-empty">
-              {shipIsInSpace ? "Selecciona un nuevo rumbo." : "Selecciona planeta."}
+              {shipIsInSpace ? "Selecciona un nuevo rumbo." : "Selecciona un destino."}
             </p>
           ) : null}
 
@@ -405,6 +407,8 @@ function TransitView({
   const totalDuration = Math.max(0, arrival - departure);
   const progress = totalDuration === 0 ? 1 : Math.max(0, Math.min(1, (now - departure) / totalDuration));
   const remainingSeconds = Math.max(0, (arrival - now) / 1000);
+  const originName = getPlanetName(planets, activeTravel.origin_planet);
+  const destinationName = getPlanetName(planets, activeTravel.destination_planet);
 
   return (
     <div className="hangar-view hangar-transit-view">
@@ -412,7 +416,7 @@ function TransitView({
         <div>
           <p className="port-eyebrow">Hangar / Tránsito activo</p>
           <strong>{system.name}</strong>
-          <span>Planeta {activeTravel.origin_planet} → Planeta {activeTravel.destination_planet}</span>
+          <span>{originName} → {destinationName}</span>
         </div>
         <Orbit size={17} aria-hidden="true" />
       </div>
@@ -439,7 +443,7 @@ function TransitView({
 
         <section className="hangar-travel-card hangar-transit-card" aria-label="Estado del tránsito">
           <p className="port-eyebrow">Nave en tránsito</p>
-          <h2>P{activeTravel.origin_planet} <span>→</span> P{activeTravel.destination_planet}</h2>
+          <h2>{originName} <span>→</span> {destinationName}</h2>
           <div className="hangar-transit-time">
             <Clock3 size={15} />
             <strong>{formatDuration(remainingSeconds)}</strong>
@@ -483,24 +487,28 @@ function ZoneBand({
   title,
   planetA,
   planetB,
+  planetAName,
+  planetBName,
 }: {
   title: string;
   planetA: number;
   planetB: number;
+  planetAName: string;
+  planetBName: string;
 }) {
   return (
     <section className="hangar-zone-band">
       <div className="hangar-zone-band__heading">
         <strong>{title}</strong>
-        <span>P{planetA} ↔ P{planetB}</span>
+        <span>{planetAName} ↔ {planetBName}</span>
       </div>
-      <div className="hangar-zone-grid" aria-label={`Seis columnas por seis filas compartidas entre planetas ${planetA} y ${planetB}`}>
+      <div className="hangar-zone-grid" aria-label={`Seis columnas por seis filas compartidas entre ${planetAName} y ${planetBName}`}>
         {Array.from({ length: 6 }, (_, row) =>
           Array.from({ length: 6 }, (_, column) => (
             <div
               className="hangar-zone-cell"
               key={`${row}-${column}`}
-              title={`Zona ${String.fromCharCode(65 + column)}${String(row + 1).padStart(2, "0")} · P${planetA} ↔ P${planetB}`}
+              title={`Zona ${String.fromCharCode(65 + column)}${String(row + 1).padStart(2, "0")} · ${planetAName} ↔ ${planetBName}`}
             >
               <span>{String.fromCharCode(65 + column)}</span>
               <span>{String(row + 1).padStart(2, "0")}</span>
@@ -515,10 +523,15 @@ function ZoneBand({
 function InterplanetaryZonesView({
   ship,
   system,
+  planets,
 }: {
   ship: Ship;
   system: System;
+  planets: Planet[];
 }) {
+  const currentPlanetName = getPlanetName(planets, ship.planet_number);
+  const innerPlanetName = getPlanetName(planets, ship.planet_number - 1);
+  const outerPlanetName = getPlanetName(planets, ship.planet_number + 1);
   const hasInnerNeighbor = ship.planet_number > 1;
   const hasOuterNeighbor = ship.planet_number < system.planet_count;
 
@@ -528,7 +541,7 @@ function InterplanetaryZonesView({
         <div>
           <p className="port-eyebrow">Hangar / Espacio local</p>
           <strong>{system.name}</strong>
-          <span>Planeta {ship.planet_number} · Gradilla de referencia</span>
+          <span>{currentPlanetName} · Gradilla de referencia</span>
         </div>
         <MapPin size={17} aria-hidden="true" />
       </div>
@@ -544,12 +557,14 @@ function InterplanetaryZonesView({
             title="Zona hacia el planeta interior"
             planetA={ship.planet_number - 1}
             planetB={ship.planet_number}
+            planetAName={innerPlanetName}
+            planetBName={currentPlanetName}
           />
         ) : null}
 
         <div className="hangar-zone-planet">
           <span />
-          <strong>Planeta {ship.planet_number}</strong>
+          <strong>{currentPlanetName}</strong>
           <span />
         </div>
 
@@ -558,6 +573,8 @@ function InterplanetaryZonesView({
             title="Zona hacia el planeta exterior"
             planetA={ship.planet_number}
             planetB={ship.planet_number + 1}
+            planetAName={currentPlanetName}
+            planetBName={outerPlanetName}
           />
         ) : null}
       </div>
@@ -577,7 +594,7 @@ export function HangarPanel(props: HangarPanelProps) {
   }
 
   if (props.view === "zones") {
-    return <InterplanetaryZonesView ship={props.ship} system={props.system} />;
+    return <InterplanetaryZonesView ship={props.ship} system={props.system} planets={props.planets} />;
   }
 
   return <PlanetaryTravelView {...props} />;

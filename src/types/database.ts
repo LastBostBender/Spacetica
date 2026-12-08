@@ -42,6 +42,7 @@ export type Database = {
       planets: {
         Row: {
           initial_phase: number
+          name: string
           orbital_radius: number
           planet_number: number
           system_x: number
@@ -51,6 +52,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           initial_phase: number
+          name: string
           orbital_radius: number
           planet_number: number
           system_x: number
@@ -59,6 +61,7 @@ export type Database = {
         }
         Update: {
           initial_phase?: number
+          name?: string
           orbital_radius?: number
           planet_number?: number
           system_x?: number
