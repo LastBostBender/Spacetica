@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, ArrowLeftRight, Clock3, Orbit, Rocket } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, Clock3, Globe2, Orbit, Rocket, Sun } from "lucide-react";
 import {
   getOrbitalDistance,
   getOrbitalPosition,
@@ -107,37 +107,12 @@ function HangarHeader({
 
 function PlanetGlyph() {
   return (
-    <svg
+    <Globe2
       className="hangar-orbit-marker__icon"
-      viewBox="0 0 24 24"
-      fill="none"
+      size={21}
+      strokeWidth={1.7}
       aria-hidden="true"
-    >
-      <ellipse
-        cx="12"
-        cy="12"
-        rx="10.2"
-        ry="4.1"
-        transform="rotate(-28 12 12)"
-        stroke="currentColor"
-        strokeWidth="1.35"
-        opacity="0.9"
-      />
-      <circle cx="12" cy="12" r="5.5" fill="currentColor" opacity="0.2" />
-      <path
-        d="M8.2 9.2c1.2-1.7 3.5-2.8 5.8-2.3M7 12.8c1.8 1 4.2 1.3 6.4.6"
-        stroke="currentColor"
-        strokeWidth="1.15"
-        strokeLinecap="round"
-        opacity="0.95"
-      />
-      <path
-        d="M4.3 15.9c2.2 1.2 5.1 1.3 7.7.4"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
+    />
   );
 }
 
@@ -544,37 +519,103 @@ function TransitView({
   );
 }
 
-function ZoneBand({
-  title,
-  planetA,
-  planetB,
-  planetAName,
-  planetBName,
+type ZoneSide = "inner" | "outer";
+
+type ZoneCellSelection = {
+  side: ZoneSide;
+  coordinate: string;
+  row: number;
+  column: number;
+  steps: number;
+  percentage: number;
+};
+
+function getZoneCellTravelTier(row: number, column: number) {
+  const lateralSteps = Math.min(Math.abs(column - 2), Math.abs(column - 3));
+  const steps = row + lateralSteps;
+  const percentage = steps === 1 ? 15 : steps === 2 ? 25 : steps === 3 ? 50 : 75;
+
+  return { steps, percentage, fraction: percentage / 100 };
+}
+
+function ZoneEndpoint({
+  kind,
+  label,
+  name,
+  current = false,
 }: {
-  title: string;
-  planetA: number;
-  planetB: number;
-  planetAName: string;
-  planetBName: string;
+  kind: "planet" | "sun" | "galaxy";
+  label: string;
+  name: string;
+  current?: boolean;
 }) {
+  const Icon = kind === "planet" ? Globe2 : kind === "sun" ? Sun : Orbit;
+
   return (
-    <section className="hangar-zone-band">
-      <div className="hangar-zone-band__heading">
-        <strong>{title}</strong>
-        <span>{planetAName} ↔ {planetBName}</span>
+    <div className={`hangar-zone-endpoint is-${kind}${current ? " is-current" : ""}`}>
+      <Icon size={15} strokeWidth={1.7} aria-hidden="true" />
+      <div>
+        <span>{label}</span>
+        <strong title={name}>{name}</strong>
       </div>
-      <div className="hangar-zone-grid" aria-label={`Seis columnas por seis filas compartidas entre ${planetAName} y ${planetBName}`}>
-        {Array.from({ length: 6 }, (_, row) =>
-          Array.from({ length: 6 }, (_, column) => (
-            <div
-              className="hangar-zone-cell"
-              key={`${row}-${column}`}
-              title={`Zona ${String.fromCharCode(65 + column)}${String(row + 1).padStart(2, "0")} · ${planetAName} ↔ ${planetBName}`}
-            >
-              <span>{String.fromCharCode(65 + column)}</span>
-              <span>{String(row + 1).padStart(2, "0")}</span>
-            </div>
-          )),
+    </div>
+  );
+}
+
+function ZoneBand({
+  side,
+  endpointName,
+  selection,
+  onSelectCell,
+}: {
+  side: ZoneSide;
+  endpointName: string;
+  selection: ZoneCellSelection | null;
+  onSelectCell: (selection: ZoneCellSelection) => void;
+}) {
+  const rows = side === "inner" ? [6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6];
+
+  return (
+    <section className={`hangar-zone-band is-${side}`}>
+      <div className="hangar-zone-band__heading">
+        <strong>Sistema de gradillas</strong>
+        <span>Hacia {endpointName}</span>
+      </div>
+      <div
+        className="hangar-zone-grid"
+        role="group"
+        aria-label={`Sistema de gradillas hacia ${endpointName}, seis columnas por seis filas`}
+      >
+        {rows.flatMap((row) =>
+          Array.from({ length: 6 }, (_, column) => {
+            const coordinate = `${String.fromCharCode(65 + column)}${row}`;
+            const tier = getZoneCellTravelTier(row, column);
+            const isSelected = selection?.side === side && selection.coordinate === coordinate;
+
+            return (
+              <button
+                type="button"
+                className={`hangar-zone-cell${isSelected ? " is-selected" : ""}`}
+                key={coordinate}
+                data-cost-tier={tier.percentage}
+                aria-label={`${coordinate}, ${tier.percentage}% del coste de referencia`}
+                aria-pressed={isSelected}
+                title={`${coordinate} · ${tier.percentage}% del viaje planeta-planeta`}
+                onClick={() =>
+                  onSelectCell({
+                    side,
+                    coordinate,
+                    row,
+                    column,
+                    steps: tier.steps,
+                    percentage: tier.percentage,
+                  })
+                }
+              >
+                {coordinate}
+              </button>
+            );
+          }),
         )}
       </div>
     </section>
@@ -585,51 +626,152 @@ function InterplanetaryZonesView({
   ship,
   system,
   planets,
+  travelConfig,
+  now,
 }: {
   ship: Ship;
   system: System;
   planets: Planet[];
+  travelConfig: TravelConfig | null;
+  now: number;
 }) {
-  const currentPlanetName = getPlanetName(planets, ship.planet_number);
-  const innerPlanetName = getPlanetName(planets, ship.planet_number - 1);
-  const outerPlanetName = getPlanetName(planets, ship.planet_number + 1);
-  const hasInnerNeighbor = ship.planet_number > 1;
-  const hasOuterNeighbor = ship.planet_number < system.planet_count;
+  const [selection, setSelection] = useState<ZoneCellSelection | null>(null);
+  const currentPlanet = planets.find((planet) => planet.planet_number === ship.planet_number) ?? null;
+  const innerNeighbor = planets.find((planet) => planet.planet_number === ship.planet_number - 1) ?? null;
+  const outerNeighbor = planets.find((planet) => planet.planet_number === ship.planet_number + 1) ?? null;
+  const currentPlanetName = currentPlanet?.name ?? "Nombre desconocido";
+  const hasInnerNeighbor = Boolean(innerNeighbor);
+  const hasOuterNeighbor = Boolean(outerNeighbor);
+
+  useEffect(() => {
+    setSelection(null);
+  }, [ship.planet_number]);
+
+  const orbitalTimeUnit = travelConfig?.orbital_time_unit_seconds ?? null;
+  const shipSpeed = travelConfig?.ship_speed ?? null;
+  const fuelRate = travelConfig?.fuel_per_distance ?? null;
+  const elapsedUnits = orbitalTimeUnit && orbitalTimeUnit > 0
+    ? elapsedOrbitalUnits(now, system, orbitalTimeUnit)
+    : 0;
+
+  // At a system edge, the only adjacent planet provides the planet-to-planet reference trip.
+  const innerReferencePlanet = innerNeighbor ?? outerNeighbor;
+  const outerReferencePlanet = outerNeighbor ?? innerNeighbor;
+  const innerReferenceDistance = currentPlanet && innerReferencePlanet
+    ? getOrbitalDistance(currentPlanet, innerReferencePlanet, elapsedUnits)
+    : null;
+  const outerReferenceDistance = currentPlanet && outerReferencePlanet
+    ? getOrbitalDistance(currentPlanet, outerReferencePlanet, elapsedUnits)
+    : null;
+  const referenceDistance = selection
+    ? selection.side === "inner" ? innerReferenceDistance : outerReferenceDistance
+    : null;
+  const travelFraction = selection ? selection.percentage / 100 : null;
+  const distance = selection ? selection.steps : null;
+  const durationSeconds = referenceDistance !== null
+    && orbitalTimeUnit !== null
+    && orbitalTimeUnit > 0
+    && shipSpeed !== null
+    && shipSpeed > 0
+    && travelFraction !== null
+    ? referenceDistance / shipSpeed * orbitalTimeUnit * travelFraction
+    : null;
+  const requiredFuel = referenceDistance !== null
+    && fuelRate !== null
+    && fuelRate > 0
+    && travelFraction !== null
+    ? referenceDistance * fuelRate * travelFraction
+    : null;
+  const fuelAfter = requiredFuel !== null ? ship.fuel - requiredFuel : null;
 
   return (
     <div className="hangar-view hangar-zones-view">
-      <div className="hangar-zone-intro">
-        <h2>Espacio entre planetas</h2>
+      <div className="hangar-view-heading">
+        <span className="hangar-view-heading__icon"><Orbit size={14} /></span>
+        <div>
+          <strong>Espacio entre planetas</strong>
+        </div>
       </div>
 
       <div className="hangar-zone-shell">
-        {hasInnerNeighbor ? (
-          <ZoneBand
-            title="Zona hacia el planeta interior"
-            planetA={ship.planet_number - 1}
-            planetB={ship.planet_number}
-            planetAName={innerPlanetName}
-            planetBName={currentPlanetName}
-          />
-        ) : null}
+        <div className="hangar-zone-sequence">
+          {hasInnerNeighbor ? (
+            <ZoneEndpoint
+              kind="planet"
+              label="Planeta anterior"
+              name={innerNeighbor?.name ?? "—"}
+            />
+          ) : (
+            <ZoneEndpoint kind="sun" label="Límite interior" name="Sol" />
+          )}
 
-        <div className="hangar-zone-planet">
-          <span />
-          <strong>{currentPlanetName}</strong>
-          <span />
+          <ZoneBand
+            side="inner"
+            endpointName={hasInnerNeighbor ? currentPlanetName : "Sol"}
+            selection={selection}
+            onSelectCell={setSelection}
+          />
+
+          <ZoneEndpoint
+            kind="planet"
+            label="Planeta actual"
+            name={currentPlanetName}
+            current
+          />
+
+          <ZoneBand
+            side="outer"
+            endpointName={hasOuterNeighbor ? outerNeighbor?.name ?? "—" : "Sistema intergaláctico"}
+            selection={selection}
+            onSelectCell={setSelection}
+          />
+
+          {hasOuterNeighbor ? (
+            <ZoneEndpoint
+              kind="planet"
+              label="Planeta posterior"
+              name={outerNeighbor?.name ?? "—"}
+            />
+          ) : (
+            <ZoneEndpoint kind="galaxy" label="Límite exterior" name="Sistema intergaláctico" />
+          )}
         </div>
-
-        {hasOuterNeighbor ? (
-          <ZoneBand
-            title="Zona hacia el planeta exterior"
-            planetA={ship.planet_number}
-            planetB={ship.planet_number + 1}
-            planetAName={currentPlanetName}
-            planetBName={outerPlanetName}
-          />
-        ) : null}
       </div>
 
+      <section className="hangar-travel-card hangar-travel-footer hangar-zone-travel-footer" aria-label="Estimación del desplazamiento local">
+        <p className="port-eyebrow hangar-travel-footer__heading">
+          Destino: <strong>{selection ? `${selection.coordinate} · ${selection.side === "inner"
+            ? hasInnerNeighbor ? innerNeighbor?.name : "Sol"
+            : hasOuterNeighbor ? outerNeighbor?.name : "Sistema intergaláctico"}` : "Selecciona una casilla"}</strong>
+        </p>
+
+        <div className="hangar-travel-footer__body">
+          <div className="hangar-travel-stats">
+            <StatLine
+              label="Desplazamiento"
+              value={distance !== null && selection
+                ? `${distance} tramos · ${selection.percentage}%`
+                : "—"}
+            />
+            <StatLine
+              label="Tiempo"
+              value={durationSeconds !== null ? formatDuration(durationSeconds) : "—"}
+            />
+            <StatLine
+              label="Consumo previsto"
+              value={requiredFuel !== null ? `${requiredFuel.toFixed(2)} u` : "—"}
+            />
+            <StatLine
+              label="Al llegar"
+              value={fuelAfter !== null ? `${Math.max(0, fuelAfter).toFixed(2)} u` : "—"}
+            />
+          </div>
+        </div>
+
+        {selection && fuelAfter !== null && fuelAfter < 0 ? (
+          <p className="hangar-travel-warning">Combustible insuficiente para esta coordenada.</p>
+        ) : null}
+      </section>
     </div>
   );
 }
@@ -639,7 +781,7 @@ export function HangarPanel(props: HangarPanelProps) {
   const content = props.activeTravel
     ? <TransitView {...props} />
     : props.view === "zones"
-      ? <InterplanetaryZonesView ship={props.ship} system={props.system} planets={props.planets} />
+      ? <InterplanetaryZonesView ship={props.ship} system={props.system} planets={props.planets} travelConfig={props.travelConfig} now={props.now} />
       : <PlanetaryTravelView {...props} />;
 
   return (
