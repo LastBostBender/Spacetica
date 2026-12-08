@@ -723,7 +723,7 @@ function InterplanetaryZonesView({
               />
               <ZoneBand
                 side="inner"
-                endpointName={currentPlanetName}
+                endpointName={innerNeighbor?.name ?? currentPlanetName}
                 selection={selection}
                 onSelectCell={setSelection}
                 nearPlanetAt="end"
