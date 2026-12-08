@@ -66,7 +66,7 @@ Las migraciones aplicadas al proyecto Supabase Spacetica son:
 - 20261207232745_consume_travel_fuel_gradually_and_allow_route_changes
 - 20261207233136_allow_return_routes_from_open_space
 - 20261207233256_clear_persisted_space_marker_on_route_start
-- 20261208083800_generate_planet_names
+- 20261208134222_20261208083800_generate_planet_names
 - 20261208134604_add_optional_planet_name_suffixes
 - 20261208134641_rebalance_optional_planet_name_suffixes
 
