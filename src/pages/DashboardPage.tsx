@@ -25,6 +25,7 @@ import type { Planet, Tables } from "../types/database";
 type SectionId = "carrier" | "hangar" | "workshop" | "crew" | "missions" | "research" | "ship";
 type TravelConfig = Tables<"planetary_travel_config">;
 type PlanetaryTravel = Tables<"ship_planetary_travels">;
+type InterplanetaryTravel = Tables<"ship_interplanetary_travels">;
 
 type NavigationItem = {
   id: SectionId;
@@ -121,6 +122,18 @@ function travelErrorMessage(message: string): string {
   if (message.includes("DESTINATION_NOT_FOUND")) {
     return "El planeta seleccionado no pertenece al sistema actual.";
   }
+  if (message.includes("SHIP_IN_INTERPLANETARY_SPACE") || message.includes("SHIP_ALREADY_IN_INTERPLANETARY_SPACE")) {
+    return "La nave debe regresar al planeta antes de iniciar otro viaje.";
+  }
+  if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) {
+    return "La nave debe estar acoplada a un planeta para despegar hacia una gradilla.";
+  }
+  if (message.includes("SHIP_NOT_IN_INTERPLANETARY_SPACE")) {
+    return "La nave no se encuentra en una gradilla.";
+  }
+  if (message.includes("INVALID_INTERPLANETARY_COORDINATE")) {
+    return "La coordenada seleccionada no es válida.";
+  }
   return "No se pudo iniciar el viaje. Vuelve a intentarlo.";
 }
 
@@ -133,9 +146,12 @@ export function DashboardPage() {
   const [planets, setPlanets] = useState<Planet[]>([]);
   const [travelConfig, setTravelConfig] = useState<TravelConfig | null>(null);
   const [activeTravel, setActiveTravel] = useState<PlanetaryTravel | null>(null);
+  const [interplanetaryTravel, setInterplanetaryTravel] = useState<InterplanetaryTravel | null>(null);
   const [hangarLoading, setHangarLoading] = useState(false);
   const [startingTravel, setStartingTravel] = useState(false);
   const [stoppingTravel, setStoppingTravel] = useState(false);
+  const [startingInterplanetaryTravel, setStartingInterplanetaryTravel] = useState(false);
+  const [returningInterplanetaryTravel, setReturningInterplanetaryTravel] = useState(false);
   const [travelError, setTravelError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
@@ -158,10 +174,13 @@ export function DashboardPage() {
       if (!ship || !system) return;
 
       setHangarLoading(true);
-      const { data: resolvedCount, error: resolveError } = await supabase.rpc("resolve_planetary_travel");
+      const [planetaryResolve, interplanetaryResolve] = await Promise.all([
+        supabase.rpc("resolve_planetary_travel"),
+        supabase.rpc("resolve_interplanetary_travel"),
+      ]);
 
       if (!active) return;
-      if ((resolvedCount ?? 0) > 0) refresh();
+      if ((planetaryResolve.data ?? 0) > 0 || (interplanetaryResolve.data ?? 0) > 0) refresh();
       const clockRequestStartedAt = Date.now();
       const { data: serverTime, error: serverTimeError } = await supabase.rpc("get_server_time");
       const clockRequestFinishedAt = Date.now();
@@ -174,7 +193,7 @@ export function DashboardPage() {
       }
       if (!active) return;
 
-      const [planetResult, configResult, travelResult] = await Promise.all([
+      const [planetResult, configResult, travelResult, localTravelResult, shipZoneResult] = await Promise.all([
         supabase
           .from("planets")
           .select("*")
@@ -193,22 +212,52 @@ export function DashboardPage() {
           .eq("ship_id", ship.id)
           .is("completed_at", null)
           .maybeSingle(),
+        supabase
+          .from("ship_interplanetary_travels")
+          .select("*")
+          .eq("ship_id", ship.id)
+          .is("completed_at", null)
+          .maybeSingle(),
+        supabase
+          .from("ships")
+          .select("local_zone_trip_id")
+          .eq("id", ship.id)
+          .maybeSingle(),
       ]);
 
       if (!active) return;
 
-      if (resolveError || planetResult.error || configResult.error || travelResult.error) {
+      if (planetaryResolve.error || interplanetaryResolve.error || planetResult.error
+        || configResult.error || travelResult.error || localTravelResult.error || shipZoneResult.error) {
         setTravelError(
-          resolveError?.message
+          planetaryResolve.error?.message
+            ?? interplanetaryResolve.error?.message
             ?? planetResult.error?.message
             ?? configResult.error?.message
             ?? travelResult.error?.message
+            ?? localTravelResult.error?.message
+            ?? shipZoneResult.error?.message
             ?? "No se pudo cargar el estado del hangar.",
         );
       } else {
+        let savedZoneTrip: InterplanetaryTravel | null = localTravelResult.data;
+        if (!savedZoneTrip && shipZoneResult.data?.local_zone_trip_id) {
+          const { data: storedTrip, error: storedTripError } = await supabase
+            .from("ship_interplanetary_travels")
+            .select("*")
+            .eq("id", shipZoneResult.data.local_zone_trip_id)
+            .maybeSingle();
+          if (storedTripError) setTravelError(storedTripError.message);
+          savedZoneTrip = storedTrip;
+        }
+
         setPlanets(planetResult.data ?? []);
         setTravelConfig(configResult.data);
         setActiveTravel(travelResult.data);
+        setInterplanetaryTravel(savedZoneTrip);
+        if (localTravelResult.data || shipZoneResult.data?.local_zone_trip_id) {
+          setHangarView("zones");
+        }
         setTravelError(null);
       }
 
@@ -305,6 +354,94 @@ export function DashboardPage() {
     };
   }, [activeTravel?.id, refresh]);
 
+  useEffect(() => {
+    if (!interplanetaryTravel || interplanetaryTravel.completed_at !== null) return;
+
+    const tripId = interplanetaryTravel.id;
+    let active = true;
+    let syncing = false;
+
+    async function syncInterplanetaryTravel() {
+      if (syncing) return;
+      syncing = true;
+
+      const clockRequestStartedAt = Date.now();
+      const [resolveResult, clockResult] = await Promise.all([
+        supabase.rpc("resolve_interplanetary_travel"),
+        supabase.rpc("get_server_time"),
+      ]);
+      const clockRequestFinishedAt = Date.now();
+
+      if (!active) {
+        syncing = false;
+        return;
+      }
+
+      if (!clockResult.error && clockResult.data) {
+        const serverTimeMs = Date.parse(clockResult.data);
+        if (Number.isFinite(serverTimeMs)) {
+          const clientMidpoint = (clockRequestStartedAt + clockRequestFinishedAt) / 2;
+          setServerClockOffsetMs(serverTimeMs - clientMidpoint);
+        }
+      }
+
+      if (resolveResult.error) {
+        setTravelError(resolveResult.error.message);
+        syncing = false;
+        return;
+      }
+
+      const { data: currentTrip, error: tripError } = await supabase
+        .from("ship_interplanetary_travels")
+        .select("*")
+        .eq("id", tripId)
+        .is("completed_at", null)
+        .maybeSingle();
+
+      if (!active) {
+        syncing = false;
+        return;
+      }
+      if (tripError) {
+        setTravelError(tripError.message);
+        syncing = false;
+        return;
+      }
+
+      if (currentTrip) {
+        setInterplanetaryTravel(currentTrip);
+      } else {
+        const { data: closedTrip } = await supabase
+          .from("ship_interplanetary_travels")
+          .select("*")
+          .eq("id", tripId)
+          .maybeSingle();
+
+        if (active && closedTrip) {
+          if (closedTrip.direction === "returning" && closedTrip.status === "arrived") {
+            setInterplanetaryTravel(null);
+            setHangarView("planetary");
+          } else {
+            setInterplanetaryTravel(closedTrip);
+            setHangarView("zones");
+          }
+          setTravelError(null);
+          refresh();
+        }
+      }
+
+      syncing = false;
+    }
+
+    const timer = window.setInterval(() => { void syncInterplanetaryTravel(); }, 5000);
+    void syncInterplanetaryTravel();
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [interplanetaryTravel?.id, refresh]);
+
   async function handleStartTravel(destinationPlanet: number) {
     setStartingTravel(true);
     setTravelError(null);
@@ -334,6 +471,69 @@ export function DashboardPage() {
     }
 
     setStartingTravel(false);
+  }
+
+  async function handleStartInterplanetaryTravel(side: "inner" | "outer", coordinate: string) {
+    setStartingInterplanetaryTravel(true);
+    setTravelError(null);
+
+    const requestStartedAt = Date.now();
+    const { data, error: startError } = await supabase.rpc("start_interplanetary_travel", {
+      p_side: side,
+      p_coordinate: coordinate,
+    });
+    const requestFinishedAt = Date.now();
+
+    if (startError) {
+      setTravelError(travelErrorMessage(startError.message));
+      setStartingInterplanetaryTravel(false);
+      return;
+    }
+
+    if (data) {
+      const serverDepartureMs = Date.parse(data.departed_at);
+      if (Number.isFinite(serverDepartureMs)) {
+        const clientMidpoint = (requestStartedAt + requestFinishedAt) / 2;
+        setServerClockOffsetMs(serverDepartureMs - clientMidpoint);
+      }
+      setInterplanetaryTravel(data);
+      setHangarView("zones");
+      refresh();
+    } else {
+      setTravelError("El servidor no devolvió el registro del desplazamiento.");
+    }
+
+    setStartingInterplanetaryTravel(false);
+  }
+
+  async function handleReturnInterplanetaryTravel() {
+    setReturningInterplanetaryTravel(true);
+    setTravelError(null);
+
+    const requestStartedAt = Date.now();
+    const { data, error: returnError } = await supabase.rpc("start_interplanetary_return");
+    const requestFinishedAt = Date.now();
+
+    if (returnError) {
+      setTravelError(travelErrorMessage(returnError.message));
+      setReturningInterplanetaryTravel(false);
+      return;
+    }
+
+    if (data) {
+      const serverDepartureMs = Date.parse(data.departed_at);
+      if (Number.isFinite(serverDepartureMs)) {
+        const clientMidpoint = (requestStartedAt + requestFinishedAt) / 2;
+        setServerClockOffsetMs(serverDepartureMs - clientMidpoint);
+      }
+      setInterplanetaryTravel(data);
+      setHangarView("zones");
+      refresh();
+    } else {
+      setTravelError("El servidor no devolvió el registro del regreso.");
+    }
+
+    setReturningInterplanetaryTravel(false);
   }
 
   async function handleStopTravel() {
@@ -509,14 +709,22 @@ export function DashboardPage() {
                   planets={planets}
                   travelConfig={travelConfig}
                   activeTravel={activeTravel}
+                  interplanetaryTravel={interplanetaryTravel}
                   now={now + serverClockOffsetMs}
                    systemCoordinate={coordinate}
-                   onToggleView={() => setHangarView((currentView) => currentView === "planetary" ? "zones" : "planetary")}
+                   onToggleView={() => {
+                     if (activeTravel || interplanetaryTravel?.completed_at === null || ship.local_zone_trip_id) return;
+                     setHangarView((currentView) => currentView === "planetary" ? "zones" : "planetary");
+                   }}
                   starting={startingTravel}
                   stopping={stoppingTravel}
                   travelError={travelError}
                   onStartTravel={(destinationPlanet) => { void handleStartTravel(destinationPlanet); }}
                   onStopTravel={() => { void handleStopTravel(); }}
+                  startingInterplanetaryTravel={startingInterplanetaryTravel}
+                  returningInterplanetaryTravel={returningInterplanetaryTravel}
+                  onStartInterplanetaryTravel={(side, cell) => { void handleStartInterplanetaryTravel(side, cell); }}
+                  onReturnInterplanetaryTravel={() => { void handleReturnInterplanetaryTravel(); }}
                 />
               )}
             </div>
