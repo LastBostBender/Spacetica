@@ -396,6 +396,11 @@ export function DashboardPage() {
   const isAtJumpPort = ship.planet_number === system.jump_port_planet;
   const currentPlanetName = planets.find((planet) => planet.planet_number === ship.planet_number)?.name
     ?? "Nombre desconocido";
+  const travelDepartureMs = activeTravel ? Date.parse(activeTravel.departed_at) : 0;
+  const travelArrivalMs = activeTravel ? Date.parse(activeTravel.arrives_at) : 0;
+  const travelProgress = activeTravel && travelArrivalMs > travelDepartureMs
+    ? Math.max(0, Math.min(1, ((now + serverClockOffsetMs) - travelDepartureMs) / (travelArrivalMs - travelDepartureMs)))
+    : null;
 
   return (
     <main className="port-layout">
@@ -406,6 +411,22 @@ export function DashboardPage() {
           <ResourceIndicator icon={Utensils} label="Alimento" current={ship.food} maximum={ship.max_food} />
           <ResourceIndicator icon={Shield} label="Integridad del casco" current={ship.hull_integrity} maximum={ship.max_hull} />
         </div>
+        {travelProgress !== null ? (
+          <div
+            className="port-head__travel-progress"
+            role="progressbar"
+            aria-label="Progreso del viaje interplanetario"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(travelProgress * 100)}
+            aria-valuetext={`${Math.round(travelProgress * 100)} % completado`}
+          >
+            <span
+              className="port-head__travel-comet"
+              style={{ width: `${travelProgress * 100}%` }}
+            />
+          </div>
+        ) : null}
       </header>
 
       <div className="port-workspace">

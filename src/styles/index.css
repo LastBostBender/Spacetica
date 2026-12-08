@@ -212,6 +212,59 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   -webkit-backdrop-filter: blur(16px);
 }
 
+.port-head__travel-progress {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.port-head__travel-progress::before {
+  position: absolute;
+  inset: 1px 0 0;
+  background: rgba(113, 133, 167, 0.16);
+  content: "";
+}
+
+.port-head__travel-comet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  height: 3px;
+  min-width: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(181, 156, 255, 0) 0%,
+    rgba(181, 156, 255, 0.08) 52%,
+    rgba(181, 156, 255, 0.32) 82%,
+    rgba(218, 205, 255, 0.86) 97%,
+    #FFFFFF 100%
+  );
+  filter: drop-shadow(0 0 2px rgba(181, 156, 255, 0.9));
+  transition: width 700ms linear;
+}
+
+.port-head__travel-comet::after {
+  position: absolute;
+  top: 50%;
+  right: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow:
+    0 0 4px 2px rgba(218, 205, 255, 0.92),
+    0 0 9px 4px rgba(181, 156, 255, 0.65),
+    0 0 17px 5px rgba(168, 139, 244, 0.28);
+  content: "";
+  transform: translateY(-50%);
+}
+
 .port-head__brand {
   flex: 0 0 auto;
   color: #B59CFF;
@@ -1250,16 +1303,20 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-orbit-marker.is-current {
-  border: 2px solid #8F7CE8;
-  background: #263651;
-  color: #E8EDF8;
+  color: #C9B9FF;
+}
+
+.hangar-orbit-marker.is-current .hangar-orbit-marker__icon {
+  filter: drop-shadow(0 0 3px rgba(181, 156, 255, 0.72));
 }
 
 .hangar-orbit-marker.is-selected {
   z-index: 5;
-  border: 2px solid #B59CFF;
-  background: #A88BF4;
-  color: #F5F7FF;
+  color: #F5F0FF;
+}
+
+.hangar-orbit-marker.is-selected .hangar-orbit-marker__icon {
+  filter: drop-shadow(0 0 4px rgba(181, 156, 255, 0.95));
 }
 
 .hangar-orbit-marker:disabled {
@@ -1589,17 +1646,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   border-left: 0;
 }
 
-.hangar-orbit-segment + .hangar-orbit-segment::before {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 1px;
-  background: rgba(117, 139, 181, 0.62);
-  content: "";
-  pointer-events: none;
-}
-
 
 
 .hangar-orbit-map--line {
@@ -1691,23 +1737,27 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-orbit-marker {
   display: flex;
-  width: 12px;
-  min-width: 12px;
-  height: 12px;
-  min-height: 12px;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
   align-items: center;
   justify-content: center;
   transform: translate(-50%, -50%);
-  border: 1px solid #7D90B2;
-  border-radius: 50%;
-  background: #111A32;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   padding: 0;
-  color: #DCE5F5;
-  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 6px;
-  font-weight: 600;
-  line-height: 1;
+  color: #91A4C4;
   cursor: pointer;
+}
+
+.hangar-orbit-marker__icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+  overflow: visible;
+  transition: color 120ms ease, filter 120ms ease;
 }
 
 .hangar-orbit-marker.is-current {
@@ -1734,18 +1784,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-orbit-marker__ghost {
   display: flex;
-  width: 12px;
-  height: 12px;
+  width: 22px;
+  height: 22px;
   align-items: center;
   justify-content: center;
   transform: translate(-50%, -50%);
-  border: 1px solid #7D90B2;
-  border-radius: 50%;
-  background: #111A32;
-  color: #DCE5F5;
-  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 6px;
-  font-weight: 600;
+  color: #91A4C4;
 }
 
 .hangar-orbit-free-ship {
@@ -1862,11 +1906,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
   .hangar-orbit-marker,
   .hangar-orbit-marker__ghost {
-    width: 10px;
-    min-width: 10px;
-    height: 10px;
-    min-height: 10px;
-    font-size: 5px;
+    width: 18px;
+    min-width: 18px;
+    height: 18px;
+    min-height: 18px;
+  }
+
+  .hangar-orbit-marker__icon {
+    width: 18px;
+    height: 18px;
   }
 
   .hangar-orbit-track__ship {
@@ -2075,5 +2123,222 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     height: 26px;
     min-height: 26px;
     flex-basis: 26px;
+  }
+}
+
+.hangar-orbital-layout {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+}
+
+.hangar-orbit-column {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.hangar-orbit-map--line {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.hangar-orbit-segment + .hangar-orbit-segment::before {
+  display: none;
+  content: none;
+}
+
+.hangar-travel-footer {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 7px;
+  overflow: visible;
+  border-color: rgba(117, 139, 167, 0.48);
+  background: rgba(30, 43, 73, 0.82);
+  padding: 8px 9px;
+}
+
+.hangar-travel-footer__heading,
+.hangar-transit-footer__heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: #B59CFF;
+  font-size: 8px;
+  line-height: 1.35;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.hangar-travel-footer__heading strong,
+.hangar-transit-footer__heading strong {
+  color: #E8EDF8;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.hangar-travel-footer__body {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) 88px;
+  align-items: center;
+  gap: 8px;
+}
+
+.hangar-travel-footer .hangar-travel-stats {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 10px;
+}
+
+.hangar-travel-footer .hangar-travel-stat {
+  min-width: 0;
+  gap: 1px;
+  padding: 2px 0;
+}
+
+.hangar-travel-footer .hangar-travel-stat > span {
+  font-size: 7px;
+  line-height: 1.2;
+}
+
+.hangar-travel-footer .hangar-travel-stat > strong {
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.hangar-travel-footer .hangar-confirm-button,
+.hangar-travel-footer .hangar-stop-button {
+  width: 100%;
+  min-height: 36px;
+  align-self: center;
+  padding: 6px 4px;
+  font-size: 7px;
+}
+
+.hangar-travel-footer .hangar-travel-warning,
+.hangar-travel-footer .hangar-travel-error,
+.hangar-travel-footer .hangar-travel-empty,
+.hangar-travel-footer .hangar-transit-note {
+  margin: 0;
+}
+
+.hangar-transit-footer__heading {
+  align-items: center;
+}
+
+.hangar-transit-footer__heading .port-eyebrow {
+  min-width: 0;
+  margin: 0;
+}
+
+.hangar-transit-footer__heading .hangar-transit-time {
+  flex: 0 0 auto;
+}
+
+.hangar-transit-footer__heading .hangar-transit-time strong {
+  color: #F0EAFE;
+  font-size: 13px;
+}
+
+.hangar-transit-footer__body {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) 88px;
+  align-items: center;
+  gap: 8px;
+}
+
+.hangar-transit-footer .hangar-travel-stats {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 10px;
+}
+
+.hangar-transit-footer .hangar-travel-stat {
+  min-width: 0;
+  gap: 1px;
+  padding: 2px 0;
+}
+
+.hangar-transit-footer .hangar-travel-stat > span {
+  font-size: 7px;
+  line-height: 1.2;
+}
+
+.hangar-transit-footer .hangar-travel-stat > strong {
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.hangar-transit-footer .hangar-stop-button {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 4px;
+  font-size: 7px;
+}
+
+.hangar-transit-footer .hangar-transit-note {
+  margin: 0;
+  font-size: 7px;
+}
+
+@media (max-width: 360px) {
+  .hangar-travel-footer,
+  .hangar-transit-footer {
+    gap: 6px;
+    padding: 7px 7px;
+  }
+
+  .hangar-travel-footer__heading strong,
+  .hangar-transit-footer__heading strong {
+    font-size: 9px;
+  }
+
+  .hangar-travel-footer__body,
+  .hangar-transit-footer__body {
+    grid-template-columns: minmax(0, 1fr) 76px;
+    gap: 6px;
+  }
+
+  .hangar-travel-footer .hangar-travel-stat > span,
+  .hangar-transit-footer .hangar-travel-stat > span {
+    font-size: 6px;
+  }
+
+  .hangar-travel-footer .hangar-travel-stat > strong,
+  .hangar-transit-footer .hangar-travel-stat > strong {
+    font-size: 8px;
+  }
+
+  .hangar-travel-footer .hangar-confirm-button,
+  .hangar-travel-footer .hangar-stop-button,
+  .hangar-transit-footer .hangar-stop-button {
+    min-height: 32px;
+    font-size: 6px;
+  }
+
+  .hangar-transit-footer__heading {
+    align-items: flex-start;
+  }
+
+  .hangar-transit-footer__heading .hangar-transit-time {
+    gap: 3px;
+  }
+
+  .hangar-transit-footer__heading .hangar-transit-time strong {
+    font-size: 11px;
   }
 }
