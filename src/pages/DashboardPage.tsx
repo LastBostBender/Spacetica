@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ClipboardList,
   FlaskConical,
@@ -155,6 +155,7 @@ export function DashboardPage() {
   const [travelError, setTravelError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
+  const hangarInitialized = useRef(false);
 
   useEffect(() => {
     if (!loading && !error && !ship) {
@@ -173,7 +174,7 @@ export function DashboardPage() {
     async function loadHangarState() {
       if (!ship || !system) return;
 
-      setHangarLoading(true);
+      if (!hangarInitialized.current) setHangarLoading(true);
       const planetaryResolve = await supabase.rpc("resolve_planetary_travel");
 
       if (!active) return;
@@ -257,6 +258,7 @@ export function DashboardPage() {
         setTravelError(null);
       }
 
+      hangarInitialized.current = true;
       setHangarLoading(false);
     }
 
@@ -264,10 +266,6 @@ export function DashboardPage() {
     return () => { active = false; };
   }, [
     ship?.id,
-    ship?.planet_number,
-    ship?.local_zone_side,
-    ship?.local_zone_coordinate,
-    ship?.local_zone_trip_id,
     system?.x,
     system?.y,
     system?.z,
@@ -345,7 +343,7 @@ export function DashboardPage() {
       syncing = false;
     }
 
-    const timer = window.setInterval(() => { void syncTravelState(); }, 5000);
+    const timer = window.setInterval(() => { void syncTravelState(); }, 2000);
     void syncTravelState();
 
     return () => {
@@ -424,7 +422,7 @@ export function DashboardPage() {
       syncing = false;
     }
 
-    const timer = window.setInterval(() => { void syncInterplanetaryTravel(); }, 5000);
+    const timer = window.setInterval(() => { void syncInterplanetaryTravel(); }, 2000);
     void syncInterplanetaryTravel();
 
     return () => {
