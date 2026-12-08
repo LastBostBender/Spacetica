@@ -762,3 +762,7 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
+export type Planet = Tables<"planets">;
+export type Ship = Tables<"ships">;
+export type System = Tables<"systems">;
