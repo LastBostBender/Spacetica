@@ -66,11 +66,11 @@ Las migraciones aplicadas al proyecto Supabase Spacetica son:
 - 20261207232745_consume_travel_fuel_gradually_and_allow_route_changes
 - 20261207233136_allow_return_routes_from_open_space
 - 20261207233256_clear_persisted_space_marker_on_route_start
-- 20261207232745_consume_travel_fuel_gradually_and_allow_route_changes
-- 20261207233136_allow_return_routes_from_open_space
-- 20261207233256_clear_persisted_space_marker_on_route_start
+- 20261208083800_generate_planet_names
 
 La migración 20261207152354 revoca privilegios excesivos heredados por defecto y reotorga solo SELECT sobre profiles y SELECT/INSERT sobre ships a authenticated. La migración 20261207152850 limita INSERT sobre ships a las columnas player_id y name; las estadísticas y la clase se asignan mediante valores por defecto en PostgreSQL.
+
+Cada planeta tiene un nombre permanente, simpático y extravagante, generado de forma procedural a partir de la semilla del universo y sus coordenadas. Los 13.178 nombres se almacenan en PostgreSQL, son únicos y permanecen estables entre sesiones. La interfaz presenta el nombre en el mapa orbital, la ubicación de la nave, la selección de destino, el tránsito y las zonas locales. El ordinal orbital se conserva únicamente como clave técnica para ordenar las órbitas, relacionar viajes y calcular posiciones; no se muestra como nombre del planeta.
 
 Si PostgREST responde que las tablas no están expuestas, revisa Settings > API / Data API y confirma que public está expuesto. La exposición del esquema en Data API es una configuración separada.
 

@@ -194,9 +194,7 @@ function PlanetaryMap({
                     }}
                     aria-hidden="true"
                   >
-                    <span className={markerClass + " hangar-orbit-marker__ghost"}>
-                      {planet.planet_number}
-                    </span>
+                    <span className={markerClass + " hangar-orbit-marker__ghost"} />
                   </div>
                 ) : null}
 
