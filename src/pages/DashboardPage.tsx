@@ -3,7 +3,7 @@ import {
   ClipboardList,
   FlaskConical,
   Fuel,
-  Orbit,
+  Rocket,
   LogOut,
   MapPin,
   Shield,
@@ -34,7 +34,7 @@ type NavigationItem = {
 };
 
 const navigationItems: NavigationItem[] = [
-  { id: "carrier", label: "Perfil de porta-nave", icon: Orbit },
+  { id: "carrier", label: "Perfil de porta-nave", icon: Rocket },
   { id: "hangar", label: "Hangar", icon: Warehouse },
   { id: "workshop", label: "Taller", icon: Wrench },
   { id: "crew", label: "Tripulación", icon: Users },
