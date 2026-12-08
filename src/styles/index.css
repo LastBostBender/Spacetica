@@ -2345,3 +2345,99 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     font-size: 11px;
   }
 }
+
+
+/* Orbital phase legend and Lucide ship markers */
+.hangar-orbit-map__legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.hangar-orbit-map__legend-item {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.hangar-orbit-map__legend-planet {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  align-items: center;
+  justify-content: center;
+  color: #91A4C4;
+}
+
+.hangar-orbit-map__legend-planet .hangar-orbit-marker__icon {
+  width: 14px;
+  height: 14px;
+}
+
+.hangar-orbit-map__legend-planet.is-highlighted {
+  color: #C9B9FF;
+  filter: drop-shadow(0 0 3px rgba(181, 156, 255, 0.75));
+}
+
+.hangar-orbit-map__legend-ship {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  align-items: center;
+  justify-content: center;
+  color: #F0EAFE;
+  filter: drop-shadow(0 0 3px rgba(181, 156, 255, 0.72));
+}
+
+.hangar-orbit-map__legend-phase {
+  display: inline-block;
+  width: 12px;
+  height: 1px;
+  flex: 0 0 12px;
+  border-radius: 1px;
+  background: #7185A7;
+}
+
+.hangar-orbit-free-ship,
+.hangar-orbit-track__ship {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #F0EAFE;
+  filter: drop-shadow(0 0 4px rgba(181, 156, 255, 0.85));
+}
+
+.hangar-orbit-free-ship {
+  width: 16px;
+  height: 16px;
+}
+
+.hangar-orbit-free-ship svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.hangar-orbit-track__ship {
+  width: 18px;
+  height: 18px;
+  color: #F5F0FF;
+  filter: drop-shadow(0 0 5px rgba(181, 156, 255, 0.95));
+  transition: left 950ms linear, top 950ms linear;
+}
+
+.hangar-orbit-track__ship svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
