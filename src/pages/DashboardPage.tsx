@@ -174,13 +174,10 @@ export function DashboardPage() {
       if (!ship || !system) return;
 
       setHangarLoading(true);
-      const [planetaryResolve, interplanetaryResolve] = await Promise.all([
-        supabase.rpc("resolve_planetary_travel"),
-        supabase.rpc("resolve_interplanetary_travel"),
-      ]);
+      const planetaryResolve = await supabase.rpc("resolve_planetary_travel");
 
       if (!active) return;
-      if ((planetaryResolve.data ?? 0) > 0 || (interplanetaryResolve.data ?? 0) > 0) refresh();
+      if ((planetaryResolve.data ?? 0) > 0) refresh();
       const clockRequestStartedAt = Date.now();
       const { data: serverTime, error: serverTimeError } = await supabase.rpc("get_server_time");
       const clockRequestFinishedAt = Date.now();
@@ -309,12 +306,6 @@ export function DashboardPage() {
         }
       }
 
-      if (resolveResult.error) {
-        setTravelError(resolveResult.error.message);
-        syncing = false;
-        return;
-      }
-
       const { data: currentTrip, error: tripError } = await supabase
         .from("ship_planetary_travels")
         .select("*")
@@ -376,10 +367,7 @@ export function DashboardPage() {
       syncing = true;
 
       const clockRequestStartedAt = Date.now();
-      const [resolveResult, clockResult] = await Promise.all([
-        supabase.rpc("resolve_interplanetary_travel"),
-        supabase.rpc("get_server_time"),
-      ]);
+      const clockResult = await supabase.rpc("get_server_time");
       const clockRequestFinishedAt = Date.now();
 
       if (!active) {
@@ -483,13 +471,12 @@ export function DashboardPage() {
     setStartingTravel(false);
   }
 
-  async function handleStartInterplanetaryTravel(side: "inner" | "outer", coordinate: string) {
+  async function handleStartInterplanetaryTravel(coordinate: string) {
     setStartingInterplanetaryTravel(true);
     setTravelError(null);
 
     const requestStartedAt = Date.now();
     const { data, error: startError } = await supabase.rpc("start_interplanetary_travel", {
-      p_side: side,
       p_coordinate: coordinate,
     });
     const requestFinishedAt = Date.now();
