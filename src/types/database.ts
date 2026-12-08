@@ -14,6 +14,101 @@ export type Database = {
   }
   public: {
     Tables: {
+      interstellar_carrier_reservations: {
+        Row: {
+          arrival_x: number
+          arrival_y: number
+          arrival_z: number
+          boarded_at: string | null
+          cancelled_at: string | null
+          carrier_id: string
+          completed_at: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          departure_x: number
+          departure_y: number
+          departure_z: number
+          expired_at: string | null
+          id: string
+          player_id: string
+          refunded_credits: number
+          reservation_expires_at: string
+          reserved_at: string
+          ship_id: string
+          status: string
+          ticket_fare_credits: number
+        }
+        ComputedFields: never
+        Insert: {
+          arrival_x: number
+          arrival_y: number
+          arrival_z: number
+          boarded_at?: string | null
+          cancelled_at?: string | null
+          carrier_id: string
+          completed_at?: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          departure_x: number
+          departure_y: number
+          departure_z: number
+          expired_at?: string | null
+          id?: string
+          player_id: string
+          refunded_credits?: number
+          reservation_expires_at: string
+          reserved_at?: string
+          ship_id: string
+          status?: string
+          ticket_fare_credits: number
+        }
+        Update: {
+          arrival_x?: number
+          arrival_y?: number
+          arrival_z?: number
+          boarded_at?: string | null
+          cancelled_at?: string | null
+          carrier_id?: string
+          completed_at?: string | null
+          cycle_started_at?: string
+          departure_port_side?: string
+          departure_x?: number
+          departure_y?: number
+          departure_z?: number
+          expired_at?: string | null
+          id?: string
+          player_id?: string
+          refunded_credits?: number
+          reservation_expires_at?: string
+          reserved_at?: string
+          ship_id?: string
+          status?: string
+          ticket_fare_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interstellar_carrier_reservations_carrier_id_fkey"
+            columns: ["carrier_id"]
+            isOneToOne: false
+            referencedRelation: "interstellar_carriers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interstellar_carrier_reservations_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interstellar_carrier_reservations_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interstellar_carriers: {
         Row: {
           a_x: number
@@ -520,6 +615,38 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_interstellar_carrier_reservation: {
+        Args: { p_reservation_id: string }
+        Returns: {
+          arrival_x: number
+          arrival_y: number
+          arrival_z: number
+          boarded_at: string | null
+          cancelled_at: string | null
+          carrier_id: string
+          completed_at: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          departure_x: number
+          departure_y: number
+          departure_z: number
+          expired_at: string | null
+          id: string
+          player_id: string
+          refunded_credits: number
+          reservation_expires_at: string
+          reserved_at: string
+          ship_id: string
+          status: string
+          ticket_fare_credits: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "interstellar_carrier_reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_ship: {
         Args: { p_ship_name: string }
         Returns: {
@@ -553,6 +680,38 @@ export type Database = {
         }
       }
       get_server_time: { Args: Record<PropertyKey, never>; Returns: string }
+      reserve_interstellar_carrier: {
+        Args: { p_carrier_id: string }
+        Returns: {
+          arrival_x: number
+          arrival_y: number
+          arrival_z: number
+          boarded_at: string | null
+          cancelled_at: string | null
+          carrier_id: string
+          completed_at: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          departure_x: number
+          departure_y: number
+          departure_z: number
+          expired_at: string | null
+          id: string
+          player_id: string
+          refunded_credits: number
+          reservation_expires_at: string
+          reserved_at: string
+          ship_id: string
+          status: string
+          ticket_fare_credits: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "interstellar_carrier_reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       resolve_planetary_travel: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -830,5 +989,12 @@ export type Planet = Tables<"planets">;
 export type Ship = Tables<"ships">;
 export type System = Tables<"systems">;
 export type InterstellarCarrier = Tables<"interstellar_carriers">;
+export type InterstellarCarrierReservation = Tables<"interstellar_carrier_reservations">;
 export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
 export type InterstellarCarrierPortSide = "a" | "b";
+export type InterstellarCarrierReservationStatus =
+  | "reserved"
+  | "cancelled"
+  | "expired"
+  | "boarded"
+  | "completed";
