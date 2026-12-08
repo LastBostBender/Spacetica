@@ -3212,3 +3212,19 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     font-size: 8px;
   }
 }
+
+
+.hangar-zone-endpoint__glyph {
+  border: 1px solid rgba(104, 214, 206, 0.2);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(104, 214, 206, 0.12), rgba(104, 214, 206, 0.015) 72%);
+}
+
+.hangar-zone-center__planet {
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(181, 156, 255, 0.38);
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, rgba(181, 156, 255, 0.22), rgba(17, 27, 49, 0.96) 72%);
+  box-shadow: 0 0 11px rgba(181, 156, 255, 0.16), inset 0 0 8px rgba(181, 156, 255, 0.1);
+}
