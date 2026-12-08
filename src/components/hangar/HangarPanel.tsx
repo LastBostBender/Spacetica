@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, ArrowLeftRight, Clock3, Orbit } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, Clock3, Orbit, Rocket } from "lucide-react";
 import {
   getOrbitalDistance,
   getOrbitalPosition,
@@ -290,7 +290,9 @@ function PlanetaryMap({
                     style={{ left: freeShipPhase * 100 + "%" }}
                     title="Nave detenida en espacio"
                     aria-label="Nave detenida en espacio"
-                  />
+                  >
+                    <Rocket size={14} strokeWidth={1.9} aria-hidden="true" />
+                  </span>
                 ) : null}
               </div>
             </div>
@@ -305,15 +307,34 @@ function PlanetaryMap({
                 left: transitPosition.phase * 100 + "%",
                 top: transitPosition.row + "%",
               }}
-            />
+            >
+              <Rocket size={16} strokeWidth={1.9} aria-hidden="true" />
+            </span>
           </div>
         ) : null}
       </div>
 
-      <div className="hangar-orbit-map__legend">
-        <span><i className="is-origin" /> Nave</span>
-        <span><i className="is-destination" /> Destino</span>
-        <span>Fase orbital</span>
+      <div className="hangar-orbit-map__legend" aria-label="Leyenda de fases orbitales">
+        <span className="hangar-orbit-map__legend-item">
+          <span className="hangar-orbit-map__legend-planet"><PlanetGlyph /></span>
+          <span>Planeta</span>
+        </span>
+        {!transit ? (
+          <span className="hangar-orbit-map__legend-item">
+            <span className="hangar-orbit-map__legend-planet is-highlighted"><PlanetGlyph /></span>
+            <span>Ubicación actual / destino</span>
+          </span>
+        ) : null}
+        {(transit || freeShipPhase !== null) ? (
+          <span className="hangar-orbit-map__legend-item">
+            <span className="hangar-orbit-map__legend-ship"><Rocket size={14} strokeWidth={1.9} /></span>
+            <span>{transit ? "Nave en tránsito" : "Nave detenida en espacio"}</span>
+          </span>
+        ) : null}
+        <span className="hangar-orbit-map__legend-item">
+          <i className="hangar-orbit-map__legend-phase" aria-hidden="true" />
+          <span>Fase orbital · 0–360°</span>
+        </span>
       </div>
     </div>
   );
@@ -497,7 +518,6 @@ function TransitView({
             <div className="hangar-transit-time">
               <Clock3 size={15} />
               <strong>{formatDuration(remainingSeconds)}</strong>
-              <span>restantes</span>
             </div>
           </div>
 
@@ -518,7 +538,6 @@ function TransitView({
             </button>
           </div>
 
-          <p className="hangar-transit-note">El combustible se descuenta gradualmente en el servidor. Detener la nave conserva el saldo no consumido.</p>
         </section>
       </div>
     </div>
