@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import {
   ClipboardList,
   FlaskConical,
   Fuel,
-  Rocket,
   LogOut,
   MapPin,
   Shield,
@@ -16,7 +15,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { HangarPanel, type HangarView } from "../components/hangar/HangarPanel";
+import { HangarPanel, PlanetGlyph, type HangarView } from "../components/hangar/HangarPanel";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { supabase } from "../lib/supabase";
@@ -30,11 +29,11 @@ type PlanetaryTravel = Tables<"ship_planetary_travels">;
 type NavigationItem = {
   id: SectionId;
   label: string;
-  icon: LucideIcon;
+  icon: ComponentType<{ size?: number; strokeWidth?: number }>;
 };
 
 const navigationItems: NavigationItem[] = [
-  { id: "carrier", label: "Perfil de porta-nave", icon: Rocket },
+  { id: "carrier", label: "Perfil de porta-nave", icon: PlanetGlyph },
   { id: "hangar", label: "Hangar", icon: Warehouse },
   { id: "workshop", label: "Taller", icon: Wrench },
   { id: "crew", label: "Tripulación", icon: Users },
