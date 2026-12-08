@@ -486,10 +486,6 @@ export type Database = {
         }
       }
       get_server_time: { Args: Record<PropertyKey, never>; Returns: string }
-      resolve_interplanetary_travel: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
       resolve_planetary_travel: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -529,7 +525,7 @@ export type Database = {
         }
       }
       start_interplanetary_travel: {
-        Args: { p_coordinate: string; p_side: string }
+        Args: { p_coordinate: string }
         Returns: {
           arrives_at: string
           completed_at: string | null
