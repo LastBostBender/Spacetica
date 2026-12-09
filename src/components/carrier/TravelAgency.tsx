@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock3,
+  DoorOpen,
   LoaderCircle,
   MapPin,
   Plane,
@@ -22,6 +23,7 @@ import type {
 } from "../../types/database";
 
 type AgencyRoute = Database["public"]["Functions"]["get_interstellar_carrier_agency"]["Returns"][number];
+type CarrierManifestSlot = Database["public"]["Functions"]["get_interstellar_carrier_manifest"]["Returns"][number];
 
 type TravelAgencyProps = {
   ship: PlayerShip;
@@ -58,13 +60,6 @@ function formatDuration(seconds: number): string {
   return `${remainingSeconds} s`;
 }
 
-function formatTime(value: string): string {
-  return new Date(value).toLocaleTimeString("es-ES", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 function reservationErrorMessage(message: string): string {
   if (message.includes("INSUFFICIENT_CREDITS")) return "Créditos insuficientes.";
   if (message.includes("ACTIVE_INTERSTELLAR_RESERVATION_EXISTS")) return "Ya tienes una reserva activa.";
@@ -74,6 +69,10 @@ function reservationErrorMessage(message: string): string {
   if (message.includes("SHIP_MUST_BE_DOCKED_AT_A_PLANET")) return "Acopla la nave a un planeta antes de reservar.";
   if (message.includes("SHIP_NOT_IN_CARRIER_DEPARTURE_SYSTEM")) return "La nave ya no está en el sistema de origen.";
   if (message.includes("CARRIER_TICKET_ALREADY_USED")) return "El billete ya fue utilizado.";
+  if (message.includes("DISEMBARK_LOCKED_WITHIN_FINAL_FIVE_MINUTES")) return "Desembarque cerrado a 5 min de la salida.";
+  if (message.includes("CARRIER_HAS_DEPARTED")) return "El porta-naves ya ha partido.";
+  if (message.includes("PLAYER_IS_NOT_ONBOARD")) return "La nave ya no está a bordo.";
+  if (message.includes("CARRIER_ALREADY_FULL_AND_DEPARTING")) return "El porta-naves está completo y va a partir.";
   return "No se pudo completar la operación.";
 }
 
@@ -175,7 +174,6 @@ function RouteTicket({
             <div>
               <span><Clock3 size={12} /> Próxima salida</span>
               <strong>{formatDuration(departureSeconds)}</strong>
-              <small>{formatTime(route.next_departure_at)}</small>
             </div>
             <div>
               <span><Armchair size={12} /> Plazas disponibles</span>
@@ -233,6 +231,8 @@ export function TravelAgency({
   const [view, setView] = useState<"reservations" | "passengers">("reservations");
   const [routes, setRoutes] = useState<AgencyRoute[]>([]);
   const [activeReservation, setActiveReservation] = useState<InterstellarCarrierReservation | null>(null);
+  const [manifestSlots, setManifestSlots] = useState<CarrierManifestSlot[]>([]);
+  const [manifestLoading, setManifestLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [expandedRouteId, setExpandedRouteId] = useState<string | null>(null);
   const [busyRouteId, setBusyRouteId] = useState<string | null>(null);
@@ -240,11 +240,19 @@ export function TravelAgency({
 
   const isOnboard = activeReservation?.status === "boarded"
     || activeReservation?.status === "in_transit";
-  const atPort = isAtJumpPort && isDockedAtPlanet && !isOnboard;
+  const departureCutoffMs = activeReservation
+    ? Date.parse(activeReservation.cycle_started_at) + 115 * 60 * 1000
+    : 0;
+  const canDisembark = activeReservation?.status === "boarded" && now < departureCutoffMs;
+  const disembarkBusy = !!activeReservation && busyRouteId === activeReservation.carrier_id;
 
   useEffect(() => {
-    if (!atPort && view === "passengers") setView("reservations");
-  }, [atPort, view]);
+    if (!isOnboard && view === "passengers") setView("reservations");
+  }, [isOnboard, view]);
+
+  useEffect(() => {
+    if (activeReservation?.status === "in_transit") setView("passengers");
+  }, [activeReservation?.status]);
 
   useEffect(() => {
     let active = true;
@@ -271,10 +279,22 @@ export function TravelAgency({
           .maybeSingle(),
       ]);
 
+      const nextReservation = reservationResult.error ? null : reservationResult.data;
+      let nextManifest: CarrierManifestSlot[] | null = null;
+
+      if (nextReservation?.status === "boarded" || nextReservation?.status === "in_transit") {
+        const { data, error } = await supabase.rpc("get_interstellar_carrier_manifest");
+        if (!error) nextManifest = data ?? [];
+      } else {
+        nextManifest = [];
+      }
+
       if (active) {
         if (!routeResult.error) setRoutes(routeResult.data ?? []);
-        if (!reservationResult.error) setActiveReservation(reservationResult.data);
+        if (!reservationResult.error) setActiveReservation(nextReservation);
+        if (nextManifest !== null) setManifestSlots(nextManifest);
         setLoading(false);
+        setManifestLoading(false);
       }
 
       syncing = false;
@@ -329,7 +349,37 @@ export function TravelAgency({
     onShipUpdated();
   }
 
+  async function handleDisembark() {
+    if (!activeReservation || !canDisembark) return;
+
+    setBusyRouteId(activeReservation.carrier_id);
+    setActionError(null);
+
+    const { error } = await supabase.rpc("disembark_interstellar_carrier", {
+      p_reservation_id: activeReservation.id,
+    });
+
+    if (error) {
+      setActionError(reservationErrorMessage(error.message));
+      setBusyRouteId(null);
+      return;
+    }
+
+    setActiveReservation(null);
+    setManifestSlots([]);
+    setManifestLoading(false);
+    setView("reservations");
+    setBusyRouteId(null);
+    onShipUpdated();
+  }
+
   const currentCoordinate = formatSystemCoordinate(system.x, system.y, system.z);
+  const emptyManifest = Array.from({ length: 50 }, (_, index) => ({
+    seat_number: index + 1,
+    ship_name: "",
+    ship_class: "",
+  }));
+  const visibleManifest = manifestSlots.length === 50 ? manifestSlots : emptyManifest;
 
   return (
     <section className="travel-agency">
@@ -344,10 +394,10 @@ export function TravelAgency({
         <button
           type="button"
           className="travel-agency__view-toggle"
-          disabled={!atPort}
+          disabled={!isOnboard}
           onClick={() => setView((current) => current === "reservations" ? "passengers" : "reservations")}
           aria-label={view === "reservations" ? "Mostrar pasajeros" : "Mostrar reservas"}
-          title={atPort ? (view === "reservations" ? "Pasajeros" : "Reservas") : "Disponible en el planeta-puerto"}
+          title={isOnboard ? (view === "reservations" ? "Pasajeros" : "Reservas") : "Disponible a bordo"}
         >
           {view === "reservations" ? <Users size={16} /> : <Ticket size={16} />}
           <span>{view === "reservations" ? "Pasajeros" : "Reservas"}</span>
@@ -355,7 +405,45 @@ export function TravelAgency({
       </header>
 
       {view === "passengers" ? (
-        <div className="travel-agency__passengers"><Users size={22} /></div>
+        <>
+          <div className="travel-agency__manifest" role="grid" aria-label="Plazas del porta-naves">
+            {manifestLoading ? (
+              <div className="travel-agency__loading">
+                <LoaderCircle className="travel-ticket__spin" size={18} />
+              </div>
+            ) : visibleManifest.map((slot) => {
+              const occupied = !!slot.ship_name;
+              const seatLabel = occupied ? slot.ship_name + " • " + slot.ship_class : "Plaza libre";
+              return (
+                <div
+                  key={slot.seat_number}
+                  className={"travel-agency__seat" + (occupied ? " is-occupied" : "")}
+                  role="gridcell"
+                  aria-label={seatLabel}
+                  title={seatLabel}
+                >
+                  {occupied ? <span>{seatLabel}</span> : null}
+                </div>
+              );
+            })}
+          </div>
+          {activeReservation?.status === "boarded" ? (
+            <footer className="travel-agency__disembark">
+              <button
+                type="button"
+                disabled={!canDisembark || disembarkBusy}
+                onClick={() => { void handleDisembark(); }}
+              >
+                {disembarkBusy
+                  ? <LoaderCircle className="travel-ticket__spin" size={14} />
+                  : <DoorOpen size={14} />}
+                Desembarcar
+              </button>
+              <small>80 % de devolución · hasta 5 min antes</small>
+              {actionError ? <span role="alert">{actionError}</span> : null}
+            </footer>
+          ) : null}
+        </>
       ) : (
         <>
           <div className="travel-agency__tickets">
@@ -383,7 +471,7 @@ export function TravelAgency({
             ))}
           </div>
 
-          {!isAtJumpPort ? (
+          {!isAtJumpPort && !isOnboard ? (
             <div className="travel-agency__port-action">
               <button
                 type="button"
