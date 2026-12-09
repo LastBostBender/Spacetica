@@ -1,29 +1,36 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  ArrowUpRight,
-  CheckCircle2,
+  ArrowRight,
+  Armchair,
+  Check,
+  ChevronDown,
+  ChevronUp,
   Clock3,
-  Compass,
   LoaderCircle,
   MapPin,
+  Plane,
+  Ship,
   Ticket,
-  Wallet,
+  Users,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import type {
   Database,
   InterstellarCarrierReservation,
-  Ship,
+  Ship as PlayerShip,
   System,
 } from "../../types/database";
 
 type AgencyRoute = Database["public"]["Functions"]["get_interstellar_carrier_agency"]["Returns"][number];
 
 type TravelAgencyProps = {
-  ship: Ship;
+  ship: PlayerShip;
   system: System;
   now: number;
-  canReserve: boolean;
+  isAtJumpPort: boolean;
+  isDockedAtPlanet: boolean;
+  startingPortTravel: boolean;
+  onTravelToPort: () => void;
   onShipUpdated: () => void;
 };
 
@@ -37,7 +44,7 @@ function formatSystemCoordinate(x: number, y: number, z: number): string {
 }
 
 function formatCredits(value: number): string {
-  return `${new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 }).format(value)} cr`;
+  return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 }).format(value);
 }
 
 function formatDuration(seconds: number): string {
@@ -51,132 +58,162 @@ function formatDuration(seconds: number): string {
   return `${remainingSeconds} s`;
 }
 
+function formatTime(value: string): string {
+  return new Date(value).toLocaleTimeString("es-ES", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function reservationErrorMessage(message: string): string {
-  if (message.includes("INSUFFICIENT_CREDITS")) return "No hay créditos suficientes para este billete.";
-  if (message.includes("ACTIVE_INTERSTELLAR_RESERVATION_EXISTS")) return "Ya existe una reserva activa. Cancélala antes de elegir otra ruta.";
-  if (message.includes("SHIP_IN_INTERSTELLAR_WALKUP_QUEUE")) return "Tu nave ya está en una cola de última llamada.";
-  if (message.includes("RESERVATIONS_ONLY_DURING_LOADING") || message.includes("RESERVATION_WINDOW_CLOSED")) return "La ventana de reserva de esta salida ya está cerrada.";
-  if (message.includes("INTERSTELLAR_CARRIER_NO_RESERVED_SEATS_AVAILABLE")) return "Se han ocupado todas las plazas reservables.";
-  if (message.includes("SHIP_MUST_BE_DOCKED_AT_A_PLANET")) return "La nave debe estar acoplada a un planeta para reservar.";
-  if (message.includes("SHIP_NOT_IN_CARRIER_DEPARTURE_SYSTEM")) return "La nave ya no está en el sistema de origen de esta ruta.";
-  if (message.includes("CARRIER_TICKET_ALREADY_USED")) return "Este billete ya fue utilizado y no puede cancelarse.";
-  return "No se pudo completar la operación. Actualiza la agencia y vuelve a intentarlo.";
+  if (message.includes("INSUFFICIENT_CREDITS")) return "Créditos insuficientes.";
+  if (message.includes("ACTIVE_INTERSTELLAR_RESERVATION_EXISTS")) return "Ya tienes una reserva activa.";
+  if (message.includes("SHIP_IN_INTERSTELLAR_WALKUP_QUEUE")) return "Tu nave está en una cola de última llamada.";
+  if (message.includes("RESERVATIONS_ONLY_DURING_LOADING") || message.includes("RESERVATION_WINDOW_CLOSED")) return "La ventana de reserva ha cerrado.";
+  if (message.includes("INTERSTELLAR_CARRIER_NO_RESERVED_SEATS_AVAILABLE")) return "No quedan plazas reservables.";
+  if (message.includes("SHIP_MUST_BE_DOCKED_AT_A_PLANET")) return "Acopla la nave a un planeta antes de reservar.";
+  if (message.includes("SHIP_NOT_IN_CARRIER_DEPARTURE_SYSTEM")) return "La nave ya no está en el sistema de origen.";
+  if (message.includes("CARRIER_TICKET_ALREADY_USED")) return "El billete ya fue utilizado.";
+  return "No se pudo completar la operación.";
 }
 
-function routePhaseLabel(route: AgencyRoute): string {
-  if (route.phase === "in_transit") return "En salto";
-  if (route.is_current_port) {
-    return route.phase === "last_call" ? "Última llamada" : "Cargando en tu puerto";
-  }
-  return route.phase === "last_call"
-    ? `Última llamada en ${route.phase_system_name}`
-    : `Cargando en ${route.phase_system_name}`;
-}
-
-function reservationDestination(
-  reservation: InterstellarCarrierReservation,
-  routes: AgencyRoute[],
-): string {
-  const matchingRoute = routes.find((route) => (
-    route.destination_x === reservation.arrival_x
-    && route.destination_y === reservation.arrival_y
-    && route.destination_z === reservation.arrival_z
-  ));
-
-  return matchingRoute?.destination_system_name
-    ?? `[${formatSystemCoordinate(reservation.arrival_x, reservation.arrival_y, reservation.arrival_z)}]`;
-}
-
-function RouteCard({
+function RouteTicket({
   route,
   now,
-  credits,
-  hasReservation,
-  canReserve,
-  booking,
-  onReserve,
+  ship,
+  activeReservation,
+  expanded,
+  busy,
+  onToggle,
+  onBuy,
+  onCancel,
+  actionError,
 }: {
   route: AgencyRoute;
   now: number;
-  credits: number;
-  hasReservation: boolean;
-  canReserve: boolean;
-  booking: boolean;
-  onReserve: (route: AgencyRoute) => void;
+  ship: PlayerShip;
+  activeReservation: InterstellarCarrierReservation | null;
+  expanded: boolean;
+  busy: boolean;
+  onToggle: () => void;
+  onBuy: () => void;
+  onCancel: () => void;
+  actionError: string | null;
 }) {
+  const destinationCoordinate = formatSystemCoordinate(
+    route.destination_x,
+    route.destination_y,
+    route.destination_z,
+  );
   const departureMs = Date.parse(route.next_departure_at);
   const departureSeconds = Number.isFinite(departureMs) ? (departureMs - now) / 1000 : 0;
-  const reservationClosesMs = route.reservation_closes_at
+  const reservationCutoffMs = route.reservation_closes_at
     ? Date.parse(route.reservation_closes_at)
     : Number.POSITIVE_INFINITY;
-  const reservationOpen = route.is_current_port
+  const reservationWindowOpen = route.is_current_port
     && route.phase === "loading"
-    && now < reservationClosesMs;
-  const hasSeats = route.available_seats > 0;
-  const enoughCredits = credits >= route.fare_credits;
-  const enabled = canReserve && !hasReservation && reservationOpen && hasSeats && enoughCredits;
-
-  let disabledReason = "";
-  if (!canReserve) disabledReason = "Acopla la nave en un planeta antes de reservar.";
-  else if (hasReservation) disabledReason = "Ya tienes una reserva activa.";
-  else if (!route.is_current_port) disabledReason = "Disponible cuando el porta-nave regrese a este sistema.";
-  else if (route.phase === "last_call") disabledReason = "La reserva cerró; última llamada solo en el puerto.";
-  else if (!reservationOpen) disabledReason = "La ventana de reserva está cerrada.";
-  else if (!hasSeats) disabledReason = "No quedan plazas para esta salida.";
-  else if (!enoughCredits) disabledReason = "Créditos insuficientes.";
+    && now < reservationCutoffMs;
+  const seatsAvailable = route.available_seats > 0;
+  const canBuy = reservationWindowOpen
+    && seatsAvailable
+    && !activeReservation
+    && ship.credits >= route.fare_credits;
+  const ownsThisTicket = activeReservation?.carrier_id === route.carrier_id;
+  const canCancel = ownsThisTicket && activeReservation.status === "reserved";
+  const phaseAtPlayerPort = route.is_current_port && route.phase !== "in_transit";
+  const statusLabel = phaseAtPlayerPort
+    ? route.phase === "last_call" ? "Última llamada" : "En puerto"
+    : route.phase === "in_transit" ? "En salto" : `En puerto · ${route.phase_system_name}`;
+  const StatusIcon = route.phase === "in_transit" ? Ship : MapPin;
+  const seatLabel = route.availability_is_next_cycle
+    ? `${route.seat_capacity} · próxima carga`
+    : `${route.available_seats} / ${route.seat_capacity}`;
 
   return (
-    <article className="travel-agency-route">
-      <div className="travel-agency-route__top">
-        <div className="travel-agency-route__destination">
-          <span className="travel-agency-route__icon"><ArrowUpRight size={16} /></span>
-          <div>
-            <strong>{route.destination_system_name}</strong>
-            <span>[{formatSystemCoordinate(route.destination_x, route.destination_y, route.destination_z)}]</span>
-          </div>
-        </div>
-        <span className={`travel-agency-phase travel-agency-phase--${route.phase}`}>
-          {routePhaseLabel(route)}
+    <article className={`travel-ticket${expanded ? " is-expanded" : ""}`}>
+      <button
+        type="button"
+        className="travel-ticket__summary"
+        aria-expanded={expanded}
+        onClick={onToggle}
+      >
+        <span className="travel-ticket__route">
+          <span>
+            <small>[{formatSystemCoordinate(route.origin_x, route.origin_y, route.origin_z)}]</small>
+            <strong>{route.origin_port_planet_name}</strong>
+          </span>
+          <ArrowRight size={15} strokeWidth={1.7} aria-hidden="true" />
+          <span>
+            <small>[{destinationCoordinate}]</small>
+            <strong>{route.destination_port_planet_name}</strong>
+          </span>
         </span>
-      </div>
-
-      <div className="travel-agency-route__stats">
-        <div>
-          <span><Clock3 size={12} /> Próxima salida</span>
-          <strong>{formatDuration(departureSeconds)}</strong>
-        </div>
-        <div>
-          <span><Ticket size={12} /> Plazas libres</span>
-          <strong>
-            {route.availability_is_next_cycle
-              ? `${route.seat_capacity} en próxima carga`
-              : `${route.available_seats} / ${route.seat_capacity}`}
-          </strong>
-        </div>
-        <div>
-          <span><Wallet size={12} /> Billete</span>
+        <span className="travel-ticket__perforation" />
+        <span className="travel-ticket__fare">
           <strong>{formatCredits(route.fare_credits)}</strong>
+          <small>Crd.</small>
+          {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        </span>
+      </button>
+
+      {expanded ? (
+        <div className="travel-ticket__details">
+          <div className="travel-ticket__detail">
+            <span>Estado</span>
+            <strong>
+              <StatusIcon size={14} strokeWidth={1.8} />
+              {ownsThisTicket && activeReservation.status === "in_transit"
+                ? "En salto"
+                : ownsThisTicket && activeReservation.status === "boarded"
+                  ? "En puerto"
+                  : statusLabel}
+            </strong>
+          </div>
+          <div className="travel-ticket__metrics">
+            <div>
+              <span><Clock3 size={12} /> Próxima salida</span>
+              <strong>{formatDuration(departureSeconds)}</strong>
+              <small>{formatTime(route.next_departure_at)}</small>
+            </div>
+            <div>
+              <span><Armchair size={12} /> Plazas disponibles</span>
+              <strong>{seatLabel}</strong>
+            </div>
+          </div>
+
+          {ownsThisTicket ? (
+            <div className="travel-ticket__booking">
+              <span><Check size={13} /> Reserva confirmada</span>
+              {canCancel ? (
+                <button
+                  type="button"
+                  className="travel-ticket__cancel"
+                  disabled={busy}
+                  onClick={onCancel}
+                >
+                  {busy ? <LoaderCircle className="travel-ticket__spin" size={14} /> : null}
+                  Cancelar reserva
+                </button>
+              ) : (
+                <span className="travel-ticket__used">Billete utilizado</span>
+              )}
+            </div>
+          ) : (
+            <div className="travel-ticket__purchase">
+              <button
+                type="button"
+                className="travel-ticket__buy"
+                disabled={!canBuy || busy}
+                onClick={onBuy}
+              >
+                {busy ? <LoaderCircle className="travel-ticket__spin" size={14} /> : <Ticket size={14} />}
+                Comprar
+              </button>
+              {actionError ? <span role="alert">{actionError}</span> : null}
+            </div>
+          )}
         </div>
-      </div>
-
-      {reservationOpen ? (
-        <p className="travel-agency-route__cutoff">
-          Reserva hasta {new Date(reservationClosesMs).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}
-        </p>
       ) : null}
-
-      <div className="travel-agency-route__action">
-        <button
-          type="button"
-          className="travel-agency-button"
-          disabled={!enabled || booking}
-          onClick={() => onReserve(route)}
-        >
-          {booking ? <LoaderCircle className="travel-agency-spin" size={14} /> : <Ticket size={14} />}
-          Reservar asiento
-        </button>
-        {!enabled ? <span>{disabledReason}</span> : <span>Asiento garantizado hasta el cierre de carga</span>}
-      </div>
     </article>
   );
 }
@@ -185,56 +222,38 @@ export function TravelAgency({
   ship,
   system,
   now,
-  canReserve,
+  isAtJumpPort,
+  isDockedAtPlanet,
+  startingPortTravel,
+  onTravelToPort,
   onShipUpdated,
 }: TravelAgencyProps) {
+  const [view, setView] = useState<"reservations" | "passengers">("reservations");
   const [routes, setRoutes] = useState<AgencyRoute[]>([]);
   const [activeReservation, setActiveReservation] = useState<InterstellarCarrierReservation | null>(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [bookingCarrierId, setBookingCarrierId] = useState<string | null>(null);
-  const [cancelling, setCancelling] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [expandedRouteId, setExpandedRouteId] = useState<string | null>(null);
+  const [busyRouteId, setBusyRouteId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  const loadAgency = useCallback(async (initial = false) => {
-    if (initial) setLoading(true);
-    else setRefreshing(true);
-
-    const [routeResult, reservationResult] = await Promise.all([
-      supabase.rpc("get_interstellar_carrier_agency"),
-      supabase
-        .from("interstellar_carrier_reservations")
-        .select("*")
-        .eq("ship_id", ship.id)
-        .in("status", ["reserved", "boarded", "in_transit"])
-        .maybeSingle(),
-    ]);
-
-    if (routeResult.error || reservationResult.error) {
-      setError(
-        routeResult.error?.message
-          ?? reservationResult.error?.message
-          ?? "No se pudo consultar la agencia de viajes.",
-      );
-    } else {
-      setRoutes(routeResult.data ?? []);
-      setActiveReservation(reservationResult.data);
-      setError(null);
-    }
-
-    setLoading(false);
-    setRefreshing(false);
-  }, [ship.id]);
+  useEffect(() => {
+    if (!isAtJumpPort && view === "passengers") setView("reservations");
+  }, [isAtJumpPort, view]);
 
   useEffect(() => {
     let active = true;
     let syncing = false;
 
-    const sync = async (initial = false) => {
+    async function syncAgency() {
       if (syncing || !active) return;
       syncing = true;
-      if (initial) setLoading(true);
+
+      const { data: sessionResult } = await supabase.auth.getSession();
+      if (!sessionResult.session) {
+        if (active) setLoading(false);
+        syncing = false;
+        return;
+      }
 
       const [routeResult, reservationResult] = await Promise.all([
         supabase.rpc("get_interstellar_carrier_agency"),
@@ -247,26 +266,16 @@ export function TravelAgency({
       ]);
 
       if (active) {
-        if (routeResult.error || reservationResult.error) {
-          setError(
-            routeResult.error?.message
-              ?? reservationResult.error?.message
-              ?? "No se pudo consultar la agencia de viajes.",
-          );
-        } else {
-          setRoutes(routeResult.data ?? []);
-          setActiveReservation(reservationResult.data);
-          setError(null);
-        }
+        if (!routeResult.error) setRoutes(routeResult.data ?? []);
+        if (!reservationResult.error) setActiveReservation(reservationResult.data);
         setLoading(false);
-        setRefreshing(false);
       }
 
       syncing = false;
-    };
+    }
 
-    void sync(true);
-    const timer = window.setInterval(() => { void sync(); }, 5000);
+    void syncAgency();
+    const timer = window.setInterval(() => { void syncAgency(); }, 5000);
 
     return () => {
       active = false;
@@ -274,171 +283,118 @@ export function TravelAgency({
     };
   }, [ship.id]);
 
-  async function handleReserve(route: AgencyRoute) {
-    setBookingCarrierId(route.carrier_id);
-    setNotice(null);
-    setError(null);
+  async function handleBuy(route: AgencyRoute) {
+    setBusyRouteId(route.carrier_id);
+    setActionError(null);
 
-    const { data, error: reserveError } = await supabase.rpc("reserve_interstellar_carrier", {
+    const { data, error } = await supabase.rpc("reserve_interstellar_carrier", {
       p_carrier_id: route.carrier_id,
     });
 
-    if (reserveError) {
-      setError(reservationErrorMessage(reserveError.message));
-      setBookingCarrierId(null);
-      await loadAgency();
+    if (error) {
+      setActionError(reservationErrorMessage(error.message));
+      setBusyRouteId(null);
       return;
     }
 
-    if (!data) {
-      setError("El servidor no devolvió los datos de la reserva.");
-      setBookingCarrierId(null);
-      return;
-    }
-
-    setNotice(data.status === "boarded"
-      ? "Reserva confirmada. Tu nave ya está embarcada en el porta-nave."
-      : "Reserva confirmada. El asiento queda garantizado; el embarque será automático al llegar al planeta-puerto.");
-    setBookingCarrierId(null);
-    await loadAgency();
+    if (data) setActiveReservation(data);
+    setBusyRouteId(null);
     onShipUpdated();
   }
 
-  async function handleCancelReservation() {
+  async function handleCancel() {
     if (!activeReservation || activeReservation.status !== "reserved") return;
 
-    setCancelling(true);
-    setNotice(null);
-    setError(null);
+    setBusyRouteId(activeReservation.carrier_id);
+    setActionError(null);
 
-    const { data, error: cancelError } = await supabase.rpc("cancel_interstellar_carrier_reservation", {
+    const { data, error } = await supabase.rpc("cancel_interstellar_carrier_reservation", {
       p_reservation_id: activeReservation.id,
     });
 
-    if (cancelError) {
-      setError(reservationErrorMessage(cancelError.message));
-      setCancelling(false);
+    if (error) {
+      setActionError(reservationErrorMessage(error.message));
+      setBusyRouteId(null);
       return;
     }
 
-    if (data?.status === "cancelled") {
-      setNotice(`Reserva cancelada. Reembolso: ${formatCredits(data.refunded_credits)}.`);
-    } else if (data?.status === "expired") {
-      setNotice("La reserva había vencido; la plaza se liberó sin reembolso.");
-    } else {
-      setNotice("El servidor actualizó el estado de la reserva.");
-    }
-
-    setCancelling(false);
-    await loadAgency();
+    setActiveReservation(data?.status === "cancelled" || data?.status === "expired" ? null : data);
+    setBusyRouteId(null);
     onShipUpdated();
   }
 
   const currentCoordinate = formatSystemCoordinate(system.x, system.y, system.z);
+  const atPort = isAtJumpPort && isDockedAtPlanet;
 
   return (
     <section className="travel-agency">
       <header className="travel-agency__header">
-        <div>
-          <p className="port-eyebrow">Transporte intersistémico</p>
-          <h1>Agencia de viajes</h1>
-          <p>Rutas desde [{currentCoordinate}] · {system.name}</p>
+        <div className="travel-agency__identity">
+          <Ticket size={20} strokeWidth={1.65} />
+          <div>
+            <span>{view === "reservations" ? "Porta-naves" : "Pasajeros"}</span>
+            <strong>[{currentCoordinate}]</strong>
+          </div>
         </div>
         <button
           type="button"
-          className="travel-agency__refresh"
-          onClick={() => { void loadAgency(); }}
-          disabled={refreshing || loading}
-          aria-label="Actualizar rutas"
-          title="Actualizar rutas"
+          className="travel-agency__view-toggle"
+          disabled={!atPort}
+          onClick={() => setView((current) => current === "reservations" ? "passengers" : "reservations")}
+          aria-label={view === "reservations" ? "Mostrar pasajeros" : "Mostrar reservas"}
+          title={atPort ? (view === "reservations" ? "Pasajeros" : "Reservas") : "Disponible en el planeta-puerto"}
         >
-          {refreshing ? <LoaderCircle className="travel-agency-spin" size={16} /> : <Compass size={16} />}
+          {view === "reservations" ? <Users size={16} /> : <Ticket size={16} />}
+          <span>{view === "reservations" ? "Pasajeros" : "Reservas"}</span>
         </button>
       </header>
 
-      {notice ? (
-        <div className="travel-agency-notice" role="status">
-          <CheckCircle2 size={15} />
-          <span>{notice}</span>
-        </div>
-      ) : null}
-
-      {error ? <p className="travel-agency-error" role="alert">{error}</p> : null}
-
-      {activeReservation ? (
-        <section className="travel-agency-reservation">
-          <div className="travel-agency-reservation__heading">
-            <span><Ticket size={14} /> Tu reserva activa</span>
-            <strong>
-              {activeReservation.status === "reserved"
-                ? "RESERVADO"
-                : activeReservation.status === "boarded"
-                  ? "EMBARCADO"
-                  : "EN TRÁNSITO"}
-            </strong>
+      {view === "passengers" ? (
+        <div className="travel-agency__passengers"><Users size={22} /></div>
+      ) : (
+        <>
+          <div className="travel-agency__tickets">
+            {loading ? (
+              <div className="travel-agency__loading">
+                <LoaderCircle className="travel-ticket__spin" size={18} />
+              </div>
+            ) : routes.map((route) => (
+              <RouteTicket
+                key={route.carrier_id}
+                route={route}
+                now={now}
+                ship={ship}
+                activeReservation={activeReservation}
+                expanded={expandedRouteId === route.carrier_id}
+                busy={busyRouteId === route.carrier_id}
+                onToggle={() => setExpandedRouteId((current) => (
+                  current === route.carrier_id ? null : route.carrier_id
+                ))}
+                onBuy={() => { void handleBuy(route); }}
+                onCancel={() => { void handleCancel(); }}
+                actionError={expandedRouteId === route.carrier_id ? actionError : null}
+              />
+            ))}
           </div>
-          <div className="travel-agency-reservation__body">
-            <div>
-              <strong>{reservationDestination(activeReservation, routes)}</strong>
-              <span>Billete · {formatCredits(activeReservation.ticket_fare_credits)}</span>
-            </div>
-            {activeReservation.status === "reserved" ? (
+
+          {!isAtJumpPort ? (
+            <div className="travel-agency__port-action">
               <button
                 type="button"
-                className="travel-agency-cancel"
-                onClick={() => { void handleCancelReservation(); }}
-                disabled={cancelling}
+                className="travel-agency__port-button"
+                disabled={!isDockedAtPlanet || startingPortTravel}
+                onClick={onTravelToPort}
+                title={!isDockedAtPlanet ? "Acopla primero la nave a un planeta" : "Viajar al planeta-puerto"}
               >
-                {cancelling ? <LoaderCircle className="travel-agency-spin" size={13} /> : null}
-                Cancelar
+                {startingPortTravel
+                  ? <LoaderCircle className="travel-ticket__spin" size={15} />
+                  : <Plane size={15} />}
+                Viajar a planeta-puerto
               </button>
-            ) : (
-              <span className="travel-agency-reservation__locked">Billete utilizado</span>
-            )}
-          </div>
-        </section>
-      ) : null}
-
-      <div className="travel-agency__section-title">
-        <div>
-          <h2>Rutas disponibles</h2>
-          <span>{routes.length} {routes.length === 1 ? "conexión adyacente" : "conexiones adyacentes"}</span>
-        </div>
-        <span className="travel-agency__clock">Hora del servidor</span>
-      </div>
-
-      {loading ? (
-        <div className="travel-agency-loading">
-          <LoaderCircle className="travel-agency-spin" size={18} />
-          <span>Consultando horarios y disponibilidad…</span>
-        </div>
-      ) : routes.length === 0 ? (
-        <div className="travel-agency-empty">
-          <MapPin size={20} />
-          <strong>No hay rutas adyacentes</strong>
-          <span>Desde este sistema no existe un porta-nave hacia otro sistema.</span>
-        </div>
-      ) : (
-        <div className="travel-agency__routes">
-          {routes.map((route) => (
-            <RouteCard
-              key={route.carrier_id}
-              route={route}
-              now={now}
-              credits={ship.credits}
-              hasReservation={Boolean(activeReservation)}
-              canReserve={canReserve}
-              booking={bookingCarrierId === route.carrier_id}
-              onReserve={(selectedRoute) => { void handleReserve(selectedRoute); }}
-            />
-          ))}
-        </div>
+            </div>
+          ) : null}
+        </>
       )}
-
-      <footer className="travel-agency__footer">
-        <span>Una reserva garantiza un asiento hasta el minuto 1:45 de carga.</span>
-        <span>El salto dura 6 horas reales.</span>
-      </footer>
     </section>
   );
 }
