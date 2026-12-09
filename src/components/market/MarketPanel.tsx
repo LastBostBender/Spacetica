@@ -1,103 +1,55 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  ArrowLeftRight,
   ArrowDownToLine,
   ArrowUpFromLine,
   Coins,
   Package,
-  RefreshCw,
+  PackageOpen,
+  ShoppingCart,
   Store,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 
 type TradeSide = "buy" | "sell";
-
 type MarketGood = {
   code: string;
   name: string;
   branch: string;
   cargo_volume_m3: number;
-  reference_price_credits: number;
-  vocation_modifier: number;
   buy_price_credits: number;
   sell_price_credits: number;
   inventory_quantity: number;
-  inventory_volume_m3: number;
 };
-
-type MarketTransaction = {
-  id: string;
-  side: TradeSide;
-  good_name: string;
-  quantity: number;
-  unit_price_credits: number;
-  total_credits: number;
-  cargo_volume_m3: number;
-  created_at: string;
-};
-
 type MarketState = {
   credits: number;
   cargo_capacity_m3: number;
   used_cargo_m3: number;
   free_cargo_m3: number;
-  planet: {
-    name: string;
-    system_x: number;
-    system_y: number;
-    system_z: number;
-    planet_number: number;
-    vocation: string;
-    secondary_vocations: string[];
-  };
+  planet: { name: string };
   goods: MarketGood[];
-  transactions: MarketTransaction[];
 };
+type TradeResult = { total_credits: number };
 
-type TradeResult = {
-  side: TradeSide;
-  good_code: string;
-  good_name: string;
-  quantity: number;
-  unit_price_credits: number;
-  total_credits: number;
-  credits: number;
-  used_cargo_m3: number;
-  cargo_capacity_m3: number;
-  free_cargo_m3: number;
-};
-
-const numberFormat = new Intl.NumberFormat("es-ES");
-const volumeFormat = new Intl.NumberFormat("es-ES", {
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
-
-const branchLabels: Record<string, string> = {
-  agriculture: "Agricultura",
-  mining: "Minería",
-  warfare: "Armamento",
-  science: "Ciencia",
-  engineering: "Ingeniería",
-};
-
-function credits(value: number): string {
-  return numberFormat.format(value);
-}
-
-function volume(value: number): string {
-  return volumeFormat.format(value);
-}
+const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
+const credits = (value: number) => numberFormat.format(value);
+const volume = (value: number) => numberFormat.format(value);
 
 function marketErrorMessage(message: string): string {
-  if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) {
-    return "La nave debe estar acoplada a un planeta para comerciar.";
-  }
+  if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "La nave debe estar acoplada a un planeta para comerciar.";
   if (message.includes("INSUFFICIENT_CREDITS")) return "No tienes créditos suficientes.";
   if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "La bodega no dispone de espacio suficiente.";
   if (message.includes("INSUFFICIENT_GOOD_INVENTORY")) return "No tienes esa cantidad disponible en la bodega.";
   if (message.includes("INVALID_QUANTITY")) return "Introduce una cantidad válida.";
+  if (message.includes("GOOD_SOLD_AT_WORKSHOP")) return "Este artículo se comercializa en el taller.";
   if (message.includes("SHIP_NOT_FOUND")) return "No se encontró una nave asociada a esta cuenta.";
   return "No se pudo completar la operación. Vuelve a intentarlo.";
+}
+
+function maxBuyQuantity(good: MarketGood, market: MarketState): number {
+  const byCredits = Math.floor(market.credits / good.buy_price_credits);
+  const byCargo = Math.floor((market.free_cargo_m3 + 0.000001) / good.cargo_volume_m3);
+  return Math.max(0, Math.min(10_000_000, byCredits, byCargo));
 }
 
 export function MarketPanel({
@@ -108,9 +60,10 @@ export function MarketPanel({
   onTransactionComplete: () => void;
 }) {
   const [market, setMarket] = useState<MarketState | null>(null);
+  const [side, setSide] = useState<TradeSide>("buy");
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -121,11 +74,9 @@ export function MarketPanel({
       setError(null);
       return;
     }
-
     setLoading(true);
     setError(null);
     const { data, error: loadError } = await supabase.rpc("get_planet_market");
-
     if (loadError) {
       setMarket(null);
       setError(marketErrorMessage(loadError.message));
@@ -135,35 +86,26 @@ export function MarketPanel({
     setLoading(false);
   }, [canTrade]);
 
-  useEffect(() => {
-    void loadMarket();
-  }, [loadMarket]);
+  useEffect(() => { void loadMarket(); }, [loadMarket]);
 
-  async function handleTrade(good: MarketGood, side: TradeSide) {
-    const quantity = Number(quantities[good.code] ?? "1");
-    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
-      setError("Introduce una cantidad válida.");
-      return;
-    }
-
-    setBusy(`${good.code}:${side}`);
+  async function handleTrade(good: MarketGood, quantity: number) {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) return;
+    setBusy(good.code);
     setError(null);
     setNotice(null);
-
     const request = side === "buy"
       ? supabase.rpc("buy_market_good", { p_good_code: good.code, p_quantity: quantity })
       : supabase.rpc("sell_market_good", { p_good_code: good.code, p_quantity: quantity });
-
     const { data, error: tradeError } = await request;
     if (tradeError) {
       setError(marketErrorMessage(tradeError.message));
       setBusy(null);
       return;
     }
-
     const result = data as unknown as TradeResult;
     setNotice(
-      `${side === "buy" ? "Compra" : "Venta"} registrada: ${quantity} · ${good.name} · ${credits(result.total_credits)} cr.`,
+      (side === "buy" ? "Compra" : "Venta") + " registrada · " + quantity + " " +
+      good.name + " · " + credits(result.total_credits) + " cr.",
     );
     await loadMarket();
     onTransactionComplete();
@@ -174,189 +116,128 @@ export function MarketPanel({
     return (
       <section className="market-panel market-panel--locked">
         <div className="market-panel__locked-mark"><Store size={21} /></div>
-        <p className="port-eyebrow">Comercio planetario</p>
         <h1>Mercado</h1>
-        <p>El mercado solo está disponible cuando la nave está acoplada a un planeta y no tiene un embarque activo.</p>
+        <p>Disponible cuando la nave está acoplada a un planeta y no tiene un embarque activo.</p>
       </section>
     );
   }
-
   if (loading && !market) {
-    return (
-      <section className="market-panel market-panel--loading">
-        <span className="loading-label">Consultando mercado…</span>
-      </section>
-    );
+    return <section className="market-panel market-panel--loading"><span className="loading-label">Consultando mercado…</span></section>;
   }
-
   if (!market) {
     return (
       <section className="market-panel market-panel--locked">
         <Store size={22} />
-        <p className="port-eyebrow">Comercio planetario</p>
         <h1>Mercado</h1>
         <p className="market-panel__error" role="alert">{error ?? "No se pudo cargar el mercado."}</p>
-        <button type="button" className="market-panel__secondary-button" onClick={() => void loadMarket()}>
-          <RefreshCw size={13} /> Reintentar
-        </button>
+        <button type="button" className="market-panel__secondary-button" onClick={() => void loadMarket()}>Reintentar</button>
       </section>
     );
   }
 
-  const cargoProgress = market.cargo_capacity_m3 > 0
-    ? Math.min(100, (market.used_cargo_m3 / market.cargo_capacity_m3) * 100)
-    : 0;
+  const visibleGoods = market.goods.filter((good) =>
+    good.branch !== "warfare" && (side === "buy" || good.inventory_quantity > 0),
+  );
 
   return (
     <section className="market-panel">
-      <header className="market-panel__header">
-        <div>
-          <p className="port-eyebrow">Comercio planetario</p>
-          <h1>Mercado</h1>
-          <p className="market-panel__planet">{market.planet.name}</p>
+      <header className="market-panel__top">
+        <div className="market-panel__title">
+          <Store size={16} />
+          <strong>Mercado</strong>
+          <span title={market.planet.name}>{market.planet.name}</span>
         </div>
         <button
           type="button"
-          className="market-panel__refresh"
-          aria-label="Actualizar mercado"
-          title="Actualizar mercado"
-          disabled={loading || busy !== null}
-          onClick={() => void loadMarket()}
+          className="market-panel__view-toggle"
+          aria-label={side === "buy" ? "Cambiar a ventas" : "Cambiar a compras"}
+          title={side === "buy" ? "Ver bienes de la bodega para vender" : "Ver bienes disponibles para comprar"}
+          aria-pressed={side === "sell"}
+          disabled={busy !== null}
+          onClick={() => {
+            setSide((current) => current === "buy" ? "sell" : "buy");
+            setError(null);
+            setNotice(null);
+          }}
         >
-          <RefreshCw size={15} />
+          {side === "buy" ? <PackageOpen size={17} /> : <ShoppingCart size={17} />}
+          <ArrowLeftRight size={12} />
         </button>
       </header>
 
-      <div className="market-panel__summary">
-        <div className="market-panel__metric market-panel__metric--credits">
-          <span><Coins size={12} /> Créditos</span>
-          <strong>{credits(market.credits)} cr.</strong>
-        </div>
-        <div className="market-panel__metric">
-          <span><Package size={12} /> Bodega utilizada</span>
-          <strong>{volume(market.used_cargo_m3)} / {volume(market.cargo_capacity_m3)} m³</strong>
-        </div>
-        <div className="market-panel__metric">
-          <span>Disponible</span>
-          <strong>{volume(market.free_cargo_m3)} m³</strong>
-        </div>
-      </div>
-
-      <div className="market-panel__cargo-track" aria-label="Ocupación de la bodega">
-        <span style={{ width: `${cargoProgress}%` }} />
+      <div className="market-panel__fixed-stats">
+        <div className="market-panel__fixed-stat"><Coins size={14} /><strong>{credits(market.credits)} cr.</strong></div>
+        <div className="market-panel__fixed-stat"><Package size={14} /><strong>{volume(market.used_cargo_m3)} / {volume(market.cargo_capacity_m3)} m³</strong></div>
       </div>
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
       {notice ? <p className="market-panel__notice" role="status">{notice}</p> : null}
 
       <div className="market-panel__goods">
-        {market.goods.map((good) => {
-          const quantity = Number(quantities[good.code] ?? "1");
-          const validQuantity = Number.isSafeInteger(quantity) && quantity > 0;
-          const canBuy = validQuantity
-            && market.credits >= good.buy_price_credits * quantity
-            && market.free_cargo_m3 + 0.000001 >= good.cargo_volume_m3 * quantity;
-          const canSell = validQuantity && good.inventory_quantity >= quantity;
+        {visibleGoods.map((good) => {
+          const unitPrice = side === "buy" ? good.buy_price_credits : good.sell_price_credits;
+          const maximum = side === "buy"
+            ? maxBuyQuantity(good, market)
+            : Math.max(0, good.inventory_quantity);
+          const quantity = maximum === 0
+            ? 0
+            : Math.min(maximum, Math.max(1, quantities[good.code] ?? 1));
+          const totalPrice = unitPrice * quantity;
+          const totalVolume = good.cargo_volume_m3 * quantity;
+          const busyThisGood = busy === good.code;
 
           return (
             <article className="market-good" key={good.code}>
-              <div className="market-good__heading">
+              <h2 className="market-good__name">{good.name}</h2>
+              <div className="market-good__details">
                 <div>
-                  <h2>{good.name}</h2>
-                  <span className="market-good__branch">{branchLabels[good.branch] ?? good.branch}</span>
-                </div>
-                <div className="market-good__stock">
-                  <span>En bodega</span>
-                  <strong>{good.inventory_quantity}</strong>
-                </div>
-              </div>
-
-              <div className="market-good__prices">
-                <div>
-                  <span>Compra / unidad</span>
-                  <strong>{credits(good.buy_price_credits)} cr.</strong>
-                </div>
-                <div>
-                  <span>Venta / unidad</span>
-                  <strong>{credits(good.sell_price_credits)} cr.</strong>
+                  <span>Precio {side === "buy" ? "compra" : "venta"}</span>
+                  <strong>{credits(unitPrice)} / {credits(totalPrice)} cr.</strong>
                 </div>
                 <div>
                   <span>Volumen</span>
-                  <strong>{volume(good.cargo_volume_m3)} m³</strong>
+                  <strong>{volume(good.cargo_volume_m3)} / {volume(totalVolume)} m³</strong>
                 </div>
               </div>
-
-              <div className="market-good__actions">
-                <label>
-                  <span>Unidades</span>
+              <div className="market-good__trade">
+                <label className="market-good__slider">
+                  <span>
+                    <span>{side === "buy" ? "Cantidad" : "Unidades"}</span>
+                    <strong>{quantity} / {maximum}</strong>
+                  </span>
                   <input
-                    aria-label={`Cantidad de ${good.name}`}
-                    type="number"
-                    min="1"
-                    max="10000000"
+                    type="range"
+                    min={maximum > 0 ? 1 : 0}
+                    max={Math.max(1, maximum)}
                     step="1"
-                    inputMode="numeric"
-                    value={quantities[good.code] ?? "1"}
-                    disabled={busy !== null}
+                    value={quantity}
+                    disabled={maximum === 0 || busy !== null}
+                    aria-label={(side === "buy" ? "Cantidad a comprar: " : "Cantidad a vender: ") + good.name}
                     onChange={(event) => setQuantities((current) => ({
                       ...current,
-                      [good.code]: event.target.value,
+                      [good.code]: Number(event.target.value),
                     }))}
                   />
                 </label>
                 <button
                   type="button"
-                  className="market-good__button market-good__button--buy"
-                  disabled={busy !== null || !canBuy}
-                  onClick={() => void handleTrade(good, "buy")}
+                  className={"market-good__button market-good__button--" + side}
+                  disabled={maximum === 0 || busy !== null || quantity <= 0}
+                  onClick={() => void handleTrade(good, quantity)}
                 >
-                  <ArrowDownToLine size={13} />
-                  {busy === `${good.code}:buy` ? "Comprando…" : "Comprar"}
-                </button>
-                <button
-                  type="button"
-                  className="market-good__button market-good__button--sell"
-                  disabled={busy !== null || !canSell}
-                  onClick={() => void handleTrade(good, "sell")}
-                >
-                  <ArrowUpFromLine size={13} />
-                  {busy === `${good.code}:sell` ? "Vendiendo…" : "Vender"}
+                  {side === "buy" ? <ArrowDownToLine size={14} /> : <ArrowUpFromLine size={14} />}
+                  {busyThisGood ? (side === "buy" ? "Comprando…" : "Vendiendo…") : (side === "buy" ? "Comprar" : "Vender")}
                 </button>
               </div>
             </article>
           );
         })}
+        {visibleGoods.length === 0 ? (
+          <p className="market-panel__empty">
+            {side === "buy" ? "No hay bienes disponibles en este mercado." : "No tienes bienes de mercado en la bodega."}
+          </p>
+        ) : null}
       </div>
-
-      <section className="market-panel__history">
-        <div className="market-panel__history-heading">
-          <h2>Últimos movimientos</h2>
-          <span>{market.transactions.length}</span>
-        </div>
-        {market.transactions.length === 0 ? (
-          <p className="market-panel__empty">Todavía no hay operaciones.</p>
-        ) : (
-          <div className="market-panel__history-list">
-            {market.transactions.map((transaction) => (
-              <div className="market-panel__history-row" key={transaction.id}>
-                <span className={transaction.side === "buy" ? "is-buy" : "is-sell"}>
-                  {transaction.side === "buy" ? "Compra" : "Venta"}
-                </span>
-                <strong>{transaction.quantity} · {transaction.good_name}</strong>
-                <span>{credits(transaction.total_credits)} cr.</span>
-                <time dateTime={transaction.created_at}>
-                  {new Date(transaction.created_at).toLocaleString("es-ES", {
-                    day: "2-digit",
-                    month: "2-digit",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </time>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
     </section>
   );
 }
