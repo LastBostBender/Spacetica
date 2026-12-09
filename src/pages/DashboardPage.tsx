@@ -7,6 +7,7 @@ import {
   MapPin,
   Shield,
   Ship as ShipIcon,
+  Ticket,
   Utensils,
   Users,
   Warehouse,
@@ -16,13 +17,14 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { HangarPanel, PlanetGlyph, type HangarView } from "../components/hangar/HangarPanel";
+import { TravelAgency } from "../components/carrier/TravelAgency";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
 import type { Planet, Tables } from "../types/database";
 
-type SectionId = "carrier" | "hangar" | "workshop" | "crew" | "missions" | "research" | "ship";
+type SectionId = "carrier" | "agency" | "hangar" | "workshop" | "crew" | "missions" | "research" | "ship";
 type TravelConfig = Tables<"planetary_travel_config">;
 type PlanetaryTravel = Tables<"ship_planetary_travels">;
 type InterplanetaryTravel = Tables<"ship_interplanetary_travels">;
@@ -684,6 +686,15 @@ export function DashboardPage() {
                   <span>{isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria"}</span>
                 </div>
               </div>
+              <button
+                type="button"
+                className="port-agency-entry"
+                onClick={() => setActiveSection("agency")}
+              >
+                <Ticket size={16} strokeWidth={1.8} />
+                <span>Agencia de viajes</span>
+                <span aria-hidden="true">↗</span>
+              </button>
             </div>
           ) : null}
 
@@ -691,7 +702,24 @@ export function DashboardPage() {
             <SectionIntro
               eyebrow="Transporte entre sistemas"
               title="Perfil de porta-nave"
-              description="El porta-nave permitirá realizar saltos entre sistemas solares y conectar las coordenadas del universo. Su funcionamiento y sus operaciones se definirán en una etapa posterior."
+              description="Los porta-naves conectan sistemas solares adyacentes mediante rutas regulares. Consulta salidas y reserva asientos desde la agencia de viajes del puerto."
+            />
+          ) : null}
+
+          {activeSection === "agency" ? (
+            <TravelAgency
+              ship={ship}
+              system={system}
+              now={now + serverClockOffsetMs}
+              canReserve={
+                !hangarLoading
+                && !activeTravel
+                && interplanetaryTravel?.completed_at !== null
+                && ship.space_x === null
+                && ship.space_y === null
+                && ship.local_zone_trip_id === null
+              }
+              onShipUpdated={refresh}
             />
           ) : null}
 
