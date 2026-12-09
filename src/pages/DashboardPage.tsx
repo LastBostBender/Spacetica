@@ -7,12 +7,10 @@ import {
   MapPin,
   Shield,
   Ship as ShipIcon,
-  Ticket,
   Utensils,
   Users,
   Warehouse,
   Wrench,
-  X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -24,7 +22,7 @@ import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
 import type { Planet, Tables } from "../types/database";
 
-type SectionId = "carrier" | "agency" | "hangar" | "workshop" | "crew" | "missions" | "research" | "ship";
+type SectionId = "carrier" | "hangar" | "workshop" | "crew" | "missions" | "research" | "ship";
 type TravelConfig = Tables<"planetary_travel_config">;
 type PlanetaryTravel = Tables<"ship_planetary_travels">;
 type InterplanetaryTravel = Tables<"ship_interplanetary_travels">;
@@ -592,7 +590,12 @@ export function DashboardPage() {
     formatAxisCoordinate(system.y),
     formatAxisCoordinate(system.z),
   ].join(", ");
-  const isAtJumpPort = ship.planet_number === system.jump_port_planet;
+  const isDockedAtPlanet = !activeTravel
+    && interplanetaryTravel?.completed_at !== null
+    && ship.space_x === null
+    && ship.space_y === null
+    && ship.local_zone_trip_id === null;
+  const isAtJumpPort = isDockedAtPlanet && ship.planet_number === system.jump_port_planet;
   const currentPlanetName = planets.find((planet) => planet.planet_number === ship.planet_number)?.name
     ?? "Nombre desconocido";
   const travelDepartureMs = activeTravel ? Date.parse(activeTravel.departed_at) : 0;
@@ -655,15 +658,6 @@ export function DashboardPage() {
             <button
               type="button"
               className="port-sidebar__button"
-              aria-label="Cerrar sección"
-              title="Cerrar sección"
-              onClick={() => setActiveSection(null)}
-            >
-              <X size={19} strokeWidth={1.7} />
-            </button>
-            <button
-              type="button"
-              className="port-sidebar__button"
               aria-label="Cerrar sesión"
               title={user?.email ? `Cerrar sesión: ${user.email}` : "Cerrar sesión"}
               onClick={handleSignOut}
@@ -686,39 +680,18 @@ export function DashboardPage() {
                   <span>{isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria"}</span>
                 </div>
               </div>
-              <button
-                type="button"
-                className="port-agency-entry"
-                onClick={() => setActiveSection("agency")}
-              >
-                <Ticket size={16} strokeWidth={1.8} />
-                <span>Agencia de viajes</span>
-                <span aria-hidden="true">↗</span>
-              </button>
             </div>
           ) : null}
 
           {activeSection === "carrier" ? (
-            <SectionIntro
-              eyebrow="Transporte entre sistemas"
-              title="Perfil de porta-nave"
-              description="Los porta-naves conectan sistemas solares adyacentes mediante rutas regulares. Consulta salidas y reserva asientos desde la agencia de viajes del puerto."
-            />
-          ) : null}
-
-          {activeSection === "agency" ? (
             <TravelAgency
               ship={ship}
               system={system}
               now={now + serverClockOffsetMs}
-              canReserve={
-                !hangarLoading
-                && !activeTravel
-                && interplanetaryTravel?.completed_at !== null
-                && ship.space_x === null
-                && ship.space_y === null
-                && ship.local_zone_trip_id === null
-              }
+              isAtJumpPort={isAtJumpPort}
+              isDockedAtPlanet={isDockedAtPlanet}
+              startingPortTravel={startingTravel}
+              onTravelToPort={() => { void handleStartTravel(system.jump_port_planet); }}
               onShipUpdated={refresh}
             />
           ) : null}
