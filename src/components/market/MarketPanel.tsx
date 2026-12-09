@@ -146,7 +146,7 @@ export function MarketPanel({
       return;
     }
 
-    setBusy(\`\${good.code}:\${side}\`);
+    setBusy(`${good.code}:${side}`);
     setError(null);
     setNotice(null);
 
@@ -163,7 +163,7 @@ export function MarketPanel({
 
     const result = data as unknown as TradeResult;
     setNotice(
-      \`\${side === "buy" ? "Compra" : "Venta"} registrada: \${quantity} · \${good.name} · \${credits(result.total_credits)} cr.\`,
+      `${side === "buy" ? "Compra" : "Venta"} registrada: ${quantity} · ${good.name} · ${credits(result.total_credits)} cr.`,
     );
     await loadMarket();
     onTransactionComplete();
@@ -243,7 +243,7 @@ export function MarketPanel({
       </div>
 
       <div className="market-panel__cargo-track" aria-label="Ocupación de la bodega">
-        <span style={{ width: \`\${cargoProgress}%\` }} />
+        <span style={{ width: `${cargoProgress}%` }} />
       </div>
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
@@ -290,7 +290,7 @@ export function MarketPanel({
                 <label>
                   <span>Unidades</span>
                   <input
-                    aria-label={\`Cantidad de \${good.name}\`}
+                    aria-label={`Cantidad de ${good.name}`}
                     type="number"
                     min="1"
                     max="10000000"
@@ -311,7 +311,7 @@ export function MarketPanel({
                   onClick={() => void handleTrade(good, "buy")}
                 >
                   <ArrowDownToLine size={13} />
-                  {busy === \`\${good.code}:buy\` ? "Comprando…" : "Comprar"}
+                  {busy === `${good.code}:buy` ? "Comprando…" : "Comprar"}
                 </button>
                 <button
                   type="button"
@@ -320,7 +320,7 @@ export function MarketPanel({
                   onClick={() => void handleTrade(good, "sell")}
                 >
                   <ArrowUpFromLine size={13} />
-                  {busy === \`\${good.code}:sell\` ? "Vendiendo…" : "Vender"}
+                  {busy === `${good.code}:sell` ? "Vendiendo…" : "Vender"}
                 </button>
               </div>
             </article>
