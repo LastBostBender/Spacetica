@@ -16,6 +16,7 @@ import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { HangarPanel, PlanetGlyph, type HangarView } from "../components/hangar/HangarPanel";
 import { CarrierBoardingNotice } from "../components/carrier/CarrierBoardingNotice";
+import { InterstellarJumpScreen } from "../components/carrier/InterstellarJumpScreen";
 import { TravelAgency } from "../components/carrier/TravelAgency";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
@@ -193,6 +194,7 @@ export function DashboardPage() {
     const shipId = ship.id;
     let active = true;
     let syncing = false;
+    let lastActiveReservationId: string | null = null;
 
     async function syncCarrierReservation() {
       if (!active || syncing) return;
@@ -208,6 +210,12 @@ export function DashboardPage() {
         .maybeSingle();
 
       if (active && !reservationError) {
+        if (!data && lastActiveReservationId) {
+          lastActiveReservationId = null;
+          refresh();
+        } else if (data) {
+          lastActiveReservationId = data.id;
+        }
         setCarrierReservation(data);
         if (!data) setCarrierDisembarkError(null);
       }
@@ -222,7 +230,7 @@ export function DashboardPage() {
       active = false;
       window.clearInterval(timer);
     };
-  }, [ship?.id]);
+  }, [ship?.id, refresh]);
 
   useEffect(() => {
     let active = true;
@@ -682,6 +690,8 @@ export function DashboardPage() {
   const travelProgress = activeTravel && travelArrivalMs > travelDepartureMs
     ? Math.max(0, Math.min(1, ((now + serverClockOffsetMs) - travelDepartureMs) / (travelArrivalMs - travelDepartureMs)))
     : null;
+  const showInterstellarJumpScreen = carrierReservation?.status === "in_transit"
+    && (activeSection === "carrier" || activeSection === "hangar" || activeSection === "missions");
 
   return (
     <main className="port-layout">
@@ -747,7 +757,7 @@ export function DashboardPage() {
         </aside>
 
         <section className="port-main" aria-live="polite">
-          {carrierReservation && (carrierReservation.status === "boarded" || carrierReservation.status === "in_transit") ? (
+          {carrierReservation?.status === "boarded" ? (
             <CarrierBoardingNotice
               reservation={carrierReservation}
               now={now + serverClockOffsetMs}
@@ -756,7 +766,8 @@ export function DashboardPage() {
               onDisembark={() => { void handleCarrierDisembark(); }}
             />
           ) : null}
-          <div className="port-main__content">
+          <div className={`port-main__content${showInterstellarJumpScreen ? " is-interstellar-jump" : ""}`}>
+            <div className="port-main__section-content" aria-hidden={showInterstellarJumpScreen}>
           {!activeSection ? (
             <div className="port-overview">
               <p className="port-eyebrow">Puerto / Ubicación actual</p>
@@ -869,6 +880,13 @@ export function DashboardPage() {
               </div>
             </div>
           ) : null}
+            </div>
+            {showInterstellarJumpScreen ? (
+              <InterstellarJumpScreen
+                reservation={carrierReservation!}
+                now={now + serverClockOffsetMs}
+              />
+            ) : null}
           </div>
         </section>
       </div>
