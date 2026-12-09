@@ -24,6 +24,7 @@ export type Database = {
           carrier_id: string
           completed_at: string | null
           cycle_started_at: string
+          departed_at: string | null
           departure_port_side: string
           departure_x: number
           departure_y: number
@@ -49,6 +50,7 @@ export type Database = {
           carrier_id: string
           completed_at?: string | null
           cycle_started_at: string
+          departed_at?: string | null
           departure_port_side: string
           departure_x: number
           departure_y: number
@@ -73,6 +75,7 @@ export type Database = {
           carrier_id?: string
           completed_at?: string | null
           cycle_started_at?: string
+          departed_at?: string | null
           departure_port_side?: string
           departure_x?: number
           departure_y?: number
@@ -629,6 +632,7 @@ export type Database = {
           carrier_id: string
           completed_at: string | null
           cycle_started_at: string
+          departed_at: string | null
           departure_port_side: string
           departure_x: number
           departure_y: number
@@ -694,6 +698,7 @@ export type Database = {
           carrier_id: string
           completed_at: string | null
           cycle_started_at: string
+          departed_at: string | null
           departure_port_side: string
           departure_x: number
           departure_y: number
@@ -728,6 +733,7 @@ export type Database = {
           carrier_id: string
           completed_at: string | null
           cycle_started_at: string
+          departed_at: string | null
           departure_port_side: string
           departure_x: number
           departure_y: number
@@ -1035,5 +1041,6 @@ export type InterstellarCarrierReservationStatus =
   | "cancelled"
   | "expired"
   | "boarded"
+  | "in_transit"
   | "disembarked"
   | "completed";
