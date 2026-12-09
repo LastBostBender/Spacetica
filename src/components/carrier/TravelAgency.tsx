@@ -238,9 +238,13 @@ export function TravelAgency({
   const [busyRouteId, setBusyRouteId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  const isOnboard = activeReservation?.status === "boarded"
+    || activeReservation?.status === "in_transit";
+  const atPort = isAtJumpPort && isDockedAtPlanet && !isOnboard;
+
   useEffect(() => {
-    if (!isAtJumpPort && view === "passengers") setView("reservations");
-  }, [isAtJumpPort, view]);
+    if (!atPort && view === "passengers") setView("reservations");
+  }, [atPort, view]);
 
   useEffect(() => {
     let active = true;
@@ -326,7 +330,6 @@ export function TravelAgency({
   }
 
   const currentCoordinate = formatSystemCoordinate(system.x, system.y, system.z);
-  const atPort = isAtJumpPort && isDockedAtPlanet;
 
   return (
     <section className="travel-agency">
