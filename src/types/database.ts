@@ -846,7 +846,7 @@ export type Database = {
           phase: string
           phase_started_at: string
           phase_system_name: string
-          reservation_closes_at: string
+          reservation_closes_at: string | null
           seat_capacity: number
         }[]
       }
