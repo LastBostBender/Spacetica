@@ -3230,463 +3230,436 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-.port-agency-entry {
-  display: inline-flex;
-  width: fit-content;
-  min-height: 38px;
-  align-items: center;
-  gap: 9px;
-  border: 1px solid rgba(181, 156, 255, 0.38);
-  background: linear-gradient(110deg, rgba(103, 80, 173, 0.22), rgba(62, 84, 132, 0.22));
-  padding: 0 12px;
-  color: #E6DEFF;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.035em;
-  cursor: pointer;
-  transition: border-color 140ms ease, background 140ms ease;
-}
-
-.port-agency-entry:hover {
-  border-color: rgba(181, 156, 255, 0.72);
-  background: rgba(103, 80, 173, 0.32);
-}
 
 .travel-agency {
   display: flex;
   width: 100%;
   height: 100%;
+  min-width: 0;
   min-height: 0;
   flex-direction: column;
-  gap: 11px;
+  gap: 10px;
   overflow: hidden;
 }
 
 .travel-agency__header {
-  display: flex;
-  min-width: 0;
-  flex: 0 0 auto;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.travel-agency__header h1 {
-  margin: 0;
-  color: #E8EDF8;
-  font-size: clamp(22px, 6vw, 30px);
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 1;
-}
-
-.travel-agency__header > div > p:last-child {
-  margin: 7px 0 0;
-  color: #A8B6D0;
-  font-size: 10px;
-  line-height: 1.4;
-}
-
-.travel-agency__refresh {
   display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  place-items: center;
-  border: 1px solid #394B6D;
-  background: rgba(62, 84, 132, 0.26);
-  color: #C9B9FF;
-  cursor: pointer;
-}
-
-.travel-agency__refresh:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.travel-agency-notice,
-.travel-agency-error {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0;
-  border: 1px solid rgba(104, 214, 206, 0.25);
-  background: rgba(49, 130, 126, 0.12);
-  padding: 8px 10px;
-  color: #C7F5EF;
-  font-size: 10px;
-  line-height: 1.45;
-}
-
-.travel-agency-notice svg {
-  flex: 0 0 auto;
-  color: #68D6CE;
-}
-
-.travel-agency-error {
-  border-color: rgba(255, 132, 132, 0.26);
-  background: rgba(150, 54, 70, 0.15);
-  color: #FFD0D6;
-}
-
-.travel-agency-reservation {
-  flex: 0 0 auto;
-  border: 1px solid rgba(181, 156, 255, 0.34);
-  background: linear-gradient(115deg, rgba(103, 80, 173, 0.2), rgba(29, 45, 76, 0.62));
-  padding: 9px 10px;
-}
-
-.travel-agency-reservation__heading,
-.travel-agency-reservation__body {
-  display: flex;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.travel-agency-reservation__heading > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #CFC2FF;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.travel-agency-reservation__heading > strong {
-  color: #B7F4E9;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
-
-.travel-agency-reservation__body {
-  margin-top: 8px;
-}
-
-.travel-agency-reservation__body > div {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.travel-agency-reservation__body > div > strong {
-  overflow: hidden;
-  color: #F0ECFF;
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.travel-agency-reservation__body > div > span {
-  color: #A8B6D0;
-  font-size: 9px;
-}
-
-.travel-agency-cancel {
-  display: inline-flex;
-  min-height: 29px;
+  gap: 9px;
   flex: 0 0 auto;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid rgba(255, 132, 132, 0.35);
-  background: rgba(150, 54, 70, 0.18);
-  padding: 0 8px;
-  color: #FFD0D6;
-  font-size: 9px;
-  cursor: pointer;
+  border-bottom: 1px solid rgba(132, 155, 195, 0.2);
+  padding: 0 0 10px;
 }
 
-.travel-agency-cancel:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.travel-agency-reservation__locked {
-  flex: 0 0 auto;
-  color: #A8B6D0;
-  font-size: 8px;
-}
-
-.travel-agency__section-title {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  border-bottom: 1px solid rgba(132, 155, 195, 0.18);
-  padding-bottom: 7px;
-}
-
-.travel-agency__section-title > div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.travel-agency__section-title h2 {
-  margin: 0;
-  color: #E8EDF8;
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-}
-
-.travel-agency__section-title > div > span,
-.travel-agency__clock {
-  color: #8FA0BE;
-  font-size: 8px;
-}
-
-.travel-agency__routes {
-  display: flex;
-  min-height: 0;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 8px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 1px 3px 3px 0;
-  overscroll-behavior: contain;
-  scrollbar-color: rgba(132, 155, 195, 0.35) transparent;
-  scrollbar-width: thin;
-}
-
-.travel-agency-route {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  gap: 8px;
-  border: 1px solid #394B6D;
-  background: linear-gradient(110deg, rgba(37, 54, 87, 0.78), rgba(25, 38, 66, 0.74));
-  padding: 9px 10px;
-}
-
-.travel-agency-route__top {
-  display: flex;
-  min-width: 0;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.travel-agency-route__destination {
+.travel-agency__identity {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  color: #CDBEFF;
 }
 
-.travel-agency-route__icon {
-  display: grid;
-  width: 27px;
-  height: 27px;
-  flex: 0 0 27px;
-  place-items: center;
-  border: 1px solid rgba(181, 156, 255, 0.28);
-  background: rgba(181, 156, 255, 0.08);
-  color: #C8B8FF;
+.travel-agency__identity > svg {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  filter: drop-shadow(0 0 5px rgba(181, 156, 255, 0.4));
 }
 
-.travel-agency-route__destination > div {
+.travel-agency__identity > div {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 2px;
 }
 
-.travel-agency-route__destination strong {
+.travel-agency__identity span {
+  color: #9DADD0;
+  font-size: 9px;
+  font-weight: 550;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.travel-agency__identity strong {
   overflow: hidden;
   color: #E8EDF8;
-  font-size: 11px;
-  font-weight: 650;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.travel-agency-route__destination span:not(.travel-agency-route__icon) {
-  color: #8FA0BE;
-  font-size: 8px;
-}
-
-.travel-agency-phase {
-  flex: 0 0 auto;
-  border: 1px solid rgba(132, 155, 195, 0.24);
-  background: rgba(132, 155, 195, 0.08);
-  padding: 4px 6px;
-  color: #B8C5DA;
-  font-size: 7px;
-  line-height: 1.2;
-  text-align: right;
-}
-
-.travel-agency-phase--loading {
-  border-color: rgba(104, 214, 206, 0.22);
-  color: #9BE5DE;
-}
-
-.travel-agency-phase--last_call {
-  border-color: rgba(255, 194, 115, 0.32);
-  color: #FFD59E;
-}
-
-.travel-agency-phase--in_transit {
-  border-color: rgba(181, 156, 255, 0.3);
-  color: #CBBEFF;
-}
-
-.travel-agency-route__stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr 0.85fr;
+.travel-agency__view-toggle {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
+  border: 1px solid rgba(181, 156, 255, 0.34);
+  background: rgba(103, 80, 173, 0.16);
+  padding: 0 9px;
+  color: #D8CCFF;
+  font-family: "Inter Tight", sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.travel-agency-route__stats > div {
+.travel-agency__view-toggle:disabled {
+  border-color: rgba(132, 155, 195, 0.14);
+  background: rgba(132, 155, 195, 0.045);
+  color: #65748F;
+  cursor: not-allowed;
+}
+
+.travel-agency__tickets {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 9px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 2px 3px 4px 0;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(132, 155, 195, 0.32) transparent;
+  scrollbar-width: thin;
+}
+
+.travel-ticket {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(132, 155, 195, 0.32);
+  background:
+    linear-gradient(112deg, rgba(44, 61, 94, 0.92), rgba(27, 40, 68, 0.94)),
+    #172440;
+  box-shadow: inset 0 0 16px rgba(128, 152, 193, 0.035);
+}
+
+.travel-ticket::before,
+.travel-ticket::after {
+  position: absolute;
+  z-index: 2;
+  top: 79px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(132, 155, 195, 0.2);
+  border-radius: 50%;
+  background: #111A32;
+  content: "";
+}
+
+.travel-ticket::before {
+  left: -7px;
+}
+
+.travel-ticket::after {
+  right: -7px;
+}
+
+.travel-ticket__summary {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-rows: auto 1px auto;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 10px 12px 9px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.travel-ticket__summary:focus-visible {
+  outline: 1px solid rgba(181, 156, 255, 0.65);
+  outline-offset: -3px;
+}
+
+.travel-ticket__route {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) 17px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+}
+
+.travel-ticket__route > span {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 4px;
 }
 
-.travel-agency-route__stats > div > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: #8FA0BE;
-  font-size: 8px;
+.travel-ticket__route > span:last-child {
+  text-align: right;
 }
 
-.travel-agency-route__stats > div > strong {
+.travel-ticket__route small {
   overflow: hidden;
-  color: #E4EAF7;
-  font-size: 9px;
-  font-weight: 650;
+  color: #91A3C2;
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.travel-agency-route__cutoff {
-  margin: 0;
-  color: #A8B6D0;
+.travel-ticket__route strong {
+  overflow: hidden;
+  color: #E8EDF8;
+  font-size: 10px;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.travel-ticket__route > svg {
+  color: #B8A7F5;
+}
+
+.travel-ticket__perforation {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-top: 1px dashed rgba(168, 182, 208, 0.3);
+}
+
+.travel-ticket__fare {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  color: #C7D3E8;
+}
+
+.travel-ticket__fare strong {
+  color: #E8EDF8;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-ticket__fare small {
+  color: #98A9C6;
   font-size: 8px;
 }
 
-.travel-agency-route__action {
+.travel-ticket__fare > svg {
+  margin-left: auto;
+  color: #AEBED8;
+}
+
+.travel-ticket__details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid rgba(132, 155, 195, 0.18);
+  background: rgba(13, 23, 43, 0.32);
+  padding: 10px 12px 11px;
+}
+
+.travel-ticket__detail,
+.travel-ticket__metrics,
+.travel-ticket__booking,
+.travel-ticket__purchase {
   display: flex;
   min-width: 0;
   align-items: center;
   justify-content: space-between;
-  gap: 7px;
-  border-top: 1px solid rgba(132, 155, 195, 0.13);
-  padding-top: 7px;
+  gap: 9px;
 }
 
-.travel-agency-button {
+.travel-ticket__detail > span,
+.travel-ticket__metrics > div > span {
   display: inline-flex;
-  min-height: 30px;
-  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  color: #91A3C2;
+  font-size: 8px;
+}
+
+.travel-ticket__detail > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #D8E4F7;
+  font-size: 9px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.travel-ticket__detail > strong svg {
+  color: #8FD8D0;
+}
+
+.travel-ticket__metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-top: 1px solid rgba(132, 155, 195, 0.13);
+  border-bottom: 1px solid rgba(132, 155, 195, 0.13);
+  padding: 9px 0;
+}
+
+.travel-ticket__metrics > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.travel-ticket__metrics > div + div {
+  border-left: 1px solid rgba(132, 155, 195, 0.16);
+  padding-left: 10px;
+}
+
+.travel-ticket__metrics strong {
+  color: #E6EDF9;
+  font-size: 10px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-ticket__metrics small {
+  color: #8192AE;
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-ticket__buy,
+.travel-ticket__cancel {
+  display: inline-flex;
+  min-height: 32px;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: 1px solid rgba(181, 156, 255, 0.48);
-  background: linear-gradient(110deg, rgba(103, 80, 173, 0.38), rgba(68, 83, 130, 0.34));
-  padding: 0 9px;
-  color: #F0ECFF;
+  border: 1px solid rgba(181, 156, 255, 0.42);
+  background: rgba(103, 80, 173, 0.26);
+  padding: 0 12px;
+  color: #EAE3FF;
+  font-family: "Inter Tight", sans-serif;
   font-size: 9px;
   font-weight: 650;
   cursor: pointer;
 }
 
-.travel-agency-button:not(:disabled):hover {
-  border-color: rgba(181, 156, 255, 0.82);
-  background: rgba(103, 80, 173, 0.46);
-}
-
-.travel-agency-button:disabled {
-  border-color: rgba(132, 155, 195, 0.16);
-  background: rgba(132, 155, 195, 0.08);
-  color: #8291AB;
+.travel-ticket__buy:disabled,
+.travel-ticket__cancel:disabled {
+  border-color: rgba(132, 155, 195, 0.14);
+  background: rgba(132, 155, 195, 0.06);
+  color: #71819B;
   cursor: not-allowed;
 }
 
-.travel-agency-route__action > span {
-  min-width: 0;
-  color: #8FA0BE;
-  font-size: 7px;
-  line-height: 1.35;
+.travel-ticket__cancel {
+  border-color: rgba(255, 132, 132, 0.25);
+  background: rgba(150, 54, 70, 0.14);
+  color: #E9C4CC;
+}
+
+.travel-ticket__purchase > span {
+  color: #E4B2B8;
+  font-size: 8px;
+  line-height: 1.4;
   text-align: right;
 }
 
-.travel-agency-loading,
-.travel-agency-empty {
+.travel-ticket__booking > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #9FE0D9;
+  font-size: 9px;
+}
+
+.travel-ticket__used {
+  color: #8C9DB9;
+  font-size: 8px;
+}
+
+.travel-agency__loading,
+.travel-agency__passengers {
   display: flex;
-  min-height: 100px;
+  min-height: 0;
   flex: 1 1 auto;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #A8B6D0;
+}
+
+.travel-agency__passengers {
+  color: rgba(181, 156, 255, 0.55);
+}
+
+.travel-agency__port-action {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 2px;
+}
+
+.travel-agency__port-button {
+  display: inline-flex;
+  width: 100%;
+  min-height: 38px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #A8B6D0;
+  border: 1px solid rgba(104, 214, 206, 0.31);
+  background: linear-gradient(100deg, rgba(45, 120, 123, 0.2), rgba(62, 84, 132, 0.18));
+  color: #C8F0EA;
+  font-family: "Inter Tight", sans-serif;
   font-size: 10px;
-  text-align: center;
+  font-weight: 620;
+  cursor: pointer;
 }
 
-.travel-agency-empty strong {
-  color: #E8EDF8;
-  font-size: 12px;
+.travel-agency__port-button:disabled {
+  border-color: rgba(132, 155, 195, 0.14);
+  background: rgba(132, 155, 195, 0.04);
+  color: #687993;
+  cursor: not-allowed;
 }
 
-.travel-agency-empty span {
-  max-width: 230px;
-  color: #8FA0BE;
-  font-size: 9px;
-  line-height: 1.5;
+.travel-ticket__spin {
+  animation: travel-ticket-rotation 1s linear infinite;
 }
 
-.travel-agency__footer {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 5px 12px;
-  border-top: 1px solid rgba(132, 155, 195, 0.16);
-  padding-top: 6px;
-  color: #8090AA;
-  font-size: 7px;
-  line-height: 1.35;
-}
-
-.travel-agency-spin {
-  animation: travel-agency-rotation 1s linear infinite;
-}
-
-@keyframes travel-agency-rotation {
+@keyframes travel-ticket-rotation {
   to { transform: rotate(360deg); }
 }
 
 @media (max-width: 360px) {
-  .travel-agency-route {
-    padding: 8px;
+  .travel-agency__header {
+    gap: 6px;
   }
 
-  .travel-agency-route__stats {
-    grid-template-columns: 1fr 1fr;
+  .travel-agency__view-toggle {
+    min-height: 32px;
+    gap: 4px;
+    padding: 0 7px;
+    font-size: 8px;
   }
 
-  .travel-agency-route__stats > div:last-child {
-    grid-column: 1 / -1;
+  .travel-ticket__summary {
+    padding-right: 10px;
+    padding-left: 10px;
   }
 
-  .travel-agency-route__action {
-    align-items: flex-start;
-    flex-direction: column;
+  .travel-ticket__route {
+    gap: 4px;
   }
 
-  .travel-agency-route__action > span {
-    text-align: left;
+  .travel-ticket__route strong {
+    font-size: 9px;
   }
 }
