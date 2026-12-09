@@ -15,12 +15,13 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { HangarPanel, PlanetGlyph, type HangarView } from "../components/hangar/HangarPanel";
+import { CarrierBoardingNotice } from "../components/carrier/CarrierBoardingNotice";
 import { TravelAgency } from "../components/carrier/TravelAgency";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
-import type { Planet, Tables } from "../types/database";
+import type { InterstellarCarrierReservation, Planet, Tables } from "../types/database";
 
 type SectionId = "carrier" | "hangar" | "workshop" | "crew" | "missions" | "research" | "ship";
 type TravelConfig = Tables<"planetary_travel_config">;
@@ -100,6 +101,18 @@ function SectionIntro({
   );
 }
 
+function carrierDisembarkErrorMessage(message: string): string {
+  if (message.includes("DISEMBARK_LOCKED_WITHIN_FINAL_FIVE_MINUTES")) {
+    return "Desembarque bloqueado: faltan cinco minutos o menos para la salida.";
+  }
+  if (message.includes("CARRIER_HAS_DEPARTED")) return "El porta-naves ya ha iniciado el salto.";
+  if (message.includes("PLAYER_IS_NOT_ONBOARD")) return "La nave ya no está embarcada.";
+  if (message.includes("PASSENGER_SHIP_NOT_AT_DEPARTURE_PORT")) {
+    return "La nave ya no está en el puerto de salida.";
+  }
+  return "No se pudo completar el desembarque. Vuelve a intentarlo.";
+}
+
 function travelErrorMessage(message: string): string {
   if (message.includes("TRAVEL_RULES_NOT_CONFIGURED")) {
     return "El sistema de viaje todavía no tiene configuradas sus reglas de tiempo, velocidad y consumo.";
@@ -155,6 +168,9 @@ export function DashboardPage() {
   const [travelError, setTravelError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
+  const [carrierReservation, setCarrierReservation] = useState<InterstellarCarrierReservation | null>(null);
+  const [carrierDisembarkBusy, setCarrierDisembarkBusy] = useState(false);
+  const [carrierDisembarkError, setCarrierDisembarkError] = useState<string | null>(null);
   const hangarInitialized = useRef(false);
 
   useEffect(() => {
@@ -167,6 +183,45 @@ export function DashboardPage() {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!ship) {
+      setCarrierReservation(null);
+      return;
+    }
+
+    let active = true;
+    let syncing = false;
+
+    async function syncCarrierReservation() {
+      if (!active || syncing) return;
+      syncing = true;
+
+      const { data, error: reservationError } = await supabase
+        .from("interstellar_carrier_reservations")
+        .select("*")
+        .eq("ship_id", ship.id)
+        .in("status", ["reserved", "boarded", "in_transit"])
+        .order("reserved_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (active && !reservationError) {
+        setCarrierReservation(data);
+        if (!data) setCarrierDisembarkError(null);
+      }
+
+      syncing = false;
+    }
+
+    void syncCarrierReservation();
+    const timer = window.setInterval(() => { void syncCarrierReservation(); }, 5000);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [ship?.id]);
 
   useEffect(() => {
     let active = true;
@@ -551,6 +606,28 @@ export function DashboardPage() {
     setStoppingTravel(false);
   }
 
+  async function handleCarrierDisembark() {
+    if (!carrierReservation || carrierReservation.status !== "boarded" || carrierDisembarkBusy) return;
+
+    setCarrierDisembarkBusy(true);
+    setCarrierDisembarkError(null);
+
+    const { error: disembarkError } = await supabase.rpc("disembark_interstellar_carrier", {
+      p_reservation_id: carrierReservation.id,
+    });
+
+    if (disembarkError) {
+      setCarrierDisembarkError(carrierDisembarkErrorMessage(disembarkError.message));
+      setCarrierDisembarkBusy(false);
+      return;
+    }
+
+    setCarrierReservation(null);
+    setCarrierDisembarkError(null);
+    setCarrierDisembarkBusy(false);
+    refresh();
+  }
+
   async function handleSignOut() {
     const { error: signOutError } = await supabase.auth.signOut();
     if (!signOutError) navigate(withWindowContext("/login"), { replace: true });
@@ -669,6 +746,16 @@ export function DashboardPage() {
         </aside>
 
         <section className="port-main" aria-live="polite">
+          {carrierReservation && (carrierReservation.status === "boarded" || carrierReservation.status === "in_transit") ? (
+            <CarrierBoardingNotice
+              reservation={carrierReservation}
+              now={now + serverClockOffsetMs}
+              busy={carrierDisembarkBusy}
+              error={carrierDisembarkError}
+              onDisembark={() => { void handleCarrierDisembark(); }}
+            />
+          ) : null}
+          <div className="port-main__content">
           {!activeSection ? (
             <div className="port-overview">
               <p className="port-eyebrow">Puerto / Ubicación actual</p>
@@ -694,6 +781,8 @@ export function DashboardPage() {
               startingPortTravel={startingTravel}
               onTravelToPort={() => { void handleStartTravel(system.jump_port_planet); }}
               onShipUpdated={refresh}
+              activeReservation={carrierReservation}
+              onReservationChange={setCarrierReservation}
             />
           ) : null}
 
@@ -779,6 +868,7 @@ export function DashboardPage() {
               </div>
             </div>
           ) : null}
+          </div>
         </section>
       </div>
     </main>
