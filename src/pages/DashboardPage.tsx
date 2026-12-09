@@ -190,6 +190,7 @@ export function DashboardPage() {
       return;
     }
 
+    const shipId = ship.id;
     let active = true;
     let syncing = false;
 
@@ -200,7 +201,7 @@ export function DashboardPage() {
       const { data, error: reservationError } = await supabase
         .from("interstellar_carrier_reservations")
         .select("*")
-        .eq("ship_id", ship.id)
+        .eq("ship_id", shipId)
         .in("status", ["reserved", "boarded", "in_transit"])
         .order("reserved_at", { ascending: false })
         .limit(1)
