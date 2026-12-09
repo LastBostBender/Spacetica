@@ -121,7 +121,7 @@ function RouteTicket({
     && !activeReservation
     && ship.credits >= route.fare_credits;
   const ownsThisTicket = activeReservation?.carrier_id === route.carrier_id;
-  const canCancel = ownsThisTicket && activeReservation.status === "reserved";
+  const canCancel = ownsThisTicket && activeReservation?.status === "reserved";
   const phaseAtPlayerPort = route.is_current_port && route.phase !== "in_transit";
   const statusLabel = phaseAtPlayerPort
     ? route.phase === "last_call" ? "Última llamada" : "En puerto"
@@ -164,9 +164,9 @@ function RouteTicket({
             <span>Estado</span>
             <strong>
               <StatusIcon size={14} strokeWidth={1.8} />
-              {ownsThisTicket && activeReservation.status === "in_transit"
+              {ownsThisTicket && activeReservation?.status === "in_transit"
                 ? "En salto"
-                : ownsThisTicket && activeReservation.status === "boarded"
+                : ownsThisTicket && activeReservation?.status === "boarded"
                   ? "En puerto"
                   : statusLabel}
             </strong>
