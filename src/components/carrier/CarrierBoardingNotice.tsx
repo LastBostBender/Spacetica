@@ -1,4 +1,4 @@
-import { Clock3, DoorOpen, Ship } from "lucide-react";
+import { Clock3, DoorOpen, LoaderCircle, Ship } from "lucide-react";
 import type { InterstellarCarrierReservation } from "../../types/database";
 
 type CarrierBoardingNoticeProps = {
@@ -54,7 +54,7 @@ export function CarrierBoardingNotice({
       {isBoarded ? (
         <div className="carrier-boarding-notice__actions">
           <button type="button" disabled={!canDisembark || busy} onClick={onDisembark}>
-            {busy ? <span className="travel-ticket__spin" aria-hidden="true">◌</span> : <DoorOpen size={14} />}
+            {busy ? <LoaderCircle className="travel-ticket__spin" size={14} /> : <DoorOpen size={14} />}
             Desembarcar
           </button>
           <small>{canDisembark ? "Pierdes el billete completo, sin devolución." : "Desembarque cerrado durante los últimos 5 min."}</small>
