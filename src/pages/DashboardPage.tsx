@@ -681,7 +681,9 @@ export function DashboardPage() {
     && interplanetaryTravel?.completed_at !== null
     && ship.space_x === null
     && ship.space_y === null
-    && ship.local_zone_trip_id === null;
+    && ship.local_zone_trip_id === null
+    && ship.local_zone_side === null
+    && ship.local_zone_coordinate === null;
   const isAtJumpPort = isDockedAtPlanet && ship.planet_number === system.jump_port_planet;
   const currentPlanetName = planets.find((planet) => planet.planet_number === ship.planet_number)?.name
     ?? "Nombre desconocido";
