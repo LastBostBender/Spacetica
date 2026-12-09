@@ -3440,6 +3440,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex-direction: column;
   overflow: hidden;
   border: 1px solid transparent;
+  background-clip: padding-box;
   background:
     linear-gradient(112deg, rgba(44, 61, 94, 0.92), rgba(27, 40, 68, 0.94)),
     #172440;
