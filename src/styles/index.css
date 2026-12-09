@@ -3928,3 +3928,158 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     gap: 6px;
   }
 }
+
+/* Interstellar carrier jump transition. */
+.port-main__section-content {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.port-main__content.is-interstellar-jump > .port-main__section-content {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.interstellar-jump-screen {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(109, 92, 190, 0.2), transparent 56%),
+    linear-gradient(145deg, #111A32, #0D152A 58%, #111A32);
+}
+
+.interstellar-jump-screen::before {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(146, 157, 209, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(146, 157, 209, 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+  content: "";
+  mask-image: radial-gradient(ellipse at center, black, transparent 82%);
+  pointer-events: none;
+}
+
+.interstellar-jump-screen__content {
+  position: relative;
+  display: flex;
+  width: min(100% - 32px, 340px);
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+}
+
+.interstellar-jump-screen__content h1 {
+  margin: 0;
+  color: #E8EDF8;
+  font-size: clamp(15px, 4.8vw, 19px);
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  line-height: 1.35;
+  text-shadow: 0 0 22px rgba(181, 156, 255, 0.2);
+}
+
+.interstellar-jump-screen__countdown {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #AAB8D4;
+}
+
+.interstellar-jump-screen__countdown strong {
+  color: #DCE5F5;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.interstellar-jump-screen__route {
+  display: grid;
+  width: min(100%, 270px);
+  grid-template-columns: 28px repeat(5, minmax(0, 1fr)) 28px;
+  align-items: center;
+  justify-items: center;
+  gap: 5px;
+  color: rgba(151, 165, 207, 0.35);
+}
+
+.interstellar-jump-screen__galaxy,
+.interstellar-jump-screen__dot {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+  opacity: 0.34;
+  animation: interstellar-jump-pulse 7s ease-in-out infinite;
+}
+
+.interstellar-jump-screen__galaxy {
+  width: 28px;
+  height: 28px;
+}
+
+.interstellar-jump-screen__dot {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.interstellar-jump-screen__route > :nth-child(1) { animation-delay: 0s; }
+.interstellar-jump-screen__route > :nth-child(2) { animation-delay: 1s; }
+.interstellar-jump-screen__route > :nth-child(3) { animation-delay: 2s; }
+.interstellar-jump-screen__route > :nth-child(4) { animation-delay: 3s; }
+.interstellar-jump-screen__route > :nth-child(5) { animation-delay: 4s; }
+.interstellar-jump-screen__route > :nth-child(6) { animation-delay: 5s; }
+.interstellar-jump-screen__route > :nth-child(7) { animation-delay: 6s; }
+
+@keyframes interstellar-jump-pulse {
+  0%, 12% {
+    color: #C8B8FF;
+    opacity: 1;
+    filter: drop-shadow(0 0 7px rgba(181, 156, 255, 0.9));
+    transform: scale(1.12);
+  }
+  18%, 100% {
+    color: #8797BC;
+    opacity: 0.34;
+    filter: none;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interstellar-jump-screen__galaxy,
+  .interstellar-jump-screen__dot {
+    animation: none;
+    color: #C8B8FF;
+    opacity: 0.78;
+    filter: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .interstellar-jump-screen__content {
+    gap: 20px;
+  }
+
+  .interstellar-jump-screen__route {
+    width: min(100%, 242px);
+    gap: 3px;
+  }
+}
