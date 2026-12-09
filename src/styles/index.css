@@ -4192,13 +4192,34 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   scrollbar-width: thin;
 }
 .market-good {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 8px;
+  overflow: hidden;
   border: 1px solid #394B6D;
   background: linear-gradient(115deg, rgba(42, 59, 94, 0.72), rgba(25, 38, 66, 0.8));
   padding: 9px;
+}
+.market-good__watermark {
+  position: absolute;
+  z-index: 0;
+  right: 7px;
+  bottom: -13px;
+  display: flex;
+  width: 96px;
+  height: 96px;
+  align-items: center;
+  justify-content: center;
+  color: rgba(181, 156, 255, 0.2);
+  opacity: 0.78;
+  pointer-events: none;
+  transform: rotate(-12deg);
+}
+.market-good > *:not(.market-good__watermark) {
+  position: relative;
+  z-index: 1;
 }
 .market-good__name {
   margin: 0;
