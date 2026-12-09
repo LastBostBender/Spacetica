@@ -87,17 +87,14 @@ function ResourceIndicator({
 function SectionIntro({
   eyebrow,
   title,
-  description,
 }: {
   eyebrow: string;
   title: string;
-  description: string;
 }) {
   return (
     <section className="port-section-intro">
       <p className="port-eyebrow">{eyebrow}</p>
       <h1>{title}</h1>
-      <p>{description}</p>
     </section>
   );
 }
@@ -835,7 +832,6 @@ export function DashboardPage() {
             <SectionIntro
               eyebrow="Servicios planetarios"
               title="Taller"
-              description="Aquí se gestionarán las reparaciones y mejoras de la nave. La disponibilidad dependerá de las instalaciones asignadas al planeta."
             />
           ) : null}
 
@@ -843,7 +839,6 @@ export function DashboardPage() {
             <SectionIntro
               eyebrow="Personal de a bordo"
               title="Tripulación"
-              description="Esta sección reunirá la información y la gestión de los tripulantes que acompañan al comandante."
             />
           ) : null}
 
@@ -851,7 +846,6 @@ export function DashboardPage() {
             <SectionIntro
               eyebrow="Tablón del puerto"
               title="Misiones"
-              description="Aquí se publicarán los encargos disponibles y el seguimiento de las misiones aceptadas. El primer ciclo será aceptar, transportar y entregar bienes."
             />
           ) : null}
 
@@ -859,7 +853,6 @@ export function DashboardPage() {
             <SectionIntro
               eyebrow="Desarrollo tecnológico"
               title="Investigación"
-              description="Esta sección reunirá los proyectos de investigación y el progreso tecnológico de la nave."
             />
           ) : null}
 
@@ -868,7 +861,6 @@ export function DashboardPage() {
               <SectionIntro
                 eyebrow="Registro de nave"
                 title={ship.name}
-                description="Perfil y capacidades actuales de tu nave."
               />
               <div className="port-profile-grid">
                 <div><span>Clase</span><strong>{ship.class}</strong></div>
