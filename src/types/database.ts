@@ -852,6 +852,14 @@ export type Database = {
           seat_capacity: number
         }[]
       }
+      get_interstellar_carrier_manifest: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          seat_number: number
+          ship_class: string
+          ship_name: string
+        }[]
+      }
       get_interstellar_carrier_walkup_queue_position: {
         Args: { p_carrier_id: string }
         Returns: {
@@ -1193,6 +1201,7 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
 export type Planet = Tables<"planets">;
 export type Ship = Tables<"ships">;
 export type System = Tables<"systems">;
