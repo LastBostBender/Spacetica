@@ -3766,3 +3766,165 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     font-size: 9px;
   }
 }
+
+
+.port-main {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.port-main__content {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.carrier-boarding-notice {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 7px;
+  border: 1px solid rgba(104, 214, 206, 0.25);
+  border-left: 2px solid rgba(104, 214, 206, 0.72);
+  background: linear-gradient(105deg, rgba(36, 91, 99, 0.24), rgba(36, 54, 87, 0.26));
+  padding: 8px 10px;
+}
+
+.carrier-boarding-notice.is-transit {
+  border-color: rgba(181, 156, 255, 0.22);
+  border-left-color: rgba(181, 156, 255, 0.72);
+  background: linear-gradient(105deg, rgba(78, 65, 119, 0.22), rgba(36, 54, 87, 0.24));
+}
+
+.carrier-boarding-notice__main {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.carrier-boarding-notice__identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: #B9F0E7;
+}
+
+.carrier-boarding-notice.is-transit .carrier-boarding-notice__identity {
+  color: #D3C7FF;
+}
+
+.carrier-boarding-notice__identity > svg {
+  flex: 0 0 auto;
+}
+
+.carrier-boarding-notice__identity > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.carrier-boarding-notice__identity strong {
+  color: #E8EDF8;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.carrier-boarding-notice__identity span {
+  overflow: hidden;
+  color: #A9B9D2;
+  font-size: 8px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.carrier-boarding-notice__countdown {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.carrier-boarding-notice__countdown span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #9EB2CA;
+  font-size: 8px;
+}
+
+.carrier-boarding-notice__countdown strong {
+  color: #B9F0E7;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.carrier-boarding-notice__actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.carrier-boarding-notice__actions button {
+  display: inline-flex;
+  min-height: 28px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid rgba(255, 132, 132, 0.34);
+  background: rgba(150, 54, 70, 0.16);
+  padding: 0 9px;
+  color: #F0D4D8;
+  font-family: "Inter Tight", sans-serif;
+  font-size: 9px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.carrier-boarding-notice__actions button:disabled {
+  border-color: rgba(132, 155, 195, 0.14);
+  background: rgba(132, 155, 195, 0.06);
+  color: #71819B;
+  cursor: not-allowed;
+}
+
+.carrier-boarding-notice__actions small {
+  min-width: 0;
+  color: #C6A9AE;
+  font-size: 8px;
+  line-height: 1.35;
+}
+
+.carrier-boarding-notice__error {
+  margin: 0;
+  color: #F0AAB4;
+  font-size: 8px;
+  line-height: 1.35;
+}
+
+@media (max-width: 360px) {
+  .carrier-boarding-notice {
+    padding: 7px 8px;
+  }
+
+  .carrier-boarding-notice__main {
+    gap: 6px;
+  }
+
+  .carrier-boarding-notice__actions {
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
