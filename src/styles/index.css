@@ -4193,31 +4193,44 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .market-good {
   position: relative;
+  isolation: isolate;
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 8px;
-  overflow: hidden;
   border: 1px solid #394B6D;
   background: linear-gradient(115deg, rgba(42, 59, 94, 0.72), rgba(25, 38, 66, 0.8));
   padding: 9px;
 }
-.market-good__watermark {
+.market-good::before {
   position: absolute;
   z-index: 0;
   right: 7px;
   bottom: -13px;
-  display: flex;
   width: 96px;
   height: 96px;
-  align-items: center;
-  justify-content: center;
-  color: rgba(181, 156, 255, 0.2);
-  opacity: 0.78;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0.2;
   pointer-events: none;
-  transform: rotate(-12deg);
+  content: "";
 }
-.market-good > *:not(.market-good__watermark) {
+.market-good[data-branch="agriculture"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B59CFF' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22v-9'/%3E%3Cpath d='M12 13c-4.2 0-6.4-2.2-6.4-6.4C9.8 6.6 12 8.8 12 13Z'/%3E%3Cpath d='M12 10.5c0-4.2 2.2-6.4 6.4-6.4 0 4.2-2.2 6.4-6.4 6.4Z'/%3E%3C/svg%3E");
+}
+.market-good[data-branch="mining"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B59CFF' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m14 6 7 7'/%3E%3Cpath d='m5 21 9-9'/%3E%3Cpath d='M3 7c2.5-3.5 6.5-4.5 11-2l3 3'/%3E%3Cpath d='m3 7 4 1'/%3E%3C/svg%3E");
+}
+.market-good[data-branch="engineering"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B59CFF' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z'/%3E%3Cpath d='m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.8L6.3 12l1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8H14l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 1.9Z'/%3E%3C/svg%3E");
+}
+.market-good[data-branch="science"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B59CFF' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1.2'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.5'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.5' transform='rotate(60 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.5' transform='rotate(120 12 12)'/%3E%3C/svg%3E");
+}
+.market-good__name,
+.market-good__details,
+.market-good__trade {
   position: relative;
   z-index: 1;
 }

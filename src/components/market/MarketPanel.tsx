@@ -2,12 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
-  Atom,
-  Cog,
   Coins,
   Package,
-  Pickaxe,
-  Sprout,
   PackageOpen,
   ShoppingCart,
   Store,
@@ -177,11 +173,6 @@ export function MarketPanel({
 
       <div className="market-panel__goods">
         {visibleGoods.map((good) => {
-          const WatermarkIcon =
-            good.branch === "agriculture" ? Sprout
-              : good.branch === "mining" ? Pickaxe
-                : good.branch === "engineering" ? Cog
-                  : Atom;
           const unitPrice = side === "buy" ? good.buy_price_credits : good.sell_price_credits;
           const maximum = side === "buy"
             ? maxBuyQuantity(good, market)
@@ -194,10 +185,7 @@ export function MarketPanel({
           const busyThisGood = busy === good.code;
 
           return (
-            <article className="market-good" key={good.code}>
-              <div className="market-good__watermark" aria-hidden="true">
-                <WatermarkIcon size={92} strokeWidth={1.15} />
-              </div>
+            <article className="market-good" data-branch={good.branch} key={good.code}>
               <h2 className="market-good__name">{good.name}</h2>
               <div className="market-good__details">
                 <div>
