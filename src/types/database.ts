@@ -28,6 +28,7 @@ export type Database = {
           departure_x: number
           departure_y: number
           departure_z: number
+          disembarked_at: string | null
           expired_at: string | null
           id: string
           player_id: string
@@ -52,6 +53,7 @@ export type Database = {
           departure_x: number
           departure_y: number
           departure_z: number
+          disembarked_at?: string | null
           expired_at?: string | null
           id?: string
           player_id: string
@@ -75,6 +77,7 @@ export type Database = {
           departure_x?: number
           departure_y?: number
           departure_z?: number
+          disembarked_at?: string | null
           expired_at?: string | null
           id?: string
           player_id?: string
@@ -630,6 +633,7 @@ export type Database = {
           departure_x: number
           departure_y: number
           departure_z: number
+          disembarked_at: string | null
           expired_at: string | null
           id: string
           player_id: string
@@ -679,6 +683,39 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      disembark_interstellar_carrier: {
+        Args: { p_reservation_id: string }
+        Returns: {
+          arrival_x: number
+          arrival_y: number
+          arrival_z: number
+          boarded_at: string | null
+          cancelled_at: string | null
+          carrier_id: string
+          completed_at: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          departure_x: number
+          departure_y: number
+          departure_z: number
+          disembarked_at: string | null
+          expired_at: string | null
+          id: string
+          player_id: string
+          refunded_credits: number
+          reservation_expires_at: string
+          reserved_at: string
+          ship_id: string
+          status: string
+          ticket_fare_credits: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "interstellar_carrier_reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       get_server_time: { Args: Record<PropertyKey, never>; Returns: string }
       reserve_interstellar_carrier: {
         Args: { p_carrier_id: string }
@@ -695,6 +732,7 @@ export type Database = {
           departure_x: number
           departure_y: number
           departure_z: number
+          disembarked_at: string | null
           expired_at: string | null
           id: string
           player_id: string
@@ -997,4 +1035,5 @@ export type InterstellarCarrierReservationStatus =
   | "cancelled"
   | "expired"
   | "boarded"
+  | "disembarked"
   | "completed";
