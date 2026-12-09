@@ -835,6 +835,7 @@ export type Database = {
           available_seats: number
           carrier_id: string
           current_port_side: string
+          destination_port_planet_name: string
           destination_system_name: string
           destination_x: number
           destination_y: number
@@ -842,11 +843,12 @@ export type Database = {
           fare_credits: number
           is_current_port: boolean
           next_departure_at: string
+          origin_port_planet_name: string
           passenger_count: number
           phase: string
           phase_started_at: string
           phase_system_name: string
-          reservation_closes_at: string | null
+          reservation_closes_at: string
           seat_capacity: number
         }[]
       }
@@ -1191,7 +1193,6 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
 export type Planet = Tables<"planets">;
 export type Ship = Tables<"ships">;
 export type System = Tables<"systems">;
