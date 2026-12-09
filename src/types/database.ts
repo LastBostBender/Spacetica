@@ -828,6 +828,28 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_interstellar_carrier_agency: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          availability_is_next_cycle: boolean
+          available_seats: number
+          carrier_id: string
+          current_port_side: string
+          destination_system_name: string
+          destination_x: number
+          destination_y: number
+          destination_z: number
+          fare_credits: number
+          is_current_port: boolean
+          next_departure_at: string
+          passenger_count: number
+          phase: string
+          phase_started_at: string
+          phase_system_name: string
+          reservation_closes_at: string
+          seat_capacity: number
+        }[]
+      }
       get_interstellar_carrier_walkup_queue_position: {
         Args: { p_carrier_id: string }
         Returns: {
