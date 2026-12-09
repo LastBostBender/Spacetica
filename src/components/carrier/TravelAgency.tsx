@@ -6,7 +6,6 @@ import {
   ChevronDown,
   ChevronUp,
   Clock3,
-  DoorOpen,
   LoaderCircle,
   MapPin,
   Plane,
@@ -34,6 +33,8 @@ type TravelAgencyProps = {
   startingPortTravel: boolean;
   onTravelToPort: () => void;
   onShipUpdated: () => void;
+  activeReservation: InterstellarCarrierReservation | null;
+  onReservationChange: (reservation: InterstellarCarrierReservation | null) => void;
 };
 
 function formatAxisCoordinate(value: number): string {
@@ -227,10 +228,11 @@ export function TravelAgency({
   startingPortTravel,
   onTravelToPort,
   onShipUpdated,
+  activeReservation,
+  onReservationChange,
 }: TravelAgencyProps) {
   const [view, setView] = useState<"reservations" | "passengers">("reservations");
   const [routes, setRoutes] = useState<AgencyRoute[]>([]);
-  const [activeReservation, setActiveReservation] = useState<InterstellarCarrierReservation | null>(null);
   const [manifestSlots, setManifestSlots] = useState<CarrierManifestSlot[]>([]);
   const [manifestLoading, setManifestLoading] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -240,11 +242,6 @@ export function TravelAgency({
 
   const isOnboard = activeReservation?.status === "boarded"
     || activeReservation?.status === "in_transit";
-  const departureCutoffMs = activeReservation
-    ? Date.parse(activeReservation.cycle_started_at) + 115 * 60 * 1000
-    : 0;
-  const canDisembark = activeReservation?.status === "boarded" && now < departureCutoffMs;
-  const disembarkBusy = !!activeReservation && busyRouteId === activeReservation.carrier_id;
 
   useEffect(() => {
     if (!isOnboard && view === "passengers") setView("reservations");
@@ -269,29 +266,18 @@ export function TravelAgency({
         return;
       }
 
-      const [routeResult, reservationResult] = await Promise.all([
-        supabase.rpc("get_interstellar_carrier_agency"),
-        supabase
-          .from("interstellar_carrier_reservations")
-          .select("*")
-          .eq("ship_id", ship.id)
-          .in("status", ["reserved", "boarded", "in_transit"])
-          .maybeSingle(),
-      ]);
+      const routeResult = await supabase.rpc("get_interstellar_carrier_agency");
+      const isOnboardNow = activeReservation?.status === "boarded"
+        || activeReservation?.status === "in_transit";
+      let nextManifest: CarrierManifestSlot[] | null = [];
 
-      const nextReservation = reservationResult.error ? null : reservationResult.data;
-      let nextManifest: CarrierManifestSlot[] | null = null;
-
-      if (nextReservation?.status === "boarded" || nextReservation?.status === "in_transit") {
+      if (isOnboardNow) {
         const { data, error } = await supabase.rpc("get_interstellar_carrier_manifest");
-        if (!error) nextManifest = data ?? [];
-      } else {
-        nextManifest = [];
+        nextManifest = error ? null : data ?? [];
       }
 
       if (active) {
         if (!routeResult.error) setRoutes(routeResult.data ?? []);
-        if (!reservationResult.error) setActiveReservation(nextReservation);
         if (nextManifest !== null) setManifestSlots(nextManifest);
         setLoading(false);
         setManifestLoading(false);
@@ -307,7 +293,7 @@ export function TravelAgency({
       active = false;
       window.clearInterval(timer);
     };
-  }, [ship.id]);
+  }, [ship.id, activeReservation?.status]);
 
   async function handleBuy(route: AgencyRoute) {
     setBusyRouteId(route.carrier_id);
@@ -323,7 +309,7 @@ export function TravelAgency({
       return;
     }
 
-    if (data) setActiveReservation(data);
+    if (data) onReservationChange(data);
     setBusyRouteId(null);
     onShipUpdated();
   }
@@ -344,31 +330,7 @@ export function TravelAgency({
       return;
     }
 
-    setActiveReservation(data?.status === "cancelled" || data?.status === "expired" ? null : data);
-    setBusyRouteId(null);
-    onShipUpdated();
-  }
-
-  async function handleDisembark() {
-    if (!activeReservation || !canDisembark) return;
-
-    setBusyRouteId(activeReservation.carrier_id);
-    setActionError(null);
-
-    const { error } = await supabase.rpc("disembark_interstellar_carrier", {
-      p_reservation_id: activeReservation.id,
-    });
-
-    if (error) {
-      setActionError(reservationErrorMessage(error.message));
-      setBusyRouteId(null);
-      return;
-    }
-
-    setActiveReservation(null);
-    setManifestSlots([]);
-    setManifestLoading(false);
-    setView("reservations");
+    onReservationChange(data?.status === "cancelled" || data?.status === "expired" ? null : data);
     setBusyRouteId(null);
     onShipUpdated();
   }
@@ -427,22 +389,6 @@ export function TravelAgency({
               );
             })}
           </div>
-          {activeReservation?.status === "boarded" ? (
-            <footer className="travel-agency__disembark">
-              <button
-                type="button"
-                disabled={!canDisembark || disembarkBusy}
-                onClick={() => { void handleDisembark(); }}
-              >
-                {disembarkBusy
-                  ? <LoaderCircle className="travel-ticket__spin" size={14} />
-                  : <DoorOpen size={14} />}
-                Desembarcar
-              </button>
-              <small>80 % de devolución · hasta 5 min antes</small>
-              {actionError ? <span role="alert">{actionError}</span> : null}
-            </footer>
-          ) : null}
         </>
       ) : (
         <>
