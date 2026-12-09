@@ -20,6 +20,7 @@ export type Database = {
           arrival_y: number
           arrival_z: number
           boarded_at: string | null
+          boarding_source: string
           cancelled_at: string | null
           carrier_id: string
           completed_at: string | null
@@ -46,6 +47,7 @@ export type Database = {
           arrival_y: number
           arrival_z: number
           boarded_at?: string | null
+          boarding_source?: string
           cancelled_at?: string | null
           carrier_id: string
           completed_at?: string | null
@@ -71,6 +73,7 @@ export type Database = {
           arrival_y?: number
           arrival_z?: number
           boarded_at?: string | null
+          boarding_source?: string
           cancelled_at?: string | null
           carrier_id?: string
           completed_at?: string | null
@@ -108,6 +111,84 @@ export type Database = {
           },
           {
             foreignKeyName: "interstellar_carrier_reservations_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interstellar_carrier_walkup_queue: {
+        Row: {
+          boarded_at: string | null
+          carrier_id: string
+          closed_at: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          failure_code: string | null
+          id: string
+          player_id: string
+          queue_number: number
+          queued_at: string
+          reservation_id: string | null
+          ship_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          boarded_at?: string | null
+          carrier_id: string
+          closed_at?: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          failure_code?: string | null
+          id?: string
+          player_id: string
+          queue_number?: never
+          queued_at?: string
+          reservation_id?: string | null
+          ship_id: string
+          status?: string
+        }
+        Update: {
+          boarded_at?: string | null
+          carrier_id?: string
+          closed_at?: string | null
+          cycle_started_at?: string
+          departure_port_side?: string
+          failure_code?: string | null
+          id?: string
+          player_id?: string
+          queue_number?: never
+          queued_at?: string
+          reservation_id?: string | null
+          ship_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interstellar_carrier_walkup_queue_carrier_id_fkey"
+            columns: ["carrier_id"]
+            isOneToOne: false
+            referencedRelation: "interstellar_carriers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interstellar_carrier_walkup_queue_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interstellar_carrier_walkup_queue_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: true
+            referencedRelation: "interstellar_carrier_reservations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interstellar_carrier_walkup_queue_ship_id_fkey"
             columns: ["ship_id"]
             isOneToOne: false
             referencedRelation: "ships"
@@ -628,6 +709,7 @@ export type Database = {
           arrival_y: number
           arrival_z: number
           boarded_at: string | null
+          boarding_source: string
           cancelled_at: string | null
           carrier_id: string
           completed_at: string | null
@@ -651,6 +733,30 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "interstellar_carrier_reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      cancel_interstellar_carrier_walkup_queue: {
+        Args: { p_queue_entry_id: string }
+        Returns: {
+          boarded_at: string | null
+          carrier_id: string
+          closed_at: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          failure_code: string | null
+          id: string
+          player_id: string
+          queue_number: number
+          queued_at: string
+          reservation_id: string | null
+          ship_id: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "interstellar_carrier_walkup_queue"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -694,6 +800,7 @@ export type Database = {
           arrival_y: number
           arrival_z: number
           boarded_at: string | null
+          boarding_source: string
           cancelled_at: string | null
           carrier_id: string
           completed_at: string | null
@@ -721,7 +828,40 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_interstellar_carrier_walkup_queue_position: {
+        Args: { p_carrier_id: string }
+        Returns: {
+          queue_entry_id: string
+          queue_position: number
+          queued_at: string
+          status: string
+        }[]
+      }
       get_server_time: { Args: Record<PropertyKey, never>; Returns: string }
+      join_interstellar_carrier_walkup_queue: {
+        Args: { p_carrier_id: string }
+        Returns: {
+          boarded_at: string | null
+          carrier_id: string
+          closed_at: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          failure_code: string | null
+          id: string
+          player_id: string
+          queue_number: number
+          queued_at: string
+          reservation_id: string | null
+          ship_id: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "interstellar_carrier_walkup_queue"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       reserve_interstellar_carrier: {
         Args: { p_carrier_id: string }
         Returns: {
@@ -729,6 +869,7 @@ export type Database = {
           arrival_y: number
           arrival_z: number
           boarded_at: string | null
+          boarding_source: string
           cancelled_at: string | null
           carrier_id: string
           completed_at: string | null
@@ -1034,6 +1175,7 @@ export type Ship = Tables<"ships">;
 export type System = Tables<"systems">;
 export type InterstellarCarrier = Tables<"interstellar_carriers">;
 export type InterstellarCarrierReservation = Tables<"interstellar_carrier_reservations">;
+export type InterstellarCarrierWalkupQueue = Tables<"interstellar_carrier_walkup_queue">;
 export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
 export type InterstellarCarrierPortSide = "a" | "b";
 export type InterstellarCarrierReservationStatus =
@@ -1044,3 +1186,10 @@ export type InterstellarCarrierReservationStatus =
   | "in_transit"
   | "disembarked"
   | "completed";
+export type InterstellarCarrierWalkupQueueStatus =
+  | "waiting"
+  | "boarded"
+  | "cancelled"
+  | "missed"
+  | "rejected";
+export type InterstellarCarrierBoardingSource = "reservation" | "walkup";
