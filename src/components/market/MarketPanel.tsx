@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  ArrowLeftRight,
   ArrowDownToLine,
   ArrowUpFromLine,
   Coins,
@@ -160,8 +159,7 @@ export function MarketPanel({
             setNotice(null);
           }}
         >
-          {side === "buy" ? <PackageOpen size={17} /> : <ShoppingCart size={17} />}
-          <ArrowLeftRight size={12} />
+          {side === "buy" ? <PackageOpen size={18} /> : <ShoppingCart size={18} />}
         </button>
       </header>
 
@@ -191,18 +189,18 @@ export function MarketPanel({
               <h2 className="market-good__name">{good.name}</h2>
               <div className="market-good__details">
                 <div>
-                  <span>Precio {side === "buy" ? "compra" : "venta"}</span>
+                  <span>Precio unitario / total</span>
                   <strong>{credits(unitPrice)} / {credits(totalPrice)} cr.</strong>
                 </div>
                 <div>
-                  <span>Volumen</span>
+                  <span>Volumen unitario / total</span>
                   <strong>{volume(good.cargo_volume_m3)} / {volume(totalVolume)} m³</strong>
                 </div>
               </div>
               <div className="market-good__trade">
                 <label className="market-good__slider">
                   <span>
-                    <span>{side === "buy" ? "Cantidad" : "Unidades"}</span>
+                    <span>Cantidad</span>
                     <strong>{quantity} / {maximum}</strong>
                   </span>
                   <input
@@ -211,6 +209,7 @@ export function MarketPanel({
                     max={Math.max(1, maximum)}
                     step="1"
                     value={quantity}
+                    aria-valuetext={quantity + " de " + maximum + " unidades"}
                     disabled={maximum === 0 || busy !== null}
                     aria-label={(side === "buy" ? "Cantidad a comprar: " : "Cantidad a vender: ") + good.name}
                     onChange={(event) => setQuantities((current) => ({
