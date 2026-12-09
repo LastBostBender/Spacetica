@@ -79,6 +79,7 @@ function reservationErrorMessage(message: string): string {
 
 function RouteTicket({
   route,
+  originCoordinate,
   now,
   ship,
   activeReservation,
@@ -90,6 +91,7 @@ function RouteTicket({
   actionError,
 }: {
   route: AgencyRoute;
+  originCoordinate: string;
   now: number;
   ship: PlayerShip;
   activeReservation: InterstellarCarrierReservation | null;
@@ -139,7 +141,7 @@ function RouteTicket({
       >
         <span className="travel-ticket__route">
           <span>
-            <small>[{formatSystemCoordinate(route.origin_x, route.origin_y, route.origin_z)}]</small>
+            <small>[{originCoordinate}]</small>
             <strong>{route.origin_port_planet_name}</strong>
           </span>
           <ArrowRight size={15} strokeWidth={1.7} aria-hidden="true" />
@@ -362,6 +364,7 @@ export function TravelAgency({
               <RouteTicket
                 key={route.carrier_id}
                 route={route}
+                originCoordinate={currentCoordinate}
                 now={now}
                 ship={ship}
                 activeReservation={activeReservation}
