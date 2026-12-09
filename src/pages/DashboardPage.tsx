@@ -7,6 +7,7 @@ import {
   MapPin,
   Shield,
   Ship as ShipIcon,
+  Store,
   Utensils,
   Users,
   Warehouse,
@@ -18,13 +19,14 @@ import { HangarPanel, PlanetGlyph, type HangarView } from "../components/hangar/
 import { CarrierBoardingNotice } from "../components/carrier/CarrierBoardingNotice";
 import { InterstellarJumpScreen } from "../components/carrier/InterstellarJumpScreen";
 import { TravelAgency } from "../components/carrier/TravelAgency";
+import { MarketPanel } from "../components/market/MarketPanel";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
 import type { InterstellarCarrierReservation, Planet, Tables } from "../types/database";
 
-type SectionId = "carrier" | "hangar" | "workshop" | "crew" | "missions" | "research" | "ship";
+type SectionId = "carrier" | "hangar" | "market" | "workshop" | "crew" | "missions" | "research" | "ship";
 type TravelConfig = Tables<"planetary_travel_config">;
 type PlanetaryTravel = Tables<"ship_planetary_travels">;
 type InterplanetaryTravel = Tables<"ship_interplanetary_travels">;
@@ -38,6 +40,7 @@ type NavigationItem = {
 const navigationItems: NavigationItem[] = [
   { id: "carrier", label: "Perfil de porta-nave", icon: PlanetGlyph },
   { id: "hangar", label: "Hangar", icon: Warehouse },
+  { id: "market", label: "Mercado", icon: Store },
   { id: "workshop", label: "Taller", icon: Wrench },
   { id: "crew", label: "Tripulación", icon: Users },
   { id: "missions", label: "Misiones", icon: ClipboardList },
@@ -826,6 +829,16 @@ export function DashboardPage() {
                 />
               )}
             </div>
+          ) : null}
+
+          {activeSection === "market" ? (
+            <MarketPanel
+              canTrade={
+                isDockedAtPlanet
+                && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
+              }
+              onTransactionComplete={refresh}
+            />
           ) : null}
 
           {activeSection === "workshop" ? (

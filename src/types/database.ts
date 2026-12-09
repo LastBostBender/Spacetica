@@ -14,6 +14,136 @@ export type Database = {
   }
   public: {
     Tables: {
+      goods: {
+        Row: {
+          branch: string
+          cargo_volume_m3: number
+          code: string
+          name: string
+          reference_price_credits: number
+        }
+        Insert: {
+          branch: string
+          cargo_volume_m3: number
+          code: string
+          name: string
+          reference_price_credits: number
+        }
+        Update: {
+          branch?: string
+          cargo_volume_m3?: number
+          code?: string
+          name?: string
+          reference_price_credits?: number
+        }
+        Relationships: []
+      }
+      market_transactions: {
+        Row: {
+          cargo_volume_m3: number
+          created_at: string
+          good_code: string
+          id: string
+          planet_number: number
+          quantity: number
+          side: string
+          ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+          total_credits: number
+          unit_price_credits: number
+        }
+        Insert: {
+          cargo_volume_m3: number
+          created_at?: string
+          good_code: string
+          id?: string
+          planet_number: number
+          quantity: number
+          side: string
+          ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+          total_credits: number
+          unit_price_credits: number
+        }
+        Update: {
+          cargo_volume_m3?: number
+          created_at?: string
+          good_code?: string
+          id?: string
+          planet_number?: number
+          quantity?: number
+          side?: string
+          ship_id?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          total_credits?: number
+          unit_price_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_transactions_good_code_fkey"
+            columns: ["good_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "market_transactions_planet_fkey"
+            columns: ["system_x", "system_y", "system_z", "planet_number"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: ["system_x", "system_y", "system_z", "planet_number"]
+          },
+          {
+            foreignKeyName: "market_transactions_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ship_inventory: {
+        Row: {
+          good_code: string
+          quantity: number
+          ship_id: string
+          updated_at: string
+        }
+        Insert: {
+          good_code: string
+          quantity: number
+          ship_id: string
+          updated_at?: string
+        }
+        Update: {
+          good_code?: string
+          quantity?: number
+          ship_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_inventory_good_code_fkey"
+            columns: ["good_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "ship_inventory_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interstellar_carrier_reservations: {
         Row: {
           arrival_x: number
@@ -570,6 +700,7 @@ export type Database = {
         Row: {
           class: string
           created_at: string
+          cargo_capacity_m3: number
           credits: number
           food: number
           fuel: number
@@ -702,6 +833,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      buy_market_good: {
+        Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
+      }
+      get_planet_market: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      sell_market_good: {
+        Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
+      }
       cancel_interstellar_carrier_reservation: {
         Args: { p_reservation_id: string }
         Returns: {
@@ -764,6 +907,7 @@ export type Database = {
       create_ship: {
         Args: { p_ship_name: string }
         Returns: {
+          cargo_capacity_m3: number
           class: string
           created_at: string
           credits: number
