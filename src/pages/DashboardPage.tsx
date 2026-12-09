@@ -590,7 +590,8 @@ export function DashboardPage() {
     formatAxisCoordinate(system.y),
     formatAxisCoordinate(system.z),
   ].join(", ");
-  const isDockedAtPlanet = !activeTravel
+  const isDockedAtPlanet = !hangarLoading
+    && !activeTravel
     && interplanetaryTravel?.completed_at !== null
     && ship.space_x === null
     && ship.space_y === null
