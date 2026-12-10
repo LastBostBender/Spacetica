@@ -2,12 +2,18 @@ import { createContext, useEffect, useMemo, useState, type PropsWithChildren } f
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
-type AuthContextValue = { session: Session | null; user: User | null; loading: boolean };
+type AuthContextValue = {
+  session: Session | null;
+  user: User | null;
+  loading: boolean;
+  authRevision: number;
+};
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authRevision, setAuthRevision] = useState(0);
 
   useEffect(() => {
     const handleSessionReplaced = () => {
@@ -23,33 +29,23 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    let authEventReceived = false;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      setSession(nextSession);
+      setLoading(false);
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      authEventReceived = true;
-      if (active) {
-        setSession(nextSession);
-        setLoading(false);
-      }
-    });
-
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (active && !authEventReceived) {
-        setSession(error ? null : data.session);
-        setLoading(false);
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        setAuthRevision((revision) => revision + 1);
       }
     });
 
     return () => {
-      active = false;
       subscription.unsubscribe();
     };
   }, []);
 
   const value = useMemo(
-    () => ({ session, user: session?.user ?? null, loading }),
-    [session, loading],
+    () => ({ session, user: session?.user ?? null, loading, authRevision }),
+    [session, loading, authRevision],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
