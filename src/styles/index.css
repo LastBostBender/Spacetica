@@ -4202,17 +4202,21 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: linear-gradient(115deg, rgba(42, 59, 94, 0.72), rgba(25, 38, 66, 0.8));
   padding: 9px;
 }
-.market-good__watermark {
+.market-good__watermark-layer {
   position: absolute;
   z-index: 0;
-  right: 7px;
-  bottom: -13px;
-  width: 96px;
-  height: 96px;
-  color: rgba(181, 156, 255, 0.22);
-  opacity: 0.82;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
-  transform: rotate(-12deg);
+}
+.market-good__watermark {
+  position: absolute;
+  right: 8px;
+  bottom: 5px;
+  width: 54px;
+  height: 54px;
+  color: rgba(168, 182, 208, 0.08);
+  pointer-events: none;
 }
 .market-good__name,
 .market-good__details,

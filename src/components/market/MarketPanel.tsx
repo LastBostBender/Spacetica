@@ -5,10 +5,10 @@ import {
   Cog,
   Coins,
   FlaskConical,
-  Pickaxe,
+  Leaf,
+  Mountain,
   Package,
   PackageOpen,
-  Wheat,
   ShoppingCart,
   Store,
 } from "lucide-react";
@@ -178,8 +178,8 @@ export function MarketPanel({
       <div className="market-panel__goods">
         {visibleGoods.map((good) => {
           const WatermarkIcon =
-            good.branch === "agriculture" ? Wheat
-              : good.branch === "mining" ? Pickaxe
+            good.branch === "agriculture" ? Leaf
+              : good.branch === "mining" ? Mountain
                 : good.branch === "engineering" ? Cog
                   : FlaskConical;
           const unitPrice = side === "buy" ? good.buy_price_credits : good.sell_price_credits;
@@ -195,12 +195,9 @@ export function MarketPanel({
 
           return (
             <article className="market-good" key={good.code}>
-              <WatermarkIcon
-                className="market-good__watermark"
-                size={96}
-                strokeWidth={1.15}
-                aria-hidden="true"
-              />
+              <div className="market-good__watermark-layer" aria-hidden="true">
+                <WatermarkIcon className="market-good__watermark" size={54} strokeWidth={1.4} />
+              </div>
               <h2 className="market-good__name">{good.name}</h2>
               <div className="market-good__details">
                 <div>
