@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { ensureSingleActiveSession } from "../lib/authSessions";
 import { getUserEntryRoute, withWindowContext } from "../lib/navigation";
 
 export function AuthCallbackPage() {
@@ -30,10 +31,12 @@ export function AuthCallbackPage() {
       }
 
       try {
+        await ensureSingleActiveSession();
+        if (!active) return;
         const destination = await getUserEntryRoute(data.session.user.id);
         if (active) navigate(withWindowContext(destination), { replace: true });
       } catch {
-        if (active) setMessage("La sesión se inició, pero no se pudo consultar el registro de la nave.");
+        if (active) setMessage("La sesión se inició, pero no se pudieron cerrar las sesiones anteriores o consultar el registro de la nave. Vuelve al acceso e inténtalo de nuevo.");
       }
     }
 
