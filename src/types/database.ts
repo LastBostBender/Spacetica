@@ -841,6 +841,18 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_planetary_demand_board: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      accept_planetary_demand_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
+      cancel_planetary_demand_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
       sell_market_good: {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json

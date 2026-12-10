@@ -20,6 +20,7 @@ import { CarrierBoardingNotice } from "../components/carrier/CarrierBoardingNoti
 import { InterstellarJumpScreen } from "../components/carrier/InterstellarJumpScreen";
 import { TravelAgency } from "../components/carrier/TravelAgency";
 import { MarketPanel } from "../components/market/MarketPanel";
+import { MissionsPanel } from "../components/missions/MissionsPanel";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { supabase } from "../lib/supabase";
@@ -858,10 +859,7 @@ export function DashboardPage() {
           ) : null}
 
           {activeSection === "missions" ? (
-            <SectionIntro
-              eyebrow="Tablón del puerto"
-              title="Misiones"
-            />
+            <MissionsPanel onMissionChanged={refresh} />
           ) : null}
 
           {activeSection === "research" ? (
