@@ -38,13 +38,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
-    if (!session?.expires_at) {
+    const expiresAt = session?.expires_at;
+    if (expiresAt === undefined) {
       setSessionExpired(false);
       return;
     }
 
     const checkExpiry = () => {
-      setSessionExpired(session.expires_at * 1_000 + 20_000 < Date.now());
+      setSessionExpired(expiresAt * 1_000 + 20_000 < Date.now());
     };
     checkExpiry();
     const timer = window.setInterval(checkExpiry, 5_000);
