@@ -12,6 +12,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { backendErrorMessage } from "../../lib/backendErrors";
 
 type Deposit = {
   id: string;
@@ -90,6 +91,7 @@ const fmtDate = (value: string) =>
     hour: "2-digit",
     minute: "2-digit",
   });
+
 const sameSystem = (
   item: { system_x: number; system_y: number; system_z: number },
   bank: BankOverview["current_bank"],
@@ -122,15 +124,15 @@ function RateCard({
   const TrendIcon = direction === "stable" ? Minus : Triangle;
   return (
     <div className={"finance-rate finance-rate--" + direction}>
-      <div className="finance-rate__label">{label}</div>
-      <div className="finance-rate__value">
+      <span className="finance-rate__label">{label}</span>
+      <strong className="finance-rate__value">
         <TrendIcon
           className={direction === "down" ? "finance-rate__triangle-down" : undefined}
           size={12}
-          strokeWidth={2.4}
+          strokeWidth={2.5}
         />
-        <strong>{value.toFixed(2)}%</strong>
-      </div>
+        {value.toFixed(2)}%
+      </strong>
     </div>
   );
 }
@@ -162,7 +164,11 @@ function TransactionList({ items }: { items: Transaction[] }) {
   );
 }
 
-function errorMessage(message: string) {
+function errorMessage(error: unknown) {
+  const message = error && typeof error === "object" && "message" in error
+    ? String((error as { message?: unknown }).message ?? "")
+    : typeof error === "string" ? error : "";
+
   if (message.includes("INSUFFICIENT_CREDITS")) return "La nave no dispone de créditos suficientes.";
   if (message.includes("INSUFFICIENT_TREASURY_LIQUIDITY")) return "La tesorería del sistema no tiene liquidez suficiente.";
   if (message.includes("BANK_LOAN_LIMIT_EXCEEDED")) return "La cantidad supera el límite de préstamo disponible.";
@@ -173,7 +179,7 @@ function errorMessage(message: string) {
   if (message.includes("BANK_DEPOSIT_NOT_FOUND")) return "No se encontró el depósito seleccionado.";
   if (message.includes("BANK_LOAN_NOT_FOUND")) return "No se encontró la deuda activa.";
   if (message.includes("INVALID_AMOUNT")) return "Introduce una cantidad válida.";
-  return "No se pudo completar la operación financiera.";
+  return backendErrorMessage(error, "No se pudo completar la operación financiera.");
 }
 
 export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
@@ -202,7 +208,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
     if (bankResult.error || financeResult.error) {
       setBank(null);
       setFinance(null);
-      setError(errorMessage(bankResult.error?.message ?? financeResult.error?.message ?? ""));
+      setError(errorMessage(bankResult.error ?? financeResult.error));
       setLoading(false);
       return;
     }
@@ -261,6 +267,9 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
     currentDeposits.find((deposit) => deposit.id === selectedDepositId) ??
     currentDeposits[0] ??
     null;
+  const selectedDepositNumber = selectedDeposit
+    ? currentDeposits.findIndex((deposit) => deposit.id === selectedDeposit.id) + 1
+    : 0;
   const nextDepositInterest = currentDeposits.reduce<string | null>((next, deposit) => {
     if (!next || new Date(deposit.next_interest_at).getTime() < new Date(next).getTime()) {
       return deposit.next_interest_at;
@@ -308,7 +317,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
               });
 
     if (result.error) {
-      setError(errorMessage(result.error.message));
+      setError(errorMessage(result.error));
       setBusy(null);
       return;
     }
@@ -333,8 +342,8 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   if (loading && !bank) {
     return (
       <section className="finance-loading">
-        <Landmark size={22} />
-        <span>CONSULTANDO BANCO DEL SISTEMA…</span>
+        <Landmark size={18} />
+        <span className="loading-label">Consultando banco del sistema…</span>
       </section>
     );
   }
@@ -342,9 +351,9 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   if (!bank || !finance) {
     return (
       <section className="finance-loading">
-        <Landmark size={22} />
-        <span>{error ?? "DATOS BANCARIOS NO DISPONIBLES"}</span>
-        <button type="button" onClick={() => void load()}>REINTENTAR</button>
+        <Landmark size={18} />
+        <span className="finance-loading__message">{error ?? "Datos bancarios no disponibles."}</span>
+        <button type="button" className="finance-retry" onClick={() => void load()}>Reintentar</button>
       </section>
     );
   }
@@ -379,8 +388,8 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
     <section className="finance-panel">
       <header className="finance-heading">
         <div className="finance-heading__title">
-          <Landmark size={20} />
-          <h1>Finanzas</h1>
+          <Landmark size={16} />
+          <strong>Finanzas</strong>
         </div>
         <button
           type="button"
@@ -402,103 +411,111 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
         <main className="finance-main finance-main--history">
           <div className="finance-section-heading">
             <div>
-              <span>REGISTRO DEL BANCO DEL SISTEMA</span>
-              <h2>HISTORIAL</h2>
+              <span>Registro bancario · últimos 30 días</span>
+              <h2>Historial</h2>
             </div>
-            <span className="finance-history-count">{history.length} MOV.</span>
+            <span className="finance-history-count">{history.length} mov.</span>
           </div>
           <TransactionList items={history} />
         </main>
       ) : (
-        <main className="finance-main">
-          <section className="finance-system-deposit">
-            <Coins size={14} /><span>Depósito global del sistema {coordinateLabel}</span>
-            <strong>{cr(current.treasury_credits)}</strong>
-          </section>
+        <>
+          <div className="finance-bank-fixed">
+            <section className="finance-system-deposit">
+              <Coins size={14} />
+              <span>Depósito global del sistema {coordinateLabel}</span>
+              <strong>{cr(current.treasury_credits)}</strong>
+            </section>
 
-          <div className="finance-rates">
-            <RateCard
-              label="INTERÉS DE DEPÓSITO"
-              value={current.deposit_interest_rate_percent}
-              direction={current.deposit_rate_direction}
-            />
-            <RateCard
-              label="INTERÉS DE PRÉSTAMO"
-              value={current.loan_interest_rate_percent}
-              direction={current.loan_rate_direction}
-            />
-          </div>
+            <div className="finance-rates">
+              <RateCard
+                label="Interés de depósito"
+                value={current.deposit_interest_rate_percent}
+                direction={current.deposit_rate_direction}
+              />
+              <RateCard
+                label="Interés de préstamo"
+                value={current.loan_interest_rate_percent}
+                direction={current.loan_rate_direction}
+              />
+            </div>
 
-          <div
-            ref={productViewportRef}
-            className="finance-products"
-            role="group"
-            aria-label="Productos bancarios. Desliza para cambiar."
-            onScroll={(event) => {
-              const viewport = event.currentTarget;
-              const center = viewport.scrollLeft + viewport.clientWidth / 2;
-              const items = Array.from(
-                viewport.querySelectorAll<HTMLElement>("[data-finance-product]"),
-              );
-              let nearest: Product = product;
-              let nearestDistance = Number.POSITIVE_INFINITY;
-              for (const item of items) {
-                const itemCenter = item.offsetLeft + item.offsetWidth / 2;
-                const distance = Math.abs(itemCenter - center);
-                if (distance < nearestDistance) {
-                  nearestDistance = distance;
-                  nearest = item.dataset.financeProduct === "loans" ? "loans" : "deposits";
+            <div
+              ref={productViewportRef}
+              className="finance-products"
+              role="group"
+              aria-label="Productos bancarios. Desliza para cambiar."
+              onScroll={(event) => {
+                const viewport = event.currentTarget;
+                const center = viewport.scrollLeft + viewport.clientWidth / 2;
+                const items = Array.from(
+                  viewport.querySelectorAll<HTMLElement>("[data-finance-product]"),
+                );
+                let nearest: Product = product;
+                let nearestDistance = Number.POSITIVE_INFINITY;
+                for (const item of items) {
+                  const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+                  const distance = Math.abs(itemCenter - center);
+                  if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                    nearest = item.dataset.financeProduct === "loans" ? "loans" : "deposits";
+                  }
                 }
-              }
-              setProduct((currentProduct) =>
-                currentProduct === nearest ? currentProduct : nearest,
-              );
-            }}
-          >
-            <button
-              type="button"
-              data-finance-product="loans"
-              aria-label="Préstamos"
-              title="Préstamos"
-              className={"finance-product" + (product === "loans" ? " is-active" : "")}
-              aria-pressed={product === "loans"}
-              onClick={() => {
-                setProduct("loans");
-                setError(null);
-                setNotice(null);
+                setProduct((currentProduct) =>
+                  currentProduct === nearest ? currentProduct : nearest,
+                );
               }}
             >
-              <CreditCard size={20} />
-              <span>PRÉSTAMOS</span>
-            </button>
-            <button
-              type="button"
-              data-finance-product="deposits"
-              aria-label="Depósitos"
-              title="Depósitos"
-              className={"finance-product" + (product === "deposits" ? " is-active" : "")}
-              aria-pressed={product === "deposits"}
-              onClick={() => {
-                setProduct("deposits");
-                setError(null);
-                setNotice(null);
-              }}
-            >
-              <Wallet size={20} />
-              <span>DEPÓSITOS</span>
-            </button>
+              <button
+                type="button"
+                data-finance-product="loans"
+                className={"finance-product" + (product === "loans" ? " is-active" : "")}
+                aria-label="Préstamos"
+                title="Préstamos"
+                aria-pressed={product === "loans"}
+                onClick={() => {
+                  setProduct("loans");
+                  setError(null);
+                  setNotice(null);
+                }}
+              >
+                <CreditCard size={19} strokeWidth={1.8} />
+              </button>
+              <button
+                type="button"
+                data-finance-product="deposits"
+                className={"finance-product" + (product === "deposits" ? " is-active" : "")}
+                aria-label="Depósitos"
+                title="Depósitos"
+                aria-pressed={product === "deposits"}
+                onClick={() => {
+                  setProduct("deposits");
+                  setError(null);
+                  setNotice(null);
+                }}
+              >
+                <Wallet size={19} strokeWidth={1.8} />
+              </button>
+            </div>
           </div>
-          {product === "loans" ? (
-            <section className="finance-product-body">
-              {currentLoan ? (
-                <>
+
+          <main className="finance-main">
+            {error ? <p className="finance-error" role="alert">{error}</p> : null}
+            {notice ? <p className="finance-notice" role="status">{notice}</p> : null}
+
+            {product === "loans" ? (
+              currentLoan ? (
+                <article className="finance-product-body">
+                  <div className="finance-watermark" aria-hidden="true">
+                    <CreditCard size={54} strokeWidth={1.4} />
+                  </div>
                   <div className="finance-countdown">
-                    <Clock3 size={19} />
+                    <Clock3 size={14} />
                     <div>
                       <span>
                         {now < new Date(currentLoan.grace_period_ends_at).getTime()
-                          ? "PERÍODO SIN INTERESES"
-                          : "PRÓXIMO COBRO DE INTERESES"}
+                          ? "Período sin intereses"
+                          : "Próximo cobro de intereses"}
                       </span>
                       <strong>
                         {timeRemaining(
@@ -510,40 +527,45 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                       </strong>
                     </div>
                   </div>
-                  <section className="finance-debt-card">
-                    <span>DEUDA ACTIVA EN ESTE SISTEMA</span>
+                  <div className="finance-debt-card">
+                    <span>Deuda activa en este sistema</span>
                     <strong className="finance-debt-card__total">
                       {cr(currentLoan.total_outstanding_credits)}
                     </strong>
                     <div className="finance-debt-card__details">
-                      <span>CAPITAL {cr(currentLoan.principal_outstanding_credits)}</span>
-                      <span>INTERESES {cr(currentLoan.interest_outstanding_credits)}</span>
+                      <span>Capital {cr(currentLoan.principal_outstanding_credits)}</span>
+                      <span>Intereses {cr(currentLoan.interest_outstanding_credits)}</span>
                     </div>
-                    <button
-                      type="button"
-                      className="finance-primary-button finance-primary-button--center"
-                      disabled={
-                        busy !== null ||
-                        bank.ship_credits < currentLoan.total_outstanding_credits
-                      }
-                      onClick={() =>
-                        void runOperation("repay", currentLoan.total_outstanding_credits)
-                      }
-                    >
-                      {busy === "repay" ? "PROCESANDO…" : "AMORTIZAR"}
-                    </button>
-                    {bank.ship_credits < currentLoan.total_outstanding_credits ? (
-                      <small>CRÉDITOS DISPONIBLES EN LA NAVE: {cr(bank.ship_credits)}</small>
-                    ) : null}
-                  </section>
-                </>
-              ) : (
-                <>
-                  <div className="finance-product-heading">
-                    <strong>SOLICITUD DE PRÉSTAMO</strong>
-                    <span>LÍMITE: {cr(maximumLoan)}</span>
                   </div>
-                  <div className="finance-range-card finance-range-card--loan">
+                  <button
+                    type="button"
+                    className="finance-primary-button finance-primary-button--center"
+                    disabled={
+                      busy !== null ||
+                      bank.ship_credits < currentLoan.total_outstanding_credits
+                    }
+                    onClick={() =>
+                      void runOperation("repay", currentLoan.total_outstanding_credits)
+                    }
+                  >
+                    {busy === "repay" ? "Procesando…" : "Amortizar"}
+                  </button>
+                  {bank.ship_credits < currentLoan.total_outstanding_credits ? (
+                    <small className="finance-insufficient">
+                      Créditos disponibles en la nave: {cr(bank.ship_credits)}
+                    </small>
+                  ) : null}
+                </article>
+              ) : (
+                <article className="finance-product-body">
+                  <div className="finance-watermark" aria-hidden="true">
+                    <CreditCard size={54} strokeWidth={1.4} />
+                  </div>
+                  <div className="finance-product-heading">
+                    <strong>Solicitud de préstamo</strong>
+                    <span>Límite: {cr(maximumLoan)}</span>
+                  </div>
+                  <div className="finance-range-card">
                     <label className="finance-range">
                       <span className="finance-range__amount">
                         <strong>{cr(displayedLoanAmount)}</strong>
@@ -562,205 +584,185 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                     <button
                       type="button"
                       className="finance-primary-button"
-                      disabled={
-                        busy !== null ||
-                        maximumLoan <= 0 ||
-                        displayedLoanAmount <= 0
-                      }
+                      disabled={busy !== null || maximumLoan <= 0 || displayedLoanAmount <= 0}
                       onClick={() => void runOperation("loan", displayedLoanAmount)}
                     >
-                      {busy === "loan" ? "…" : "SOLICITAR"}
+                      {busy === "loan" ? "…" : "Solicitar"}
                     </button>
                   </div>
-                  <p className="finance-note">
-                    El préstamo no genera intereses durante las primeras 48 horas. Después, el interés se calcula cada 18 horas.
-                  </p>
-                </>
-              )}
-            </section>
-          ) : (
-            <section className="finance-product-body">
-              <div className="finance-product-heading">
-                <strong>NUEVO DEPÓSITO</strong>
-                <span>CRÉDITOS DISPONIBLES: {cr(bank.ship_credits)}</span>
-              </div>
-              <div className="finance-range-card">
-                <label className="finance-range">
-                  <span className="finance-range__amount">
-                    <strong>{cr(displayedDepositAmount)}</strong>
-                  </span>
-                  <input
-                    type="range"
-                    min={bank.ship_credits > 0 ? 1 : 0}
-                    max={Math.max(1, bank.ship_credits)}
-                    step="1"
-                    value={displayedDepositAmount}
-                    disabled={bank.ship_credits <= 0 || busy !== null}
-                    style={{ "--finance-range-progress": depositProgress + "%" } as CSSProperties}
-                    onChange={(event) => setDepositAmount(Number(event.target.value))}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="finance-primary-button"
-                  disabled={
-                    busy !== null ||
-                    bank.ship_credits <= 0 ||
-                    displayedDepositAmount <= 0
-                  }
-                  onClick={() => void runOperation("deposit", displayedDepositAmount)}
-                >
-                  {busy === "deposit" ? "…" : "DEPOSITAR"}
-                </button>
-              </div>
-
-              <div className="finance-countdown">
-                <Clock3 size={19} />
-                <div>
-                  <span>PRÓXIMA GENERACIÓN DE INTERÉS</span>
-                  <strong>
-                    {nextDepositInterest ? timeRemaining(nextDepositInterest, now) : "—"}
-                  </strong>
-                </div>
-              </div>
-
-              <div className="finance-deposit-list" aria-label="Depósitos activos del sistema">
-                {currentDeposits.length ? currentDeposits.map((deposit, index) => (
-                  <button
-                    type="button"
-                    className={
-                      "finance-deposit-option" +
-                      (deposit.id === selectedDeposit?.id ? " is-active" : "")
-                    }
-                    key={deposit.id}
-                    aria-pressed={deposit.id === selectedDeposit?.id}
-                    onClick={() => {
-                      setSelectedDepositId(deposit.id);
-                      setInterestWithdrawAmount(0);
-                      setError(null);
-                      setNotice(null);
-                    }}
-                  >
-                    <span className="finance-deposit-option__icon">
-                      <Banknote size={17} />
-                    </span>
-                    <span className="finance-deposit-option__text">
-                      <strong>DEPÓSITO {index + 1}</strong>
-                      <small>CAPITAL {cr(deposit.principal_credits)}</small>
-                    </span>
-                    <strong className="finance-deposit-option__amount">
-                      {cr(deposit.total_credits)}
-                    </strong>
-                  </button>
-                )) : (
-                  <p className="finance-empty">No hay depósitos activos en este sistema.</p>
-                )}
-              </div>
-
-              {selectedDeposit ? (
-                <section className="finance-deposit-detail">
-                  <div className="finance-deposit-detail__balance">
-                    <div>
-                      <span>INTERÉS ACUMULADO</span>
-                      <strong>{cr(selectedDeposit.interest_earned_credits)}</strong>
-                    </div>
-                    <div>
-                      <span>CAPITAL</span>
-                      <strong>{cr(selectedDeposit.principal_credits)}</strong>
-                    </div>
+                  <p className="finance-note">48 h sin intereses · después, interés cada 18 h.</p>
+                </article>
+              )
+            ) : (
+              <>
+                <article className="finance-product-body">
+                  <div className="finance-watermark" aria-hidden="true">
+                    <Wallet size={54} strokeWidth={1.4} />
                   </div>
-
-                  <div className="finance-withdraw-grid">
-                    <input
-                      aria-label="Cantidad de intereses a retirar"
-                      type="number"
-                      min="1"
-                      max={selectedDeposit.interest_earned_credits}
-                      placeholder="Cantidad de interés"
-                      value={interestWithdrawAmount || ""}
-                      onChange={(event) =>
-                        setInterestWithdrawAmount(
-                          Math.max(
-                            0,
-                            Math.min(
-                              selectedDeposit.interest_earned_credits,
-                              Math.floor(Number(event.target.value) || 0),
-                            ),
-                          ),
-                        )
-                      }
-                    />
-                    <button
-                      type="button"
-                      className="finance-primary-button"
-                      disabled={busy !== null || displayedInterestAmount <= 0}
-                      onClick={() =>
-                        void runOperation(
-                          "withdraw",
-                          displayedInterestAmount,
-                          selectedDeposit.id,
-                        )
-                      }
-                    >
-                      {busy === "withdraw" ? "…" : "RETIRAR"}
-                    </button>
+                  <div className="finance-product-heading">
+                    <strong>Nuevo depósito</strong>
+                    <span>Disponible: {cr(bank.ship_credits)}</span>
                   </div>
-
-                  <div className="finance-range-card finance-range-card--interest">
+                  <div className="finance-range-card">
                     <label className="finance-range">
                       <span className="finance-range__amount">
-                        <strong>
-                          ACUMULADO {cr(selectedDeposit.interest_earned_credits)} / RETIRAR {cr(displayedInterestAmount)}
-                        </strong>
+                        <strong>{cr(displayedDepositAmount)}</strong>
                       </span>
                       <input
                         type="range"
-                        min="0"
-                        max={Math.max(1, selectedDeposit.interest_earned_credits)}
+                        min={bank.ship_credits > 0 ? 1 : 0}
+                        max={Math.max(1, bank.ship_credits)}
                         step="1"
-                        value={displayedInterestAmount}
-                        disabled={
-                          selectedDeposit.interest_earned_credits <= 0 || busy !== null
-                        }
-                        style={{ "--finance-range-progress": interestProgress + "%" } as CSSProperties}
-                        onChange={(event) =>
-                          setInterestWithdrawAmount(Number(event.target.value))
-                        }
+                        value={displayedDepositAmount}
+                        disabled={bank.ship_credits <= 0 || busy !== null}
+                        style={{ "--finance-range-progress": depositProgress + "%" } as CSSProperties}
+                        onChange={(event) => setDepositAmount(Number(event.target.value))}
                       />
                     </label>
                     <button
                       type="button"
-                      className="finance-withdraw-all"
-                      disabled={busy !== null || selectedDeposit.total_credits <= 0}
-                      onClick={() =>
-                        void runOperation(
-                          "withdraw-all",
-                          selectedDeposit.total_credits,
-                          selectedDeposit.id,
-                        )
-                      }
+                      className="finance-primary-button"
+                      disabled={busy !== null || bank.ship_credits <= 0 || displayedDepositAmount <= 0}
+                      onClick={() => void runOperation("deposit", displayedDepositAmount)}
                     >
-                      <ArrowDownToLine size={15} />
-                      {busy === "withdraw-all"
-                        ? "PROCESANDO…"
-                        : "RETIRAR TODO"}
-                      <strong>{cr(selectedDeposit.total_credits)}</strong>
+                      {busy === "deposit" ? "…" : "Depositar"}
                     </button>
                   </div>
-                </section>
-              ) : null}
-            </section>
-          )}
+                </article>
 
-          {error ? <p className="finance-error" role="alert">{error}</p> : null}
-          {notice ? <p className="finance-notice" role="status">{notice}</p> : null}
-        </main>
+                <div className="finance-countdown-inline">
+                  <Clock3 size={13} />
+                  <span>Próximo interés</span>
+                  <strong>
+                    {nextDepositInterest ? timeRemaining(nextDepositInterest, now) : "—"}
+                  </strong>
+                </div>
+
+                <div className="finance-deposit-list" aria-label="Depósitos activos del sistema">
+                  {currentDeposits.length ? currentDeposits.map((deposit, index) => (
+                    <button
+                      type="button"
+                      className={
+                        "finance-deposit-option" +
+                        (deposit.id === selectedDeposit?.id ? " is-active" : "")
+                      }
+                      key={deposit.id}
+                      aria-pressed={deposit.id === selectedDeposit?.id}
+                      onClick={() => {
+                        setSelectedDepositId(deposit.id);
+                        setInterestWithdrawAmount(0);
+                        setError(null);
+                        setNotice(null);
+                      }}
+                    >
+                      <Banknote size={15} />
+                      <span className="finance-deposit-option__text">
+                        <strong>Depósito {index + 1}</strong>
+                        <small>Capital {cr(deposit.principal_credits)}</small>
+                      </span>
+                      <strong className="finance-deposit-option__amount">
+                        {cr(deposit.total_credits)}
+                      </strong>
+                    </button>
+                  )) : (
+                    <p className="finance-empty">No hay depósitos activos en este sistema.</p>
+                  )}
+                </div>
+
+                {selectedDeposit ? (
+                  <article className="finance-product-body">
+                    <div className="finance-watermark" aria-hidden="true">
+                      <Banknote size={54} strokeWidth={1.4} />
+                    </div>
+                    <div className="finance-product-heading">
+                      <strong>Depósito {selectedDepositNumber}</strong>
+                      <span>Capital: {cr(selectedDeposit.principal_credits)}</span>
+                    </div>
+                    <div className="finance-deposit-balance">
+                      <span>Interés acumulado</span>
+                      <strong>{cr(selectedDeposit.interest_earned_credits)}</strong>
+                    </div>
+                    <div className="finance-withdraw-grid">
+                      <input
+                        aria-label="Cantidad de intereses a retirar"
+                        type="number"
+                        min="1"
+                        max={selectedDeposit.interest_earned_credits}
+                        placeholder="Cantidad a retirar"
+                        value={interestWithdrawAmount || ""}
+                        onChange={(event) =>
+                          setInterestWithdrawAmount(
+                            Math.max(
+                              0,
+                              Math.min(
+                                selectedDeposit.interest_earned_credits,
+                                Math.floor(Number(event.target.value) || 0),
+                              ),
+                            ),
+                          )
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="finance-primary-button"
+                        disabled={busy !== null || displayedInterestAmount <= 0}
+                        onClick={() =>
+                          void runOperation(
+                            "withdraw",
+                            displayedInterestAmount,
+                            selectedDeposit.id,
+                          )
+                        }
+                      >
+                        {busy === "withdraw" ? "…" : "Retirar"}
+                      </button>
+                    </div>
+                    <div className="finance-range-card finance-range-card--interest">
+                      <label className="finance-range">
+                        <span className="finance-range__amount">
+                          <strong>
+                            Acumulado {cr(selectedDeposit.interest_earned_credits)} / Retirar {cr(displayedInterestAmount)}
+                          </strong>
+                        </span>
+                        <input
+                          type="range"
+                          min="0"
+                          max={Math.max(1, selectedDeposit.interest_earned_credits)}
+                          step="1"
+                          value={displayedInterestAmount}
+                          disabled={
+                            selectedDeposit.interest_earned_credits <= 0 || busy !== null
+                          }
+                          style={{ "--finance-range-progress": interestProgress + "%" } as CSSProperties}
+                          onChange={(event) =>
+                            setInterestWithdrawAmount(Number(event.target.value))
+                          }
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="finance-withdraw-all"
+                        disabled={busy !== null || selectedDeposit.total_credits <= 0}
+                        onClick={() =>
+                          void runOperation(
+                            "withdraw-all",
+                            selectedDeposit.total_credits,
+                            selectedDeposit.id,
+                          )
+                        }
+                      >
+                        <ArrowDownToLine size={13} />
+                        {busy === "withdraw-all" ? "Procesando…" : "Retirar todo"}
+                        <strong>{cr(selectedDeposit.total_credits)}</strong>
+                      </button>
+                    </div>
+                  </article>
+                ) : null}
+              </>
+            )}
+          </main>
+        </>
       )}
-
-      <footer className="finance-footer">
-        <span>TESORERÍA DEL SISTEMA {coordinateLabel}</span>
-        <span>SALDO DE NAVE {cr(bank.ship_credits)}</span>
-      </footer>
     </section>
   );
 }

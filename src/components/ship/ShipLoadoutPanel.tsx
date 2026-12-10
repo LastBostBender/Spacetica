@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { backendErrorMessage } from "../../lib/backendErrors";
 
 type ShipModule = {
   id: string;
@@ -103,7 +104,7 @@ export function ShipLoadoutPanel({
     const { data, error: loadError } = await supabase.rpc("get_ship_loadout");
     if (loadError) {
       setLoadout(null);
-      setError("No se pudo consultar la configuración de la nave.");
+      setError(backendErrorMessage(loadError, "No se pudo consultar la configuración de la nave."));
     } else {
       setLoadout(data as unknown as Loadout);
       setError(null);
@@ -126,7 +127,7 @@ export function ShipLoadoutPanel({
     });
 
     if (unpackError) {
-      setError(unpackErrorMessage(unpackError.message));
+      setError(backendErrorMessage(unpackError, unpackErrorMessage(unpackError.message)));
     } else {
       const result = data as unknown as UnpackResult;
       setNotice(

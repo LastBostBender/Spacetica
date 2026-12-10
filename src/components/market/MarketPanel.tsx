@@ -14,6 +14,7 @@ import {
   Store,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { backendErrorMessage } from "../../lib/backendErrors";
 
 type TradeSide = "buy" | "sell";
 type MarketGood = {
@@ -54,7 +55,10 @@ function MarketBranchIcon({ branch, size = 14 }: { branch: string; size?: number
   return <Package size={size} />;
 }
 
-function marketErrorMessage(message: string): string {
+function marketErrorMessage(error: unknown): string {
+  const message = error && typeof error === "object" && "message" in error
+    ? String((error as { message?: unknown }).message ?? "")
+    : typeof error === "string" ? error : "";
   if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "La nave debe estar acoplada a un planeta para comerciar.";
   if (message.includes("INSUFFICIENT_CREDITS")) return "No tienes créditos suficientes.";
   if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "La bodega no dispone de espacio suficiente.";
@@ -62,7 +66,7 @@ function marketErrorMessage(message: string): string {
   if (message.includes("INVALID_QUANTITY")) return "Introduce una cantidad válida.";
   if (message.includes("GOOD_SOLD_AT_WORKSHOP")) return "Este artículo se comercializa en el taller.";
   if (message.includes("SHIP_NOT_FOUND")) return "No se encontró una nave asociada a esta cuenta.";
-  return "No se pudo completar la operación. Vuelve a intentarlo.";
+  return backendErrorMessage(error, "No se pudo completar la operación. Vuelve a intentarlo.");
 }
 
 function maxBuyQuantity(good: MarketGood, market: MarketState): number {
@@ -100,7 +104,7 @@ export function MarketPanel({
     const { data, error: loadError } = await supabase.rpc("get_planet_market");
     if (loadError) {
       setMarket(null);
-      setError(marketErrorMessage(loadError.message));
+      setError(marketErrorMessage(loadError));
     } else {
       setMarket(data as unknown as MarketState);
     }
@@ -119,7 +123,7 @@ export function MarketPanel({
       : supabase.rpc("sell_market_good", { p_good_code: good.code, p_quantity: quantity });
     const { data, error: tradeError } = await request;
     if (tradeError) {
-      setError(marketErrorMessage(tradeError.message));
+      setError(marketErrorMessage(tradeError));
       setBusy(null);
       return;
     }

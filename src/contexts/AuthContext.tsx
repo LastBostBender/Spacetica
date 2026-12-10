@@ -7,6 +7,7 @@ export const AuthContext = createContext<AuthContextValue | undefined>(undefined
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -17,6 +18,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       authEventReceived = true;
       if (active) {
         setSession(nextSession);
+        setSessionExpired(false);
         setLoading(false);
       }
     });
@@ -24,6 +26,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     void supabase.auth.getSession().then(({ data, error }) => {
       if (active && !authEventReceived) {
         setSession(error ? null : data.session);
+        setSessionExpired(false);
         setLoading(false);
       }
     });
@@ -34,9 +37,23 @@ export function AuthProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!session?.expires_at) {
+      setSessionExpired(false);
+      return;
+    }
+
+    const checkExpiry = () => {
+      setSessionExpired(session.expires_at * 1_000 + 20_000 < Date.now());
+    };
+    checkExpiry();
+    const timer = window.setInterval(checkExpiry, 5_000);
+    return () => window.clearInterval(timer);
+  }, [session?.expires_at]);
+
   const value = useMemo(
-    () => ({ session, user: session?.user ?? null, loading }),
-    [session, loading],
+    () => ({ session, user: sessionExpired ? null : session?.user ?? null, loading }),
+    [session, sessionExpired, loading],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

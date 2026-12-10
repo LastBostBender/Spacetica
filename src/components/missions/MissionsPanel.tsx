@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Ban, Check, ClipboardList, MapPin, Package, RefreshCw } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { backendErrorMessage, isAuthOrRateLimitError } from "../../lib/backendErrors";
 
 type Mission = {
   id: string;
@@ -48,14 +49,17 @@ function credits(value: number): string {
   return value.toLocaleString("es-ES");
 }
 
-function errorText(message: string): string {
+function errorText(error: unknown): string {
+  const message = error && typeof error === "object" && "message" in error
+    ? String((error as { message?: unknown }).message ?? "")
+    : typeof error === "string" ? error : "";
   if (message.includes("MISSION_ACTIVE_LIMIT_REACHED")) return "Ya tienes cinco contratos activos.";
   if (message.includes("MISSION_NOT_AVAILABLE")) return "La oferta ya no está disponible. El tablón se actualizará.";
   if (message.includes("SHIP_NOT_AT_JUMP_PORT")) return "Debes estar acoplado en el puerto de salto para aceptar contratos.";
   if (message.includes("INSUFFICIENT_CREDITS_FOR_CANCELLATION")) return "No tienes créditos suficientes para pagar la cancelación.";
   if (message.includes("MISSION_NOT_FOUND_OR_NOT_OWNED")) return "El contrato ya no está activo.";
   if (message.includes("SHIP_NOT_FOUND")) return "No se encontró una nave asociada a esta cuenta.";
-  return "No se pudo completar la operación. Vuelve a intentarlo.";
+  return backendErrorMessage(error, "No se pudo completar la operación. Vuelve a intentarlo.");
 }
 
 export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => void }) {
@@ -68,15 +72,17 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
   const syncing = useRef(false);
   const mounted = useRef(false);
   const busyRef = useRef(false);
+  const authBlocked = useRef(false);
 
   const loadBoard = useCallback(async (silent = false) => {
-    if (syncing.current) return;
+    if (syncing.current || authBlocked.current) return;
     syncing.current = true;
     if (!silent && mounted.current) setLoading(true);
     const { data, error: requestError } = await supabase.rpc("get_planetary_demand_board");
     if (mounted.current) {
       if (requestError) {
-        setError(errorText(requestError.message));
+        setError(errorText(requestError));
+        if (isAuthOrRateLimitError(requestError)) authBlocked.current = true;
         if (!silent) setBoard(null);
       } else {
         setBoard(data as unknown as Board);
@@ -89,13 +95,24 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
 
   useEffect(() => {
     mounted.current = true;
+    authBlocked.current = false;
     void loadBoard();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        authBlocked.current = false;
+      }
+    });
     const timer = window.setInterval(() => {
-      if (!busyRef.current) void loadBoard(true);
+      if (
+        !busyRef.current &&
+        !authBlocked.current &&
+        document.visibilityState === "visible"
+      ) void loadBoard(true);
     }, 5000);
     return () => {
       mounted.current = false;
       window.clearInterval(timer);
+      subscription.unsubscribe();
     };
   }, [loadBoard]);
 
@@ -108,7 +125,8 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
       p_mission_id: mission.id,
     });
     if (actionError) {
-      setError(errorText(actionError.message));
+      setError(errorText(actionError));
+      if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
     } else {
       setNotice("Contrato aceptado: " + mission.mission_name + ".");
       await loadBoard(true);
@@ -148,7 +166,7 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
         <ClipboardList size={22} />
         <h1>Misiones</h1>
         {error ? <p className="missions-panel__error" role="alert">{error}</p> : null}
-        <button type="button" className="missions-panel__retry" onClick={() => void loadBoard()}>
+        <button type="button" className="missions-panel__retry" onClick={() => { authBlocked.current = false; void loadBoard(); }}>
           <RefreshCw size={13} /> Reintentar
         </button>
       </section>

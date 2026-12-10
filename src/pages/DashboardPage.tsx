@@ -28,6 +28,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
+import { backendErrorMessage, isAuthOrRateLimitError } from "../lib/backendErrors";
 import type { InterstellarCarrierReservation, Planet, Tables } from "../types/database";
 
 type SectionId = "carrier" | "hangar" | "market" | "bank" | "workshop" | "crew" | "missions" | "research" | "ship";
@@ -107,7 +108,13 @@ function SectionIntro({
   );
 }
 
-function carrierDisembarkErrorMessage(message: string): string {
+function carrierDisembarkErrorMessage(error: unknown): string {
+  const message = error && typeof error === "object" && "message" in error
+    ? String((error as { message?: unknown }).message ?? "")
+    : typeof error === "string" ? error : "";
+  if (isAuthOrRateLimitError(error)) {
+    return backendErrorMessage(error, "La sesión ha perdido autorización. Vuelve a iniciar sesión.");
+  }
   if (message.includes("DISEMBARK_LOCKED_WITHIN_FINAL_FIVE_MINUTES")) {
     return "Desembarque bloqueado: faltan cinco minutos o menos para la salida.";
   }
@@ -119,7 +126,13 @@ function carrierDisembarkErrorMessage(message: string): string {
   return "No se pudo completar el desembarque. Vuelve a intentarlo.";
 }
 
-function travelErrorMessage(message: string): string {
+function travelErrorMessage(error: unknown): string {
+  const message = error && typeof error === "object" && "message" in error
+    ? String((error as { message?: unknown }).message ?? "")
+    : typeof error === "string" ? error : "";
+  if (isAuthOrRateLimitError(error)) {
+    return backendErrorMessage(error, "La sesión ha perdido autorización. Vuelve a iniciar sesión.");
+  }
   if (message.includes("TRAVEL_RULES_NOT_CONFIGURED")) {
     return "El sistema de viaje todavía no tiene configuradas sus reglas de tiempo, velocidad y consumo.";
   }
@@ -191,7 +204,7 @@ export function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    if (!ship) {
+    if (!ship || !user) {
       setCarrierReservation(null);
       return;
     }
@@ -199,10 +212,22 @@ export function DashboardPage() {
     const shipId = ship.id;
     let active = true;
     let syncing = false;
+    let authBlocked = false;
     let lastActiveReservationId: string | null = null;
 
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        authBlocked = false;
+      }
+    });
+
     async function syncCarrierReservation() {
-      if (!active || syncing) return;
+      if (
+        !active ||
+        syncing ||
+        authBlocked ||
+        document.visibilityState !== "visible"
+      ) return;
       syncing = true;
 
       const { data, error: reservationError } = await supabase
@@ -214,28 +239,42 @@ export function DashboardPage() {
         .limit(1)
         .maybeSingle();
 
-      if (active && !reservationError) {
-        if (!data && lastActiveReservationId) {
-          lastActiveReservationId = null;
-          refresh();
-        } else if (data) {
-          lastActiveReservationId = data.id;
-        }
-        setCarrierReservation(data);
-        if (!data) setCarrierDisembarkError(null);
+      if (!active) {
+        syncing = false;
+        return;
       }
 
+      if (reservationError) {
+        if (isAuthOrRateLimitError(reservationError)) authBlocked = true;
+        syncing = false;
+        return;
+      }
+
+      if (!data && lastActiveReservationId) {
+        lastActiveReservationId = null;
+        refresh();
+      } else if (data) {
+        lastActiveReservationId = data.id;
+      }
+      setCarrierReservation(data);
+      if (!data) setCarrierDisembarkError(null);
       syncing = false;
     }
 
     void syncCarrierReservation();
     const timer = window.setInterval(() => { void syncCarrierReservation(); }, 5000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void syncCarrierReservation();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       active = false;
       window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      subscription.unsubscribe();
     };
-  }, [ship?.id, refresh]);
+  }, [ship?.id, user?.id, refresh]);
 
   useEffect(() => {
     let active = true;
@@ -244,13 +283,17 @@ export function DashboardPage() {
       if (!ship || !system) return;
 
       if (!hangarInitialized.current) setHangarLoading(true);
-      const planetaryResolve = await supabase.rpc("resolve_planetary_travel");
+      const clockRequestStartedAt = Date.now();
+      const [planetaryResolve, clockResult] = await Promise.all([
+        supabase.rpc("resolve_planetary_travel"),
+        supabase.rpc("get_server_time"),
+      ]);
+      const clockRequestFinishedAt = Date.now();
 
       if (!active) return;
       if ((planetaryResolve.data ?? 0) > 0) refresh();
-      const clockRequestStartedAt = Date.now();
-      const { data: serverTime, error: serverTimeError } = await supabase.rpc("get_server_time");
-      const clockRequestFinishedAt = Date.now();
+      const serverTime = clockResult.data;
+      const serverTimeError = clockResult.error;
       if (!serverTimeError && serverTime) {
         const serverTimeMs = Date.parse(serverTime);
         if (Number.isFinite(serverTimeMs)) {
@@ -347,10 +390,15 @@ export function DashboardPage() {
     const tripId = activeTravel.id;
     let active = true;
     let syncing = false;
+    let authBlocked = false;
     let lastShipRefreshAt = Date.now();
 
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") authBlocked = false;
+    });
+
     async function syncTravelState() {
-      if (syncing) return;
+      if (!active || syncing || authBlocked || document.visibilityState !== "visible") return;
       syncing = true;
 
       const clockRequestStartedAt = Date.now();
@@ -361,6 +409,14 @@ export function DashboardPage() {
       const clockRequestFinishedAt = Date.now();
 
       if (!active) {
+        syncing = false;
+        return;
+      }
+
+      const authError = resolveResult.error ?? clockResult.error;
+      if (authError && isAuthOrRateLimitError(authError)) {
+        authBlocked = true;
+        setTravelError(travelErrorMessage(authError));
         syncing = false;
         return;
       }
@@ -385,7 +441,8 @@ export function DashboardPage() {
         return;
       }
       if (tripError) {
-        setTravelError(tripError.message);
+        setTravelError(travelErrorMessage(tripError));
+        if (isAuthOrRateLimitError(tripError)) authBlocked = true;
         syncing = false;
         return;
       }
@@ -397,11 +454,18 @@ export function DashboardPage() {
           refresh();
         }
       } else {
-        const { data: closedTrip } = await supabase
+        const { data: closedTrip, error: closedTripError } = await supabase
           .from("ship_planetary_travels")
           .select("status")
           .eq("id", tripId)
           .maybeSingle();
+
+        if (closedTripError && isAuthOrRateLimitError(closedTripError)) {
+          authBlocked = true;
+          setTravelError(travelErrorMessage(closedTripError));
+          syncing = false;
+          return;
+        }
 
         if (active) {
           if (closedTrip?.status === "out_of_fuel") {
@@ -417,12 +481,18 @@ export function DashboardPage() {
       syncing = false;
     }
 
-    const timer = window.setInterval(() => { void syncTravelState(); }, 2000);
     void syncTravelState();
+    const timer = window.setInterval(() => { void syncTravelState(); }, 2000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void syncTravelState();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       active = false;
       window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      subscription.unsubscribe();
     };
   }, [activeTravel?.id, refresh]);
 
@@ -432,10 +502,15 @@ export function DashboardPage() {
     const tripId = interplanetaryTravel.id;
     let active = true;
     let syncing = false;
+    let authBlocked = false;
     let lastShipRefreshAt = Date.now();
 
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") authBlocked = false;
+    });
+
     async function syncInterplanetaryTravel() {
-      if (syncing) return;
+      if (!active || syncing || authBlocked || document.visibilityState !== "visible") return;
       syncing = true;
 
       const clockRequestStartedAt = Date.now();
@@ -443,6 +518,13 @@ export function DashboardPage() {
       const clockRequestFinishedAt = Date.now();
 
       if (!active) {
+        syncing = false;
+        return;
+      }
+
+      if (clockResult.error && isAuthOrRateLimitError(clockResult.error)) {
+        authBlocked = true;
+        setTravelError(travelErrorMessage(clockResult.error));
         syncing = false;
         return;
       }
@@ -467,7 +549,8 @@ export function DashboardPage() {
         return;
       }
       if (tripError) {
-        setTravelError(tripError.message);
+        setTravelError(travelErrorMessage(tripError));
+        if (isAuthOrRateLimitError(tripError)) authBlocked = true;
         syncing = false;
         return;
       }
@@ -479,11 +562,18 @@ export function DashboardPage() {
           refresh();
         }
       } else {
-        const { data: closedTrip } = await supabase
+        const { data: closedTrip, error: closedTripError } = await supabase
           .from("ship_interplanetary_travels")
           .select("*")
           .eq("id", tripId)
           .maybeSingle();
+
+        if (closedTripError && isAuthOrRateLimitError(closedTripError)) {
+          authBlocked = true;
+          setTravelError(travelErrorMessage(closedTripError));
+          syncing = false;
+          return;
+        }
 
         if (active && closedTrip) {
           if (closedTrip.direction === "returning" && closedTrip.status === "arrived") {
@@ -501,12 +591,18 @@ export function DashboardPage() {
       syncing = false;
     }
 
-    const timer = window.setInterval(() => { void syncInterplanetaryTravel(); }, 2000);
     void syncInterplanetaryTravel();
+    const timer = window.setInterval(() => { void syncInterplanetaryTravel(); }, 2000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void syncInterplanetaryTravel();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       active = false;
       window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      subscription.unsubscribe();
     };
   }, [interplanetaryTravel?.id, refresh]);
 
@@ -521,7 +617,7 @@ export function DashboardPage() {
     const requestFinishedAt = Date.now();
 
     if (startError) {
-      setTravelError(travelErrorMessage(startError.message));
+      setTravelError(travelErrorMessage(startError));
       setStartingTravel(false);
       return;
     }
@@ -582,7 +678,7 @@ export function DashboardPage() {
     const requestFinishedAt = Date.now();
 
     if (returnError) {
-      setTravelError(travelErrorMessage(returnError.message));
+      setTravelError(travelErrorMessage(returnError));
       setReturningInterplanetaryTravel(false);
       return;
     }
@@ -609,7 +705,7 @@ export function DashboardPage() {
 
     const { error: stopError } = await supabase.rpc("stop_planetary_travel");
     if (stopError) {
-      setTravelError(travelErrorMessage(stopError.message));
+      setTravelError(travelErrorMessage(stopError));
       setStoppingTravel(false);
       return;
     }
@@ -631,7 +727,7 @@ export function DashboardPage() {
     });
 
     if (disembarkError) {
-      setCarrierDisembarkError(carrierDisembarkErrorMessage(disembarkError.message));
+      setCarrierDisembarkError(carrierDisembarkErrorMessage(disembarkError));
       setCarrierDisembarkBusy(false);
       return;
     }
