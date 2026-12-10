@@ -758,7 +758,7 @@ export function DashboardPage() {
           </div>
         </aside>
 
-        <section className="port-main" aria-live="polite">
+        <section className={`port-main${activeSection === "market" ? " port-main--market" : ""}`} aria-live="polite">
           {carrierReservation?.status === "boarded" ? (
             <CarrierBoardingNotice
               reservation={carrierReservation}

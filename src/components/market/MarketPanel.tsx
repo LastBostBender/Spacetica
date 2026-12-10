@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -86,6 +86,7 @@ export function MarketPanel({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const filterViewportRef = useRef<HTMLDivElement>(null);
 
   const loadMarket = useCallback(async () => {
     if (!canTrade) {
@@ -192,31 +193,54 @@ export function MarketPanel({
         <div className="market-panel__fixed-stat"><Package size={14} /><strong>{volume(market.used_cargo_m3)} / {volume(market.cargo_capacity_m3)} m³</strong></div>
       </div>
 
-      <nav className="market-panel__filters" aria-label="Filtrar bienes por categoría">
-        <button
-          type="button"
+      <div
+        ref={filterViewportRef}
+        className="market-panel__filters"
+        role="group"
+        aria-label={`Categoría seleccionada: ${categoryFilter === "all" ? "Todos los bienes" : branchLabels[categoryFilter] ?? categoryFilter}. Desliza horizontalmente para cambiar.`}
+        onScroll={(event) => {
+          const container = event.currentTarget;
+          const center = container.scrollLeft + container.clientWidth / 2;
+          const items = Array.from(
+            container.querySelectorAll<HTMLElement>("[data-market-category]"),
+          );
+          let nearestCategory = categoryFilter;
+          let nearestDistance = Number.POSITIVE_INFINITY;
+
+          for (const item of items) {
+            const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+            const distance = Math.abs(itemCenter - center);
+            if (distance < nearestDistance) {
+              nearestDistance = distance;
+              nearestCategory = item.dataset.marketCategory ?? categoryFilter;
+            }
+          }
+
+          setCategoryFilter((current) => current === nearestCategory ? current : nearestCategory);
+        }}
+      >
+        <span
           className={"market-panel__filter" + (categoryFilter === "all" ? " is-active" : "")}
+          data-market-category="all"
+          role="img"
           aria-label="Todos los bienes"
-          title="Todos los bienes"
-          aria-pressed={categoryFilter === "all"}
-          onClick={() => setCategoryFilter("all")}
+          aria-current={categoryFilter === "all" ? "true" : undefined}
         >
-          <Layers size={14} />
-        </button>
+          <Layers size={19} strokeWidth={1.8} />
+        </span>
         {availableBranches.map((branch) => (
-          <button
-            type="button"
+          <span
             className={"market-panel__filter" + (categoryFilter === branch ? " is-active" : "")}
             key={branch}
+            data-market-category={branch}
+            role="img"
             aria-label={branchLabels[branch] ?? branch}
-            title={branchLabels[branch] ?? branch}
-            aria-pressed={categoryFilter === branch}
-            onClick={() => setCategoryFilter(branch)}
+            aria-current={categoryFilter === branch ? "true" : undefined}
           >
-            <MarketBranchIcon branch={branch} />
-          </button>
+            <MarketBranchIcon branch={branch} size={19} />
+          </span>
         ))}
-      </nav>
+      </div></nav>
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
       {notice ? <p className="market-panel__notice" role="status">{notice}</p> : null}
@@ -237,10 +261,12 @@ export function MarketPanel({
             : Math.min(maximum, Math.max(1, quantities[good.code] ?? 1));
           const totalPrice = unitPrice * quantity;
           const totalVolume = good.cargo_volume_m3 * quantity;
+          const rangeProgress = maximum > 1 ? ((quantity - 1) / (maximum - 1)) * 100 : 0;
+          const rangeStyle = { "--market-range-progress": `${rangeProgress}%` } as CSSProperties;
           const busyThisGood = busy === good.code;
 
           return (
-            <article className="market-good" key={good.code}>
+            <article className={"market-good market-good--" + side} key={good.code}>
               <div className="market-good__watermark-layer" aria-hidden="true">
                 <WatermarkIcon className="market-good__watermark" size={54} strokeWidth={1.4} />
               </div>
@@ -270,6 +296,7 @@ export function MarketPanel({
                     aria-valuetext={quantity + " de " + maximum + " unidades"}
                     disabled={maximum === 0 || busy !== null}
                     aria-label={(side === "buy" ? "Cantidad a comprar: " : "Cantidad a vender: ") + good.name}
+                    style={rangeStyle}
                     onChange={(event) => setQuantities((current) => ({
                       ...current,
                       [good.code]: Number(event.target.value),
