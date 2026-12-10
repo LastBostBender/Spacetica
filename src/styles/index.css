@@ -4868,3 +4868,29 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .ship-loadout__state {
   margin: 0;
 }
+
+/* Bank panel */
+.bank-panel{display:flex;width:100%;min-width:0;flex-direction:column;gap:12px;padding:14px;color:#E8EDFA}
+.bank-panel__header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.bank-panel__header h1{display:flex;align-items:center;gap:8px;margin:3px 0 0;color:#EDF2FF;font-size:18px;font-weight:600}
+.bank-panel__transit{display:inline-block;margin-top:5px;color:#9BADD2;font-size:10px}
+.bank-panel__refresh,.bank-panel button{display:inline-flex;min-height:34px;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(141,164,208,.22);border-radius:7px;background:rgba(93,115,166,.12);color:#DCE6FF;padding:7px 10px;font-size:11px;cursor:pointer}
+.bank-panel button:disabled{cursor:not-allowed;opacity:.42}
+.bank-panel__balances,.bank-panel__rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.bank-panel__balances>div,.bank-panel__rates>div,.bank-panel__actions form,.bank-panel__accounts>section{min-width:0;border:1px solid rgba(141,164,208,.16);border-radius:8px;background:rgba(39,53,85,.28);padding:9px}
+.bank-panel__balances span,.bank-panel__rates span{display:block;color:#91A1C1;font-size:9px}
+.bank-panel__balances strong,.bank-panel__rates strong{display:block;overflow-wrap:anywhere;margin-top:4px;color:#EAF0FF;font-size:13px;font-variant-numeric:tabular-nums}
+.bank-panel__hint,.bank-panel__account-detail,.bank-panel__next,.bank-panel__empty{margin:0;color:#9DAECC;font-size:10px;line-height:1.5}
+.bank-panel__actions,.bank-panel__accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bank-panel__actions form,.bank-panel__accounts>section{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.bank-panel__actions h2,.bank-panel__accounts h2{display:flex;align-items:center;gap:6px;margin:0;color:#DAE4FA;font-size:12px;font-weight:600}
+.bank-panel label{display:flex;min-width:0;flex-direction:column;gap:5px;color:#9DAECC;font-size:10px}
+.bank-panel input,.bank-panel select{width:100%;min-width:0;min-height:34px;border:1px solid rgba(141,164,208,.24);border-radius:6px;outline:none;background:#121D34;color:#E8EDFA;padding:7px 8px;font-size:12px;font-variant-numeric:tabular-nums}
+.bank-panel input:focus,.bank-panel select:focus{border-color:#809ACF}
+.bank-panel__error,.bank-panel__notice{margin:0;border-radius:6px;padding:8px;font-size:10px}
+.bank-panel__error{background:rgba(156,68,72,.16);color:#F3B4B8}
+.bank-panel__notice{background:rgba(79,126,115,.14);color:#A9D8C9}
+.bank-panel__account-detail{overflow-wrap:anywhere}
+.bank-panel__next{margin-top:auto}
+.bank-panel--loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:28px 14px;color:#A9B8D4;text-align:center;font-size:11px}
+@media(max-width:360px){.bank-panel{padding:10px}.bank-panel__actions,.bank-panel__accounts{grid-template-columns:minmax(0,1fr)}}

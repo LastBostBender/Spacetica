@@ -4,6 +4,7 @@ import {
   FlaskConical,
   Fuel,
   LogOut,
+  Landmark,
   MapPin,
   Shield,
   Ship as ShipIcon,
@@ -20,6 +21,7 @@ import { CarrierBoardingNotice } from "../components/carrier/CarrierBoardingNoti
 import { InterstellarJumpScreen } from "../components/carrier/InterstellarJumpScreen";
 import { TravelAgency } from "../components/carrier/TravelAgency";
 import { MarketPanel } from "../components/market/MarketPanel";
+import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel } from "../components/missions/MissionsPanel";
 import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
 import { useAuth } from "../hooks/useAuth";
@@ -28,7 +30,7 @@ import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
 import type { InterstellarCarrierReservation, Planet, Tables } from "../types/database";
 
-type SectionId = "carrier" | "hangar" | "market" | "workshop" | "crew" | "missions" | "research" | "ship";
+type SectionId = "carrier" | "hangar" | "market" | "bank" | "workshop" | "crew" | "missions" | "research" | "ship";
 type TravelConfig = Tables<"planetary_travel_config">;
 type PlanetaryTravel = Tables<"ship_planetary_travels">;
 type InterplanetaryTravel = Tables<"ship_interplanetary_travels">;
@@ -43,6 +45,7 @@ const navigationItems: NavigationItem[] = [
   { id: "carrier", label: "Perfil de porta-nave", icon: PlanetGlyph },
   { id: "hangar", label: "Hangar", icon: Warehouse },
   { id: "market", label: "Mercado", icon: Store },
+  { id: "bank", label: "Banco", icon: Landmark },
   { id: "workshop", label: "Taller", icon: Wrench },
   { id: "crew", label: "Tripulación", icon: Users },
   { id: "missions", label: "Misiones", icon: ClipboardList },
@@ -844,6 +847,8 @@ export function DashboardPage() {
               onTransactionComplete={refresh}
             />
           ) : null}
+
+          {activeSection === "bank" ? <BankPanel onBankChanged={refresh} /> : null}
 
           {activeSection === "workshop" ? (
             <SectionIntro

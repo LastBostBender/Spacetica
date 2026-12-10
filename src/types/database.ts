@@ -14,6 +14,266 @@ export type Database = {
   }
   public: {
     Tables: {
+      bank_deposits: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          id: string
+          interest_earned_credits: number
+          next_interest_at: string
+          player_id: string
+          principal_credits: number
+          ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          interest_earned_credits?: number
+          next_interest_at: string
+          player_id: string
+          principal_credits: number
+          ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          interest_earned_credits?: number
+          next_interest_at?: string
+          player_id?: string
+          principal_credits?: number
+          ship_id?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_deposits_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_deposits_system_x_system_y_system_z_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: false
+            referencedRelation: "bank_treasuries"
+            referencedColumns: ["system_x", "system_y", "system_z"]
+          },
+        ]
+      }
+      bank_loans: {
+        Row: {
+          created_at: string
+          id: string
+          interest_outstanding_credits: number
+          next_interest_at: string
+          original_principal_credits: number
+          paid_at: string | null
+          player_id: string
+          principal_outstanding_credits: number
+          ship_id: string
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          interest_outstanding_credits?: number
+          next_interest_at: string
+          original_principal_credits: number
+          paid_at?: string | null
+          player_id: string
+          principal_outstanding_credits: number
+          ship_id: string
+          status?: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          interest_outstanding_credits?: number
+          next_interest_at?: string
+          original_principal_credits?: number
+          paid_at?: string | null
+          player_id?: string
+          principal_outstanding_credits?: number
+          ship_id?: string
+          status?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_loans_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_loans_system_x_system_y_system_z_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: false
+            referencedRelation: "bank_treasuries"
+            referencedColumns: ["system_x", "system_y", "system_z"]
+          },
+        ]
+      }
+      bank_transactions: {
+        Row: {
+          amount_credits: number
+          created_at: string
+          deposit_id: string | null
+          event_type: string
+          id: number
+          loan_id: string | null
+          metadata: NonNullable<Json>
+          player_id: string | null
+          ship_delta_credits: number
+          ship_id: string | null
+          system_x: number
+          system_y: number
+          system_z: number
+          treasury_delta_credits: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount_credits: number
+          created_at?: string
+          deposit_id?: string | null
+          event_type: string
+          id?: never
+          loan_id?: string | null
+          metadata?: NonNullable<Json>
+          player_id?: string | null
+          ship_delta_credits?: number
+          ship_id?: string | null
+          system_x: number
+          system_y: number
+          system_z: number
+          treasury_delta_credits?: number
+        }
+        Update: {
+          amount_credits?: number
+          created_at?: string
+          deposit_id?: string | null
+          event_type?: string
+          id?: never
+          loan_id?: string | null
+          metadata?: NonNullable<Json>
+          player_id?: string | null
+          ship_delta_credits?: number
+          ship_id?: string | null
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          treasury_delta_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_transactions_deposit_id_fkey"
+            columns: ["deposit_id"]
+            isOneToOne: false
+            referencedRelation: "bank_deposits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_transactions_loan_id_fkey"
+            columns: ["loan_id"]
+            isOneToOne: false
+            referencedRelation: "bank_loans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_transactions_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_transactions_system_x_system_y_system_z_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: false
+            referencedRelation: "bank_treasuries"
+            referencedColumns: ["system_x", "system_y", "system_z"]
+          },
+        ]
+      }
+      bank_treasuries: {
+        Row: {
+          deposit_interest_rate_percent: number
+          last_weekly_direction: string
+          last_weekly_ratio: number | null
+          last_weekly_snapshot_at: string
+          loan_interest_rate_percent: number
+          next_weekly_snapshot_at: string
+          system_x: number
+          system_y: number
+          system_z: number
+          treasury_credits: number
+          updated_at: string
+          weekly_comparison_ready: boolean
+          weekly_reference_credits: number
+        }
+        ComputedFields: never
+        Insert: {
+          deposit_interest_rate_percent: number
+          last_weekly_direction?: string
+          last_weekly_ratio?: number | null
+          last_weekly_snapshot_at?: string
+          loan_interest_rate_percent: number
+          next_weekly_snapshot_at: string
+          system_x: number
+          system_y: number
+          system_z: number
+          treasury_credits: number
+          updated_at?: string
+          weekly_comparison_ready?: boolean
+          weekly_reference_credits: number
+        }
+        Update: {
+          deposit_interest_rate_percent?: number
+          last_weekly_direction?: string
+          last_weekly_ratio?: number | null
+          last_weekly_snapshot_at?: string
+          loan_interest_rate_percent?: number
+          next_weekly_snapshot_at?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          treasury_credits?: number
+          updated_at?: string
+          weekly_comparison_ready?: boolean
+          weekly_reference_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_treasuries_system_x_system_y_system_z_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: true
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
+          },
+        ]
+      }
       goods: {
         Row: {
           branch: string
@@ -1141,6 +1401,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      deposit_bank_credits: { Args: { p_amount: number }; Returns: Json }
       disembark_interstellar_carrier: {
         Args: { p_reservation_id: string }
         Returns: {
@@ -1176,6 +1437,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_bank_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       get_interstellar_carrier_agency: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1248,6 +1510,11 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      repay_bank_loan: {
+        Args: { p_amount: number; p_loan_id: string }
+        Returns: Json
+      }
+      request_bank_loan: { Args: { p_amount: number }; Returns: Json }
       reserve_interstellar_carrier: {
         Args: { p_carrier_id: string }
         Returns: {
@@ -1431,6 +1698,10 @@ export type Database = {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
       }
+      withdraw_bank_deposit: {
+        Args: { p_amount: number; p_deposit_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
@@ -1563,27 +1834,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
-export type Planet = Tables<"planets">;
-export type Ship = Tables<"ships">;
-export type System = Tables<"systems">;
-export type InterstellarCarrier = Tables<"interstellar_carriers">;
-export type InterstellarCarrierReservation = Tables<"interstellar_carrier_reservations">;
-export type InterstellarCarrierWalkupQueue = Tables<"interstellar_carrier_walkup_queue">;
-export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
-export type InterstellarCarrierPortSide = "a" | "b";
-export type InterstellarCarrierReservationStatus =
-  | "reserved"
-  | "cancelled"
-  | "expired"
-  | "boarded"
-  | "in_transit"
-  | "disembarked"
-  | "completed";
-export type InterstellarCarrierWalkupQueueStatus =
-  | "waiting"
-  | "boarded"
-  | "cancelled"
-  | "missed"
-  | "rejected";
-export type InterstellarCarrierBoardingSource = "reservation" | "walkup";
