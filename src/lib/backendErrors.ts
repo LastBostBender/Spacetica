@@ -11,34 +11,53 @@ function errorShape(error: unknown): ErrorShape {
   return {};
 }
 
+function isSessionReplaced(error: ErrorShape): boolean {
+  return (error.message ?? "").toLowerCase().includes("spacetica_session_replaced");
+}
+
+function isPermissionDenied(error: ErrorShape): boolean {
+  const message = (error.message ?? "").toLowerCase();
+  return error.code === "42501" || message.includes("permission denied");
+}
+
 export function isAuthOrRateLimitError(error: unknown): boolean {
-  const { code = "", message = "", status, statusCode } = errorShape(error);
+  const shape = errorShape(error);
+  if (isSessionReplaced(shape)) return true;
+
+  // PostgreSQL 42501 can be an ordinary object/table privilege failure.
+  // It should pause the affected poller, but must not be interpreted as
+  // evidence that the player's Auth session has expired.
+  if (isPermissionDenied(shape)) return true;
+
+  const { code = "", message = "", status, statusCode } = shape;
   const text = message.toLowerCase();
-  const replacedSession = text.includes("spacetica_session_replaced");
   return (
-    replacedSession ||
-    code === "PT401" ||
     status === 401 ||
     status === 403 ||
     status === 429 ||
     statusCode === 401 ||
     statusCode === 403 ||
     statusCode === 429 ||
-    code === "42501" ||
     code === "PGRST301" ||
     code === "PGRST302" ||
+    code === "PT401" ||
     code === "over_request_rate_limit" ||
-    /jwt expired|invalid jwt|permission denied|request rate limit|too many requests|not authenticated|unauthorized/.test(text)
+    /jwt expired|invalid jwt|request rate limit|too many requests|not authenticated|unauthorized/.test(text)
   );
 }
 
 export function backendErrorMessage(error: unknown, fallback: string): string {
-  const { code = "", message = "", status, statusCode } = errorShape(error);
+  const shape = errorShape(error);
+  const { code = "", message = "", status, statusCode } = shape;
   const text = message.toLowerCase();
   const responseStatus = status ?? statusCode;
 
-  if (text.includes("spacetica_session_replaced")) {
+  if (isSessionReplaced(shape)) {
     return "Tu sesión se cerró porque iniciaste sesión en otro dispositivo. Vuelve a acceder para continuar aquí.";
+  }
+
+  if (isPermissionDenied(shape)) {
+    return "El servidor rechazó esta operación por falta de permisos. Tu sesión no se ha cerrado.";
   }
 
   if (
@@ -51,14 +70,14 @@ export function backendErrorMessage(error: unknown, fallback: string): string {
   }
 
   if (
-    responseStatus === 401 ||
-    responseStatus === 403 ||
-    code === "42501" ||
+    code === "PT401" ||
     code === "PGRST301" ||
     code === "PGRST302" ||
-    /jwt expired|invalid jwt|permission denied|not authenticated|unauthorized/.test(text)
+    responseStatus === 401 ||
+    responseStatus === 403 ||
+    /jwt expired|invalid jwt|not authenticated|unauthorized/.test(text)
   ) {
-    return "La sesión ha perdido autorización. Vuelve a iniciar sesión.";
+    return "La sesión ha caducado o ha sido revocada. Vuelve a iniciar sesión.";
   }
 
   if (
