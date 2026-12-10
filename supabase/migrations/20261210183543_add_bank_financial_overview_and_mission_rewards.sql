@@ -1,10 +1,13 @@
--- Add a financial activity ledger and a read-only 30-day financial summary.
-
-ALTER TABLE public.bank_transactions DROP CONSTRAINT bank_transactions_event_type_check;
-ALTER TABLE public.bank_transactions ADD CONSTRAINT bank_transactions_event_type_check CHECK (event_type = ANY (ARRAY[
- 'deposit','withdrawal','loan_disbursement','loan_repayment','deposit_interest_accrued',
- 'loan_interest_paid','loan_interest_accrued','market_spread_income','market_purchase_from_player','fine_income','mission_reward'
-]::text[]));
+-- Financial overview and auditable mission reward activity.
+ALTER TABLE public.bank_transactions
+  DROP CONSTRAINT bank_transactions_event_type_check;
+ALTER TABLE public.bank_transactions
+  ADD CONSTRAINT bank_transactions_event_type_check
+  CHECK (event_type = ANY (ARRAY[
+    'deposit','withdrawal','loan_disbursement','loan_repayment',
+    'deposit_interest_accrued','loan_interest_paid','loan_interest_accrued',
+    'market_spread_income','market_purchase_from_player','fine_income','mission_reward'
+  ]::text[]));
 
 CREATE OR REPLACE FUNCTION private.deliver_planetary_demand_missions_after_ship_dock()
  RETURNS trigger
