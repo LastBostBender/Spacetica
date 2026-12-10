@@ -57,7 +57,7 @@ function Chart({items}:{items:DailyPoint[]}){
    <path d={area(items.map(x=>x.income_credits))} className="finance-chart__area finance-chart__area--income"/>
    <path d={cash} className="finance-chart__liquidity"/>
   </svg>
-  <div className="finance-chart__axis"><span>{items[0]?.day.slice(5)??"—"}</span><span>30D</span><span>15D</span><span>HOY</span></div>
+  <div className="finance-chart__axis"><span>{items[0]?.day.slice(5)??"—"}</span><span>30 D</span><span>15 D</span><span>HOY</span></div>
  </div>;
 }
 function TransactionList({items}:{items:Transaction[]}){
@@ -158,14 +158,14 @@ export function BankPanel({onBankChanged}:{onBankChanged:()=>void}){
       {bank.deposits.length?bank.deposits.map(d=><div className="finance-account-row" key={d.id}>
        <div><strong>{d.system_name}</strong><span>{coord(d.system_x,d.system_y,d.system_z)}</span></div>
        <div><strong>{cr(d.total_credits)}</strong><span>CAPITAL {cr(d.principal_credits)} · INTERÉS {cr(d.interest_earned_credits)}</span></div>
-       <button onClick={()=>{setDepositId(d.id);setWithdrawAmount(String(d.total_credits));}}>SELECT</button>
+       <button onClick={()=>{setDepositId(d.id);setWithdrawAmount(String(d.total_credits));}}>ELEGIR</button>
       </div>):<p className="finance-empty">NO HAY DEPÓSITOS ACTIVOS.</p>}
       {deposit?<form className="finance-inline-form" onSubmit={e=>void execute(e,"withdraw")}>
        <input aria-label="Cantidad a retirar" type="number" min="1" max={deposit.total_credits} placeholder={String(deposit.total_credits)} value={withdrawAmount} onChange={e=>setWithdrawAmount(e.target.value)}/>
        <button disabled={busy!==null}>RETIRAR</button>
       </form>:null}
      </section>
-     <p className="finance-footnote">{b.weekly_comparison_ready?"INDICADOR SEMANAL DE TESORERÍA · "+b.last_weekly_direction.toUpperCase():"TASAS INICIALES"} · DEPOSIT {b.deposit_interest_rate_percent.toFixed(2)}% · LOAN {b.loan_interest_rate_percent.toFixed(2)}%</p>
+     <p className="finance-footnote">{b.weekly_comparison_ready?"INDICADOR SEMANAL DE TESORERÍA · "+b.last_weekly_direction.toUpperCase():"TASAS INICIALES"} · DEPÓSITO {b.deposit_interest_rate_percent.toFixed(2)}% · PRÉSTAMO {b.loan_interest_rate_percent.toFixed(2)}%</p>
     </>:null}
 
     {section==="loans"?<>
@@ -182,7 +182,7 @@ export function BankPanel({onBankChanged}:{onBankChanged:()=>void}){
       {bank.loans.length?bank.loans.map(l=><div className="finance-account-row" key={l.id}>
        <div><strong>{l.system_name}</strong><span>ORIGINAL {cr(l.original_principal_credits)}</span></div>
        <div><strong>{cr(l.total_outstanding_credits)}</strong><span>CAPITAL {cr(l.principal_outstanding_credits)} · INTERÉS {cr(l.interest_outstanding_credits)}</span></div>
-       <button onClick={()=>{setLoanId(l.id);setRepaymentAmount(String(l.total_outstanding_credits));}}>SELECT</button>
+       <button onClick={()=>{setLoanId(l.id);setRepaymentAmount(String(l.total_outstanding_credits));}}>ELEGIR</button>
       </div>):<p className="finance-empty">NO PRÉSTAMOS ACTIVOS.</p>}
       {loan?<form className="finance-inline-form" onSubmit={e=>void execute(e,"repay")}>
        <input aria-label="Cantidad a amortizar" type="number" min="1" max={loan.total_outstanding_credits} placeholder={String(loan.total_outstanding_credits)} value={repaymentAmount} onChange={e=>setRepaymentAmount(e.target.value)}/>
@@ -213,7 +213,7 @@ export function BankPanel({onBankChanged}:{onBankChanged:()=>void}){
   </div>
   {historyOpen?<div className="finance-history-overlay" role="dialog" aria-modal="true" aria-label="Historial de movimientos">
    <div className="finance-history-dialog"><header><div><span>REGISTRO FINANCIERO</span><h2>HISTORIAL</h2></div><button aria-label="Cerrar historial" onClick={()=>setHistoryOpen(false)}><X size={18}/></button></header>
-    <TransactionList items={finance.transactions}/><p className="finance-footnote">RECORDED ACCOUNT AND MARKET MOVEMENTS · ÚLTIMOS 30 DÍAS</p>
+    <TransactionList items={finance.transactions}/><p className="finance-footnote">MOVIMIENTOS REGISTRADOS DE CUENTAS Y MERCADO · ÚLTIMOS 30 DÍAS</p>
    </div>
   </div>:null}
   <footer className="finance-footer"><span>TESORERÍA · {location}</span><span>TASA DE DEPÓSITO {b.deposit_interest_rate_percent.toFixed(2)}% / 18H</span></footer>
