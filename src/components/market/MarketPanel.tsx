@@ -240,7 +240,7 @@ export function MarketPanel({
             <MarketBranchIcon branch={branch} size={19} />
           </span>
         ))}
-      </div></nav>
+      </div>
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
       {notice ? <p className="market-panel__notice" role="status">{notice}</p> : null}
