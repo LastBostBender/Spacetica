@@ -6,6 +6,7 @@ import {
   Coins,
   FlaskConical,
   Leaf,
+  Layers,
   Mountain,
   Package,
   PackageOpen,
@@ -38,6 +39,21 @@ const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }
 const credits = (value: number) => numberFormat.format(value);
 const volume = (value: number) => numberFormat.format(value);
 
+const branchLabels: Record<string, string> = {
+  agriculture: "Agricultura",
+  mining: "Minería",
+  engineering: "Ingeniería",
+  science: "Ciencia",
+};
+
+function MarketBranchIcon({ branch, size = 14 }: { branch: string; size?: number }) {
+  if (branch === "agriculture") return <Leaf size={size} />;
+  if (branch === "mining") return <Mountain size={size} />;
+  if (branch === "engineering") return <Cog size={size} />;
+  if (branch === "science") return <FlaskConical size={size} />;
+  return <Package size={size} />;
+}
+
 function marketErrorMessage(message: string): string {
   if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "La nave debe estar acoplada a un planeta para comerciar.";
   if (message.includes("INSUFFICIENT_CREDITS")) return "No tienes créditos suficientes.";
@@ -64,6 +80,7 @@ export function MarketPanel({
 }) {
   const [market, setMarket] = useState<MarketState | null>(null);
   const [side, setSide] = useState<TradeSide>("buy");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -138,8 +155,11 @@ export function MarketPanel({
     );
   }
 
-  const visibleGoods = market.goods.filter((good) =>
-    good.branch !== "warfare" && (side === "buy" || good.inventory_quantity > 0),
+  const marketGoods = market.goods.filter((good) => good.branch !== "warfare");
+  const availableBranches = Array.from(new Set(marketGoods.map((good) => good.branch)));
+  const visibleGoods = marketGoods.filter((good) =>
+    (side === "buy" || good.inventory_quantity > 0) &&
+    (categoryFilter === "all" || good.branch === categoryFilter),
   );
 
   return (
@@ -171,6 +191,32 @@ export function MarketPanel({
         <div className="market-panel__fixed-stat"><Coins size={14} /><strong>{credits(market.credits)} cr.</strong></div>
         <div className="market-panel__fixed-stat"><Package size={14} /><strong>{volume(market.used_cargo_m3)} / {volume(market.cargo_capacity_m3)} m³</strong></div>
       </div>
+
+      <nav className="market-panel__filters" aria-label="Filtrar bienes por categoría">
+        <button
+          type="button"
+          className={"market-panel__filter" + (categoryFilter === "all" ? " is-active" : "")}
+          aria-label="Todos los bienes"
+          title="Todos los bienes"
+          aria-pressed={categoryFilter === "all"}
+          onClick={() => setCategoryFilter("all")}
+        >
+          <Layers size={14} />
+        </button>
+        {availableBranches.map((branch) => (
+          <button
+            type="button"
+            className={"market-panel__filter" + (categoryFilter === branch ? " is-active" : "")}
+            key={branch}
+            aria-label={branchLabels[branch] ?? branch}
+            title={branchLabels[branch] ?? branch}
+            aria-pressed={categoryFilter === branch}
+            onClick={() => setCategoryFilter(branch)}
+          >
+            <MarketBranchIcon branch={branch} />
+          </button>
+        ))}
+      </nav>
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
       {notice ? <p className="market-panel__notice" role="status">{notice}</p> : null}
