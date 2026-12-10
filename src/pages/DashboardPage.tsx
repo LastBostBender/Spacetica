@@ -481,7 +481,6 @@ export function DashboardPage() {
       active = false;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      subscription.unsubscribe();
     };
   }, [activeTravel?.id, refresh, authRevision]);
 
@@ -493,10 +492,6 @@ export function DashboardPage() {
     let syncing = false;
     let authBlocked = false;
     let lastShipRefreshAt = Date.now();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") authBlocked = false;
-    });
 
     async function syncInterplanetaryTravel() {
       if (!active || syncing || authBlocked || document.visibilityState !== "visible") return;
@@ -591,7 +586,6 @@ export function DashboardPage() {
       active = false;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      subscription.unsubscribe();
     };
   }, [interplanetaryTravel?.id, refresh, authRevision]);
 
