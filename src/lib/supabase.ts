@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { navigatorLock } from "@supabase/auth-js";
 import type { Database } from "../types/database";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -39,8 +40,14 @@ const sessionAwareFetch: typeof fetch = async (input, init) => {
   return response;
 };
 
+const crossTabAuthLock =
+  typeof navigator !== "undefined" && typeof navigator.locks?.request === "function"
+    ? navigatorLock
+    : undefined;
+
 export const supabase = createClient<Database>(supabaseUrl, supabasePublishableKey, {
   auth: {
+    lock: crossTabAuthLock,
     autoRefreshToken: true,
     detectSessionInUrl: true,
     persistSession: true,
