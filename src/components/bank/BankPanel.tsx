@@ -27,9 +27,9 @@ const cr=(v:number)=>money.format(v)+" CR";
 const fmtDate=(v:string)=>new Date(v).toLocaleString("es-ES",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
 const coord=(x:number,y:number,z:number)=>"["+x+", "+y+", "+z+"]";
 const nav:{id:Section;label:string;icon:typeof Wallet}[]=[
- {id:"balances",label:"BALANCES",icon:Wallet},{id:"loans",label:"LOANS",icon:CreditCard},
- {id:"ship-value",label:"SHIP VALUE",icon:Ship},{id:"equity",label:"EQUITY",icon:ChartLine},
- {id:"expenses",label:"EXPENSES",icon:Receipt}
+ {id:"balances",label:"SALDOS",icon:Wallet},{id:"loans",label:"PRÉSTAMOS",icon:CreditCard},
+ {id:"ship-value",label:"VALOR NAVE",icon:Ship},{id:"equity",label:"PATRIMONIO",icon:ChartLine},
+ {id:"expenses",label:"GASTOS",icon:Receipt}
 ];
 function messageFor(error:string){
  if(error.includes("INSUFFICIENT_CREDITS"))return "La nave no dispone de suficientes créditos.";
@@ -50,7 +50,7 @@ function Chart({items}:{items:DailyPoint[]}){
  };
  const cash=items.map((v,i)=>((i===0?"M ":"L ")+(p+i/Math.max(1,items.length-1)*(w-2*p)).toFixed(1)+" "+(h-p-(v.liquidity_credits-minCash)/Math.max(1,maxCash-minCash)*(h-2*p)).toFixed(1))).join(" ");
  return <div className="finance-chart">
-  <div className="finance-chart__legend"><span><i className="finance-chart__key finance-chart__key--income"/> INCOME</span><span><i className="finance-chart__key finance-chart__key--expense"/> EXPENSES</span><span><i className="finance-chart__key finance-chart__key--liquidity"/> LIQUIDITY</span></div>
+  <div className="finance-chart__legend"><span><i className="finance-chart__key finance-chart__key--income"/> INGRESOS</span><span><i className="finance-chart__key finance-chart__key--expense"/> GASTOS</span><span><i className="finance-chart__key finance-chart__key--liquidity"/> LIQUIDEZ</span></div>
   <svg viewBox={"0 0 "+w+" "+h} preserveAspectRatio="none" role="img" aria-label="Ingresos, gastos y liquidez">
    {[0,1,2,3].map(i=><line key={i} x1={p} x2={w-p} y1={p+i*(h-2*p)/3} y2={p+i*(h-2*p)/3} className="finance-chart__grid"/>)}
    <path d={area(items.map(x=>x.expense_credits))} className="finance-chart__area finance-chart__area--expense"/>
@@ -61,7 +61,7 @@ function Chart({items}:{items:DailyPoint[]}){
  </div>;
 }
 function TransactionList({items}:{items:Transaction[]}){
- if(!items.length)return <p className="finance-empty">NO RECORDED MOVEMENTS IN THIS PERIOD.</p>;
+ if(!items.length)return <p className="finance-empty">NO HAY MOVIMIENTOS REGISTRADOS EN ESTE PERÍODO.</p>;
  return <div className="finance-transactions">{items.map((t,i)=><div className="finance-transaction" key={t.event_type+"-"+t.occurred_at+"-"+i}>
   <i className={"finance-transaction__marker finance-transaction__marker--"+t.flow_type}/>
   <div className="finance-transaction__details"><strong>{t.description}</strong><span>{fmtDate(t.occurred_at)}</span></div>
@@ -115,106 +115,180 @@ export function BankPanel({onBankChanged}:{onBankChanged:()=>void}){
   await load();onBankChanged();setBusy(null);
  }
 
- if(loading&&!bank)return <section className="finance-loading"><Landmark/><span>LOADING FINANCIAL DATA…</span></section>;
- if(!bank||!finance)return <section className="finance-loading"><Landmark/><span>{error??"FINANCIAL DATA UNAVAILABLE"}</span><button onClick={()=>void load()}>RETRY</button></section>;
+ if(loading&&!bank)return <section className="finance-loading"><Landmark/><span>CARGANDO DATOS FINANCIEROS…</span></section>;
+ if(!bank||!finance)return <section className="finance-loading"><Landmark/><span>{error??"DATOS FINANCIEROS NO DISPONIBLES"}</span><button onClick={()=>void load()}>REINTENTAR</button></section>;
 
  const b=bank.current_bank,location=b.system_name+" "+coord(b.system_x,b.system_y,b.system_z);
- const title=nav.find(n=>n.id===section)?.label??"BALANCES";
+ const title=nav.find(n=>n.id===section)?.label??"SALDOS";
  return <section className="finance-panel">
   <header className="finance-heading">
-   <div className="finance-heading__title"><Landmark size={20}/><div><span>FINANCIAL MANAGEMENT</span><h1>FINANCES</h1></div></div>
-   <div className="finance-heading__context"><span>{location}</span>{b.is_transit_destination?<em>DESTINATION ACCOUNT</em>:null}</div>
+   <div className="finance-heading__title"><Landmark size={20}/><div><span>GESTIÓN FINANCIERA</span><h1>FINANZAS</h1></div></div>
+   <div className="finance-heading__context"><span>{location}</span>{b.is_transit_destination?<em>CUENTA DE DESTINO</em>:null}</div>
    <button className="finance-refresh" title="Actualizar" aria-label="Actualizar finanzas" onClick={()=>void load()}><ChartLine size={17}/></button>
   </header>
   <div className="finance-layout">
-   <nav className="finance-nav" aria-label="Finance sections">{nav.map(n=>{const Icon=n.icon;return <button key={n.id} className={"finance-nav__item"+(section===n.id?" is-active":"")} aria-current={section===n.id?"page":undefined} onClick={()=>setSection(n.id)}><Icon size={15}/><span>{n.label}</span></button>;})}</nav>
+   <nav className="finance-nav" aria-label="Secciones financieras">{nav.map(n=>{const Icon=n.icon;return <button key={n.id} className={"finance-nav__item"+(section===n.id?" is-active":"")} aria-current={section===n.id?"page":undefined} onClick={()=>setSection(n.id)}><Icon size={15}/><span>{n.label}</span></button>;})}</nav>
+   <aside className="finance-summary">
+    <div className="finance-summary__head"><span>RESUMEN FINANCIERO</span><small>30D</small></div>
+    <div className="finance-summary__metric finance-summary__metric--income"><span>INGRESOS [30 D]</span><strong>{cr(finance.income_credits)}</strong></div>
+    <div className="finance-summary__metric finance-summary__metric--expense"><span>GASTOS [30 D]</span><strong>{cr(finance.expenses_credits)}</strong></div>
+    <div className="finance-summary__metric"><span>ACTIVOS TOTALES</span><strong>{cr(assets)}</strong></div>
+    <div className="finance-summary__metric finance-summary__metric--liability"><span>PASIVOS</span><strong>{cr(liabilities)}</strong></div>
+    <div className="finance-summary__equity"><span>PATRIMONIO</span><strong>{cr(finance.equity_credits)}</strong></div>
+    <button className="finance-history-button" onClick={()=>setHistoryOpen(true)}><History size={15}/> HISTORIAL</button>
+   </aside>
+
    <main className="finance-main">
-    <div className="finance-main__title"><div><span>FINANCES / {title}</span><h2>{title}</h2></div>{section==="balances"||section==="expenses"?<span className="finance-period">LAST 30 DAYS</span>:null}</div>
+    <div className="finance-main__title"><div><span>FINANZAS / {title}</span><h2>{title}</h2></div>{section==="balances"||section==="expenses"?<span className="finance-period">ÚLTIMOS 30 DÍAS</span>:null}</div>
 
     {section==="balances"?<>
      <Chart items={finance.history}/>
      <div className="finance-balance-grid">
-      <div><span>SHIP CREDITS</span><strong>{cr(bank.ship_credits)}</strong></div>
-      <div><span>LOCAL TREASURY</span><strong>{cr(b.treasury_credits)}</strong></div>
-      <div><span>DEPOSIT INTEREST</span><strong>{b.deposit_interest_rate_percent.toFixed(2)}%</strong></div>
-      <div><span>LOAN INTEREST</span><strong>{b.loan_interest_rate_percent.toFixed(2)}%</strong></div>
+      <div><span>CRÉDITOS DE LA NAVE</span><strong>{cr(bank.ship_credits)}</strong></div>
+      <div><span>TESORERÍA LOCAL</span><strong>{cr(b.treasury_credits)}</strong></div>
+      <div><span>INTERÉS DE DEPÓSITO</span><strong>{b.deposit_interest_rate_percent.toFixed(2)}%</strong></div>
+      <div><span>INTERÉS DEL PRÉSTAMO</span><strong>{b.loan_interest_rate_percent.toFixed(2)}%</strong></div>
      </div>
      <section className="finance-subpanel">
-      <div className="finance-subpanel__heading"><h3>DEPOSIT ACCOUNTS</h3><span>{bank.deposits.length} ACTIVE</span></div>
+      <div className="finance-subpanel__heading"><h3>DEPÓSITOS</h3><span>{bank.deposits.length} ACTIVOS</span></div>
       <form className="finance-inline-form" onSubmit={e=>void execute(e,"deposit")}>
        <input aria-label="Cantidad a depositar" type="number" min="1" max={bank.ship_credits} value={depositAmount} onChange={e=>setDepositAmount(e.target.value)}/>
-       <button disabled={busy!==null||bank.ship_credits<1}>{busy==="deposit"?"…":"DEPOSIT"}</button>
+       <button disabled={busy!==null||bank.ship_credits<1}>{busy==="deposit"?"…":"DEPOSITAR"}</button>
       </form>
       {bank.deposits.length?bank.deposits.map(d=><div className="finance-account-row" key={d.id}>
        <div><strong>{d.system_name}</strong><span>{coord(d.system_x,d.system_y,d.system_z)}</span></div>
-       <div><strong>{cr(d.total_credits)}</strong><span>PRINCIPAL {cr(d.principal_credits)} · INTEREST {cr(d.interest_earned_credits)}</span></div>
+       <div><strong>{cr(d.total_credits)}</strong><span>CAPITAL {cr(d.principal_credits)} · INTERÉS {cr(d.interest_earned_credits)}</span></div>
        <button onClick={()=>{setDepositId(d.id);setWithdrawAmount(String(d.total_credits));}}>SELECT</button>
-      </div>):<p className="finance-empty">NO ACTIVE DEPOSITS.</p>}
+      </div>):<p className="finance-empty">NO HAY DEPÓSITOS ACTIVOS.</p>}
+      {deposit?<form className="finance-inline-form" onSubmit={e=>void execute(e,"withdraw")}>
+       <input aria-label="Cantidad a retirar" type="number" min="1" max={deposit.total_credits} placeholder={String(deposit.total_credits)} value={withdrawAmount} onChange={e=>setWithdrawAmount(e.target.value)}/>
+       <button disabled={busy!==null}>RETIRAR</button>
+      </form>:null}
+     </section>
+     <p className="finance-footnote">{b.weekly_comparison_ready?"INDICADOR SEMANAL DE TESORERÍA · "+b.last_weekly_direction.toUpperCase():"TASAS INICIALES"} · DEPOSIT {b.deposit_interest_rate_percent.toFixed(2)}% · LOAN {b.loan_interest_rate_percent.toFixed(2)}%</p>
+    </>:null}
+
+    {section==="loans"?<>
+     <section className="finance-subpanel">
+      <div className="finance-subpanel__heading"><h3>SOLICITAR PRÉSTAMO</h3><span>LÍMITE {cr(b.max_loan_credits)}</span></div>
+      <div className="finance-loan-metrics"><div><span>DISPONIBLE</span><strong>{cr(Math.min(b.available_loan_credits,b.treasury_credits))}</strong></div><div><span>INTERÉS / 18H</span><strong>{b.loan_interest_rate_percent.toFixed(2)}%</strong></div></div>
+      <form className="finance-inline-form" onSubmit={e=>void execute(e,"loan")}>
+       <input aria-label="Cantidad del préstamo" type="number" min="1" max={Math.min(b.available_loan_credits,b.treasury_credits)} value={loanAmount} onChange={e=>setLoanAmount(e.target.value)}/>
+       <button disabled={busy!==null||b.available_loan_credits<1||b.treasury_credits<1}>{busy==="loan"?"…":"SOLICITAR"}</button>
+      </form>
+     </section>
+     <section className="finance-subpanel">
+      <div className="finance-subpanel__heading"><h3>PRÉSTAMOS ACTIVOS</h3><span>{bank.loans.length} ABIERTOS</span></div>
+      {bank.loans.length?bank.loans.map(l=><div className="finance-account-row" key={l.id}>
+       <div><strong>{l.system_name}</strong><span>ORIGINAL {cr(l.original_principal_credits)}</span></div>
+       <div><strong>{cr(l.total_outstanding_credits)}</strong><span>CAPITAL {cr(l.principal_outstanding_credits)} · INTERÉS {cr(l.interest_outstanding_credits)}</span></div>
+       <button onClick={()=>{setLoanId(l.id);setRepaymentAmount(String(l.total_outstanding_credits));}}>SELECT</button>
+      </div>):<p className="finance-empty">NO PRÉSTAMOS ACTIVOS.</p>}
+      {loan?<form className="finance-inline-form" onSubmit={e=>void execute(e,"repay")}>
+       <input aria-label="Cantidad a amortizar" type="number" min="1" max={loan.total_outstanding_credits} placeholder={String(loan.total_outstanding_credits)} value={repaymentAmount} onChange={e=>setRepaymentAmount(e.target.value)}/>
+       <button disabled={busy!==null||bank.ship_credits<1}>AMORTIZAR</button>
+      </form>:null}
+     </section>
+     <p className="finance-footnote">LA DEUDA ACTIVA EN ESTE SISTEMA IMPIDE EL SALTO INTERESTELAR.</p>
+    </>:null}
+
+    {section==="ship-value"?<section className="finance-placeholder"><Ship size={30}/><span>VALORACIÓN DEL ACTIVO</span><h3>VALOR DE LA NAVE NO DISPONIBLE</h3><p>El catálogo de módulos aún no define precios de adquisición y reventa. La nave no se incluye en el cálculo de activos hasta establecer esa regla.</p></section>:null}
+    {section==="equity"?<>
+     <section className="finance-equity-card"><span>PATRIMONIO NETO</span><strong>{cr(finance.equity_credits)}</strong><div className="finance-equity-bar"><i style={{width:String(Math.max(0,Math.min(100,assets/(assets+liabilities||1)*100)))+"%"}}/></div></section>
+     <div className="finance-equity-breakdown">
+      <div><span>EFECTIVO · NAVE</span><strong>{cr(bank.ship_credits)}</strong></div>
+      <div><span>DEPÓSITOS · TODOS LOS SISTEMAS</span><strong>{cr(finance.deposits_credits)}</strong></div>
+      <div><span>ACTIVOS TOTALES</span><strong>{cr(assets)}</strong></div>
+      <div><span>PASIVOS</span><strong>{cr(liabilities)}</strong></div>
+     </div>
+     <p className="finance-footnote">PATRIMONIO = EFECTIVO + DEPÓSITOS − PRÉSTAMOS PENDIENTES. VALOR DE NAVE EXCLUIDO.</p>
+    </>:null}
+    {section==="expenses"?<>
+     <div className="finance-expense-total"><span>GASTOS REGISTRADOS · 30 DÍAS</span><strong>{cr(finance.expenses_credits)}</strong></div>
+     <section className="finance-subpanel"><div className="finance-subpanel__heading"><h3>DETALLE DE GASTOS</h3><span>ÚLTIMOS 30 DÍAS</span></div><TransactionList items={expenses}/></section>
+    </>:null}
+    {error?<p className="finance-error" role="alert">{error}</p>:null}
+    {notice?<p className="finance-notice" role="status">{notice}</p>:null}
+   </main>
+  <div className="finance-layout">
+   <nav className="finance-nav" aria-label="Secciones financieras">{nav.map(n=>{const Icon=n.icon;return <button key={n.id} className={"finance-nav__item"+(section===n.id?" is-active":"")} aria-current={section===n.id?"page":undefined} onClick={()=>setSection(n.id)}><Icon size={15}/><span>{n.label}</span></button>;})}</nav>
+   <main className="finance-main">
+    <div className="finance-main__title"><div><span>FINANZAS / {title}</span><h2>{title}</h2></div>{section==="balances"||section==="expenses"?<span className="finance-period">ÚLTIMOS 30 DÍAS</span>:null}</div>
+
+    {section==="balances"?<>
+     <Chart items={finance.history}/>
+     <div className="finance-balance-grid">
+      <div><span>CRÉDITOS DE LA NAVE</span><strong>{cr(bank.ship_credits)}</strong></div>
+      <div><span>TESORERÍA LOCAL</span><strong>{cr(b.treasury_credits)}</strong></div>
+      <div><span>INTERÉS DE DEPÓSITO</span><strong>{b.deposit_interest_rate_percent.toFixed(2)}%</strong></div>
+      <div><span>INTERÉS DEL PRÉSTAMO</span><strong>{b.loan_interest_rate_percent.toFixed(2)}%</strong></div>
+     </div>
+     <section className="finance-subpanel">
+      <div className="finance-subpanel__heading"><h3>DEPÓSITOS</h3><span>{bank.deposits.length} ACTIVOS</span></div>
+      <form className="finance-inline-form" onSubmit={e=>void execute(e,"deposit")}>
+       <input aria-label="Cantidad a depositar" type="number" min="1" max={bank.ship_credits} value={depositAmount} onChange={e=>setDepositAmount(e.target.value)}/>
+       <button disabled={busy!==null||bank.ship_credits<1}>{busy==="deposit"?"…":"DEPOSITAR"}</button>
+      </form>
+      {bank.deposits.length?bank.deposits.map(d=><div className="finance-account-row" key={d.id}>
+       <div><strong>{d.system_name}</strong><span>{coord(d.system_x,d.system_y,d.system_z)}</span></div>
+       <div><strong>{cr(d.total_credits)}</strong><span>CAPITAL {cr(d.principal_credits)} · INTERÉS {cr(d.interest_earned_credits)}</span></div>
+       <button onClick={()=>{setDepositId(d.id);setWithdrawAmount(String(d.total_credits));}}>SELECT</button>
+      </div>):<p className="finance-empty">NO HAY DEPÓSITOS ACTIVOS.</p>}
       {deposit?<form className="finance-inline-form" onSubmit={e=>void execute(e,"withdraw")}>
        <input aria-label="Cantidad a retirar" type="number" min="1" max={deposit.total_credits} placeholder={String(deposit.total_credits)} value={withdrawAmount} onChange={e=>setWithdrawAmount(e.target.value)}/>
        <button disabled={busy!==null}>WITHDRAW</button>
       </form>:null}
      </section>
-     <p className="finance-footnote">{b.weekly_comparison_ready?"WEEKLY TREASURY INDICATOR · "+b.last_weekly_direction.toUpperCase():"INITIAL RATES"} · DEPOSIT {b.deposit_interest_rate_percent.toFixed(2)}% · LOAN {b.loan_interest_rate_percent.toFixed(2)}%</p>
+     <p className="finance-footnote">{b.weekly_comparison_ready?"INDICADOR SEMANAL DE TESORERÍA · "+b.last_weekly_direction.toUpperCase():"TASAS INICIALES"} · DEPOSIT {b.deposit_interest_rate_percent.toFixed(2)}% · LOAN {b.loan_interest_rate_percent.toFixed(2)}%</p>
     </>:null}
 
     {section==="loans"?<>
      <section className="finance-subpanel">
-      <div className="finance-subpanel__heading"><h3>REQUEST LOAN</h3><span>LIMIT {cr(b.max_loan_credits)}</span></div>
-      <div className="finance-loan-metrics"><div><span>AVAILABLE</span><strong>{cr(Math.min(b.available_loan_credits,b.treasury_credits))}</strong></div><div><span>INTEREST / 18H</span><strong>{b.loan_interest_rate_percent.toFixed(2)}%</strong></div></div>
+      <div className="finance-subpanel__heading"><h3>SOLICITAR PRÉSTAMO</h3><span>LÍMITE {cr(b.max_loan_credits)}</span></div>
+      <div className="finance-loan-metrics"><div><span>DISPONIBLE</span><strong>{cr(Math.min(b.available_loan_credits,b.treasury_credits))}</strong></div><div><span>INTERÉS / 18H</span><strong>{b.loan_interest_rate_percent.toFixed(2)}%</strong></div></div>
       <form className="finance-inline-form" onSubmit={e=>void execute(e,"loan")}>
        <input aria-label="Cantidad del préstamo" type="number" min="1" max={Math.min(b.available_loan_credits,b.treasury_credits)} value={loanAmount} onChange={e=>setLoanAmount(e.target.value)}/>
-       <button disabled={busy!==null||b.available_loan_credits<1||b.treasury_credits<1}>{busy==="loan"?"…":"REQUEST"}</button>
+       <button disabled={busy!==null||b.available_loan_credits<1||b.treasury_credits<1}>{busy==="loan"?"…":"SOLICITAR"}</button>
       </form>
      </section>
      <section className="finance-subpanel">
-      <div className="finance-subpanel__heading"><h3>ACTIVE LOANS</h3><span>{bank.loans.length} OPEN</span></div>
+      <div className="finance-subpanel__heading"><h3>PRÉSTAMOS ACTIVOS</h3><span>{bank.loans.length} ABIERTOS</span></div>
       {bank.loans.length?bank.loans.map(l=><div className="finance-account-row" key={l.id}>
        <div><strong>{l.system_name}</strong><span>ORIGINAL {cr(l.original_principal_credits)}</span></div>
-       <div><strong>{cr(l.total_outstanding_credits)}</strong><span>PRINCIPAL {cr(l.principal_outstanding_credits)} · INTEREST {cr(l.interest_outstanding_credits)}</span></div>
+       <div><strong>{cr(l.total_outstanding_credits)}</strong><span>CAPITAL {cr(l.principal_outstanding_credits)} · INTERÉS {cr(l.interest_outstanding_credits)}</span></div>
        <button onClick={()=>{setLoanId(l.id);setRepaymentAmount(String(l.total_outstanding_credits));}}>SELECT</button>
-      </div>):<p className="finance-empty">NO ACTIVE LOANS.</p>}
+      </div>):<p className="finance-empty">NO PRÉSTAMOS ACTIVOS.</p>}
       {loan?<form className="finance-inline-form" onSubmit={e=>void execute(e,"repay")}>
        <input aria-label="Cantidad a amortizar" type="number" min="1" max={loan.total_outstanding_credits} placeholder={String(loan.total_outstanding_credits)} value={repaymentAmount} onChange={e=>setRepaymentAmount(e.target.value)}/>
        <button disabled={busy!==null||bank.ship_credits<1}>REPAY</button>
       </form>:null}
      </section>
-     <p className="finance-footnote">ACTIVE DEBT IN THIS SYSTEM BLOCKS INTERSTELLAR DEPARTURE.</p>
+     <p className="finance-footnote">LA DEUDA ACTIVA EN ESTE SISTEMA IMPIDE EL SALTO INTERESTELAR.</p>
     </>:null}
 
-    {section==="ship-value"?<section className="finance-placeholder"><Ship size={30}/><span>ASSET VALUATION</span><h3>SHIP VALUE NOT AVAILABLE</h3><p>El catálogo de módulos aún no define precios de adquisición y reventa. La nave no se incluye en el cálculo de activos hasta establecer esa regla.</p></section>:null}
+    {section==="ship-value"?<section className="finance-placeholder"><Ship size={30}/><span>VALORACIÓN DEL ACTIVO</span><h3>VALOR DE LA NAVE NO DISPONIBLE</h3><p>El catálogo de módulos aún no define precios de adquisición y reventa. La nave no se incluye en el cálculo de activos hasta establecer esa regla.</p></section>:null}
     {section==="equity"?<>
-     <section className="finance-equity-card"><span>NET EQUITY</span><strong>{cr(finance.equity_credits)}</strong><div className="finance-equity-bar"><i style={{width:String(Math.max(0,Math.min(100,assets/(assets+liabilities||1)*100)))+"%"}}/></div></section>
+     <section className="finance-equity-card"><span>PATRIMONIO NETO</span><strong>{cr(finance.equity_credits)}</strong><div className="finance-equity-bar"><i style={{width:String(Math.max(0,Math.min(100,assets/(assets+liabilities||1)*100)))+"%"}}/></div></section>
      <div className="finance-equity-breakdown">
-      <div><span>CASH · SHIP</span><strong>{cr(bank.ship_credits)}</strong></div>
-      <div><span>DEPOSITS · ALL SYSTEMS</span><strong>{cr(finance.deposits_credits)}</strong></div>
-      <div><span>TOTAL ASSETS</span><strong>{cr(assets)}</strong></div>
-      <div><span>LIABILITIES</span><strong>{cr(liabilities)}</strong></div>
+      <div><span>EFECTIVO · NAVE</span><strong>{cr(bank.ship_credits)}</strong></div>
+      <div><span>DEPÓSITOS · TODOS LOS SISTEMAS</span><strong>{cr(finance.deposits_credits)}</strong></div>
+      <div><span>ACTIVOS TOTALES</span><strong>{cr(assets)}</strong></div>
+      <div><span>PASIVOS</span><strong>{cr(liabilities)}</strong></div>
      </div>
-     <p className="finance-footnote">EQUITY = CASH + DEPOSITS − OUTSTANDING LOANS. SHIP VALUE EXCLUDED.</p>
+     <p className="finance-footnote">PATRIMONIO = EFECTIVO + DEPÓSITOS − PRÉSTAMOS PENDIENTES. VALOR DE NAVE EXCLUIDO.</p>
     </>:null}
     {section==="expenses"?<>
-     <div className="finance-expense-total"><span>RECORDED EXPENSES · 30D</span><strong>{cr(finance.expenses_credits)}</strong></div>
-     <section className="finance-subpanel"><div className="finance-subpanel__heading"><h3>EXPENSE BREAKDOWN</h3><span>LAST 30 DAYS</span></div><TransactionList items={expenses}/></section>
+     <div className="finance-expense-total"><span>GASTOS REGISTRADOS · 30 DÍAS</span><strong>{cr(finance.expenses_credits)}</strong></div>
+     <section className="finance-subpanel"><div className="finance-subpanel__heading"><h3>DETALLE DE GASTOS</h3><span>ÚLTIMOS 30 DÍAS</span></div><TransactionList items={expenses}/></section>
     </>:null}
     {error?<p className="finance-error" role="alert">{error}</p>:null}
     {notice?<p className="finance-notice" role="status">{notice}</p>:null}
    </main>
-   <aside className="finance-summary">
-    <div className="finance-summary__head"><span>FINANCIAL STATUS</span><small>30D</small></div>
-    <div className="finance-summary__metric finance-summary__metric--income"><span>INCOME [30D]</span><strong>{cr(finance.income_credits)}</strong></div>
-    <div className="finance-summary__metric finance-summary__metric--expense"><span>EXPENSES [30D]</span><strong>{cr(finance.expenses_credits)}</strong></div>
-    <div className="finance-summary__metric"><span>TOTAL ASSETS</span><strong>{cr(assets)}</strong></div>
-    <div className="finance-summary__metric finance-summary__metric--liability"><span>LIABILITIES</span><strong>{cr(liabilities)}</strong></div>
-    <div className="finance-summary__equity"><span>EQUITY</span><strong>{cr(finance.equity_credits)}</strong></div>
-    <button className="finance-history-button" onClick={()=>setHistoryOpen(true)}><History size={15}/> HISTORY</button>
-   </aside>
-  </div>
-  {historyOpen?<div className="finance-history-overlay" role="dialog" aria-modal="true" aria-label="Transaction history">
-   <div className="finance-history-dialog"><header><div><span>FINANCIAL RECORDS</span><h2>HISTORY</h2></div><button aria-label="Cerrar historial" onClick={()=>setHistoryOpen(false)}><X size={18}/></button></header>
-    <TransactionList items={finance.transactions}/><p className="finance-footnote">RECORDED ACCOUNT AND MARKET MOVEMENTS · LAST 30 DAYS</p>
+  {historyOpen?<div className="finance-history-overlay" role="dialog" aria-modal="true" aria-label="Historial de movimientos">
+   <div className="finance-history-dialog"><header><div><span>REGISTRO FINANCIERO</span><h2>HISTORIAL</h2></div><button aria-label="Cerrar historial" onClick={()=>setHistoryOpen(false)}><X size={18}/></button></header>
+    <TransactionList items={finance.transactions}/><p className="finance-footnote">RECORDED ACCOUNT AND MARKET MOVEMENTS · ÚLTIMOS 30 DÍAS</p>
    </div>
   </div>:null}
-  <footer className="finance-footer"><span>TREASURY · {location}</span><span>DEPOSIT RATE {b.deposit_interest_rate_percent.toFixed(2)}% / 18H</span></footer>
+  <footer className="finance-footer"><span>TESORERÍA · {location}</span><span>TASA DE DEPÓSITO {b.deposit_interest_rate_percent.toFixed(2)}% / 18H</span></footer>
  </section>;
 }
