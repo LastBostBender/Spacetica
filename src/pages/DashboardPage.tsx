@@ -21,6 +21,7 @@ import { InterstellarJumpScreen } from "../components/carrier/InterstellarJumpSc
 import { TravelAgency } from "../components/carrier/TravelAgency";
 import { MarketPanel } from "../components/market/MarketPanel";
 import { MissionsPanel } from "../components/missions/MissionsPanel";
+import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { supabase } from "../lib/supabase";
@@ -883,6 +884,7 @@ export function DashboardPage() {
                 <div><span>Créditos</span><strong>{ship.credits.toLocaleString("es-ES")}</strong></div>
                 <div><span>Ubicación</span><strong>[{coordinate}] · {currentPlanetName}</strong></div>
               </div>
+              <ShipLoadoutPanel canUnpack={isDockedAtPlanet} onShipUpdated={refresh} />
             </div>
           ) : null}
             </div>
