@@ -67,6 +67,7 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
   const syncing = useRef(false);
   const mounted = useRef(false);
+  const busyRef = useRef(false);
 
   const loadBoard = useCallback(async (silent = false) => {
     if (syncing.current) return;
@@ -90,15 +91,16 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
     mounted.current = true;
     void loadBoard();
     const timer = window.setInterval(() => {
-      if (!busyId) void loadBoard(true);
+      if (!busyRef.current) void loadBoard(true);
     }, 5000);
     return () => {
       mounted.current = false;
       window.clearInterval(timer);
     };
-  }, [loadBoard, busyId]);
+  }, [loadBoard]);
 
   async function accept(mission: Mission) {
+    busyRef.current = true;
     setBusyId(mission.id);
     setError(null);
     setNotice(null);
@@ -112,10 +114,12 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
       await loadBoard(true);
       onMissionChanged();
     }
+    busyRef.current = false;
     setBusyId(null);
   }
 
   async function cancel(mission: Mission) {
+    busyRef.current = true;
     setBusyId(mission.id);
     setError(null);
     setNotice(null);
@@ -130,6 +134,7 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
       await loadBoard(true);
       onMissionChanged();
     }
+    busyRef.current = false;
     setBusyId(null);
   }
 
