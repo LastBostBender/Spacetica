@@ -14,7 +14,10 @@ function errorShape(error: unknown): ErrorShape {
 export function isAuthOrRateLimitError(error: unknown): boolean {
   const { code = "", message = "", status, statusCode } = errorShape(error);
   const text = message.toLowerCase();
+  const replacedSession = text.includes("spacetica_session_replaced");
   return (
+    replacedSession ||
+    code === "PT401" ||
     status === 401 ||
     status === 403 ||
     status === 429 ||
@@ -33,6 +36,10 @@ export function backendErrorMessage(error: unknown, fallback: string): string {
   const { code = "", message = "", status, statusCode } = errorShape(error);
   const text = message.toLowerCase();
   const responseStatus = status ?? statusCode;
+
+  if (text.includes("spacetica_session_replaced")) {
+    return "Tu sesión se cerró porque iniciaste sesión en otro dispositivo. Vuelve a acceder para continuar aquí.";
+  }
 
   if (
     responseStatus === 429 ||
