@@ -12,7 +12,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
 
 const sessionReplacedMarker = "SPACETICA_SESSION_REPLACED";
 const sessionReplacedEvent = "spacetica:session-replaced";
-const restApiPrefix = `${supabaseUrl.replace(/\\/+$/, "")}/rest/v1/`;
+const restApiPrefix = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/`;
 
 const sessionAwareFetch: typeof fetch = async (input, init) => {
   const response = await fetch(input, init);
