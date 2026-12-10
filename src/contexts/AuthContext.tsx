@@ -11,6 +11,20 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const handleSessionReplaced = () => {
+      setSession(null);
+      setSessionExpired(false);
+      setLoading(false);
+      void supabase.auth.signOut({ scope: "local" });
+    };
+
+    window.addEventListener("spacetica:session-replaced", handleSessionReplaced);
+    return () => {
+      window.removeEventListener("spacetica:session-replaced", handleSessionReplaced);
+    };
+  }, []);
+
+  useEffect(() => {
     let active = true;
     let authEventReceived = false;
 
