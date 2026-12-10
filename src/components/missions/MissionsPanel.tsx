@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Ban, Check, ClipboardList, MapPin, Package, RefreshCw } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { useAuth } from "../../hooks/useAuth";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../../lib/backendErrors";
 
 type Mission = {
@@ -63,6 +64,7 @@ function errorText(error: unknown): string {
 }
 
 export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => void }) {
+  const { authRevision } = useAuth();
   const [board, setBoard] = useState<Board | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -97,11 +99,6 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
     mounted.current = true;
     authBlocked.current = false;
     void loadBoard();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
-        authBlocked.current = false;
-      }
-    });
     const timer = window.setInterval(() => {
       if (
         !busyRef.current &&
@@ -112,9 +109,8 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
     return () => {
       mounted.current = false;
       window.clearInterval(timer);
-      subscription.unsubscribe();
     };
-  }, [loadBoard]);
+  }, [loadBoard, authRevision]);
 
   async function accept(mission: Mission) {
     busyRef.current = true;
