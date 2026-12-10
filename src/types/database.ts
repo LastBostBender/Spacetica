@@ -1845,17 +1845,7 @@ export type InterstellarCarrierWalkupQueue = Tables<"interstellar_carrier_walkup
 export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
 export type InterstellarCarrierPortSide = "a" | "b";
 export type InterstellarCarrierReservationStatus =
-  | "reserved"
-  | "cancelled"
-  | "expired"
-  | "boarded"
-  | "in_transit"
-  | "disembarked"
-  | "completed";
+  | "reserved" | "cancelled" | "expired" | "boarded" | "in_transit" | "disembarked" | "completed";
 export type InterstellarCarrierWalkupQueueStatus =
-  | "waiting"
-  | "boarded"
-  | "cancelled"
-  | "missed"
-  | "rejected";
+  | "waiting" | "boarded" | "cancelled" | "missed" | "rejected";
 export type InterstellarCarrierBoardingSource = "reservation" | "walkup";
