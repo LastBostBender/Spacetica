@@ -170,7 +170,7 @@ function travelErrorMessage(error: unknown): string {
 }
 
 export function DashboardPage() {
-  const { user } = useAuth();
+  const { user, authRevision } = useAuth();
   const { ship, system, loading, error, refresh } = useShip();
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<SectionId | null>("hangar");
@@ -214,12 +214,6 @@ export function DashboardPage() {
     let syncing = false;
     let authBlocked = false;
     let lastActiveReservationId: string | null = null;
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
-        authBlocked = false;
-      }
-    });
 
     async function syncCarrierReservation() {
       if (
@@ -272,9 +266,8 @@ export function DashboardPage() {
       active = false;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      subscription.unsubscribe();
     };
-  }, [ship?.id, user?.id, refresh]);
+  }, [ship?.id, user?.id, refresh, authRevision]);
 
   useEffect(() => {
     let active = true;
@@ -393,10 +386,6 @@ export function DashboardPage() {
     let authBlocked = false;
     let lastShipRefreshAt = Date.now();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") authBlocked = false;
-    });
-
     async function syncTravelState() {
       if (!active || syncing || authBlocked || document.visibilityState !== "visible") return;
       syncing = true;
@@ -494,7 +483,7 @@ export function DashboardPage() {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       subscription.unsubscribe();
     };
-  }, [activeTravel?.id, refresh]);
+  }, [activeTravel?.id, refresh, authRevision]);
 
   useEffect(() => {
     if (!interplanetaryTravel || interplanetaryTravel.completed_at !== null) return;
@@ -604,7 +593,7 @@ export function DashboardPage() {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       subscription.unsubscribe();
     };
-  }, [interplanetaryTravel?.id, refresh]);
+  }, [interplanetaryTravel?.id, refresh, authRevision]);
 
   async function handleStartTravel(destinationPlanet: number) {
     setStartingTravel(true);
