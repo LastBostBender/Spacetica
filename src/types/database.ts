@@ -1437,6 +1437,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_bank_financial_overview: { Args: { p_days?: number }; Returns: Json }
       get_bank_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       get_interstellar_carrier_agency: {
         Args: Record<PropertyKey, never>
@@ -1834,7 +1835,6 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
 
 export type Planet = Tables<"planets">;
 export type Ship = Tables<"ships">;

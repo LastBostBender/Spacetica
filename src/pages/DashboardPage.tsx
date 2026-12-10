@@ -45,7 +45,7 @@ const navigationItems: NavigationItem[] = [
   { id: "carrier", label: "Perfil de porta-nave", icon: PlanetGlyph },
   { id: "hangar", label: "Hangar", icon: Warehouse },
   { id: "market", label: "Mercado", icon: Store },
-  { id: "bank", label: "Banco", icon: Landmark },
+  { id: "bank", label: "Finanzas", icon: Landmark },
   { id: "workshop", label: "Taller", icon: Wrench },
   { id: "crew", label: "Tripulación", icon: Users },
   { id: "missions", label: "Misiones", icon: ClipboardList },
