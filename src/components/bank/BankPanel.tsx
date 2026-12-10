@@ -126,7 +126,7 @@ function RateCard({
       <div className="finance-rate__value">
         <TrendIcon
           className={direction === "down" ? "finance-rate__triangle-down" : undefined}
-          size={17}
+          size={12}
           strokeWidth={2.4}
         />
         <strong>{value.toFixed(2)}%</strong>
