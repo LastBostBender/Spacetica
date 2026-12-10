@@ -663,30 +663,6 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                     </div>
                   </div>
 
-                  <div className="finance-range-card finance-range-card--interest">
-                    <label className="finance-range">
-                      <span className="finance-range__amount">
-                        <strong>
-                          ACUMULADO {cr(selectedDeposit.interest_earned_credits)} / RETIRAR {cr(displayedInterestAmount)}
-                        </strong>
-                      </span>
-                      <input
-                        type="range"
-                        min="0"
-                        max={Math.max(1, selectedDeposit.interest_earned_credits)}
-                        step="1"
-                        value={displayedInterestAmount}
-                        disabled={
-                          selectedDeposit.interest_earned_credits <= 0 || busy !== null
-                        }
-                        style={{ "--finance-range-progress": interestProgress + "%" } as CSSProperties}
-                        onChange={(event) =>
-                          setInterestWithdrawAmount(Number(event.target.value))
-                        }
-                      />
-                    </label>
-                  </div>
-
                   <div className="finance-withdraw-grid">
                     <input
                       aria-label="Cantidad de intereses a retirar"
@@ -723,23 +699,47 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                     </button>
                   </div>
 
-                  <button
-                    type="button"
-                    className="finance-withdraw-all"
-                    disabled={busy !== null || selectedDeposit.total_credits <= 0}
-                    onClick={() =>
-                      void runOperation(
-                        "withdraw-all",
-                        selectedDeposit.total_credits,
-                        selectedDeposit.id,
-                      )
-                    }
-                  >
-                    <ArrowDownToLine size={15} />
-                    {busy === "withdraw-all"
-                      ? "PROCESANDO…"
-                      : "RETIRAR TODO · " + cr(selectedDeposit.total_credits)}
-                  </button>
+                  <div className="finance-range-card finance-range-card--interest">
+                    <label className="finance-range">
+                      <span className="finance-range__amount">
+                        <strong>
+                          ACUMULADO {cr(selectedDeposit.interest_earned_credits)} / RETIRAR {cr(displayedInterestAmount)}
+                        </strong>
+                      </span>
+                      <input
+                        type="range"
+                        min="0"
+                        max={Math.max(1, selectedDeposit.interest_earned_credits)}
+                        step="1"
+                        value={displayedInterestAmount}
+                        disabled={
+                          selectedDeposit.interest_earned_credits <= 0 || busy !== null
+                        }
+                        style={{ "--finance-range-progress": interestProgress + "%" } as CSSProperties}
+                        onChange={(event) =>
+                          setInterestWithdrawAmount(Number(event.target.value))
+                        }
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="finance-withdraw-all"
+                      disabled={busy !== null || selectedDeposit.total_credits <= 0}
+                      onClick={() =>
+                        void runOperation(
+                          "withdraw-all",
+                          selectedDeposit.total_credits,
+                          selectedDeposit.id,
+                        )
+                      }
+                    >
+                      <ArrowDownToLine size={15} />
+                      {busy === "withdraw-all"
+                        ? "PROCESANDO…"
+                        : "RETIRAR TODO"}
+                      <strong>{cr(selectedDeposit.total_credits)}</strong>
+                    </button>
+                  </div>
                 </section>
               ) : null}
             </section>

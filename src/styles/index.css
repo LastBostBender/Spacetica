@@ -5101,7 +5101,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding: 9px;
 }
 .finance-range-card--interest {
-  display: block;
+  grid-template-columns: minmax(0,1fr) 98px;
+  align-items: center;
   padding: 8px 9px;
 }
 .finance-range {
@@ -5423,18 +5424,30 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .finance-withdraw-all {
   display: flex;
-  min-height: 32px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 3px;
   border: 1px solid rgba(89,164,163,.48);
   background: linear-gradient(130deg,rgba(40,111,112,.52),rgba(22,58,67,.82));
   color: #B9E9E2;
-  padding: 7px 9px;
-  font-size: 8px;
+  padding: 5px 4px;
+  font-size: 7px;
+  line-height: 1.1;
   font-weight: 850;
-  letter-spacing: .05em;
+  letter-spacing: .035em;
+  text-align: center;
   cursor: pointer;
+}
+.finance-withdraw-all strong {
+  max-width: 100%;
+  color: #D5F2E9;
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 .finance-section-heading {
   display: flex;
@@ -5596,6 +5609,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .finance-deposit-option { grid-template-columns: 25px minmax(0,1fr) auto; gap: 6px; padding: 6px; }
   .finance-deposit-option__amount { font-size: 8px; }
   .finance-withdraw-grid { grid-template-columns: minmax(0,1fr) 75px; gap: 6px; }
+  .finance-range-card--interest { grid-template-columns: minmax(0,1fr) 82px; padding: 7px; }
+  .finance-withdraw-all { min-height: 46px; font-size: 6.5px; } 
   .finance-withdraw-grid input { font-size: 9px; }
   .finance-footer { font-size: 6px; }
 }
