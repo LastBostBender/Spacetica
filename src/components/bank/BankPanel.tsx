@@ -7,8 +7,7 @@ import {
   History,
   Landmark,
   Minus,
-  TrendingDown,
-  TrendingUp,
+  Triangle,
   Wallet,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
@@ -119,13 +118,16 @@ function RateCard({
   value: number;
   direction: "up" | "down" | "stable";
 }) {
-  const TrendIcon =
-    direction === "up" ? TrendingUp : direction === "down" ? TrendingDown : Minus;
+  const TrendIcon = direction === "stable" ? Minus : Triangle;
   return (
     <div className={"finance-rate finance-rate--" + direction}>
       <div className="finance-rate__label">{label}</div>
       <div className="finance-rate__value">
-        <TrendIcon size={17} strokeWidth={2.4} />
+        <TrendIcon
+          className={direction === "down" ? "finance-rate__triangle-down" : undefined}
+          size={17}
+          strokeWidth={2.4}
+        />
         <strong>{value.toFixed(2)}%</strong>
       </div>
     </div>

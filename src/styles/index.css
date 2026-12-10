@@ -5001,6 +5001,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-rate--up .finance-rate__value { color: #83D7A8; }
 .finance-rate--down .finance-rate__value { color: #F08B8B; }
 .finance-rate--stable .finance-rate__value { color: #B5C7D2; }
+.finance-rate__triangle-down { transform: rotate(180deg); }
+
 .finance-products {
   position: relative;
   display: flex;
