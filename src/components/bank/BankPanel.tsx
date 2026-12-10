@@ -3,6 +3,7 @@ import {
   ArrowDownToLine,
   Banknote,
   Clock3,
+  Coins,
   CreditCard,
   History,
   Landmark,
@@ -379,7 +380,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
       <header className="finance-heading">
         <div className="finance-heading__title">
           <Landmark size={20} />
-          <h1>FINANZAS</h1>
+          <h1>Finanzas</h1>
         </div>
         <button
           type="button"
@@ -411,7 +412,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
       ) : (
         <main className="finance-main">
           <section className="finance-system-deposit">
-            <span>DEPÓSITO GLOBAL DEL SISTEMA {coordinateLabel}</span>
+            <Coins size={14} /><span>Depósito global del sistema {coordinateLabel}</span>
             <strong>{cr(current.treasury_credits)}</strong>
           </section>
 
@@ -457,6 +458,8 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
             <button
               type="button"
               data-finance-product="loans"
+              aria-label="Préstamos"
+              title="Préstamos"
               className={"finance-product" + (product === "loans" ? " is-active" : "")}
               aria-pressed={product === "loans"}
               onClick={() => {
@@ -471,6 +474,8 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
             <button
               type="button"
               data-finance-product="deposits"
+              aria-label="Depósitos"
+              title="Depósitos"
               className={"finance-product" + (product === "deposits" ? " is-active" : "")}
               aria-pressed={product === "deposits"}
               onClick={() => {
