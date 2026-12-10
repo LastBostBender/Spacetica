@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, MailCheck } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { ensureSingleActiveSession } from "../../lib/authSessions";
 import {
   getAuthCallbackUrl,
   getUserEntryRoute,
@@ -26,6 +27,7 @@ export function LoginForm() {
         password,
       });
       if (authError) throw authError;
+      await ensureSingleActiveSession();
       navigate(withWindowContext(await getUserEntryRoute(data.user.id)), { replace: true });
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "No se pudo iniciar sesión.");
@@ -76,6 +78,7 @@ export function RegisterForm() {
       });
       if (authError) throw authError;
       if (data.session && data.user) {
+        await ensureSingleActiveSession();
         navigate(withWindowContext(await getUserEntryRoute(data.user.id)), { replace: true });
       } else {
         setConfirmationPending(true);
