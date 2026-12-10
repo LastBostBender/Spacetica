@@ -294,7 +294,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
         ? await supabase.rpc("deposit_bank_credits", { p_amount: amount })
         : operation === "withdraw" || operation === "withdraw-all"
           ? await supabase.rpc("withdraw_bank_deposit", {
-              p_deposit_id: depositId,
+              p_deposit_id: depositId!,
               p_amount: amount,
             })
           : operation === "loan"
