@@ -4090,6 +4090,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: #111A32;
 }
 
+.port-main.port-main--workshop {
+  background: #111A32;
+}
+
 .market-panel {
   display: flex;
   width: 100%;
