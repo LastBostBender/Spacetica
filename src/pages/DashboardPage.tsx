@@ -1,22 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  BookSearch,
   ClipboardList,
-  FlaskConical,
   Fuel,
+  Galaxy,
+  GraduationCap,
   LogOut,
-  Landmark,
   MapPin,
+  Orbit,
+  PiggyBank,
+  Rocket,
   Shield,
-  Ship as ShipIcon,
   Store,
   Utensils,
-  Users,
-  Warehouse,
+  UserRound,
+  UserRoundGroup,
   Wrench,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { HangarPanel, PlanetGlyph, type HangarView } from "../components/hangar/HangarPanel";
+import { HangarPanel, type HangarView } from "../components/hangar/HangarPanel";
 import { CarrierBoardingNotice } from "../components/carrier/CarrierBoardingNotice";
 import { InterstellarJumpScreen } from "../components/carrier/InterstellarJumpScreen";
 import { TravelAgency } from "../components/carrier/TravelAgency";
@@ -25,6 +28,7 @@ import { WorkshopPanel } from "../components/workshop/WorkshopPanel";
 import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel } from "../components/missions/MissionsPanel";
 import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
+import { EditProfileDialog } from "../components/profile/EditProfileDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { supabase } from "../lib/supabase";
@@ -43,16 +47,31 @@ type NavigationItem = {
   icon: LucideIcon;
 };
 
-const navigationItems: NavigationItem[] = [
-  { id: "carrier", label: "Perfil de porta-nave", icon: PlanetGlyph },
-  { id: "hangar", label: "Hangar", icon: Warehouse },
-  { id: "market", label: "Mercado", icon: Store },
-  { id: "bank", label: "Finanzas", icon: Landmark },
-  { id: "workshop", label: "Taller", icon: Wrench },
-  { id: "crew", label: "Tripulación", icon: Users },
-  { id: "missions", label: "Misiones", icon: ClipboardList },
-  { id: "research", label: "Investigación", icon: FlaskConical },
-  { id: "ship", label: "Perfil de nave", icon: ShipIcon },
+const navigationGroups: { label: string; items: NavigationItem[] }[] = [
+  {
+    label: "Quién soy",
+    items: [
+      { id: "ship", label: "Registro de la nave", icon: Rocket },
+      { id: "crew", label: "Tripulación", icon: UserRoundGroup },
+    ],
+  },
+  {
+    label: "Dónde estoy",
+    items: [
+      { id: "carrier", label: "Porta-naves", icon: Galaxy },
+      { id: "hangar", label: "Hangar", icon: Orbit },
+    ],
+  },
+  {
+    label: "Qué puedo hacer",
+    items: [
+      { id: "market", label: "Mercado", icon: Store },
+      { id: "bank", label: "Banco", icon: PiggyBank },
+      { id: "workshop", label: "Taller", icon: Wrench },
+      { id: "missions", label: "Misiones", icon: ClipboardList },
+      { id: "research", label: "Investigación", icon: BookSearch },
+    ],
+  },
 ];
 
 function formatAxisCoordinate(value: number): string {
@@ -80,7 +99,7 @@ function ResourceIndicator({
 
   return (
     <div
-      className="port-resource"
+      className={`port-resource ${percentage === 0 ? "port-resource--empty" : percentage >= 70 ? "port-resource--healthy" : percentage >= 30 ? "port-resource--warning" : "port-resource--critical"}`}
       role="meter"
       aria-label={label}
       aria-valuemin={0}
@@ -191,6 +210,7 @@ export function DashboardPage() {
   const [carrierReservation, setCarrierReservation] = useState<InterstellarCarrierReservation | null>(null);
   const [carrierDisembarkBusy, setCarrierDisembarkBusy] = useState(false);
   const [carrierDisembarkError, setCarrierDisembarkError] = useState<string | null>(null);
+  const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   const hangarInitialized = useRef(false);
 
   useEffect(() => {
@@ -779,11 +799,31 @@ export function DashboardPage() {
     : null;
   const showInterstellarJumpScreen = carrierReservation?.status === "in_transit"
     && (activeSection === "carrier" || activeSection === "hangar" || activeSection === "missions");
+  const captainName = typeof user?.user_metadata?.username === "string" && user.user_metadata.username.trim()
+    ? user.user_metadata.username.trim()
+    : user?.email?.split("@")[0] ?? "Comandante";
+  const captainAvatar = typeof user?.user_metadata?.avatar_url === "string"
+    ? user.user_metadata.avatar_url
+    : null;
 
   return (
     <main className="port-layout">
       <header className="port-head">
-        <div className="port-head__brand" aria-label="Spacetica">SPT</div>
+        <div className="port-head__identity">
+          <div className="port-head__avatar" aria-hidden="true">
+            {captainAvatar ? <img src={captainAvatar} alt="" /> : <UserRound size={16} strokeWidth={1.6} />}
+          </div>
+          <span className="port-head__captain" title={`Cptn. ${captainName}`}>Cptn. {captainName}</span>
+          <button
+            type="button"
+            className="port-head__profile-button"
+            aria-label="Editar perfil"
+            title="Editar perfil"
+            onClick={() => setProfileDialogOpen(true)}
+          >
+            <GraduationCap size={17} strokeWidth={1.7} />
+          </button>
+        </div>
         <div className="port-head__resources" aria-label="Estado de recursos">
           <ResourceIndicator icon={Fuel} label="Combustible" current={ship.fuel} maximum={ship.max_fuel} />
           <ResourceIndicator icon={Utensils} label="Alimento" current={ship.food} maximum={ship.max_food} />
@@ -809,25 +849,29 @@ export function DashboardPage() {
 
       <div className="port-workspace">
         <aside className="port-sidebar" aria-label="Secciones del juego">
-          <nav className="port-sidebar__navigation">
-            {navigationItems.map((item) => {
-              const Icon = item.icon;
-              const selected = activeSection === item.id;
+          <nav className="port-sidebar__navigation" aria-label="Navegación principal">
+            {navigationGroups.map((group) => (
+              <div className="port-sidebar__group" key={group.label} role="group" aria-label={group.label}>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const selected = activeSection === item.id;
 
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`port-sidebar__button${selected ? " is-active" : ""}`}
-                  aria-label={item.label}
-                  aria-pressed={selected}
-                  title={item.label}
-                  onClick={() => setActiveSection(item.id)}
-                >
-                  <Icon size={19} strokeWidth={1.7} />
-                </button>
-              );
-            })}
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`port-sidebar__button${selected ? " is-active" : ""}`}
+                      aria-label={item.label}
+                      aria-pressed={selected}
+                      title={`${group.label} · ${item.label}`}
+                      onClick={() => setActiveSection(item.id)}
+                    >
+                      <Icon size={19} strokeWidth={1.7} />
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
 
           <div className="port-sidebar__footer">
@@ -985,6 +1029,14 @@ export function DashboardPage() {
           </div>
         </section>
       </div>
+
+      {user ? (
+        <EditProfileDialog
+          user={user}
+          open={profileDialogOpen}
+          onClose={() => setProfileDialogOpen(false)}
+        />
+      ) : null}
     </main>
   );
 }
