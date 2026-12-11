@@ -186,6 +186,8 @@ export function MarketPanel({
           disabled={busy !== null}
           onClick={() => {
             setSide((current) => current === "buy" ? "sell" : "buy");
+            setCategoryFilter("all");
+            filterViewportRef.current?.scrollTo({ left: 0 });
             setError(null);
             setNotice(null);
           }}
