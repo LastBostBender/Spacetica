@@ -21,6 +21,7 @@ import { CarrierBoardingNotice } from "../components/carrier/CarrierBoardingNoti
 import { InterstellarJumpScreen } from "../components/carrier/InterstellarJumpScreen";
 import { TravelAgency } from "../components/carrier/TravelAgency";
 import { MarketPanel } from "../components/market/MarketPanel";
+import { WorkshopPanel } from "../components/workshop/WorkshopPanel";
 import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel } from "../components/missions/MissionsPanel";
 import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
@@ -842,7 +843,7 @@ export function DashboardPage() {
           </div>
         </aside>
 
-        <section className={`port-main${activeSection === "market" ? " port-main--market" : activeSection === "bank" ? " port-main--finance" : activeSection === "missions" ? " port-main--missions" : ""}`} aria-live="polite">
+        <section className={`port-main${activeSection === "market" ? " port-main--market" : activeSection === "workshop" ? " port-main--workshop" : activeSection === "bank" ? " port-main--finance" : activeSection === "missions" ? " port-main--missions" : ""}`} aria-live="polite">
           {carrierReservation?.status === "boarded" ? (
             <CarrierBoardingNotice
               reservation={carrierReservation}
@@ -930,9 +931,12 @@ export function DashboardPage() {
           {activeSection === "bank" ? <BankPanel onBankChanged={refresh} /> : null}
 
           {activeSection === "workshop" ? (
-            <SectionIntro
-              eyebrow="Servicios planetarios"
-              title="Taller"
+            <WorkshopPanel
+              canTrade={
+                isDockedAtPlanet
+                && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
+              }
+              onTransactionComplete={refresh}
             />
           ) : null}
 
