@@ -4,7 +4,6 @@ import {
   ClipboardList,
   Fuel,
   Galaxy,
-  GraduationCap,
   LogOut,
   MapPin,
   Orbit,
@@ -805,25 +804,23 @@ export function DashboardPage() {
   const captainAvatar = typeof user?.user_metadata?.avatar_url === "string"
     ? user.user_metadata.avatar_url
     : null;
+  const shipClassLabel = ship.class === "cangrejo" ? "Cangrejo espacial" : ship.class;
 
   return (
     <main className="port-layout">
       <header className="port-head">
-        <div className="port-head__identity">
-          <div className="port-head__avatar" aria-hidden="true">
+        <button
+          type="button"
+          className="port-head__identity"
+          aria-label={`Editar perfil de Cptn. ${captainName}`}
+          title="Editar perfil"
+          onClick={() => setProfileDialogOpen(true)}
+        >
+          <span className="port-head__avatar" aria-hidden="true">
             {captainAvatar ? <img src={captainAvatar} alt="" /> : <UserRound size={16} strokeWidth={1.6} />}
-          </div>
+          </span>
           <span className="port-head__captain" title={`Cptn. ${captainName}`}>Cptn. {captainName}</span>
-          <button
-            type="button"
-            className="port-head__profile-button"
-            aria-label="Editar perfil"
-            title="Editar perfil"
-            onClick={() => setProfileDialogOpen(true)}
-          >
-            <GraduationCap size={17} strokeWidth={1.7} />
-          </button>
-        </div>
+        </button>
         <div className="port-head__resources" aria-label="Estado de recursos">
           <ResourceIndicator icon={Fuel} label="Combustible" current={ship.fuel} maximum={ship.max_fuel} />
           <ResourceIndicator icon={Utensils} label="Alimento" current={ship.food} maximum={ship.max_food} />
@@ -1004,12 +1001,15 @@ export function DashboardPage() {
 
           {activeSection === "ship" ? (
             <div className="port-ship-profile">
-              <SectionIntro
-                eyebrow="Registro de nave"
-                title={ship.name}
-              />
+              <header className="port-ship-profile__heading">
+                <div className="port-ship-profile__title">
+                  <Rocket size={24} strokeWidth={1.65} aria-hidden="true" />
+                  <h1>{ship.name}</h1>
+                </div>
+                <p className="port-ship-profile__class">{shipClassLabel}</p>
+              </header>
               <div className="port-profile-grid">
-                <div><span>Clase</span><strong>{ship.class}</strong></div>
+                <div><span>Clase</span><strong>{shipClassLabel}</strong></div>
                 <div><span>Integridad</span><strong>{ship.hull_integrity} / {ship.max_hull}</strong></div>
                 <div><span>Combustible</span><strong>{ship.fuel.toFixed(2)} / {ship.max_fuel}</strong></div>
                 <div><span>Alimento</span><strong>{ship.food} / {ship.max_food}</strong></div>
