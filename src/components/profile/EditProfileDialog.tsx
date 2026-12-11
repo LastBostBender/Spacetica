@@ -4,7 +4,7 @@ import { Camera, KeyRound, X, UserRound } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 
 const AVATAR_BUCKET = "captain-avatars";
-const MAX_AVATAR_BYTES = 80 * 1024;
+const MAX_AVATAR_BYTES = 80_000;
 const IMAGE_EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
