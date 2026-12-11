@@ -1,5 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import { navigatorLock } from "@supabase/auth-js";
 import type { Database } from "../types/database";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -13,7 +12,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
 
 const sessionReplacedMarker = "SPACETICA_SESSION_REPLACED";
 const sessionReplacedEvent = "spacetica:session-replaced";
-const restApiPrefix = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/`;
+const restApiPrefix = `${supabaseUrl.replace(/\\/+$/, "")}/rest/v1/`;
 
 const sessionAwareFetch: typeof fetch = async (input, init) => {
   const response = await fetch(input, init);
@@ -40,14 +39,8 @@ const sessionAwareFetch: typeof fetch = async (input, init) => {
   return response;
 };
 
-const crossTabAuthLock =
-  typeof navigator !== "undefined" && typeof navigator.locks?.request === "function"
-    ? navigatorLock
-    : undefined;
-
 export const supabase = createClient<Database>(supabaseUrl, supabasePublishableKey, {
   auth: {
-    lock: crossTabAuthLock,
     autoRefreshToken: true,
     detectSessionInUrl: true,
     persistSession: true,
