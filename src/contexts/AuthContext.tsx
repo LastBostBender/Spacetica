@@ -33,7 +33,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setSession(nextSession);
       setLoading(false);
 
-      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+      if (event === "SIGNED_IN") {
         setAuthRevision((revision) => revision + 1);
       }
     });
