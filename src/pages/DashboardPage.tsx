@@ -1009,7 +1009,6 @@ export function DashboardPage() {
                 <p className="port-ship-profile__class">{shipClassLabel}</p>
               </header>
               <div className="port-profile-grid">
-                <div><span>Clase</span><strong>{shipClassLabel}</strong></div>
                 <div><span>Integridad</span><strong>{ship.hull_integrity} / {ship.max_hull}</strong></div>
                 <div><span>Combustible</span><strong>{ship.fuel.toFixed(2)} / {ship.max_fuel}</strong></div>
                 <div><span>Alimento</span><strong>{ship.food} / {ship.max_food}</strong></div>
