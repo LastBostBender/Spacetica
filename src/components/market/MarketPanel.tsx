@@ -33,6 +33,7 @@ type MarketState = {
   free_cargo_m3: number;
   planet: { name: string };
   goods: MarketGood[];
+  sell_goods: MarketGood[];
 };
 type TradeResult = { total_credits: number };
 
@@ -160,7 +161,8 @@ export function MarketPanel({
     );
   }
 
-  const marketGoods = market.goods.filter((good) => good.branch !== "warfare");
+  const marketGoods = (side === "buy" ? market.goods : market.sell_goods)
+    .filter((good) => good.branch !== "warfare");
   const availableBranches = Array.from(new Set(marketGoods.map((good) => good.branch)));
   const visibleGoods = marketGoods.filter((good) =>
     (side === "buy" || good.inventory_quantity > 0) &&
