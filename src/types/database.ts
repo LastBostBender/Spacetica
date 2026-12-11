@@ -284,6 +284,7 @@ export type Database = {
           functional_type: string
           name: string
           reference_price_credits: number
+          sales_channel: string
         }
         ComputedFields: never
         Insert: {
@@ -295,6 +296,7 @@ export type Database = {
           functional_type?: string
           name: string
           reference_price_credits: number
+          sales_channel?: string
         }
         Update: {
           branch?: string
@@ -305,6 +307,7 @@ export type Database = {
           functional_type?: string
           name?: string
           reference_price_credits?: number
+          sales_channel?: string
         }
         Relationships: []
       }
@@ -626,6 +629,79 @@ export type Database = {
           },
           {
             foreignKeyName: "market_transactions_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workshop_transactions: {
+        Row: {
+          cargo_volume_m3: number
+          created_at: string
+          good_code: string
+          id: string
+          planet_number: number
+          quantity: number
+          ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+          total_credits: number
+          unit_price_credits: number
+        }
+        ComputedFields: never
+        Insert: {
+          cargo_volume_m3: number
+          created_at?: string
+          good_code: string
+          id?: string
+          planet_number: number
+          quantity: number
+          ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+          total_credits: number
+          unit_price_credits: number
+        }
+        Update: {
+          cargo_volume_m3?: number
+          created_at?: string
+          good_code?: string
+          id?: string
+          planet_number?: number
+          quantity?: number
+          ship_id?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          total_credits?: number
+          unit_price_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workshop_transactions_good_code_fkey"
+            columns: ["good_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "workshop_transactions_planet_fkey"
+            columns: ["system_x", "system_y", "system_z", "planet_number"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "workshop_transactions_ship_id_fkey"
             columns: ["ship_id"]
             isOneToOne: false
             referencedRelation: "ships"
@@ -1304,6 +1380,10 @@ export type Database = {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
       }
+      buy_workshop_good: {
+        Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
+      }
       cancel_interstellar_carrier_reservation: {
         Args: { p_reservation_id: string }
         Returns: {
@@ -1481,6 +1561,7 @@ export type Database = {
         }[]
       }
       get_planet_market: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_planet_workshop: { Args: Record<PropertyKey, never>; Returns: Json }
       get_planetary_demand_board: {
         Args: Record<PropertyKey, never>
         Returns: Json
