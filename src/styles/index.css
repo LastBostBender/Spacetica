@@ -4626,6 +4626,53 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding-right: 3px;
 }
 
+.port-ship-profile__heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 2px 4px 0;
+  text-align: center;
+}
+
+.port-ship-profile__title {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #D6CAFF;
+  filter: drop-shadow(0 0 5px rgba(181, 156, 255, 0.65));
+}
+
+.port-ship-profile__title svg {
+  flex: 0 0 auto;
+}
+
+.port-ship-profile__title h1 {
+  min-width: 0;
+  margin: 0;
+  color: #E6DEFF;
+  font-size: clamp(22px, 7vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 5px rgba(181, 156, 255, 0.75), 0 0 15px rgba(130, 104, 255, 0.38);
+}
+
+.port-ship-profile__class {
+  margin: 0;
+  color: #A8B6D0;
+  font-size: 7px;
+  font-weight: 650;
+  letter-spacing: 0.2em;
+  line-height: 1.35;
+  text-align: center;
+  text-transform: uppercase;
+}
+
 .ship-loadout {
   display: flex;
   min-height: 0;
@@ -5640,9 +5687,31 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .port-head__identity {
   display: flex;
   min-width: 0;
+  min-height: 30px;
   flex: 0 1 auto;
   align-items: center;
   gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.port-head__identity:focus-visible {
+  outline: 1px solid rgba(181, 156, 255, 0.85);
+  outline-offset: 3px;
+}
+
+.port-head__identity:hover .port-head__avatar {
+  border-color: rgba(205, 190, 255, 0.95);
+}
+
+.port-head__identity:hover .port-head__captain {
+  color: #F4F0FF;
+  text-shadow: 0 0 7px rgba(181, 156, 255, 0.42);
 }
 
 .port-head__avatar {
@@ -5676,27 +5745,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   letter-spacing: 0.015em;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.port-head__profile-button {
-  display: flex;
-  width: 25px;
-  height: 27px;
-  flex: 0 0 25px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid transparent;
-  background: transparent;
-  color: #BFAEFF;
-  padding: 0;
-  cursor: pointer;
-  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
-}
-
-.port-head__profile-button:hover {
-  border-color: rgba(181, 156, 255, 0.35);
-  background: rgba(181, 156, 255, 0.1);
-  color: #E6DEFF;
 }
 
 .port-head__resources {
@@ -5983,7 +6031,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .port-head__identity { gap: 4px; }
   .port-head__avatar { width: 23px; height: 23px; flex-basis: 23px; }
   .port-head__captain { max-width: 82px; font-size: 9px; }
-  .port-head__profile-button { width: 22px; flex-basis: 22px; }
   .port-head__resources { gap: 6px; }
   .port-resource { gap: 3px; font-size: 8px; }
   .port-resource svg { width: 12px; height: 12px; }
