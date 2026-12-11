@@ -5,6 +5,7 @@ import type { Ship, System } from "../types/database";
 
 export function useShip() {
   const { user } = useAuth();
+  const userId = user?.id ?? null;
   const [ship, setShip] = useState<Ship | null>(null);
   const [system, setSystem] = useState<System | null>(null);
   const [loading, setLoading] = useState(true);
@@ -21,7 +22,7 @@ export function useShip() {
     let active = true;
 
     async function loadShip() {
-      if (!user) {
+      if (!userId) {
         setShip(null);
         setSystem(null);
         systemCache.current = null;
@@ -36,7 +37,7 @@ export function useShip() {
       const { data: shipData, error: shipError } = await supabase
         .from("ships")
         .select("*")
-        .eq("player_id", user.id)
+        .eq("player_id", userId)
         .maybeSingle();
 
       if (!active) return;
@@ -104,7 +105,7 @@ export function useShip() {
 
     void loadShip();
     return () => { active = false; };
-  }, [user, reloadVersion]);
+  }, [userId, reloadVersion]);
 
   return { ship, system, loading, error, refresh };
 }
