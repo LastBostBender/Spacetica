@@ -34,6 +34,8 @@ type CargoItem = {
   functional_type: string;
   fuel_type: string | null;
   fuel_units_per_item: number | null;
+  category: string;
+  food_units_per_item: number | null;
   quantity: number;
   cargo_volume_m3: number;
   total_volume_m3: number;
@@ -47,11 +49,17 @@ type Loadout = {
   food: { current: number; maximum: number };
 };
 
-type UnpackResult = {
+type UnpackFuelResult = {
   quantity_consumed: number;
   fuel_added: number;
   fuel: number;
   max_fuel: number;
+};
+type UnpackFoodResult = {
+  quantity_consumed: number;
+  food_added: number;
+  food: number;
+  max_food: number;
 };
 
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
@@ -82,7 +90,10 @@ function unpackErrorMessage(message: string): string {
   if (message.includes("INSUFFICIENT_ENGINE_FUEL_CAPACITY")) return "La cantidad supera el espacio libre del depósito.";
   if (message.includes("INSUFFICIENT_GOOD_INVENTORY")) return "No tienes suficientes paquetes en la bodega.";
   if (message.includes("GOOD_IS_NOT_A_FUEL")) return "Este bien no está clasificado como combustible.";
-  return "No se pudo transferir el combustible.";
+  if (message.includes("GOOD_IS_NOT_CONSUMABLE_FOOD")) return "Este producto no puede abastecer la expendedora.";
+  if (message.includes("FOOD_MODULE_NOT_INSTALLED")) return "No hay una expendedora instalada.";
+  if (message.includes("INSUFFICIENT_VENDING_FOOD_CAPACITY")) return "La cantidad supera el espacio libre de la expendedora.";
+  return "No se pudo transferir el recurso.";
 }
 
 export function ShipLoadoutPanel({
@@ -129,9 +140,32 @@ export function ShipLoadoutPanel({
     if (unpackError) {
       setError(backendErrorMessage(unpackError, unpackErrorMessage(unpackError.message)));
     } else {
-      const result = data as unknown as UnpackResult;
+      const result = data as unknown as UnpackFuelResult;
       setNotice(
         result.quantity_consumed + " " + item.name + " transferido(s) · +" + format(result.fuel_added) + " UN",
+      );
+      await load();
+      onShipUpdated();
+    }
+    setBusyGood(null);
+  }
+
+  async function unpackFood(item: CargoItem, quantity: number) {
+    if (quantity <= 0 || busyGood) return;
+    setBusyGood(item.good_code);
+    setError(null);
+    setNotice(null);
+    const { data, error: unpackError } = await supabase.rpc("unpack_ship_food", {
+      p_good_code: item.good_code,
+      p_quantity: quantity,
+    });
+
+    if (unpackError) {
+      setError(backendErrorMessage(unpackError, unpackErrorMessage(unpackError.message)));
+    } else {
+      const result = data as unknown as UnpackFoodResult;
+      setNotice(
+        result.quantity_consumed + " " + item.name + " transferida(s) · +" + format(result.food_added) + " UN",
       );
       await load();
       onShipUpdated();
@@ -158,6 +192,9 @@ export function ShipLoadoutPanel({
   const engineFuelTypes = loadout.modules
     .filter((module) => module.family === "engine")
     .flatMap((module) => module.accepted_fuel_types);
+  const foodPercent = loadout.food.maximum > 0
+    ? Math.min(100, loadout.food.current / loadout.food.maximum * 100)
+    : 0;
 
   return (
     <div className="ship-loadout">
@@ -193,6 +230,20 @@ export function ShipLoadoutPanel({
         </div>
       </section>
 
+      <section className="ship-loadout__section ship-loadout__food-section">
+        <div className="ship-loadout__section-head">
+          <div>
+            <p className="ship-loadout__eyebrow">Expendedora</p>
+            <h3>Reserva de alimentos</h3>
+          </div>
+          <strong>{format(loadout.food.current)} / {format(loadout.food.maximum)} UN</strong>
+        </div>
+        <div className="ship-loadout__food-meter" aria-label="Alimentos almacenados">
+          <span style={{ width: foodPercent + "%" }} />
+        </div>
+        <p className="ship-loadout__free-space">{format(Math.max(0, loadout.food.maximum - loadout.food.current))} UN libres</p>
+      </section>
+
       <section className="ship-loadout__section">
         <div className="ship-loadout__section-head">
           <div>
@@ -210,14 +261,24 @@ export function ShipLoadoutPanel({
           <div className="ship-loadout__items">
             {loadout.cargo.items.map((item) => {
               const isFuel = item.functional_type === "fuel" && item.fuel_type !== null && item.fuel_units_per_item !== null;
+              const isFood = item.category === "food" && item.food_units_per_item !== null;
+              const isFoodIngredient = item.category === "food" && item.food_units_per_item === null;
               const compatible = isFuel && engineFuelTypes.includes(item.fuel_type as string);
               const freeFuel = Math.max(0, loadout.fuel.maximum - loadout.fuel.current);
               const maxByTank = isFuel
                 ? Math.floor((freeFuel + 0.000001) / (item.fuel_units_per_item as number))
                 : 0;
-              const maxTransfer = Math.min(item.quantity, maxByTank);
-              const selectedQuantity = maxTransfer > 0
-                ? Math.min(maxTransfer, Math.max(1, quantities[item.good_code] ?? 1))
+              const maxFuelTransfer = Math.min(item.quantity, maxByTank);
+              const selectedFuelQuantity = maxFuelTransfer > 0
+                ? Math.min(maxFuelTransfer, Math.max(1, quantities[item.good_code] ?? 1))
+                : 0;
+              const freeFood = Math.max(0, loadout.food.maximum - loadout.food.current);
+              const maxByVending = isFood
+                ? Math.floor((freeFood + 0.000001) / (item.food_units_per_item as number))
+                : 0;
+              const maxFoodTransfer = Math.min(item.quantity, maxByVending);
+              const selectedFoodQuantity = maxFoodTransfer > 0
+                ? Math.min(maxFoodTransfer, Math.max(1, quantities[item.good_code] ?? 1))
                 : 0;
 
               return (
@@ -228,6 +289,8 @@ export function ShipLoadoutPanel({
                       <span>{item.quantity} u. · {format(item.total_volume_m3)} m³ de carga</span>
                     </div>
                     {isFuel ? <span className="ship-cargo-item__tag">Combustible</span> : null}
+                    {isFood ? <span className="ship-cargo-item__tag ship-cargo-item__tag--food">Alimento</span> : null}
+                    {isFoodIngredient ? <span className="ship-cargo-item__tag ship-cargo-item__tag--food">Ingrediente</span> : null}
                   </div>
                   {isFuel ? (
                     <div className="ship-cargo-item__transfer">
@@ -237,7 +300,7 @@ export function ShipLoadoutPanel({
                       </div>
                       {!compatible ? (
                         <span className="ship-loadout__muted">No compatible con el motor instalado.</span>
-                      ) : maxTransfer <= 0 ? (
+                      ) : maxFuelTransfer <= 0 ? (
                         <span className="ship-loadout__muted">Depósito lleno.</span>
                       ) : (
                         <div className="ship-cargo-item__controls">
@@ -246,9 +309,9 @@ export function ShipLoadoutPanel({
                             <input
                               type="number"
                               min={1}
-                              max={maxTransfer}
+                              max={maxFuelTransfer}
                               step={1}
-                              value={selectedQuantity}
+                              value={selectedFuelQuantity}
                               disabled={!canUnpack || busyGood !== null}
                               onChange={(event) => setQuantities((current) => ({
                                 ...current,
@@ -258,8 +321,8 @@ export function ShipLoadoutPanel({
                           </label>
                           <button
                             type="button"
-                            disabled={!canUnpack || busyGood !== null || selectedQuantity <= 0}
-                            onClick={() => void unpack(item, selectedQuantity)}
+                            disabled={!canUnpack || busyGood !== null || selectedFuelQuantity <= 0}
+                            onClick={() => void unpack(item, selectedFuelQuantity)}
                           >
                             {busyGood === item.good_code ? "Transfiriendo…" : "Desempaquetar"}
                           </button>
@@ -268,6 +331,44 @@ export function ShipLoadoutPanel({
                       {!canUnpack ? <span className="ship-loadout__muted">Disponible al acoplarse a un planeta.</span> : null}
                     </div>
                   ) : null}
+                  {isFood ? (
+                    <div className="ship-cargo-item__transfer">
+                      <div className="ship-cargo-item__food-value">
+                        <Utensils size={14} />
+                        <span>{format(item.food_units_per_item as number)} UN por paquete</span>
+                      </div>
+                      {maxFoodTransfer <= 0 ? (
+                        <span className="ship-loadout__muted">Capacidad insuficiente en la expendedora.</span>
+                      ) : (
+                        <div className="ship-cargo-item__controls">
+                          <label>
+                            <span>Paquetes</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={maxFoodTransfer}
+                              step={1}
+                              value={selectedFoodQuantity}
+                              disabled={!canUnpack || busyGood !== null}
+                              onChange={(event) => setQuantities((current) => ({
+                                ...current,
+                                [item.good_code]: Math.max(1, Number(event.target.value) || 1),
+                              }))}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            disabled={!canUnpack || busyGood !== null || selectedFoodQuantity <= 0}
+                            onClick={() => void unpackFood(item, selectedFoodQuantity)}
+                          >
+                            {busyGood === item.good_code ? "Transfiriendo…" : "Desempaquetar"}
+                          </button>
+                        </div>
+                      )}
+                      {!canUnpack ? <span className="ship-loadout__muted">Disponible al acoplarse a un planeta.</span> : null}
+                    </div>
+                  ) : null}
+                  {isFoodIngredient ? <p className="ship-loadout__muted">Ingrediente para elaboración en taller.</p> : null}
                 </article>
               );
             })}
