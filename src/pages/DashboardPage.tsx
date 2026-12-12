@@ -28,6 +28,7 @@ import { WorkshopPanel } from "../components/workshop/WorkshopPanel";
 import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel } from "../components/missions/MissionsPanel";
 import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
+import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
@@ -1012,13 +1013,7 @@ export function DashboardPage() {
                 </div>
                 <p className="port-ship-profile__class">{shipClassLabel}</p>
               </header>
-              <div className="port-profile-grid">
-                <div><span>Integridad</span><strong>{ship.hull_integrity} / {ship.max_hull}</strong></div>
-                <div><span>Combustible</span><strong>{ship.fuel.toFixed(2)} / {ship.max_fuel}</strong></div>
-                <div><span>Alimento</span><strong>{ship.food} / {ship.max_food}</strong></div>
-                <div><span>Créditos</span><strong>{ship.credits.toLocaleString("es-ES")}</strong></div>
-                <div><span>Ubicación</span><strong>[{coordinate}] · {currentPlanetName}</strong></div>
-              </div>
+              <ShipResourceGrid ship={ship} />
               <ShipLoadoutPanel canUnpack={isDockedAtPlanet} onShipUpdated={refresh} />
             </div>
           ) : null}

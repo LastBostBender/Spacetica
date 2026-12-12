@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Anvil,
   Droplets,
   Fuel,
+  HandTruck,
   Package,
+  Rocket,
   Ship as ShipIcon,
   Sparkles,
   Utensils,
@@ -124,6 +127,8 @@ export function ShipLoadoutPanel({
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<"modules" | "storage" | "crafting">("modules");
+  const sectionViewportRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -240,11 +245,68 @@ export function ShipLoadoutPanel({
 
   return (
     <div className="ship-loadout">
-      <section className="ship-loadout__section">
+      <div
+        ref={sectionViewportRef}
+        className="ship-loadout__tabs"
+        role="group"
+        aria-label="Secciones del perfil de nave. Desliza horizontalmente para cambiar."
+        onScroll={(event) => {
+          const container = event.currentTarget;
+          const center = container.scrollLeft + container.clientWidth / 2;
+          const items = Array.from(container.querySelectorAll<HTMLElement>("[data-ship-section]"));
+          let nearestSection: "modules" | "storage" | "crafting" = activeSection;
+          let nearestDistance = Number.POSITIVE_INFINITY;
+
+          for (const item of items) {
+            const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+            const distance = Math.abs(itemCenter - center);
+            if (distance < nearestDistance) {
+              nearestDistance = distance;
+              const value = item.dataset.shipSection;
+              if (value === "modules" || value === "storage" || value === "crafting") {
+                nearestSection = value;
+              }
+            }
+          }
+
+          setActiveSection((current) => current === nearestSection ? current : nearestSection);
+        }}
+      >
+        <span
+          className={"ship-loadout__tab" + (activeSection === "modules" ? " is-active" : "")}
+          data-ship-section="modules"
+          role="img"
+          aria-label="Módulos de la nave"
+          aria-current={activeSection === "modules" ? "true" : undefined}
+        >
+          <Rocket size={19} strokeWidth={1.8} />
+        </span>
+        <span
+          className={"ship-loadout__tab" + (activeSection === "storage" ? " is-active" : "")}
+          data-ship-section="storage"
+          role="img"
+          aria-label="Almacenamiento"
+          aria-current={activeSection === "storage" ? "true" : undefined}
+        >
+          <HandTruck size={19} strokeWidth={1.8} />
+        </span>
+        <span
+          className={"ship-loadout__tab" + (activeSection === "crafting" ? " is-active" : "")}
+          data-ship-section="crafting"
+          role="img"
+          aria-label="Mesa de creación"
+          aria-current={activeSection === "crafting" ? "true" : undefined}
+        >
+          <Anvil size={19} strokeWidth={1.8} />
+        </span>
+      </div>
+
+      {activeSection === "modules" ? (
+        <section className="ship-loadout__section">
         <div className="ship-loadout__section-head">
           <div>
             <p className="ship-loadout__eyebrow">Volumen físico</p>
-            <h3>Composición del casco</h3>
+            <h3>Módulos de la nave</h3>
           </div>
           <strong>{format(loadout.physical.occupied_volume_m3)} / {format(loadout.physical.hull_volume_m3)} m³</strong>
         </div>
@@ -271,8 +333,11 @@ export function ShipLoadoutPanel({
           })}
         </div>
       </section>
+      ) : null}
 
-      <section className="ship-loadout__section ship-loadout__food-section">
+      {activeSection === "storage" ? (
+        <>
+          <section className="ship-loadout__section ship-loadout__food-section">
         <div className="ship-loadout__section-head">
           <div>
             <p className="ship-loadout__eyebrow">Expendedora</p>
@@ -285,9 +350,7 @@ export function ShipLoadoutPanel({
         </div>
         <p className="ship-loadout__free-space">{format(Math.max(0, loadout.food.maximum - loadout.food.current))} UN libres</p>
       </section>
-
-
-      <section className="ship-loadout__section ship-loadout__water-section">
+          <section className="ship-loadout__section ship-loadout__water-section">
         <div className="ship-loadout__section-head">
           <div>
             <p className="ship-loadout__eyebrow">Depósito</p>
@@ -300,8 +363,7 @@ export function ShipLoadoutPanel({
         </div>
         <p className="ship-loadout__free-space">{format(Math.max(0, loadout.water.maximum - loadout.water.current))} UN libres</p>
       </section>
-
-      <section className="ship-loadout__section">
+          <section className="ship-loadout__section">
         <div className="ship-loadout__section-head">
           <div>
             <p className="ship-loadout__eyebrow">Almacenamiento</p>
@@ -480,6 +542,20 @@ export function ShipLoadoutPanel({
           </div>
         )}
       </section>
+        </>
+      ) : null}
+
+      {activeSection === "crafting" ? (
+        <section className="ship-loadout__section ship-loadout__crafting">
+          <div className="ship-loadout__section-head">
+            <div>
+              <p className="ship-loadout__eyebrow">Fabricación</p>
+              <h3>Mesa de creación</h3>
+            </div>
+            <Anvil size={19} strokeWidth={1.7} aria-hidden="true" />
+          </div>
+        </section>
+      ) : null}
 
       {error ? <p className="ship-loadout__error" role="alert">{error}</p> : null}
       {notice ? <p className="ship-loadout__notice" role="status">{notice}</p> : null}
