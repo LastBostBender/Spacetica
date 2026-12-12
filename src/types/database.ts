@@ -296,6 +296,7 @@ export type Database = {
           category: string
           code: string
           food_units_per_item: number | null
+          water_units_per_item: number | null
           fuel_type: string | null
           fuel_units_per_item: number | null
           functional_type: string
@@ -310,6 +311,7 @@ export type Database = {
           category?: string
           code: string
           food_units_per_item?: number | null
+          water_units_per_item?: number | null
           fuel_type?: string | null
           fuel_units_per_item?: number | null
           functional_type?: string
@@ -323,6 +325,7 @@ export type Database = {
           category?: string
           code?: string
           food_units_per_item?: number | null
+          water_units_per_item?: number | null
           fuel_type?: string | null
           fuel_units_per_item?: number | null
           functional_type?: string
@@ -852,6 +855,9 @@ export type Database = {
           food_consumed: number
           food_consumption_multiplier: number
           food_crew_count: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -882,6 +888,9 @@ export type Database = {
           food_consumed?: number
           food_consumption_multiplier?: number
           food_crew_count?: number
+          water_accounted_until?: string
+          water_consumed?: number
+          water_consumption_multiplier?: number
           fuel_accounted_until: string
           fuel_consumed?: number
           fuel_cost: number
@@ -911,6 +920,9 @@ export type Database = {
           food_consumed?: number
           food_consumption_multiplier?: number
           food_crew_count?: number
+          water_accounted_until?: string
+          water_consumed?: number
+          water_consumption_multiplier?: number
           fuel_accounted_until?: string
           fuel_consumed?: number
           fuel_cost?: number
@@ -1005,6 +1017,7 @@ export type Database = {
           family: string
           food_capacity: number
           fuel_capacity: number
+          water_capacity: number
           module_code: string
           name: string
           physical_volume_m3: number
@@ -1021,6 +1034,7 @@ export type Database = {
           family: string
           food_capacity?: number
           fuel_capacity?: number
+          water_capacity?: number
           module_code: string
           name: string
           physical_volume_m3: number
@@ -1036,6 +1050,7 @@ export type Database = {
           family?: string
           food_capacity?: number
           fuel_capacity?: number
+          water_capacity?: number
           module_code?: string
           name?: string
           physical_volume_m3?: number
@@ -1092,6 +1107,9 @@ export type Database = {
           food_consumed: number
           food_consumption_multiplier: number
           food_crew_count: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1122,6 +1140,9 @@ export type Database = {
           food_consumed?: number
           food_consumption_multiplier?: number
           food_crew_count?: number
+          water_accounted_until?: string
+          water_consumed?: number
+          water_consumption_multiplier?: number
           fuel_accounted_until: string
           fuel_consumed?: number
           fuel_cost: number
@@ -1151,6 +1172,9 @@ export type Database = {
           food_consumed?: number
           food_consumption_multiplier?: number
           food_crew_count?: number
+          water_accounted_until?: string
+          water_consumed?: number
+          water_consumption_multiplier?: number
           fuel_accounted_until?: string
           fuel_consumed?: number
           fuel_cost?: number
@@ -1212,6 +1236,7 @@ export type Database = {
           credits: number
           food: number
           fuel: number
+          water: number
           hull_integrity: number
           hull_volume_m3: number
           id: string
@@ -1220,6 +1245,7 @@ export type Database = {
           local_zone_trip_id: string | null
           max_food: number
           max_fuel: number
+          max_water: number
           max_hull: number
           name: string
           planet_number: number
@@ -1238,6 +1264,7 @@ export type Database = {
           credits?: number
           food?: number
           fuel?: number
+          water?: number
           hull_integrity?: number
           hull_volume_m3?: number
           id?: string
@@ -1246,6 +1273,7 @@ export type Database = {
           local_zone_trip_id?: string | null
           max_food?: number
           max_fuel?: number
+          max_water?: number
           max_hull?: number
           name: string
           planet_number?: number
@@ -1263,6 +1291,7 @@ export type Database = {
           credits?: number
           food?: number
           fuel?: number
+          water?: number
           hull_integrity?: number
           hull_volume_m3?: number
           id?: string
@@ -1271,6 +1300,7 @@ export type Database = {
           local_zone_trip_id?: string | null
           max_food?: number
           max_fuel?: number
+          max_water?: number
           max_hull?: number
           name?: string
           planet_number?: number
@@ -1503,6 +1533,7 @@ export type Database = {
           credits: number
           food: number
           fuel: number
+          water: number
           hull_integrity: number
           hull_volume_m3: number
           id: string
@@ -1511,6 +1542,7 @@ export type Database = {
           local_zone_trip_id: string | null
           max_food: number
           max_fuel: number
+          max_water: number
           max_hull: number
           name: string
           planet_number: number
@@ -1700,6 +1732,9 @@ export type Database = {
           food_consumed: number
           food_consumption_multiplier: number
           food_crew_count: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1738,6 +1773,9 @@ export type Database = {
           food_consumed: number
           food_consumption_multiplier: number
           food_crew_count: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1775,6 +1813,9 @@ export type Database = {
           food_consumed: number
           food_consumption_multiplier: number
           food_crew_count: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1813,6 +1854,9 @@ export type Database = {
           food_consumed: number
           food_consumption_multiplier: number
           food_crew_count: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1840,6 +1884,10 @@ export type Database = {
         }
       }
       unpack_ship_food: {
+        Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
+      }
+      unpack_ship_water: {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
       }

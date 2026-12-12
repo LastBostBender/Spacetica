@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   BookSearch,
   ClipboardList,
+  Droplets,
   Fuel,
   Galaxy,
   LogOut,
@@ -158,6 +159,8 @@ function travelErrorMessage(error: unknown): string {
   if (message.includes("INSUFFICIENT_FUEL") || message.includes("NO_FUEL_TO_MOVE")) {
     return "No queda combustible suficiente para iniciar el movimiento.";
   }
+  if (message.includes("NO_FOOD_TO_MOVE")) return "La reserva de alimentos está agotada.";
+  if (message.includes("NO_WATER_TO_MOVE")) return "La reserva de agua está agotada.";
   if (message.includes("NO_ACTIVE_TRIP")) {
     return "La nave ya no tiene un viaje activo que detener.";
   }
@@ -824,6 +827,7 @@ export function DashboardPage() {
         <div className="port-head__resources" aria-label="Estado de recursos">
           <ResourceIndicator icon={Fuel} label="Combustible" current={ship.fuel} maximum={ship.max_fuel} />
           <ResourceIndicator icon={Utensils} label="Alimento" current={ship.food} maximum={ship.max_food} />
+          <ResourceIndicator icon={Droplets} label="Agua" current={ship.water} maximum={ship.max_water} />
           <ResourceIndicator icon={Shield} label="Integridad del casco" current={ship.hull_integrity} maximum={ship.max_hull} />
         </div>
         {travelProgress !== null ? (

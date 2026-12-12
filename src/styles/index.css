@@ -280,7 +280,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 1 1 auto;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+}
+
+@media (max-width: 420px) {
+  .port-head { gap: 8px; padding-right: 8px; padding-left: 8px; }
+  .port-resource { gap: 3px; font-size: 9px; }
+  .port-resource svg { width: 12px; height: 12px; }
 }
 
 .port-resource {
@@ -299,6 +305,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .port-resource svg {
   flex: 0 0 auto;
   color: #A8B6D0;
+}
+
+@media (max-width: 420px) {
+  .port-resource { font-size: 9px; }
 }
 
 .port-workspace {
@@ -4751,6 +4761,19 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   transition: width 160ms ease;
 }
 
+.ship-loadout__water-meter {
+  height: 4px;
+  overflow: hidden;
+  background: rgba(168, 182, 208, 0.16);
+}
+
+.ship-loadout__water-meter > span {
+  display: block;
+  height: 100%;
+  background: #68D6CE;
+  transition: width 160ms ease;
+}
+
 .ship-cargo-item__tag--food {
   border-color: rgba(115, 190, 169, 0.65);
   color: #B3E9D7 !important;
@@ -4761,6 +4784,19 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   gap: 5px;
   color: #A9DFCE;
+  font-size: 9px;
+}
+
+.ship-cargo-item__tag--water {
+  border-color: rgba(104, 214, 206, 0.65);
+  color: #8DE8E1 !important;
+}
+
+.ship-cargo-item__water-value {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #8DE8E1;
   font-size: 9px;
 }
 
