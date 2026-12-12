@@ -6548,3 +6548,130 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .ship-resource__gauge > svg { height: 62px; }
   .ship-resource__reading { top: 36px; }
 }
+
+
+/* Finance treasury visual hierarchy */
+.finance-view-toggle {
+  border: 0;
+  background: transparent;
+  color: #C9B9FF;
+  transition: color 140ms ease, filter 140ms ease;
+}
+.finance-view-toggle:hover {
+  color: #E8DEFF;
+  filter: drop-shadow(0 0 5px rgba(181, 156, 255, 0.42));
+}
+.finance-view-toggle:focus-visible {
+  outline: 1px solid rgba(181, 156, 255, 0.7);
+  outline-offset: 2px;
+}
+
+.finance-treasury {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  padding: 2px 2px 4px;
+}
+.finance-treasury__label {
+  align-self: flex-start;
+  color: #A8B6D0;
+  font-size: 9px;
+  font-weight: 550;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-align: left;
+  text-transform: uppercase;
+}
+.finance-treasury__amount {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 1px 0 4px;
+  color: #C9B9FF;
+}
+.finance-treasury__amount strong {
+  color: #E6DEFF;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(27px, 8vw, 34px);
+  font-weight: 650;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-shadow: 0 0 6px rgba(181, 156, 255, 0.38);
+  overflow-wrap: anywhere;
+}
+.finance-treasury__amount > svg {
+  flex: 0 0 auto;
+  color: #B59CFF;
+  filter: drop-shadow(0 0 4px rgba(181, 156, 255, 0.38));
+}
+
+.finance-rates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  padding: 2px 2px 4px;
+}
+.finance-rate {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.finance-rate:last-child {
+  align-items: flex-end;
+  text-align: right;
+}
+.finance-rate__value {
+  font-size: 13px;
+  gap: 5px;
+}
+.finance-rate__label {
+  color: #A8B6D0;
+  font-size: 8px;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: none;
+}
+
+.finance-credit-amount {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.finance-credit-amount > svg {
+  flex: 0 0 auto;
+  color: #BFAEFF;
+  opacity: 0.9;
+}
+
+@media (max-width: 380px) {
+  .finance-treasury { gap: 2px; padding-right: 2px; padding-left: 2px; }
+  .finance-treasury__label { font-size: 8px; }
+  .finance-treasury__amount strong { font-size: clamp(25px, 7.6vw, 31px); }
+  .finance-rates { gap: 8px; padding-right: 2px; padding-left: 2px; }
+  .finance-rate__value { font-size: 12px; }
+  .finance-rate__label { font-size: 7px; }
+}

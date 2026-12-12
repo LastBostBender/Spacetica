@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import {
   ArrowDownToLine,
   Banknote,
+  CircleStar,
   Clock3,
-  Coins,
   CreditCard,
-  History,
-  Landmark,
+  HandCoins,
   Minus,
+  PiggyBank,
+  RotateCwFadingClock,
   Triangle,
   Wallet,
 } from "lucide-react";
@@ -82,7 +83,15 @@ type View = "bank" | "history";
 type Operation = "deposit" | "withdraw" | "loan" | "repay";
 
 const money = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 });
-const cr = (value: number) => money.format(value) + " CR";
+
+function CreditAmount({ value, iconSize = 10 }: { value: number; iconSize?: number }) {
+  return (
+    <span className="finance-credit-amount" role="img" aria-label={money.format(value) + " créditos"}>
+      {money.format(value)}
+      <CircleStar size={iconSize} strokeWidth={1.8} aria-hidden="true" />
+    </span>
+  );
+}
 const fmtDate = (value: string) =>
   new Date(value).toLocaleString("es-ES", {
     day: "2-digit",
@@ -124,7 +133,6 @@ function RateCard({
   const TrendIcon = direction === "stable" ? Minus : Triangle;
   return (
     <div className={"finance-rate finance-rate--" + direction}>
-      <span className="finance-rate__label">{label}</span>
       <strong className="finance-rate__value">
         <TrendIcon
           className={direction === "down" ? "finance-rate__triangle-down" : undefined}
@@ -133,6 +141,7 @@ function RateCard({
         />
         {value.toFixed(2)}%
       </strong>
+      <span className="finance-rate__label">{label}</span>
     </div>
   );
 }
@@ -156,7 +165,7 @@ function TransactionList({ items }: { items: Transaction[] }) {
           </div>
           <strong className={"finance-history-row__amount finance-history-row__amount--" + item.flow_type}>
             {item.flow_type === "income" ? "+" : item.flow_type === "expense" ? "−" : ""}
-            {cr(item.amount_credits)}
+            <CreditAmount value={item.amount_credits} />
           </strong>
         </article>
       ))}
@@ -342,7 +351,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   if (loading && !bank) {
     return (
       <section className="finance-loading">
-        <Landmark size={18} />
+        <PiggyBank size={18} />
         <span className="loading-label">Consultando banco del sistema…</span>
       </section>
     );
@@ -351,7 +360,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   if (!bank || !finance) {
     return (
       <section className="finance-loading">
-        <Landmark size={18} />
+        <PiggyBank size={18} />
         <span className="finance-loading__message">{error ?? "Datos bancarios no disponibles."}</span>
         <button type="button" className="finance-retry" onClick={() => void load()}>Reintentar</button>
       </section>
@@ -388,7 +397,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
     <section className="finance-panel">
       <header className="finance-heading">
         <div className="finance-heading__title">
-          <Landmark size={16} />
+          <PiggyBank size={16} />
           <strong>Finanzas</strong>
         </div>
         <button
@@ -403,7 +412,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
             setNotice(null);
           }}
         >
-          {view === "bank" ? <History size={18} /> : <Landmark size={18} />}
+          {view === "bank" ? <RotateCwFadingClock size={19} /> : <HandCoins size={19} />}
         </button>
       </header>
 
@@ -421,10 +430,12 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
       ) : (
         <>
           <div className="finance-bank-fixed">
-            <section className="finance-system-deposit">
-              <Coins size={14} />
-              <span>Depósito global del sistema {coordinateLabel}</span>
-              <strong>{cr(current.treasury_credits)}</strong>
+            <section className="finance-treasury">
+              <span className="finance-treasury__label">Tesorería de {coordinateLabel}</span>
+              <div className="finance-treasury__amount">
+                <strong>{money.format(current.treasury_credits)}</strong>
+                <CircleStar size={19} strokeWidth={1.8} aria-hidden="true" />
+              </div>
             </section>
 
             <div className="finance-rates">
@@ -530,11 +541,11 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                   <div className="finance-debt-card">
                     <span>Deuda activa en este sistema</span>
                     <strong className="finance-debt-card__total">
-                      {cr(currentLoan.total_outstanding_credits)}
+                      <CreditAmount value={currentLoan.total_outstanding_credits} iconSize={13} />
                     </strong>
                     <div className="finance-debt-card__details">
-                      <span>Capital {cr(currentLoan.principal_outstanding_credits)}</span>
-                      <span>Intereses {cr(currentLoan.interest_outstanding_credits)}</span>
+                      <span>Capital <CreditAmount value={currentLoan.principal_outstanding_credits} /></span>
+                      <span>Intereses <CreditAmount value={currentLoan.interest_outstanding_credits} /></span>
                     </div>
                   </div>
                   <button
@@ -552,7 +563,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                   </button>
                   {bank.ship_credits < currentLoan.total_outstanding_credits ? (
                     <small className="finance-insufficient">
-                      Créditos disponibles en la nave: {cr(bank.ship_credits)}
+                      Créditos disponibles en la nave: <CreditAmount value={bank.ship_credits} />
                     </small>
                   ) : null}
                 </article>
@@ -563,12 +574,12 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                   </div>
                   <div className="finance-product-heading">
                     <strong>Solicitud de préstamo</strong>
-                    <span>Límite: {cr(maximumLoan)}</span>
+                    <span>Límite: <CreditAmount value={maximumLoan} /></span>
                   </div>
                   <div className="finance-range-card">
                     <label className="finance-range">
                       <span className="finance-range__amount">
-                        <strong>{cr(displayedLoanAmount)}</strong>
+                        <strong><CreditAmount value={displayedLoanAmount} /></strong>
                       </span>
                       <input
                         type="range"
@@ -601,12 +612,12 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                   </div>
                   <div className="finance-product-heading">
                     <strong>Nuevo depósito</strong>
-                    <span>Disponible: {cr(bank.ship_credits)}</span>
+                    <span>Disponible: <CreditAmount value={bank.ship_credits} /></span>
                   </div>
                   <div className="finance-range-card">
                     <label className="finance-range">
                       <span className="finance-range__amount">
-                        <strong>{cr(displayedDepositAmount)}</strong>
+                        <strong><CreditAmount value={displayedDepositAmount} /></strong>
                       </span>
                       <input
                         type="range"
@@ -658,10 +669,10 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                       <Banknote size={15} />
                       <span className="finance-deposit-option__text">
                         <strong>Depósito {index + 1}</strong>
-                        <small>Capital {cr(deposit.principal_credits)}</small>
+                        <small>Capital <CreditAmount value={deposit.principal_credits} /></small>
                       </span>
                       <strong className="finance-deposit-option__amount">
-                        {cr(deposit.total_credits)}
+                        <CreditAmount value={deposit.total_credits} />
                       </strong>
                     </button>
                   )) : (
@@ -676,11 +687,11 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                     </div>
                     <div className="finance-product-heading">
                       <strong>Depósito {selectedDepositNumber}</strong>
-                      <span>Capital: {cr(selectedDeposit.principal_credits)}</span>
+                      <span>Capital: <CreditAmount value={selectedDeposit.principal_credits} /></span>
                     </div>
                     <div className="finance-deposit-balance">
                       <span>Interés acumulado</span>
-                      <strong>{cr(selectedDeposit.interest_earned_credits)}</strong>
+                      <strong><CreditAmount value={selectedDeposit.interest_earned_credits} /></strong>
                     </div>
                     <div className="finance-withdraw-grid">
                       <input
@@ -721,7 +732,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                       <label className="finance-range">
                         <span className="finance-range__amount">
                           <strong>
-                            Acumulado {cr(selectedDeposit.interest_earned_credits)} / Retirar {cr(displayedInterestAmount)}
+                            Acumulado <CreditAmount value={selectedDeposit.interest_earned_credits} /> / Retirar <CreditAmount value={displayedInterestAmount} />
                           </strong>
                         </span>
                         <input
@@ -753,7 +764,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                       >
                         <ArrowDownToLine size={13} />
                         {busy === "withdraw-all" ? "Procesando…" : "Retirar todo"}
-                        <strong>{cr(selectedDeposit.total_credits)}</strong>
+                        <strong><CreditAmount value={selectedDeposit.total_credits} /></strong>
                       </button>
                     </div>
                   </article>
