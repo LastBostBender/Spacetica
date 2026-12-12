@@ -83,11 +83,13 @@ type View = "bank" | "history";
 type Operation = "deposit" | "withdraw" | "loan" | "repay";
 
 const money = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 });
+const formatCredits = (value: number) => money.format(value).replace(/\\./g, " ");
 
 function CreditAmount({ value, iconSize = 10 }: { value: number; iconSize?: number }) {
+  const formatted = formatCredits(value);
   return (
-    <span className="finance-credit-amount" role="img" aria-label={money.format(value) + " créditos"}>
-      {money.format(value)}
+    <span className="finance-credit-amount" role="img" aria-label={formatted + " créditos"}>
+      {formatted}
       <CircleStar size={iconSize} strokeWidth={1.8} aria-hidden="true" />
     </span>
   );
@@ -430,25 +432,27 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
       ) : (
         <>
           <div className="finance-bank-fixed">
-            <section className="finance-treasury">
-              <span className="finance-treasury__label">Tesorería de {coordinateLabel}</span>
-              <div className="finance-treasury__amount">
-                <strong>{money.format(current.treasury_credits)}</strong>
-                <CircleStar size={19} strokeWidth={1.8} aria-hidden="true" />
-              </div>
-            </section>
+            <div className="finance-treasury-summary">
+              <section className="finance-treasury">
+                <span className="finance-treasury__label">Tesorería de {coordinateLabel}</span>
+                <div className="finance-treasury__amount">
+                  <strong>{formatCredits(current.treasury_credits)}</strong>
+                  <CircleStar size={19} strokeWidth={1.8} aria-hidden="true" />
+                </div>
+              </section>
 
-            <div className="finance-rates">
-              <RateCard
-                label="Interés de depósito"
-                value={current.deposit_interest_rate_percent}
-                direction={current.deposit_rate_direction}
-              />
-              <RateCard
-                label="Interés de préstamo"
-                value={current.loan_interest_rate_percent}
-                direction={current.loan_rate_direction}
-              />
+              <div className="finance-rates">
+                <RateCard
+                  label="Interés de depósito"
+                  value={current.deposit_interest_rate_percent}
+                  direction={current.deposit_rate_direction}
+                />
+                <RateCard
+                  label="Interés de préstamo"
+                  value={current.loan_interest_rate_percent}
+                  direction={current.loan_rate_direction}
+                />
+              </div>
             </div>
 
             <div

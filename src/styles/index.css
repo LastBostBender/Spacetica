@@ -6675,3 +6675,58 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .finance-rate__value { font-size: 12px; }
   .finance-rate__label { font-size: 7px; }
 }
+
+
+/* Align treasury details to the centered amount, not the panel width. */
+.finance-treasury-summary {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  align-self: center;
+}
+.finance-treasury-summary .finance-treasury {
+  width: 100%;
+  align-items: center;
+}
+.finance-treasury-summary .finance-treasury__label {
+  width: 100%;
+  align-self: stretch;
+  text-align: center;
+}
+.finance-treasury-summary .finance-treasury__amount {
+  width: max-content;
+  max-width: 100%;
+  align-self: center;
+}
+.finance-treasury-summary .finance-treasury__amount strong {
+  font-size: clamp(30px, 8.8vw, 38px);
+}
+.finance-treasury-summary .finance-rates {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-right: 0;
+  padding-left: 0;
+}
+.finance-treasury-summary .finance-rate {
+  min-width: 0;
+  max-width: 100%;
+}
+.finance-treasury-summary .finance-rate__label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 380px) {
+  .finance-treasury-summary .finance-treasury__amount strong {
+    font-size: clamp(29px, 8.3vw, 35px);
+  }
+  .finance-treasury-summary .finance-rates {
+    gap: 7px;
+  }
+}
