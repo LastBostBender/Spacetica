@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import {
   ArrowDownToLine,
   Banknote,
@@ -409,13 +409,13 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
     selectProduct(nextProduct);
   }
 
-  function handleProductPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+  function handleProductPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
     productSwipeStartXRef.current = event.clientX;
     productSwipeTriggeredRef.current = false;
   }
 
-  function handleProductPointerUp(event: React.PointerEvent<HTMLDivElement>) {
+  function handleProductPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
     const startX = productSwipeStartXRef.current;
     productSwipeStartXRef.current = null;
     if (startX === null) return;
