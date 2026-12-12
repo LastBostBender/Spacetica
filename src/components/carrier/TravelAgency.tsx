@@ -123,9 +123,15 @@ function RouteTicket({
   const ownsThisTicket = activeReservation?.carrier_id === route.carrier_id;
   const canCancel = ownsThisTicket && activeReservation?.status === "reserved";
   const phaseAtPlayerPort = route.is_current_port && route.phase !== "in_transit";
+  const phasePortPlanetName = route.is_current_port
+    ? route.origin_port_planet_name
+    : route.destination_port_planet_name;
+  const phasePortCoordinate = route.is_current_port ? originCoordinate : destinationCoordinate;
   const statusLabel = phaseAtPlayerPort
     ? route.phase === "last_call" ? "Última llamada" : "En puerto"
-    : route.phase === "in_transit" ? "En salto" : `En puerto · ${route.phase_system_name}`;
+    : route.phase === "in_transit"
+      ? "En salto"
+      : `En puerto · ${phasePortPlanetName} [${phasePortCoordinate}]`;
   const StatusIcon = route.phase === "in_transit" ? Ship : MapPin;
   const seatLabel = route.availability_is_next_cycle
     ? `${route.seat_capacity} · próxima carga`
