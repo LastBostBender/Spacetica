@@ -10,9 +10,8 @@ if (!supabaseUrl || !supabasePublishableKey) {
   );
 }
 
-const sessionReplacedMarker = "SPACETICA_SESSION_REPLACED";
-const sessionReplacedEvent = "spacetica:session-replaced";
-const restApiPrefix = supabaseUrl.replace(/\/+$/, "") + "/rest/v1/";
+const dataHoleEvent = "spacetica:data-hole";
+const supabaseBaseUrl = supabaseUrl.replace(/\/+$/, "");
 
 const sessionAwareFetch: typeof fetch = async (input, init) => {
   const response = await fetch(input, init);
@@ -24,15 +23,33 @@ const sessionAwareFetch: typeof fetch = async (input, init) => {
         : input.url;
 
   if (
-    response.status === 401 &&
-    requestUrl.startsWith(restApiPrefix) &&
+    !response.ok &&
+    requestUrl.startsWith(`${supabaseBaseUrl}/`) &&
     typeof window !== "undefined"
   ) {
     const payload = (await response.clone().json().catch(() => null)) as
-      | { message?: string }
+      | {
+          code?: string;
+          message?: string;
+          error?: string;
+          error_description?: string;
+        }
       | null;
-    if (payload?.message === sessionReplacedMarker) {
-      window.dispatchEvent(new Event(sessionReplacedEvent));
+    const code = payload?.code ?? "";
+    const message = [
+      payload?.message,
+      payload?.error,
+      payload?.error_description,
+    ].filter(Boolean).join(" ").toLowerCase();
+
+    const authorizationFailure =
+      response.status === 401 ||
+      response.status === 403 ||
+      ["42501", "PGRST301", "PGRST302", "PT401"].includes(code) ||
+      /permission denied|spacetica_session_replaced|jwt expired|invalid jwt|not authenticated|unauthorized/.test(message);
+
+    if (authorizationFailure) {
+      window.dispatchEvent(new Event(dataHoleEvent));
     }
   }
 

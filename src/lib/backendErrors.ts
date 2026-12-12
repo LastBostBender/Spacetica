@@ -20,29 +20,34 @@ function isPermissionDenied(error: ErrorShape): boolean {
   return error.code === "42501" || message.includes("permission denied");
 }
 
+function isSessionAuthorizationFailure(error: ErrorShape): boolean {
+  const { code = "", message = "", status, statusCode } = error;
+  const text = message.toLowerCase();
+  const responseStatus = status ?? statusCode;
+
+  return (
+    isSessionReplaced(error) ||
+    isPermissionDenied(error) ||
+    responseStatus === 401 ||
+    responseStatus === 403 ||
+    code === "PGRST301" ||
+    code === "PGRST302" ||
+    code === "PT401" ||
+    /jwt expired|invalid jwt|not authenticated|unauthorized/.test(text)
+  );
+}
+
 export function isAuthOrRateLimitError(error: unknown): boolean {
   const shape = errorShape(error);
-  if (isSessionReplaced(shape)) return true;
-
-  // PostgreSQL 42501 can be an ordinary object/table privilege failure.
-  // It should pause the affected poller, but must not be interpreted as
-  // evidence that the player's Auth session has expired.
-  if (isPermissionDenied(shape)) return true;
+  if (isSessionAuthorizationFailure(shape)) return true;
 
   const { code = "", message = "", status, statusCode } = shape;
   const text = message.toLowerCase();
   return (
-    status === 401 ||
-    status === 403 ||
     status === 429 ||
-    statusCode === 401 ||
-    statusCode === 403 ||
     statusCode === 429 ||
-    code === "PGRST301" ||
-    code === "PGRST302" ||
-    code === "PT401" ||
     code === "over_request_rate_limit" ||
-    /jwt expired|invalid jwt|request rate limit|too many requests|not authenticated|unauthorized/.test(text)
+    /request rate limit|too many requests/.test(text)
   );
 }
 
@@ -52,13 +57,7 @@ export function backendErrorMessage(error: unknown, fallback: string): string {
   const text = message.toLowerCase();
   const responseStatus = status ?? statusCode;
 
-  if (isSessionReplaced(shape)) {
-    return "Tu sesión se cerró porque iniciaste sesión en otro dispositivo. Vuelve a acceder para continuar aquí.";
-  }
-
-  if (isPermissionDenied(shape)) {
-    return "El servidor rechazó esta operación por falta de permisos. Tu sesión no se ha cerrado.";
-  }
+  if (isSessionAuthorizationFailure(shape)) return "";
 
   if (
     responseStatus === 429 ||
@@ -67,17 +66,6 @@ export function backendErrorMessage(error: unknown, fallback: string): string {
     text.includes("too many requests")
   ) {
     return "El acceso está temporalmente limitado. Espera unos segundos y vuelve a intentarlo.";
-  }
-
-  if (
-    code === "PT401" ||
-    code === "PGRST301" ||
-    code === "PGRST302" ||
-    responseStatus === 401 ||
-    responseStatus === 403 ||
-    /jwt expired|invalid jwt|not authenticated|unauthorized/.test(text)
-  ) {
-    return "La sesión ha caducado o ha sido revocada. Vuelve a iniciar sesión.";
   }
 
   if (

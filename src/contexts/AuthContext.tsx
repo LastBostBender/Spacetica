@@ -1,5 +1,6 @@
 import { createContext, useEffect, useMemo, useState, type PropsWithChildren } from "react";
 import type { Session, User } from "@supabase/supabase-js";
+import { DataHoleOverlay } from "../components/DataHoleOverlay";
 import { supabase } from "../lib/supabase";
 
 type AuthContextValue = {
@@ -14,17 +15,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [authRevision, setAuthRevision] = useState(0);
+  const [dataHoleActive, setDataHoleActive] = useState(false);
 
   useEffect(() => {
-    const handleSessionReplaced = () => {
-      setSession(null);
-      setLoading(false);
-      void supabase.auth.signOut({ scope: "local" });
-    };
+    const handleDataHole = () => setDataHoleActive(true);
 
-    window.addEventListener("spacetica:session-replaced", handleSessionReplaced);
+    window.addEventListener("spacetica:data-hole", handleDataHole);
     return () => {
-      window.removeEventListener("spacetica:session-replaced", handleSessionReplaced);
+      window.removeEventListener("spacetica:data-hole", handleDataHole);
     };
   }, []);
 
@@ -48,5 +46,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
     [session, loading, authRevision],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      {dataHoleActive ? <DataHoleOverlay /> : null}
+    </AuthContext.Provider>
+  );
 }

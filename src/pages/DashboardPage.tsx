@@ -132,7 +132,7 @@ function carrierDisembarkErrorMessage(error: unknown): string {
     ? String((error as { message?: unknown }).message ?? "")
     : typeof error === "string" ? error : "";
   if (isAuthOrRateLimitError(error)) {
-    return backendErrorMessage(error, "La sesión ha perdido autorización. Vuelve a iniciar sesión.");
+    return backendErrorMessage(error, "");
   }
   if (message.includes("DISEMBARK_LOCKED_WITHIN_FINAL_FIVE_MINUTES")) {
     return "Desembarque bloqueado: faltan cinco minutos o menos para la salida.";
@@ -150,7 +150,7 @@ function travelErrorMessage(error: unknown): string {
     ? String((error as { message?: unknown }).message ?? "")
     : typeof error === "string" ? error : "";
   if (isAuthOrRateLimitError(error)) {
-    return backendErrorMessage(error, "La sesión ha perdido autorización. Vuelve a iniciar sesión.");
+    return backendErrorMessage(error, "");
   }
   if (message.includes("TRAVEL_RULES_NOT_CONFIGURED")) {
     return "El sistema de viaje todavía no tiene configuradas sus reglas de tiempo, velocidad y consumo.";
