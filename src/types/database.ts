@@ -749,6 +749,7 @@ export type Database = {
       planetary_travel_config: {
         Row: {
           fuel_per_distance: number | null
+          local_travel_seconds_per_distance_by_ring: number[]
           orbital_time_unit_seconds: number | null
           ship_speed: number | null
           singleton: boolean
@@ -757,6 +758,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           fuel_per_distance?: number | null
+          local_travel_seconds_per_distance_by_ring?: number[]
           orbital_time_unit_seconds?: number | null
           ship_speed?: number | null
           singleton?: boolean

@@ -38,6 +38,21 @@ function elapsedOrbitalUnits(at: number, system: System, secondsPerUnit: number)
   return Math.max(0, (at - new Date(system.orbit_epoch).getTime()) / 1000 / secondsPerUnit);
 }
 
+function localTravelSecondsPerDistance(
+  config: TravelConfig | null,
+  system: System,
+): number | null {
+  if (!config) return null;
+  const ring = Math.max(Math.abs(system.x), Math.abs(system.y), Math.abs(system.z));
+  const configuredSeconds = config.local_travel_seconds_per_distance_by_ring?.[ring];
+  if (typeof configuredSeconds === "number" && configuredSeconds > 0) {
+    return configuredSeconds;
+  }
+  return config.orbital_time_unit_seconds && config.orbital_time_unit_seconds > 0
+    ? config.orbital_time_unit_seconds
+    : null;
+}
+
 function estimateFoodConsumption(durationSeconds: number): number {
   const activeCrewCount = 1;
   return 2 * (durationSeconds / 60) * activeCrewCount + 1;
@@ -376,6 +391,7 @@ function PlanetaryTravelView({
   }, [ship.planet_number, ship.space_x, ship.space_y, activeTravel?.id]);
 
   const orbitalTimeUnit = travelConfig?.orbital_time_unit_seconds ?? null;
+  const localTravelSeconds = localTravelSecondsPerDistance(travelConfig, system);
   const orbitalClockReady = Boolean(orbitalTimeUnit && orbitalTimeUnit > 0);
   const shipSpeed = travelConfig?.ship_speed ?? null;
   const shipSpeedReady = Boolean(shipSpeed && shipSpeed > 0);
@@ -402,8 +418,8 @@ function PlanetaryTravelView({
   const distance = rawDistance !== null
     ? Math.round(rawDistance * 100_000_000) / 100_000_000
     : null;
-  const durationSeconds = distance !== null && shipSpeedReady && orbitalTimeUnit && shipSpeed
-    ? distance / shipSpeed * orbitalTimeUnit
+  const durationSeconds = distance !== null && shipSpeedReady && localTravelSeconds && shipSpeed
+    ? distance / shipSpeed * localTravelSeconds
     : null;
   const requiredFuel = distance !== null && fuelRateReady && fuelRate
     ? Math.round(distance * fuelRate * 100_000_000) / 100_000_000
@@ -794,6 +810,7 @@ function InterplanetaryZonesView({
   ]);
 
   const orbitalTimeUnit = travelConfig?.orbital_time_unit_seconds ?? null;
+  const localTravelSeconds = localTravelSecondsPerDistance(travelConfig, system);
   const shipSpeed = travelConfig?.ship_speed ?? null;
   const fuelRate = travelConfig?.fuel_per_distance ?? null;
   const elapsedUnits = orbitalTimeUnit && orbitalTimeUnit > 0
@@ -832,11 +849,11 @@ function InterplanetaryZonesView({
     ? selectedReferenceDistance * selectedTier.fraction
     : null;
   const previewDurationSeconds = previewDistance !== null
-    && orbitalTimeUnit !== null
-    && orbitalTimeUnit > 0
+    && localTravelSeconds !== null
+    && localTravelSeconds > 0
     && shipSpeed !== null
     && shipSpeed > 0
-    ? previewDistance / shipSpeed * orbitalTimeUnit
+    ? previewDistance / shipSpeed * localTravelSeconds
     : null;
   const previewFuel = previewDistance !== null && fuelRate !== null && fuelRate > 0
     ? previewDistance * fuelRate
@@ -855,11 +872,11 @@ function InterplanetaryZonesView({
     ? returnReferenceDistance * returnTier.fraction
     : null;
   const returnDurationSeconds = returnDistance !== null
-    && orbitalTimeUnit !== null
-    && orbitalTimeUnit > 0
+    && localTravelSeconds !== null
+    && localTravelSeconds > 0
     && shipSpeed !== null
     && shipSpeed > 0
-    ? returnDistance / shipSpeed * orbitalTimeUnit
+    ? returnDistance / shipSpeed * localTravelSeconds
     : null;
   const returnFuel = returnDistance !== null && fuelRate !== null && fuelRate > 0
     ? returnDistance * fuelRate
