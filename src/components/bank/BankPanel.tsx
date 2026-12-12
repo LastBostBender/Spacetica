@@ -8,6 +8,7 @@ import {
   Clock3,
   CreditCard,
   HandCoins,
+  LoaderCircle,
   Minus,
   PiggyBank,
   RotateCwFadingClock,
@@ -210,7 +211,8 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   const [busy, setBusy] = useState<Operation | "withdraw-all" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const productViewportRef = useRef<HTMLDivElement>(null);
+  const productSwipeStartXRef = useRef<number | null>(null);
+  const productSwipeTriggeredRef = useRef(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -254,19 +256,6 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1_000);
     return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    const viewport = productViewportRef.current;
-    const selected = viewport?.querySelector<HTMLElement>(
-      '[data-finance-product="deposits"]',
-    );
-    if (viewport && selected) {
-      viewport.scrollTo({
-        left: selected.offsetLeft + selected.offsetWidth / 2 - viewport.clientWidth / 2,
-        behavior: "auto",
-      });
-    }
   }, []);
 
   const currentDeposits = useMemo(
@@ -365,8 +354,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   if (loading && !bank) {
     return (
       <section className="finance-loading">
-        <PiggyBank size={18} />
-        <span className="loading-label">Consultando banco del sistema…</span>
+        <LoaderCircle className="travel-ticket__spin" size={18} />
       </section>
     );
   }
@@ -411,16 +399,37 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
     setProduct(nextProduct);
     setError(null);
     setNotice(null);
-    const viewport = productViewportRef.current;
-    const selected = viewport?.querySelector<HTMLElement>(
-      '[data-finance-product="' + nextProduct + '"]',
-    );
-    if (viewport && selected) {
-      viewport.scrollTo({
-        left: selected.offsetLeft + selected.offsetWidth / 2 - viewport.clientWidth / 2,
-        behavior: "smooth",
-      });
+  }
+
+  function handleProductClick(nextProduct: Product) {
+    if (productSwipeTriggeredRef.current) {
+      productSwipeTriggeredRef.current = false;
+      return;
     }
+    selectProduct(nextProduct);
+  }
+
+  function handleProductPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0) return;
+    productSwipeStartXRef.current = event.clientX;
+    productSwipeTriggeredRef.current = false;
+  }
+
+  function handleProductPointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    const startX = productSwipeStartXRef.current;
+    productSwipeStartXRef.current = null;
+    if (startX === null) return;
+
+    const distance = event.clientX - startX;
+    if (Math.abs(distance) < 28) return;
+
+    productSwipeTriggeredRef.current = true;
+    selectProduct(distance < 0 ? "loans" : "deposits");
+  }
+
+  function handleProductPointerCancel() {
+    productSwipeStartXRef.current = null;
+    productSwipeTriggeredRef.current = false;
   }
 
   return (
@@ -484,31 +493,12 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
             </div>
 
             <div
-              ref={productViewportRef}
               className="finance-products"
               role="group"
-              aria-label="Productos bancarios. Desliza para cambiar."
-              onScroll={(event) => {
-                const viewport = event.currentTarget;
-                const center = viewport.getBoundingClientRect().left + viewport.clientWidth / 2;
-                const items = Array.from(
-                  viewport.querySelectorAll<HTMLElement>("[data-finance-product]"),
-                );
-                let nearest: Product = product;
-                let nearestDistance = Number.POSITIVE_INFINITY;
-                for (const item of items) {
-                  const itemBounds = item.getBoundingClientRect();
-                  const itemCenter = itemBounds.left + itemBounds.width / 2;
-                  const distance = Math.abs(itemCenter - center);
-                  if (distance < nearestDistance) {
-                    nearestDistance = distance;
-                    nearest = item.dataset.financeProduct === "loans" ? "loans" : "deposits";
-                  }
-                }
-                setProduct((currentProduct) =>
-                  currentProduct === nearest ? currentProduct : nearest,
-                );
-              }}
+              aria-label="Productos bancarios. Desliza o pulsa para cambiar."
+              onPointerDown={handleProductPointerDown}
+              onPointerUp={handleProductPointerUp}
+              onPointerCancel={handleProductPointerCancel}
             >
               <button
                 type="button"
@@ -517,7 +507,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                 aria-label="Préstamos"
                 title="Préstamos"
                 aria-pressed={product === "loans"}
-                onClick={() => selectProduct("loans")}
+                onClick={() => handleProductClick("loans")}
               >
                 <BanknoteArrowDown size={19} strokeWidth={1.8} />
               </button>
@@ -528,7 +518,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                 aria-label="Depósitos"
                 title="Depósitos"
                 aria-pressed={product === "deposits"}
-                onClick={() => selectProduct("deposits")}
+                onClick={() => handleProductClick("deposits")}
               >
                 <BanknoteArrowUp size={19} strokeWidth={1.8} />
               </button>

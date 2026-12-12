@@ -547,7 +547,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #111A32;
+  background:
+    linear-gradient(to right, rgba(132, 155, 195, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(132, 155, 195, 0.06) 1px, transparent 1px),
+    #111A32;
+  background-size: 32px 100%, 100% 32px, auto;
   padding: 20px;
   text-align: center;
 }
@@ -5128,30 +5132,26 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-products {
   position: relative;
   display: flex;
+  width: 100%;
   min-width: 0;
-  min-height: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  min-height: 42px;
+  height: 42px;
+  flex: 0 0 42px;
   align-items: center;
-  justify-content: flex-start;
-  gap: 20px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 0 calc(50% - 13px);
-  overscroll-behavior-x: contain;
-  scroll-padding-inline: 50%;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x;
+  justify-content: center;
+  gap: clamp(34px, 12vw, 52px);
+  overflow: hidden;
+  padding: 0;
+  touch-action: pan-y;
   user-select: none;
+  cursor: grab;
 }
-.finance-products::-webkit-scrollbar { display: none; }
+.finance-products:active { cursor: grabbing; }
 .finance-product {
   display: inline-flex;
-  width: 26px;
-  height: 36px;
-  flex: 0 0 26px;
+  width: 42px;
+  height: 40px;
+  flex: 0 0 42px;
   align-items: center;
   justify-content: center;
   border: 0;
@@ -5160,10 +5160,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   color: #91A1C1;
   padding: 0;
   opacity: 0.32;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
   transition: color 160ms ease, opacity 160ms ease, filter 160ms ease, transform 160ms ease;
   cursor: pointer;
+  touch-action: pan-y;
 }
 .finance-product.is-active {
   color: #E0D7FF;
@@ -5700,9 +5699,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   justify-content: center;
   flex-direction: column;
   gap: 8px;
-  background: #111A32;
+  background: transparent;
   color: #B59CFF;
   text-align: center;
+}
+.finance-loading > svg {
+  color: #BFAEFF;
 }
 .finance-loading__message {
   max-width: 280px;
