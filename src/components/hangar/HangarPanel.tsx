@@ -38,6 +38,11 @@ function elapsedOrbitalUnits(at: number, system: System, secondsPerUnit: number)
   return Math.max(0, (at - new Date(system.orbit_epoch).getTime()) / 1000 / secondsPerUnit);
 }
 
+function estimateFoodConsumption(durationSeconds: number): number {
+  const activeCrewCount = 1;
+  return 2 * (durationSeconds / 60) * activeCrewCount + 1;
+}
+
 function formatDuration(seconds: number): string {
   const total = Math.max(0, Math.ceil(seconds));
   const hours = Math.floor(total / 3600);
@@ -405,6 +410,10 @@ function PlanetaryTravelView({
     : null;
   const fuelAfter = requiredFuel !== null ? ship.fuel - requiredFuel : null;
   const hasEnoughFuel = fuelAfter !== null && fuelAfter >= 0;
+  const requiredFood = durationSeconds !== null ? estimateFoodConsumption(durationSeconds) : null;
+  const foodAfter = requiredFood !== null ? ship.food - requiredFood : null;
+  const foodWillRunOut = foodAfter !== null && foodAfter < 0;
+  const hasFoodToDepart = ship.food > 0;
 
   return (
     <div className="hangar-view hangar-orbital-view">
@@ -445,13 +454,15 @@ function PlanetaryTravelView({
               <StatLine label="Distancia" value={distance !== null ? distance.toFixed(2) + " u" : "—"} />
               <StatLine label="Tiempo" value={durationSeconds !== null ? formatDuration(durationSeconds) : "—"} />
               <StatLine label="Consumo previsto" value={requiredFuel !== null ? requiredFuel.toFixed(2) + " u" : "—"} />
-              <StatLine label="Al llegar" value={fuelAfter !== null ? Math.max(0, fuelAfter).toFixed(2) + " u" : "—"} />
+              <StatLine label="Combustible al llegar" value={fuelAfter !== null ? Math.max(0, fuelAfter).toFixed(2) + " u" : "—"} />
+              <StatLine label="Alimentos previstos" value={requiredFood !== null ? requiredFood.toFixed(2) + " u" : "—"} />
+              <StatLine label="Alimentos al llegar" value={foodAfter !== null ? Math.max(0, foodAfter).toFixed(2) + " u" : "—"} />
             </div>
 
             <button
               type="button"
               className="hangar-confirm-button"
-              disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasEnoughFuel || starting}
+              disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasEnoughFuel || !hasFoodToDepart || starting}
               onClick={() => destination && onStartTravel(destination.planet_number)}
             >
               {starting ? "…" : shipIsInSpace ? "Fijar nuevo rumbo" : "Confirmar"}
@@ -470,6 +481,14 @@ function PlanetaryTravelView({
             <p className="hangar-travel-warning">
               Combustible insuficiente: faltan {Math.abs(fuelAfter).toFixed(2)} u.
             </p>
+          ) : null}
+
+          {destination && !hasFoodToDepart ? (
+            <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
+          ) : null}
+
+          {destination && foodWillRunOut && hasFoodToDepart ? (
+            <p className="hangar-travel-warning">La reserva de alimentos no cubrirá todo el vuelo; la nave podrá continuar al agotarse.</p>
           ) : null}
 
           {shipIsInSpace ? (
@@ -539,6 +558,8 @@ function TransitView({
               <StatLine label="Combustible consumido" value={`${Number(activeTravel.fuel_consumed).toFixed(2)} u`} />
               <StatLine label="Consumo total previsto" value={`${Number(activeTravel.fuel_cost).toFixed(2)} u`} />
               <StatLine label="Combustible a bordo" value={`${Number(ship.fuel).toFixed(2)} u`} />
+              <StatLine label="Alimentos consumidos" value={`${Number(activeTravel.food_consumed).toFixed(2)} u`} />
+              <StatLine label="Alimentos a bordo" value={`${Number(ship.food).toFixed(2)} u`} />
             </div>
             <button
               type="button"
@@ -820,6 +841,9 @@ function InterplanetaryZonesView({
   const previewFuel = previewDistance !== null && fuelRate !== null && fuelRate > 0
     ? previewDistance * fuelRate
     : null;
+  const previewFood = previewDurationSeconds !== null
+    ? estimateFoodConsumption(previewDurationSeconds)
+    : null;
 
   const returnTier = currentPoint
     ? getZoneCellTravelTier(currentPoint.row, currentPoint.column)
@@ -839,6 +863,9 @@ function InterplanetaryZonesView({
     : null;
   const returnFuel = returnDistance !== null && fuelRate !== null && fuelRate > 0
     ? returnDistance * fuelRate
+    : null;
+  const returnFood = returnDurationSeconds !== null
+    ? estimateFoodConsumption(returnDurationSeconds)
     : null;
 
   const activeTripRemaining = activeTrip
@@ -860,6 +887,14 @@ function InterplanetaryZonesView({
       : displayFuel)
     : null;
   const cannotAfford = fuelAfter !== null && fuelAfter < 0;
+  const displayFood = activeTrip
+    ? Number(activeTrip.food_consumed)
+    : showingReturnEstimate ? returnFood : previewFood;
+  const foodAfter = activeTrip || displayFood === null || displayFood === undefined
+    ? null
+    : ship.food - displayFood;
+  const cannotCoverFood = foodAfter !== null && foodAfter < 0;
+  const hasFoodToDepart = ship.food > 0;
 
   const startDisabled = Boolean(
     activeTrip
@@ -869,7 +904,8 @@ function InterplanetaryZonesView({
     || selectionIsCurrent
     || previewDurationSeconds === null
     || previewFuel === null
-    || previewFuel > ship.fuel,
+    || previewFuel > ship.fuel
+    || !hasFoodToDepart,
   );
   const returnDisabled = Boolean(
     !isInLocalZone
@@ -878,7 +914,8 @@ function InterplanetaryZonesView({
     || returningInterplanetaryTravel
     || returnDurationSeconds === null
     || returnFuel === null
-    || returnFuel > ship.fuel,
+    || returnFuel > ship.fuel
+    || !hasFoodToDepart,
   );
 
   const actionLabel = activeTrip
@@ -954,6 +991,20 @@ function InterplanetaryZonesView({
               label="Al llegar"
               value={fuelAfter !== null ? Math.max(0, fuelAfter).toFixed(2) + " u" : "—"}
             />
+            <StatLine
+              label="Alimentos previstos"
+              value={displayFood !== null && displayFood !== undefined
+                ? Number(displayFood).toFixed(2) + " u"
+                : "—"}
+            />
+            <StatLine
+              label="Alimentos a bordo"
+              value={Number(ship.food).toFixed(2) + " u"}
+            />
+            <StatLine
+              label="Alimentos al llegar"
+              value={foodAfter !== null ? Math.max(0, foodAfter).toFixed(2) + " u" : "—"}
+            />
           </div>
 
           <div className="hangar-zone-actions">
@@ -982,6 +1033,12 @@ function InterplanetaryZonesView({
 
         {cannotAfford ? (
           <p className="hangar-travel-warning">Combustible insuficiente para este desplazamiento.</p>
+        ) : null}
+        {!activeTrip && !hasFoodToDepart ? (
+          <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
+        ) : null}
+        {!activeTrip && cannotCoverFood && hasFoodToDepart ? (
+          <p className="hangar-travel-warning">La reserva no cubrirá todo el vuelo; la nave podrá continuar al agotarse.</p>
         ) : null}
       </section>
     </div>
