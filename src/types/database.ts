@@ -75,6 +75,7 @@ export type Database = {
       bank_loans: {
         Row: {
           created_at: string
+          grace_period_ends_at: string | null
           id: string
           interest_outstanding_credits: number
           next_interest_at: string
@@ -91,6 +92,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          grace_period_ends_at?: string | null
           id?: string
           interest_outstanding_credits?: number
           next_interest_at: string
@@ -106,6 +108,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          grace_period_ends_at?: string | null
           id?: string
           interest_outstanding_credits?: number
           next_interest_at?: string
@@ -220,11 +223,15 @@ export type Database = {
       bank_treasuries: {
         Row: {
           deposit_interest_rate_percent: number
+          deposit_rate_direction: string
           last_weekly_direction: string
           last_weekly_ratio: number | null
           last_weekly_snapshot_at: string
           loan_interest_rate_percent: number
+          loan_rate_direction: string
           next_weekly_snapshot_at: string
+          previous_deposit_interest_rate_percent: number
+          previous_loan_interest_rate_percent: number
           system_x: number
           system_y: number
           system_z: number
@@ -236,11 +243,15 @@ export type Database = {
         ComputedFields: never
         Insert: {
           deposit_interest_rate_percent: number
+          deposit_rate_direction?: string
           last_weekly_direction?: string
           last_weekly_ratio?: number | null
           last_weekly_snapshot_at?: string
           loan_interest_rate_percent: number
+          loan_rate_direction?: string
           next_weekly_snapshot_at: string
+          previous_deposit_interest_rate_percent: number
+          previous_loan_interest_rate_percent: number
           system_x: number
           system_y: number
           system_z: number
@@ -251,11 +262,15 @@ export type Database = {
         }
         Update: {
           deposit_interest_rate_percent?: number
+          deposit_rate_direction?: string
           last_weekly_direction?: string
           last_weekly_ratio?: number | null
           last_weekly_snapshot_at?: string
           loan_interest_rate_percent?: number
+          loan_rate_direction?: string
           next_weekly_snapshot_at?: string
+          previous_deposit_interest_rate_percent?: number
+          previous_loan_interest_rate_percent?: number
           system_x?: number
           system_y?: number
           system_z?: number
@@ -278,7 +293,9 @@ export type Database = {
         Row: {
           branch: string
           cargo_volume_m3: number
+          category: string
           code: string
+          food_units_per_item: number | null
           fuel_type: string | null
           fuel_units_per_item: number | null
           functional_type: string
@@ -290,7 +307,9 @@ export type Database = {
         Insert: {
           branch: string
           cargo_volume_m3: number
+          category?: string
           code: string
+          food_units_per_item?: number | null
           fuel_type?: string | null
           fuel_units_per_item?: number | null
           functional_type?: string
@@ -301,7 +320,9 @@ export type Database = {
         Update: {
           branch?: string
           cargo_volume_m3?: number
+          category?: string
           code?: string
+          food_units_per_item?: number | null
           fuel_type?: string | null
           fuel_units_per_item?: number | null
           functional_type?: string
@@ -636,79 +657,6 @@ export type Database = {
           },
         ]
       }
-      workshop_transactions: {
-        Row: {
-          cargo_volume_m3: number
-          created_at: string
-          good_code: string
-          id: string
-          planet_number: number
-          quantity: number
-          ship_id: string
-          system_x: number
-          system_y: number
-          system_z: number
-          total_credits: number
-          unit_price_credits: number
-        }
-        ComputedFields: never
-        Insert: {
-          cargo_volume_m3: number
-          created_at?: string
-          good_code: string
-          id?: string
-          planet_number: number
-          quantity: number
-          ship_id: string
-          system_x: number
-          system_y: number
-          system_z: number
-          total_credits: number
-          unit_price_credits: number
-        }
-        Update: {
-          cargo_volume_m3?: number
-          created_at?: string
-          good_code?: string
-          id?: string
-          planet_number?: number
-          quantity?: number
-          ship_id?: string
-          system_x?: number
-          system_y?: number
-          system_z?: number
-          total_credits?: number
-          unit_price_credits?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "workshop_transactions_good_code_fkey"
-            columns: ["good_code"]
-            isOneToOne: false
-            referencedRelation: "goods"
-            referencedColumns: ["code"]
-          },
-          {
-            foreignKeyName: "workshop_transactions_planet_fkey"
-            columns: ["system_x", "system_y", "system_z", "planet_number"]
-            isOneToOne: false
-            referencedRelation: "planets"
-            referencedColumns: [
-              "system_x",
-              "system_y",
-              "system_z",
-              "planet_number",
-            ]
-          },
-          {
-            foreignKeyName: "workshop_transactions_ship_id_fkey"
-            columns: ["ship_id"]
-            isOneToOne: false
-            referencedRelation: "ships"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       planetary_demand_missions: {
         Row: {
           accepted_at: string | null
@@ -898,6 +846,10 @@ export type Database = {
           departed_at: string
           direction: string
           distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_crew_count: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -924,6 +876,10 @@ export type Database = {
           departed_at: string
           direction: string
           distance: number
+          food_accounted_until?: string
+          food_consumed?: number
+          food_consumption_multiplier?: number
+          food_crew_count?: number
           fuel_accounted_until: string
           fuel_consumed?: number
           fuel_cost: number
@@ -949,6 +905,10 @@ export type Database = {
           departed_at?: string
           direction?: string
           distance?: number
+          food_accounted_until?: string
+          food_consumed?: number
+          food_consumption_multiplier?: number
+          food_crew_count?: number
           fuel_accounted_until?: string
           fuel_consumed?: number
           fuel_cost?: number
@@ -1126,6 +1086,10 @@ export type Database = {
           departed_at: string
           destination_planet: number
           distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_crew_count: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1152,6 +1116,10 @@ export type Database = {
           departed_at: string
           destination_planet: number
           distance: number
+          food_accounted_until?: string
+          food_consumed?: number
+          food_consumption_multiplier?: number
+          food_crew_count?: number
           fuel_accounted_until: string
           fuel_consumed?: number
           fuel_cost: number
@@ -1177,6 +1145,10 @@ export type Database = {
           departed_at?: string
           destination_planet?: number
           distance?: number
+          food_accounted_until?: string
+          food_consumed?: number
+          food_consumption_multiplier?: number
+          food_crew_count?: number
           fuel_accounted_until?: string
           fuel_consumed?: number
           fuel_cost?: number
@@ -1366,6 +1338,79 @@ export type Database = {
           z?: number
         }
         Relationships: []
+      }
+      workshop_transactions: {
+        Row: {
+          cargo_volume_m3: number
+          created_at: string
+          good_code: string
+          id: string
+          planet_number: number
+          quantity: number
+          ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+          total_credits: number
+          unit_price_credits: number
+        }
+        ComputedFields: never
+        Insert: {
+          cargo_volume_m3: number
+          created_at?: string
+          good_code: string
+          id?: string
+          planet_number: number
+          quantity: number
+          ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+          total_credits: number
+          unit_price_credits: number
+        }
+        Update: {
+          cargo_volume_m3?: number
+          created_at?: string
+          good_code?: string
+          id?: string
+          planet_number?: number
+          quantity?: number
+          ship_id?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          total_credits?: number
+          unit_price_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workshop_transactions_good_code_fkey"
+            columns: ["good_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "workshop_transactions_planet_fkey"
+            columns: ["system_x", "system_y", "system_z", "planet_number"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "workshop_transactions_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -1649,6 +1694,10 @@ export type Database = {
           departed_at: string
           direction: string
           distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_crew_count: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1683,6 +1732,10 @@ export type Database = {
           departed_at: string
           direction: string
           distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_crew_count: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1716,6 +1769,10 @@ export type Database = {
           departed_at: string
           destination_planet: number
           distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_crew_count: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1750,6 +1807,10 @@ export type Database = {
           departed_at: string
           destination_planet: number
           distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_crew_count: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1775,6 +1836,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      unpack_ship_food: {
+        Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
       }
       unpack_ship_fuel: {
         Args: { p_good_code: string; p_quantity: number }
@@ -1916,17 +1981,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
-export type Planet = Tables<"planets">;
-export type Ship = Tables<"ships">;
-export type System = Tables<"systems">;
-export type InterstellarCarrier = Tables<"interstellar_carriers">;
-export type InterstellarCarrierReservation = Tables<"interstellar_carrier_reservations">;
-export type InterstellarCarrierWalkupQueue = Tables<"interstellar_carrier_walkup_queue">;
-export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
-export type InterstellarCarrierPortSide = "a" | "b";
-export type InterstellarCarrierReservationStatus =
-  | "reserved" | "cancelled" | "expired" | "boarded" | "in_transit" | "disembarked" | "completed";
-export type InterstellarCarrierWalkupQueueStatus =
-  | "waiting" | "boarded" | "cancelled" | "missed" | "rejected";
-export type InterstellarCarrierBoardingSource = "reservation" | "walkup";
