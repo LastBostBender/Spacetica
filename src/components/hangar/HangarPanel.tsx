@@ -992,7 +992,7 @@ function InterplanetaryZonesView({
               value={fuelAfter !== null ? Math.max(0, fuelAfter).toFixed(2) + " u" : "—"}
             />
             <StatLine
-              label="Alimentos previstos"
+              label={activeTrip ? "Alimentos consumidos" : "Alimentos previstos"}
               value={displayFood !== null && displayFood !== undefined
                 ? Number(displayFood).toFixed(2) + " u"
                 : "—"}
