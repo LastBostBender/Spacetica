@@ -4983,7 +4983,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 /* Finance panel — same type scale, palette and spacing as the planetary market. */
-.port-main.port-main--finance { background: #111A32; }
+
 
 .finance-panel {
   display: flex;

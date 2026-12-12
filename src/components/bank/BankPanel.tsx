@@ -83,7 +83,7 @@ type View = "bank" | "history";
 type Operation = "deposit" | "withdraw" | "loan" | "repay";
 
 const money = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 });
-const formatCredits = (value: number) => money.format(value).replace(/\\./g, " ");
+const formatCredits = (value: number) => money.format(value).split(".").join(" ");
 
 function CreditAmount({ value, iconSize = 10 }: { value: number; iconSize?: number }) {
   const formatted = formatCredits(value);
