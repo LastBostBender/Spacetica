@@ -1,4 +1,4 @@
-import { createContext, useEffect, useMemo, useState, type PropsWithChildren } from "react";
+import { createContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { DataHoleOverlay } from "../components/DataHoleOverlay";
 import { supabase } from "../lib/supabase";
@@ -16,6 +16,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [loading, setLoading] = useState(true);
   const [authRevision, setAuthRevision] = useState(0);
   const [dataHoleActive, setDataHoleActive] = useState(false);
+  const appContentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleDataHole = () => setDataHoleActive(true);
@@ -25,6 +26,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
       window.removeEventListener("spacetica:data-hole", handleDataHole);
     };
   }, []);
+
+  useEffect(() => {
+    const appContent = appContentRef.current;
+    if (!appContent) return;
+
+    appContent.inert = dataHoleActive;
+    return () => {
+      appContent.inert = false;
+    };
+  }, [dataHoleActive]);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
@@ -48,7 +59,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   return (
     <AuthContext.Provider value={value}>
-      {children}
+      <div
+        ref={appContentRef}
+        className="auth-app-content"
+        aria-hidden={dataHoleActive ? "true" : undefined}
+      >
+        {children}
+      </div>
       {dataHoleActive ? <DataHoleOverlay /> : null}
     </AuthContext.Provider>
   );

@@ -6064,90 +6064,120 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* Global recovery overlay for authorization failures. */
+
+/* Suspended holographic recovery strip. */
+.auth-app-content {
+  display: contents;
+}
+
 .data-hole-overlay {
   position: fixed;
   z-index: 10000;
   inset: 0;
   display: grid;
   place-items: center;
-  overflow: auto;
-  background: rgba(4, 8, 20, 0.94);
-  padding: 24px;
-  backdrop-filter: blur(14px) saturate(125%);
-  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  overflow: hidden;
+  background: rgba(4, 8, 20, 0.56);
+  padding: 20px 0;
+  backdrop-filter: blur(1.5px) saturate(78%);
+  -webkit-backdrop-filter: blur(1.5px) saturate(78%);
+  cursor: default;
 }
 
-.data-hole-overlay__frame {
+.data-hole-overlay__hologram {
   position: relative;
   display: flex;
-  width: min(100%, 430px);
+  width: 100%;
+  max-width: 560px;
   min-width: 0;
   flex-direction: column;
   align-items: center;
-  gap: 13px;
-  border: 1px solid rgba(104, 214, 206, 0.52);
+  gap: 8px;
+  border-top: 1px solid rgba(181, 156, 255, 0.62);
+  border-bottom: 1px solid rgba(104, 214, 206, 0.5);
   background:
-    linear-gradient(135deg, rgba(48, 96, 115, 0.16), transparent 48%),
-    linear-gradient(160deg, rgba(23, 35, 66, 0.98), rgba(10, 17, 34, 0.98));
+    linear-gradient(90deg,
+      rgba(16, 25, 49, 0.06) 0%,
+      rgba(22, 31, 62, 0.76) 13%,
+      rgba(27, 37, 72, 0.82) 50%,
+      rgba(22, 31, 62, 0.76) 87%,
+      rgba(16, 25, 49, 0.06) 100%);
   box-shadow:
-    0 0 0 1px rgba(181, 156, 255, 0.12),
-    0 0 32px rgba(104, 214, 206, 0.12),
-    inset 0 0 28px rgba(104, 214, 206, 0.045);
-  padding: 24px 18px 20px;
+    0 -1px 13px rgba(181, 156, 255, 0.2),
+    0 1px 15px rgba(104, 214, 206, 0.16),
+    inset 0 12px 22px -22px rgba(203, 193, 255, 0.8),
+    inset 0 -12px 22px -22px rgba(104, 214, 206, 0.85);
+  padding: 15px 18px 14px;
   text-align: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
-.data-hole-overlay__frame::before,
-.data-hole-overlay__frame::after {
+.data-hole-overlay__hologram::before,
+.data-hole-overlay__hologram::after {
   position: absolute;
-  right: 12px;
-  left: 12px;
+  right: 9%;
+  left: 9%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(104, 214, 206, 0.55), transparent);
   content: "";
   pointer-events: none;
 }
 
-.data-hole-overlay__frame::before { top: 7px; }
-.data-hole-overlay__frame::after { bottom: 7px; }
+.data-hole-overlay__hologram::before {
+  top: -1px;
+  background: linear-gradient(90deg, transparent, rgba(214, 202, 255, 0.95), transparent);
+  box-shadow: 0 0 8px rgba(181, 156, 255, 0.7);
+}
 
-.data-hole-overlay__title {
+.data-hole-overlay__hologram::after {
+  bottom: -1px;
+  background: linear-gradient(90deg, transparent, rgba(134, 230, 222, 0.85), transparent);
+  box-shadow: 0 0 8px rgba(104, 214, 206, 0.6);
+}
+
+.data-hole-overlay__message {
   display: flex;
   width: 100%;
   min-width: 0;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  margin: 0;
-  color: #E6F4F7;
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.35;
-  letter-spacing: 0.01em;
-  text-align: center;
-  text-wrap: balance;
+  gap: 4px;
+  color: #D6CAFF;
+  filter: drop-shadow(0 0 5px rgba(181, 156, 255, 0.65));
 }
 
 .data-hole-overlay__icon {
   width: 21px;
   height: 21px;
   flex: 0 0 21px;
-  color: #86E6DE;
-  filter: drop-shadow(0 0 7px rgba(104, 214, 206, 0.65));
+  color: #D6CAFF;
+  filter: drop-shadow(0 0 5px rgba(181, 156, 255, 0.75));
   animation: data-hole-spin 1.8s linear infinite;
 }
 
-.data-hole-overlay__instruction {
-  width: 100%;
+.data-hole-overlay__title {
+  min-width: 0;
   margin: 0;
-  border-top: 1px solid rgba(132, 155, 195, 0.2);
-  padding-top: 12px;
-  color: #A8C5D3;
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 1.4;
+  color: #E6DEFF;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
   text-align: center;
+  text-shadow:
+    0 0 5px rgba(181, 156, 255, 0.75),
+    0 0 15px rgba(130, 104, 255, 0.38);
+  text-wrap: balance;
+}
+
+.data-hole-overlay__instruction {
+  margin: 0;
+  color: #BFC5E8;
+  font-size: 10.5px;
+  font-weight: 550;
+  line-height: 1.35;
+  text-align: center;
+  text-shadow: 0 0 7px rgba(181, 156, 255, 0.38);
 }
 
 @keyframes data-hole-spin {
@@ -6160,9 +6190,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 @media (max-width: 380px) {
-  .data-hole-overlay { padding: 16px; }
-  .data-hole-overlay__frame { padding: 22px 13px 18px; }
-  .data-hole-overlay__title { gap: 7px; font-size: 13px; }
+  .data-hole-overlay__hologram { padding: 14px 11px 13px; }
+  .data-hole-overlay__message { gap: 3px; }
   .data-hole-overlay__icon { width: 19px; height: 19px; flex-basis: 19px; }
+  .data-hole-overlay__title { font-size: 13px; }
   .data-hole-overlay__instruction { font-size: 9.75px; }
 }
