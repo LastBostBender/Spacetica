@@ -1,0 +1,290 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Ban, Check, ClipboardList, MapPin, Package, RefreshCw } from "lucide-react";
+import { supabase } from "../../lib/supabase";
+import { useAuth } from "../../hooks/useAuth";
+import { backendErrorMessage, isAuthOrRateLimitError } from "../../lib/backendErrors";
+
+type Mission = {
+  id: string;
+  mission_name: string;
+  description: string;
+  good_name: string;
+  quantity: number;
+  delivered_quantity: number;
+  reward_credits: number;
+  destination_name: string;
+  system_x: number;
+  system_y: number;
+  system_z: number;
+};
+
+type Board = {
+  system: { name: string; x: number; y: number; z: number };
+  is_at_jump_port: boolean;
+  available_missions: Mission[];
+  active_missions: Mission[];
+  active_missions_count: number;
+  active_mission_limit: number;
+};
+
+function axis(value: number): string {
+  if (value === 0) return "A";
+  return (value < 0 ? "-" : "") + String.fromCharCode(65 + Math.abs(value));
+}
+
+function coordinate(x: number, y: number, z: number): string {
+  return "[" + axis(x) + ", " + axis(y) + ", " + axis(z) + "]";
+}
+
+function credits(value: number): string {
+  const absolute = Math.abs(value);
+  if (absolute >= 1_000_000_000) {
+    return (value / 1_000_000_000).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + "b";
+  }
+  if (absolute >= 1_000_000) {
+    return (value / 1_000_000).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + "m";
+  }
+  if (absolute >= 1_000) {
+    return (value / 1_000).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + "k";
+  }
+  return value.toLocaleString("es-ES");
+}
+
+function errorText(error: unknown): string {
+  const message = error && typeof error === "object" && "message" in error
+    ? String((error as { message?: unknown }).message ?? "")
+    : typeof error === "string" ? error : "";
+  if (message.includes("MISSION_ACTIVE_LIMIT_REACHED")) return "Ya tienes cinco contratos activos.";
+  if (message.includes("MISSION_NOT_AVAILABLE")) return "La oferta ya no está disponible. El tablón se actualizará.";
+  if (message.includes("SHIP_NOT_AT_JUMP_PORT")) return "Debes estar acoplado en el puerto de salto para aceptar contratos.";
+  if (message.includes("INSUFFICIENT_CREDITS_FOR_CANCELLATION")) return "No tienes créditos suficientes para pagar la cancelación.";
+  if (message.includes("MISSION_NOT_FOUND_OR_NOT_OWNED")) return "El contrato ya no está activo.";
+  if (message.includes("SHIP_NOT_FOUND")) return "No se encontró una nave asociada a esta cuenta.";
+  return backendErrorMessage(error, "No se pudo completar la operación. Vuelve a intentarlo.");
+}
+
+export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => void }) {
+  const { authRevision } = useAuth();
+  const [board, setBoard] = useState<Board | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
+  const syncing = useRef(false);
+  const mounted = useRef(false);
+  const busyRef = useRef(false);
+  const authBlocked = useRef(false);
+
+  const loadBoard = useCallback(async (silent = false) => {
+    if (syncing.current || authBlocked.current) return;
+    syncing.current = true;
+    if (!silent && mounted.current) setLoading(true);
+    const { data, error: requestError } = await supabase.rpc("get_planetary_demand_board");
+    if (mounted.current) {
+      if (requestError) {
+        setError(errorText(requestError));
+        if (isAuthOrRateLimitError(requestError)) authBlocked.current = true;
+        if (!silent) setBoard(null);
+      } else {
+        setBoard(data as unknown as Board);
+        setError(null);
+      }
+      setLoading(false);
+    }
+    syncing.current = false;
+  }, []);
+
+  useEffect(() => {
+    mounted.current = true;
+    authBlocked.current = false;
+    void loadBoard();
+    const timer = window.setInterval(() => {
+      if (
+        !busyRef.current &&
+        !authBlocked.current &&
+        document.visibilityState === "visible"
+      ) void loadBoard(true);
+    }, 5000);
+    return () => {
+      mounted.current = false;
+      window.clearInterval(timer);
+    };
+  }, [loadBoard, authRevision]);
+
+  async function accept(mission: Mission) {
+    busyRef.current = true;
+    setBusyId(mission.id);
+    setError(null);
+    setNotice(null);
+    const { error: actionError } = await supabase.rpc("accept_planetary_demand_mission", {
+      p_mission_id: mission.id,
+    });
+    if (actionError) {
+      setError(errorText(actionError));
+      if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
+    } else {
+      setNotice("Contrato aceptado: " + mission.mission_name + ".");
+      await loadBoard(true);
+      onMissionChanged();
+    }
+    busyRef.current = false;
+    setBusyId(null);
+  }
+
+  async function cancel(mission: Mission) {
+    busyRef.current = true;
+    setBusyId(mission.id);
+    setError(null);
+    setNotice(null);
+    const { error: actionError } = await supabase.rpc("cancel_planetary_demand_mission", {
+      p_mission_id: mission.id,
+    });
+    if (actionError) {
+      setError(errorText(actionError.message));
+    } else {
+      setNotice("Contrato cancelado. Se ha descontado el 20 % de la recompensa.");
+      setConfirmCancelId(null);
+      await loadBoard(true);
+      onMissionChanged();
+    }
+    busyRef.current = false;
+    setBusyId(null);
+  }
+
+  if (loading && !board) {
+    return <section className="missions-panel missions-panel--loading"><span className="loading-label">Consultando tablón…</span></section>;
+  }
+
+  if (!board) {
+    return (
+      <section className="missions-panel missions-panel--empty">
+        <ClipboardList size={22} />
+        <h1>Misiones</h1>
+        {error ? <p className="missions-panel__error" role="alert">{error}</p> : null}
+        <button type="button" className="missions-panel__retry" onClick={() => { authBlocked.current = false; void loadBoard(); }}>
+          <RefreshCw size={13} /> Reintentar
+        </button>
+      </section>
+    );
+  }
+
+  const canAccept = board.is_at_jump_port
+    && board.active_missions_count < board.active_mission_limit
+    && busyId === null;
+
+  return (
+    <section className="missions-panel">
+      <header className="missions-panel__top">
+        <div className="missions-panel__title">
+          <ClipboardList size={17} />
+          <div>
+            <h1>Misiones</h1>
+            <span>{board.system.name} · {coordinate(board.system.x, board.system.y, board.system.z)}</span>
+          </div>
+        </div>
+        <span className="missions-panel__count"
+          aria-label={board.active_missions_count + " de " + board.active_mission_limit + " contratos activos"}>
+          {board.active_missions_count}/{board.active_mission_limit}
+        </span>
+      </header>
+
+      {error ? <p className="missions-panel__error" role="alert">{error}</p> : null}
+      {notice ? <p className="missions-panel__notice" role="status">{notice}</p> : null}
+
+      <div className="missions-panel__list">
+        {board.active_missions.length > 0 ? (
+          <section className="missions-panel__section">
+            <h2>Contratos activos</h2>
+            {board.active_missions.map((mission) => {
+              const progress = Math.min(100, mission.delivered_quantity / mission.quantity * 100);
+              const fee = Math.ceil(mission.reward_credits * 0.20);
+              const busy = busyId === mission.id;
+              return (
+                <article className="mission-card mission-card--active" key={mission.id}>
+                  <div className="mission-card__heading">
+                    <div className="mission-card__identity">
+                      <h3>{mission.mission_name}</h3>
+                      <span>{mission.good_name} · {mission.delivered_quantity.toLocaleString("es-ES")} / {mission.quantity.toLocaleString("es-ES")}</span>
+                    </div>
+                    <strong className="mission-card__reward">{credits(mission.reward_credits)} cr.</strong>
+                  </div>
+                  <div className="mission-card__progress" role="progressbar"
+                    aria-valuemin={0} aria-valuemax={mission.quantity}
+                    aria-valuenow={mission.delivered_quantity}
+                    aria-label={"Entrega de " + mission.mission_name}>
+                    <span style={{ width: progress + "%" }} />
+                  </div>
+                  <p className="mission-card__destination">
+                    <MapPin size={12} /> {mission.destination_name} · {coordinate(mission.system_x, mission.system_y, mission.system_z)}
+                  </p>
+                  <details className="mission-card__description">
+                    <summary>Descripción</summary>
+                    <p>{mission.description}</p>
+                  </details>
+                  {confirmCancelId === mission.id ? (
+                    <div className="mission-card__confirm">
+                      <span>Cancelar cuesta {credits(fee)} cr. (20 %).</span>
+                      <div>
+                        <button type="button" disabled={busy} onClick={() => void cancel(mission)}>
+                          {busy ? "Cancelando…" : "Confirmar"}
+                        </button>
+                        <button type="button" className="is-secondary" disabled={busy}
+                          onClick={() => setConfirmCancelId(null)}>Volver</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button type="button" className="mission-card__cancel"
+                      disabled={busyId !== null}
+                      onClick={() => setConfirmCancelId(mission.id)}>
+                      <Ban size={12} /> Cancelar contrato
+                    </button>
+                  )}
+                </article>
+              );
+            })}
+          </section>
+        ) : null}
+
+        <section className="missions-panel__section">
+          <div className="missions-panel__section-heading">
+            <h2>Ofertas disponibles</h2>
+            <span>{board.available_missions.length}</span>
+          </div>
+          {!board.is_at_jump_port ? (
+            <p className="missions-panel__locked">El tablón se consulta en el puerto de salto.</p>
+          ) : board.active_missions_count >= board.active_mission_limit ? (
+            <p className="missions-panel__locked">Has alcanzado el límite de contratos activos.</p>
+          ) : null}
+
+          {board.is_at_jump_port ? board.available_missions.map((mission) => (
+            <article className="mission-card" key={mission.id}>
+              <div className="mission-card__heading">
+                <div className="mission-card__identity">
+                  <h3>{mission.mission_name}</h3>
+                  <span><Package size={12} /> {mission.quantity.toLocaleString("es-ES")} × {mission.good_name}</span>
+                </div>
+                <strong className="mission-card__reward">{credits(mission.reward_credits)} cr.</strong>
+              </div>
+              <p className="mission-card__destination">
+                <MapPin size={12} /> {mission.destination_name} · {coordinate(mission.system_x, mission.system_y, mission.system_z)}
+              </p>
+              <details className="mission-card__description">
+                <summary>Descripción</summary>
+                <p>{mission.description}</p>
+              </details>
+              <button type="button" className="mission-card__accept" disabled={!canAccept}
+                onClick={() => void accept(mission)}>
+                {busyId === mission.id ? "Aceptando…" : <><Check size={13} /> Aceptar misión</>}
+              </button>
+            </article>
+          )) : null}
+
+          {board.is_at_jump_port && board.available_missions.length === 0 ? (
+            <p className="missions-panel__locked">No hay ofertas disponibles en este momento.</p>
+          ) : null}
+        </section>
+      </div>
+    </section>
+  );
+}

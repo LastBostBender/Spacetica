@@ -1,0 +1,1 @@
+CREATE INDEX planetary_demand_missions_good_code_idx ON public.planetary_demand_missions (good_code);

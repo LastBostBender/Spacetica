@@ -1,0 +1,1041 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  BookSearch,
+  ClipboardList,
+  Fuel,
+  Galaxy,
+  LogOut,
+  MapPin,
+  Orbit,
+  PiggyBank,
+  Rocket,
+  Shield,
+  Store,
+  Utensils,
+  UserRound,
+  UserRoundGroup,
+  Wrench,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { HangarPanel, type HangarView } from "../components/hangar/HangarPanel";
+import { CarrierBoardingNotice } from "../components/carrier/CarrierBoardingNotice";
+import { InterstellarJumpScreen } from "../components/carrier/InterstellarJumpScreen";
+import { TravelAgency } from "../components/carrier/TravelAgency";
+import { MarketPanel } from "../components/market/MarketPanel";
+import { WorkshopPanel } from "../components/workshop/WorkshopPanel";
+import { BankPanel } from "../components/bank/BankPanel";
+import { MissionsPanel } from "../components/missions/MissionsPanel";
+import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
+import { EditProfileDialog } from "../components/profile/EditProfileDialog";
+import { useAuth } from "../hooks/useAuth";
+import { useShip } from "../hooks/useShip";
+import { supabase } from "../lib/supabase";
+import { withWindowContext } from "../lib/navigation";
+import { backendErrorMessage, isAuthOrRateLimitError } from "../lib/backendErrors";
+import type { InterstellarCarrierReservation, Planet, Tables } from "../types/database";
+
+type SectionId = "carrier" | "hangar" | "market" | "bank" | "workshop" | "crew" | "missions" | "research" | "ship";
+type TravelConfig = Tables<"planetary_travel_config">;
+type PlanetaryTravel = Tables<"ship_planetary_travels">;
+type InterplanetaryTravel = Tables<"ship_interplanetary_travels">;
+
+type NavigationItem = {
+  id: SectionId;
+  label: string;
+  icon: LucideIcon;
+};
+
+const navigationGroups: { label: string; items: NavigationItem[] }[] = [
+  {
+    label: "Quién soy",
+    items: [
+      { id: "ship", label: "Registro de la nave", icon: Rocket },
+      { id: "crew", label: "Tripulación", icon: UserRoundGroup },
+    ],
+  },
+  {
+    label: "Dónde estoy",
+    items: [
+      { id: "carrier", label: "Porta-naves", icon: Galaxy },
+      { id: "hangar", label: "Hangar", icon: Orbit },
+    ],
+  },
+  {
+    label: "Qué puedo hacer",
+    items: [
+      { id: "market", label: "Mercado", icon: Store },
+      { id: "bank", label: "Banco", icon: PiggyBank },
+      { id: "workshop", label: "Taller", icon: Wrench },
+      { id: "missions", label: "Misiones", icon: ClipboardList },
+      { id: "research", label: "Investigación", icon: BookSearch },
+    ],
+  },
+];
+
+function formatAxisCoordinate(value: number): string {
+  if (value === 0) return "A";
+  return `${value < 0 ? "-" : ""}${String.fromCharCode(65 + Math.abs(value))}`;
+}
+
+function resourcePercentage(current: number, maximum: number): number {
+  if (maximum <= 0) return 0;
+  return Math.round((current / maximum) * 100);
+}
+
+function ResourceIndicator({
+  icon: Icon,
+  label,
+  current,
+  maximum,
+}: {
+  icon: LucideIcon;
+  label: string;
+  current: number;
+  maximum: number;
+}) {
+  const percentage = resourcePercentage(current, maximum);
+
+  return (
+    <div
+      className={`port-resource ${percentage === 0 ? "port-resource--empty" : percentage >= 70 ? "port-resource--healthy" : percentage >= 30 ? "port-resource--warning" : "port-resource--critical"}`}
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percentage}
+      title={`${label}: ${Number.isInteger(current) ? current : current.toFixed(2)} / ${maximum}`}
+    >
+      <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
+      <span>{percentage} %</span>
+    </div>
+  );
+}
+
+function SectionIntro({
+  eyebrow,
+  title,
+}: {
+  eyebrow: string;
+  title: string;
+}) {
+  return (
+    <section className="port-section-intro">
+      <p className="port-eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+    </section>
+  );
+}
+
+function carrierDisembarkErrorMessage(error: unknown): string {
+  const message = error && typeof error === "object" && "message" in error
+    ? String((error as { message?: unknown }).message ?? "")
+    : typeof error === "string" ? error : "";
+  if (isAuthOrRateLimitError(error)) {
+    return backendErrorMessage(error, "");
+  }
+  if (message.includes("DISEMBARK_LOCKED_WITHIN_FINAL_FIVE_MINUTES")) {
+    return "Desembarque bloqueado: faltan cinco minutos o menos para la salida.";
+  }
+  if (message.includes("CARRIER_HAS_DEPARTED")) return "El porta-naves ya ha iniciado el salto.";
+  if (message.includes("PLAYER_IS_NOT_ONBOARD")) return "La nave ya no está embarcada.";
+  if (message.includes("PASSENGER_SHIP_NOT_AT_DEPARTURE_PORT")) {
+    return "La nave ya no está en el puerto de salida.";
+  }
+  return "No se pudo completar el desembarque. Vuelve a intentarlo.";
+}
+
+function travelErrorMessage(error: unknown): string {
+  const message = error && typeof error === "object" && "message" in error
+    ? String((error as { message?: unknown }).message ?? "")
+    : typeof error === "string" ? error : "";
+  if (isAuthOrRateLimitError(error)) {
+    return backendErrorMessage(error, "");
+  }
+  if (message.includes("TRAVEL_RULES_NOT_CONFIGURED")) {
+    return "El sistema de viaje todavía no tiene configuradas sus reglas de tiempo, velocidad y consumo.";
+  }
+  if (message.includes("INSUFFICIENT_FUEL") || message.includes("NO_FUEL_TO_MOVE")) {
+    return "No queda combustible suficiente para iniciar el movimiento.";
+  }
+  if (message.includes("NO_ACTIVE_TRIP")) {
+    return "La nave ya no tiene un viaje activo que detener.";
+  }
+  if (message.includes("TRIP_ALREADY_ARRIVED")) {
+    return "La nave ya ha llegado al destino.";
+  }
+  if (message.includes("SHIP_ALREADY_IN_TRANSIT")) {
+    return "La nave ya está realizando un viaje.";
+  }
+  if (message.includes("DESTINATION_IS_CURRENT_PLANET")) {
+    return "La nave ya se encuentra en ese planeta.";
+  }
+  if (message.includes("DESTINATION_NOT_FOUND")) {
+    return "El planeta seleccionado no pertenece al sistema actual.";
+  }
+  if (message.includes("SHIP_IN_INTERPLANETARY_SPACE") || message.includes("SHIP_ALREADY_IN_INTERPLANETARY_SPACE")) {
+    return "La nave debe regresar al planeta antes de iniciar otro viaje.";
+  }
+  if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) {
+    return "La nave debe estar acoplada a un planeta para despegar hacia una gradilla.";
+  }
+  if (message.includes("SHIP_NOT_IN_INTERPLANETARY_SPACE")) {
+    return "La nave no se encuentra en una gradilla.";
+  }
+  if (message.includes("INVALID_INTERPLANETARY_COORDINATE")) {
+    return "La coordenada seleccionada no es válida.";
+  }
+  return "No se pudo iniciar el viaje. Vuelve a intentarlo.";
+}
+
+export function DashboardPage() {
+  const { user, authRevision } = useAuth();
+  const { ship, system, loading, error, refresh } = useShip();
+  const navigate = useNavigate();
+  const [activeSection, setActiveSection] = useState<SectionId | null>("hangar");
+  const [hangarView, setHangarView] = useState<HangarView>("planetary");
+  const [planets, setPlanets] = useState<Planet[]>([]);
+  const [travelConfig, setTravelConfig] = useState<TravelConfig | null>(null);
+  const [activeTravel, setActiveTravel] = useState<PlanetaryTravel | null>(null);
+  const [interplanetaryTravel, setInterplanetaryTravel] = useState<InterplanetaryTravel | null>(null);
+  const [hangarLoading, setHangarLoading] = useState(false);
+  const [startingTravel, setStartingTravel] = useState(false);
+  const [stoppingTravel, setStoppingTravel] = useState(false);
+  const [startingInterplanetaryTravel, setStartingInterplanetaryTravel] = useState(false);
+  const [returningInterplanetaryTravel, setReturningInterplanetaryTravel] = useState(false);
+  const [travelError, setTravelError] = useState<string | null>(null);
+  const [now, setNow] = useState(Date.now());
+  const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
+  const [carrierReservation, setCarrierReservation] = useState<InterstellarCarrierReservation | null>(null);
+  const [carrierDisembarkBusy, setCarrierDisembarkBusy] = useState(false);
+  const [carrierDisembarkError, setCarrierDisembarkError] = useState<string | null>(null);
+  const [profileDialogOpen, setProfileDialogOpen] = useState(false);
+  const hangarInitialized = useRef(false);
+
+  useEffect(() => {
+    if (!loading && !error && !ship) {
+      navigate(withWindowContext("/create-ship"), { replace: true });
+    }
+  }, [loading, error, ship, navigate]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!ship || !user) {
+      setCarrierReservation(null);
+      return;
+    }
+
+    const shipId = ship.id;
+    let active = true;
+    let syncing = false;
+    let authBlocked = false;
+    let lastActiveReservationId: string | null = null;
+
+    async function syncCarrierReservation() {
+      if (
+        !active ||
+        syncing ||
+        authBlocked ||
+        document.visibilityState !== "visible"
+      ) return;
+      syncing = true;
+
+      const { data, error: reservationError } = await supabase
+        .from("interstellar_carrier_reservations")
+        .select("*")
+        .eq("ship_id", shipId)
+        .in("status", ["reserved", "boarded", "in_transit"])
+        .order("reserved_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (!active) {
+        syncing = false;
+        return;
+      }
+
+      if (reservationError) {
+        if (isAuthOrRateLimitError(reservationError)) authBlocked = true;
+        syncing = false;
+        return;
+      }
+
+      if (!data && lastActiveReservationId) {
+        lastActiveReservationId = null;
+        refresh();
+      } else if (data) {
+        lastActiveReservationId = data.id;
+      }
+      setCarrierReservation(data);
+      if (!data) setCarrierDisembarkError(null);
+      syncing = false;
+    }
+
+    void syncCarrierReservation();
+    const timer = window.setInterval(() => { void syncCarrierReservation(); }, 5000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void syncCarrierReservation();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [ship?.id, user?.id, refresh, authRevision]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadHangarState() {
+      if (!ship || !system) return;
+
+      if (!hangarInitialized.current) setHangarLoading(true);
+      const clockRequestStartedAt = Date.now();
+      const [planetaryResolve, clockResult] = await Promise.all([
+        supabase.rpc("resolve_planetary_travel"),
+        supabase.rpc("get_server_time"),
+      ]);
+      const clockRequestFinishedAt = Date.now();
+
+      if (!active) return;
+      if ((planetaryResolve.data ?? 0) > 0) refresh();
+      const serverTime = clockResult.data;
+      const serverTimeError = clockResult.error;
+      if (!serverTimeError && serverTime) {
+        const serverTimeMs = Date.parse(serverTime);
+        if (Number.isFinite(serverTimeMs)) {
+          const clientMidpoint = (clockRequestStartedAt + clockRequestFinishedAt) / 2;
+          setServerClockOffsetMs(serverTimeMs - clientMidpoint);
+        }
+      }
+      if (!active) return;
+
+      const [planetResult, configResult, travelResult, localTravelResult, shipZoneResult] = await Promise.all([
+        supabase
+          .from("planets")
+          .select("*")
+          .eq("system_x", system.x)
+          .eq("system_y", system.y)
+          .eq("system_z", system.z)
+          .order("planet_number"),
+        supabase
+          .from("planetary_travel_config")
+          .select("*")
+          .eq("singleton", true)
+          .maybeSingle(),
+        supabase
+          .from("ship_planetary_travels")
+          .select("*")
+          .eq("ship_id", ship.id)
+          .is("completed_at", null)
+          .maybeSingle(),
+        supabase
+          .from("ship_interplanetary_travels")
+          .select("*")
+          .eq("ship_id", ship.id)
+          .is("completed_at", null)
+          .maybeSingle(),
+        supabase
+          .from("ships")
+          .select("local_zone_trip_id")
+          .eq("id", ship.id)
+          .maybeSingle(),
+      ]);
+
+      if (!active) return;
+
+      if (planetaryResolve.error || planetResult.error
+        || configResult.error || travelResult.error || localTravelResult.error || shipZoneResult.error) {
+        setTravelError(
+          planetaryResolve.error?.message
+            ?? planetResult.error?.message
+            ?? configResult.error?.message
+            ?? travelResult.error?.message
+            ?? localTravelResult.error?.message
+            ?? shipZoneResult.error?.message
+            ?? "No se pudo cargar el estado del hangar.",
+        );
+      } else {
+        let savedZoneTrip: InterplanetaryTravel | null = localTravelResult.data;
+        if (!savedZoneTrip && shipZoneResult.data?.local_zone_trip_id) {
+          const { data: storedTrip, error: storedTripError } = await supabase
+            .from("ship_interplanetary_travels")
+            .select("*")
+            .eq("id", shipZoneResult.data.local_zone_trip_id)
+            .maybeSingle();
+          if (storedTripError) setTravelError(storedTripError.message);
+          savedZoneTrip = storedTrip;
+        }
+
+        setPlanets(planetResult.data ?? []);
+        setTravelConfig(configResult.data);
+        setActiveTravel(travelResult.data);
+        setInterplanetaryTravel(savedZoneTrip);
+        if (localTravelResult.data || shipZoneResult.data?.local_zone_trip_id) {
+          setHangarView("zones");
+        }
+        setTravelError(null);
+      }
+
+      hangarInitialized.current = true;
+      setHangarLoading(false);
+    }
+
+    void loadHangarState();
+    return () => { active = false; };
+  }, [
+    ship?.id,
+    system?.x,
+    system?.y,
+    system?.z,
+    refresh,
+  ]);
+
+  useEffect(() => {
+    if (!activeTravel) return;
+
+    const tripId = activeTravel.id;
+    let active = true;
+    let syncing = false;
+    let authBlocked = false;
+    let lastShipRefreshAt = Date.now();
+
+    async function syncTravelState() {
+      if (!active || syncing || authBlocked || document.visibilityState !== "visible") return;
+      syncing = true;
+
+      const clockRequestStartedAt = Date.now();
+      const [resolveResult, clockResult] = await Promise.all([
+        supabase.rpc("resolve_planetary_travel"),
+        supabase.rpc("get_server_time"),
+      ]);
+      const clockRequestFinishedAt = Date.now();
+
+      if (!active) {
+        syncing = false;
+        return;
+      }
+
+      const authError = resolveResult.error ?? clockResult.error;
+      if (authError && isAuthOrRateLimitError(authError)) {
+        authBlocked = true;
+        setTravelError(travelErrorMessage(authError));
+        syncing = false;
+        return;
+      }
+
+      if (!clockResult.error && clockResult.data) {
+        const serverTimeMs = Date.parse(clockResult.data);
+        if (Number.isFinite(serverTimeMs)) {
+          const clientMidpoint = (clockRequestStartedAt + clockRequestFinishedAt) / 2;
+          setServerClockOffsetMs(serverTimeMs - clientMidpoint);
+        }
+      }
+
+      const { data: currentTrip, error: tripError } = await supabase
+        .from("ship_planetary_travels")
+        .select("*")
+        .eq("id", tripId)
+        .is("completed_at", null)
+        .maybeSingle();
+
+      if (!active) {
+        syncing = false;
+        return;
+      }
+      if (tripError) {
+        setTravelError(travelErrorMessage(tripError));
+        if (isAuthOrRateLimitError(tripError)) authBlocked = true;
+        syncing = false;
+        return;
+      }
+
+      if (currentTrip) {
+        setActiveTravel(currentTrip);
+        if (Date.now() - lastShipRefreshAt >= 5000) {
+          lastShipRefreshAt = Date.now();
+          refresh();
+        }
+      } else {
+        const { data: closedTrip, error: closedTripError } = await supabase
+          .from("ship_planetary_travels")
+          .select("status")
+          .eq("id", tripId)
+          .maybeSingle();
+
+        if (closedTripError && isAuthOrRateLimitError(closedTripError)) {
+          authBlocked = true;
+          setTravelError(travelErrorMessage(closedTripError));
+          syncing = false;
+          return;
+        }
+
+        if (active) {
+          if (closedTrip?.status === "out_of_fuel") {
+            setTravelError("La nave agotó el combustible y quedó detenida en el espacio.");
+          } else {
+            setTravelError(null);
+          }
+          setActiveTravel(null);
+          refresh();
+        }
+      }
+
+      syncing = false;
+    }
+
+    void syncTravelState();
+    const timer = window.setInterval(() => { void syncTravelState(); }, 2000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void syncTravelState();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [activeTravel?.id, refresh, authRevision]);
+
+  useEffect(() => {
+    if (!interplanetaryTravel || interplanetaryTravel.completed_at !== null) return;
+
+    const tripId = interplanetaryTravel.id;
+    let active = true;
+    let syncing = false;
+    let authBlocked = false;
+    let lastShipRefreshAt = Date.now();
+
+    async function syncInterplanetaryTravel() {
+      if (!active || syncing || authBlocked || document.visibilityState !== "visible") return;
+      syncing = true;
+
+      const clockRequestStartedAt = Date.now();
+      const clockResult = await supabase.rpc("get_server_time");
+      const clockRequestFinishedAt = Date.now();
+
+      if (!active) {
+        syncing = false;
+        return;
+      }
+
+      if (clockResult.error && isAuthOrRateLimitError(clockResult.error)) {
+        authBlocked = true;
+        setTravelError(travelErrorMessage(clockResult.error));
+        syncing = false;
+        return;
+      }
+
+      if (!clockResult.error && clockResult.data) {
+        const serverTimeMs = Date.parse(clockResult.data);
+        if (Number.isFinite(serverTimeMs)) {
+          const clientMidpoint = (clockRequestStartedAt + clockRequestFinishedAt) / 2;
+          setServerClockOffsetMs(serverTimeMs - clientMidpoint);
+        }
+      }
+
+      const { data: currentTrip, error: tripError } = await supabase
+        .from("ship_interplanetary_travels")
+        .select("*")
+        .eq("id", tripId)
+        .is("completed_at", null)
+        .maybeSingle();
+
+      if (!active) {
+        syncing = false;
+        return;
+      }
+      if (tripError) {
+        setTravelError(travelErrorMessage(tripError));
+        if (isAuthOrRateLimitError(tripError)) authBlocked = true;
+        syncing = false;
+        return;
+      }
+
+      if (currentTrip) {
+        setInterplanetaryTravel(currentTrip);
+        if (Date.now() - lastShipRefreshAt >= 5000) {
+          lastShipRefreshAt = Date.now();
+          refresh();
+        }
+      } else {
+        const { data: closedTrip, error: closedTripError } = await supabase
+          .from("ship_interplanetary_travels")
+          .select("*")
+          .eq("id", tripId)
+          .maybeSingle();
+
+        if (closedTripError && isAuthOrRateLimitError(closedTripError)) {
+          authBlocked = true;
+          setTravelError(travelErrorMessage(closedTripError));
+          syncing = false;
+          return;
+        }
+
+        if (active && closedTrip) {
+          if (closedTrip.direction === "returning" && closedTrip.status === "arrived") {
+            setInterplanetaryTravel(null);
+            setHangarView("planetary");
+          } else {
+            setInterplanetaryTravel(closedTrip);
+            setHangarView("zones");
+          }
+          setTravelError(null);
+          refresh();
+        }
+      }
+
+      syncing = false;
+    }
+
+    void syncInterplanetaryTravel();
+    const timer = window.setInterval(() => { void syncInterplanetaryTravel(); }, 2000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void syncInterplanetaryTravel();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [interplanetaryTravel?.id, refresh, authRevision]);
+
+  async function handleStartTravel(destinationPlanet: number) {
+    setStartingTravel(true);
+    setTravelError(null);
+
+    const requestStartedAt = Date.now();
+    const { data, error: startError } = await supabase.rpc("start_planetary_travel", {
+      p_destination_planet: destinationPlanet,
+    });
+    const requestFinishedAt = Date.now();
+
+    if (startError) {
+      setTravelError(travelErrorMessage(startError));
+      setStartingTravel(false);
+      return;
+    }
+
+    if (data) {
+      const serverDepartureMs = Date.parse(data.departed_at);
+      if (Number.isFinite(serverDepartureMs)) {
+        const clientMidpoint = (requestStartedAt + requestFinishedAt) / 2;
+        setServerClockOffsetMs(serverDepartureMs - clientMidpoint);
+      }
+      setActiveTravel(data);
+      refresh();
+    } else {
+      setTravelError("El servidor no devolvió el registro del viaje.");
+    }
+
+    setStartingTravel(false);
+  }
+
+  async function handleStartInterplanetaryTravel(coordinate: string) {
+    setStartingInterplanetaryTravel(true);
+    setTravelError(null);
+
+    const requestStartedAt = Date.now();
+    const { data, error: startError } = await supabase.rpc("start_interplanetary_travel", {
+      p_coordinate: coordinate,
+    });
+    const requestFinishedAt = Date.now();
+
+    if (startError) {
+      setTravelError(travelErrorMessage(startError.message));
+      setStartingInterplanetaryTravel(false);
+      return;
+    }
+
+    if (data) {
+      const serverDepartureMs = Date.parse(data.departed_at);
+      if (Number.isFinite(serverDepartureMs)) {
+        const clientMidpoint = (requestStartedAt + requestFinishedAt) / 2;
+        setServerClockOffsetMs(serverDepartureMs - clientMidpoint);
+      }
+      setInterplanetaryTravel(data);
+      setHangarView("zones");
+      refresh();
+    } else {
+      setTravelError("El servidor no devolvió el registro del desplazamiento.");
+    }
+
+    setStartingInterplanetaryTravel(false);
+  }
+
+  async function handleReturnInterplanetaryTravel() {
+    setReturningInterplanetaryTravel(true);
+    setTravelError(null);
+
+    const requestStartedAt = Date.now();
+    const { data, error: returnError } = await supabase.rpc("start_interplanetary_return");
+    const requestFinishedAt = Date.now();
+
+    if (returnError) {
+      setTravelError(travelErrorMessage(returnError));
+      setReturningInterplanetaryTravel(false);
+      return;
+    }
+
+    if (data) {
+      const serverDepartureMs = Date.parse(data.departed_at);
+      if (Number.isFinite(serverDepartureMs)) {
+        const clientMidpoint = (requestStartedAt + requestFinishedAt) / 2;
+        setServerClockOffsetMs(serverDepartureMs - clientMidpoint);
+      }
+      setInterplanetaryTravel(data);
+      setHangarView("zones");
+      refresh();
+    } else {
+      setTravelError("El servidor no devolvió el registro del regreso.");
+    }
+
+    setReturningInterplanetaryTravel(false);
+  }
+
+  async function handleStopTravel() {
+    setStoppingTravel(true);
+    setTravelError(null);
+
+    const { error: stopError } = await supabase.rpc("stop_planetary_travel");
+    if (stopError) {
+      setTravelError(travelErrorMessage(stopError));
+      setStoppingTravel(false);
+      return;
+    }
+
+    setActiveTravel(null);
+    setHangarView("planetary");
+    refresh();
+    setStoppingTravel(false);
+  }
+
+  async function handleCarrierDisembark() {
+    if (!carrierReservation || carrierReservation.status !== "boarded" || carrierDisembarkBusy) return;
+
+    setCarrierDisembarkBusy(true);
+    setCarrierDisembarkError(null);
+
+    const { error: disembarkError } = await supabase.rpc("disembark_interstellar_carrier", {
+      p_reservation_id: carrierReservation.id,
+    });
+
+    if (disembarkError) {
+      setCarrierDisembarkError(carrierDisembarkErrorMessage(disembarkError));
+      setCarrierDisembarkBusy(false);
+      return;
+    }
+
+    setCarrierReservation(null);
+    setCarrierDisembarkError(null);
+    setCarrierDisembarkBusy(false);
+    refresh();
+  }
+
+  async function handleSignOut() {
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (!signOutError) navigate(withWindowContext("/login"), { replace: true });
+  }
+
+  if (loading) {
+    return <main className="port-state"><p className="loading-label">Localizando nave…</p></main>;
+  }
+
+  if (error) {
+    return (
+      <main className="port-state">
+        <div className="port-state__message">
+          <p className="port-eyebrow">Error de localización</p>
+          <h1>No se pudo localizar tu nave.</h1>
+          <p role="alert">{error}</p>
+          <button type="button" onClick={() => window.location.reload()}>Reintentar</button>
+        </div>
+      </main>
+    );
+  }
+
+  if (!ship) {
+    return <main className="port-state"><p>Abriendo puerto…</p></main>;
+  }
+
+  if (!system) {
+    return (
+      <main className="port-state">
+        <p role="alert">No se pudo resolver el sistema de la ubicación actual.</p>
+      </main>
+    );
+  }
+
+  const coordinate = [
+    formatAxisCoordinate(system.x),
+    formatAxisCoordinate(system.y),
+    formatAxisCoordinate(system.z),
+  ].join(", ");
+  const isDockedAtPlanet = !hangarLoading
+    && !activeTravel
+    && interplanetaryTravel?.completed_at !== null
+    && ship.space_x === null
+    && ship.space_y === null
+    && ship.local_zone_trip_id === null
+    && ship.local_zone_side === null
+    && ship.local_zone_coordinate === null;
+  const isAtJumpPort = isDockedAtPlanet && ship.planet_number === system.jump_port_planet;
+  const currentPlanetName = planets.find((planet) => planet.planet_number === ship.planet_number)?.name
+    ?? "Nombre desconocido";
+  const travelDepartureMs = activeTravel ? Date.parse(activeTravel.departed_at) : 0;
+  const travelArrivalMs = activeTravel ? Date.parse(activeTravel.arrives_at) : 0;
+  const travelProgress = activeTravel && travelArrivalMs > travelDepartureMs
+    ? Math.max(0, Math.min(1, ((now + serverClockOffsetMs) - travelDepartureMs) / (travelArrivalMs - travelDepartureMs)))
+    : null;
+  const showInterstellarJumpScreen = carrierReservation?.status === "in_transit"
+    && (activeSection === "carrier" || activeSection === "hangar" || activeSection === "missions");
+  const captainName = typeof user?.user_metadata?.username === "string" && user.user_metadata.username.trim()
+    ? user.user_metadata.username.trim()
+    : user?.email?.split("@")[0] ?? "Comandante";
+  const captainAvatar = typeof user?.user_metadata?.avatar_url === "string"
+    ? user.user_metadata.avatar_url
+    : null;
+  const shipClassLabel = ship.class === "cangrejo" ? "Cangrejo espacial" : ship.class;
+
+  return (
+    <main className="port-layout">
+      <header className="port-head">
+        <button
+          type="button"
+          className="port-head__identity"
+          aria-label={`Editar perfil de Cptn. ${captainName}`}
+          title="Editar perfil"
+          onClick={() => setProfileDialogOpen(true)}
+        >
+          <span className="port-head__avatar" aria-hidden="true">
+            {captainAvatar ? <img src={captainAvatar} alt="" /> : <UserRound size={16} strokeWidth={1.6} />}
+          </span>
+          <span className="port-head__captain" title={`Cptn. ${captainName}`}>Cptn. {captainName}</span>
+        </button>
+        <div className="port-head__resources" aria-label="Estado de recursos">
+          <ResourceIndicator icon={Fuel} label="Combustible" current={ship.fuel} maximum={ship.max_fuel} />
+          <ResourceIndicator icon={Utensils} label="Alimento" current={ship.food} maximum={ship.max_food} />
+          <ResourceIndicator icon={Shield} label="Integridad del casco" current={ship.hull_integrity} maximum={ship.max_hull} />
+        </div>
+        {travelProgress !== null ? (
+          <div
+            className="port-head__travel-progress"
+            role="progressbar"
+            aria-label="Progreso del viaje interplanetario"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(travelProgress * 100)}
+            aria-valuetext={`${Math.round(travelProgress * 100)} % completado`}
+          >
+            <span
+              className="port-head__travel-comet"
+              style={{ width: `${travelProgress * 100}%` }}
+            />
+          </div>
+        ) : null}
+      </header>
+
+      <div className="port-workspace">
+        <aside className="port-sidebar" aria-label="Secciones del juego">
+          <nav className="port-sidebar__navigation" aria-label="Navegación principal">
+            {navigationGroups.map((group) => (
+              <div className="port-sidebar__group" key={group.label} role="group" aria-label={group.label}>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const selected = activeSection === item.id;
+
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`port-sidebar__button${selected ? " is-active" : ""}`}
+                      aria-label={item.label}
+                      aria-pressed={selected}
+                      title={`${group.label} · ${item.label}`}
+                      onClick={() => setActiveSection(item.id)}
+                    >
+                      <Icon size={19} strokeWidth={1.7} />
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+
+          <div className="port-sidebar__footer">
+            <button
+              type="button"
+              className="port-sidebar__button"
+              aria-label="Cerrar sesión"
+              title={user?.email ? `Cerrar sesión: ${user.email}` : "Cerrar sesión"}
+              onClick={handleSignOut}
+            >
+              <LogOut size={18} strokeWidth={1.7} />
+            </button>
+          </div>
+        </aside>
+
+        <section className={`port-main${activeSection === "market" ? " port-main--market" : activeSection === "workshop" ? " port-main--workshop" : activeSection === "bank" ? " port-main--finance" : activeSection === "missions" ? " port-main--missions" : ""}`} aria-live="polite">
+          {carrierReservation?.status === "boarded" ? (
+            <CarrierBoardingNotice
+              reservation={carrierReservation}
+              now={now + serverClockOffsetMs}
+              busy={carrierDisembarkBusy}
+              error={carrierDisembarkError}
+              onDisembark={() => { void handleCarrierDisembark(); }}
+            />
+          ) : null}
+          <div className={`port-main__content${showInterstellarJumpScreen ? " is-interstellar-jump" : ""}`}>
+            <div className="port-main__section-content" aria-hidden={showInterstellarJumpScreen}>
+          {!activeSection ? (
+            <div className="port-overview">
+              <p className="port-eyebrow">Puerto / Ubicación actual</p>
+              <h1>{system.name}</h1>
+              <p className="port-coordinate">[{coordinate}]</p>
+              <div className="port-location-card">
+                <MapPin size={17} />
+                <div>
+                  <strong>{currentPlanetName}</strong>
+                  <span>{isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria"}</span>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {activeSection === "carrier" ? (
+            <TravelAgency
+              ship={ship}
+              system={system}
+              now={now + serverClockOffsetMs}
+              isAtJumpPort={isAtJumpPort}
+              isDockedAtPlanet={isDockedAtPlanet}
+              startingPortTravel={startingTravel}
+              onTravelToPort={() => { void handleStartTravel(system.jump_port_planet); }}
+              onShipUpdated={refresh}
+              activeReservation={carrierReservation}
+              onReservationChange={setCarrierReservation}
+            />
+          ) : null}
+
+          {activeSection === "hangar" ? (
+            <div className="port-hangar-view">
+              {hangarLoading ? (
+                <div className="hangar-loading loading-label">Resolviendo ubicación y estado del tránsito…</div>
+              ) : (
+                <HangarPanel
+                  view={hangarView}
+                  ship={ship}
+                  system={system}
+                  planets={planets}
+                  travelConfig={travelConfig}
+                  activeTravel={activeTravel}
+                  interplanetaryTravel={interplanetaryTravel}
+                  now={now + serverClockOffsetMs}
+                   systemCoordinate={coordinate}
+                   onToggleView={() => {
+                     if (activeTravel || interplanetaryTravel?.completed_at === null || ship.local_zone_trip_id) return;
+                     setHangarView((currentView) => currentView === "planetary" ? "zones" : "planetary");
+                   }}
+                  starting={startingTravel}
+                  stopping={stoppingTravel}
+                  travelError={travelError}
+                  onStartTravel={(destinationPlanet) => { void handleStartTravel(destinationPlanet); }}
+                  onStopTravel={() => { void handleStopTravel(); }}
+                  startingInterplanetaryTravel={startingInterplanetaryTravel}
+                  returningInterplanetaryTravel={returningInterplanetaryTravel}
+                  onStartInterplanetaryTravel={(coordinate) => { void handleStartInterplanetaryTravel(coordinate); }}
+                  onReturnInterplanetaryTravel={() => { void handleReturnInterplanetaryTravel(); }}
+                />
+              )}
+            </div>
+          ) : null}
+
+          {activeSection === "market" ? (
+            <MarketPanel
+              canTrade={
+                isDockedAtPlanet
+                && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
+              }
+              onTransactionComplete={refresh}
+            />
+          ) : null}
+
+          {activeSection === "bank" ? <BankPanel onBankChanged={refresh} /> : null}
+
+          {activeSection === "workshop" ? (
+            <WorkshopPanel
+              canTrade={
+                isDockedAtPlanet
+                && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
+              }
+              onTransactionComplete={refresh}
+            />
+          ) : null}
+
+          {activeSection === "crew" ? (
+            <SectionIntro
+              eyebrow="Personal de a bordo"
+              title="Tripulación"
+            />
+          ) : null}
+
+          {activeSection === "missions" ? (
+            <MissionsPanel onMissionChanged={refresh} />
+          ) : null}
+
+          {activeSection === "research" ? (
+            <SectionIntro
+              eyebrow="Desarrollo tecnológico"
+              title="Investigación"
+            />
+          ) : null}
+
+          {activeSection === "ship" ? (
+            <div className="port-ship-profile">
+              <header className="port-ship-profile__heading">
+                <div className="port-ship-profile__title">
+                  <Rocket size={24} strokeWidth={1.65} aria-hidden="true" />
+                  <h1>{ship.name}</h1>
+                </div>
+                <p className="port-ship-profile__class">{shipClassLabel}</p>
+              </header>
+              <div className="port-profile-grid">
+                <div><span>Integridad</span><strong>{ship.hull_integrity} / {ship.max_hull}</strong></div>
+                <div><span>Combustible</span><strong>{ship.fuel.toFixed(2)} / {ship.max_fuel}</strong></div>
+                <div><span>Alimento</span><strong>{ship.food} / {ship.max_food}</strong></div>
+                <div><span>Créditos</span><strong>{ship.credits.toLocaleString("es-ES")}</strong></div>
+                <div><span>Ubicación</span><strong>[{coordinate}] · {currentPlanetName}</strong></div>
+              </div>
+              <ShipLoadoutPanel canUnpack={isDockedAtPlanet} onShipUpdated={refresh} />
+            </div>
+          ) : null}
+            </div>
+            {showInterstellarJumpScreen ? (
+              <InterstellarJumpScreen
+                reservation={carrierReservation!}
+                now={now + serverClockOffsetMs}
+              />
+            ) : null}
+          </div>
+        </section>
+      </div>
+
+      {user ? (
+        <EditProfileDialog
+          user={user}
+          open={profileDialogOpen}
+          onClose={() => setProfileDialogOpen(false)}
+        />
+      ) : null}
+    </main>
+  );
+}

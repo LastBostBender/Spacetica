@@ -1,0 +1,1999 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      bank_deposits: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          id: string
+          interest_earned_credits: number
+          next_interest_at: string
+          player_id: string
+          principal_credits: number
+          ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          interest_earned_credits?: number
+          next_interest_at: string
+          player_id: string
+          principal_credits: number
+          ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          interest_earned_credits?: number
+          next_interest_at?: string
+          player_id?: string
+          principal_credits?: number
+          ship_id?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_deposits_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_deposits_system_x_system_y_system_z_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: false
+            referencedRelation: "bank_treasuries"
+            referencedColumns: ["system_x", "system_y", "system_z"]
+          },
+        ]
+      }
+      bank_loans: {
+        Row: {
+          created_at: string
+          grace_period_ends_at: string | null
+          id: string
+          interest_outstanding_credits: number
+          next_interest_at: string
+          original_principal_credits: number
+          paid_at: string | null
+          player_id: string
+          principal_outstanding_credits: number
+          ship_id: string
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          grace_period_ends_at?: string | null
+          id?: string
+          interest_outstanding_credits?: number
+          next_interest_at: string
+          original_principal_credits: number
+          paid_at?: string | null
+          player_id: string
+          principal_outstanding_credits: number
+          ship_id: string
+          status?: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        Update: {
+          created_at?: string
+          grace_period_ends_at?: string | null
+          id?: string
+          interest_outstanding_credits?: number
+          next_interest_at?: string
+          original_principal_credits?: number
+          paid_at?: string | null
+          player_id?: string
+          principal_outstanding_credits?: number
+          ship_id?: string
+          status?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_loans_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_loans_system_x_system_y_system_z_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: false
+            referencedRelation: "bank_treasuries"
+            referencedColumns: ["system_x", "system_y", "system_z"]
+          },
+        ]
+      }
+      bank_transactions: {
+        Row: {
+          amount_credits: number
+          created_at: string
+          deposit_id: string | null
+          event_type: string
+          id: number
+          loan_id: string | null
+          metadata: NonNullable<Json>
+          player_id: string | null
+          ship_delta_credits: number
+          ship_id: string | null
+          system_x: number
+          system_y: number
+          system_z: number
+          treasury_delta_credits: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount_credits: number
+          created_at?: string
+          deposit_id?: string | null
+          event_type: string
+          id?: never
+          loan_id?: string | null
+          metadata?: NonNullable<Json>
+          player_id?: string | null
+          ship_delta_credits?: number
+          ship_id?: string | null
+          system_x: number
+          system_y: number
+          system_z: number
+          treasury_delta_credits?: number
+        }
+        Update: {
+          amount_credits?: number
+          created_at?: string
+          deposit_id?: string | null
+          event_type?: string
+          id?: never
+          loan_id?: string | null
+          metadata?: NonNullable<Json>
+          player_id?: string | null
+          ship_delta_credits?: number
+          ship_id?: string | null
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          treasury_delta_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_transactions_deposit_id_fkey"
+            columns: ["deposit_id"]
+            isOneToOne: false
+            referencedRelation: "bank_deposits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_transactions_loan_id_fkey"
+            columns: ["loan_id"]
+            isOneToOne: false
+            referencedRelation: "bank_loans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_transactions_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_transactions_system_x_system_y_system_z_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: false
+            referencedRelation: "bank_treasuries"
+            referencedColumns: ["system_x", "system_y", "system_z"]
+          },
+        ]
+      }
+      bank_treasuries: {
+        Row: {
+          deposit_interest_rate_percent: number
+          deposit_rate_direction: string
+          last_weekly_direction: string
+          last_weekly_ratio: number | null
+          last_weekly_snapshot_at: string
+          loan_interest_rate_percent: number
+          loan_rate_direction: string
+          next_weekly_snapshot_at: string
+          previous_deposit_interest_rate_percent: number
+          previous_loan_interest_rate_percent: number
+          system_x: number
+          system_y: number
+          system_z: number
+          treasury_credits: number
+          updated_at: string
+          weekly_comparison_ready: boolean
+          weekly_reference_credits: number
+        }
+        ComputedFields: never
+        Insert: {
+          deposit_interest_rate_percent: number
+          deposit_rate_direction?: string
+          last_weekly_direction?: string
+          last_weekly_ratio?: number | null
+          last_weekly_snapshot_at?: string
+          loan_interest_rate_percent: number
+          loan_rate_direction?: string
+          next_weekly_snapshot_at: string
+          previous_deposit_interest_rate_percent: number
+          previous_loan_interest_rate_percent: number
+          system_x: number
+          system_y: number
+          system_z: number
+          treasury_credits: number
+          updated_at?: string
+          weekly_comparison_ready?: boolean
+          weekly_reference_credits: number
+        }
+        Update: {
+          deposit_interest_rate_percent?: number
+          deposit_rate_direction?: string
+          last_weekly_direction?: string
+          last_weekly_ratio?: number | null
+          last_weekly_snapshot_at?: string
+          loan_interest_rate_percent?: number
+          loan_rate_direction?: string
+          next_weekly_snapshot_at?: string
+          previous_deposit_interest_rate_percent?: number
+          previous_loan_interest_rate_percent?: number
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          treasury_credits?: number
+          updated_at?: string
+          weekly_comparison_ready?: boolean
+          weekly_reference_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_treasuries_system_x_system_y_system_z_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: true
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
+          },
+        ]
+      }
+      goods: {
+        Row: {
+          branch: string
+          cargo_volume_m3: number
+          category: string
+          code: string
+          food_units_per_item: number | null
+          fuel_type: string | null
+          fuel_units_per_item: number | null
+          functional_type: string
+          name: string
+          reference_price_credits: number
+          sales_channel: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch: string
+          cargo_volume_m3: number
+          category?: string
+          code: string
+          food_units_per_item?: number | null
+          fuel_type?: string | null
+          fuel_units_per_item?: number | null
+          functional_type?: string
+          name: string
+          reference_price_credits: number
+          sales_channel?: string
+        }
+        Update: {
+          branch?: string
+          cargo_volume_m3?: number
+          category?: string
+          code?: string
+          food_units_per_item?: number | null
+          fuel_type?: string | null
+          fuel_units_per_item?: number | null
+          functional_type?: string
+          name?: string
+          reference_price_credits?: number
+          sales_channel?: string
+        }
+        Relationships: []
+      }
+      interstellar_carrier_reservations: {
+        Row: {
+          arrival_x: number
+          arrival_y: number
+          arrival_z: number
+          boarded_at: string | null
+          boarding_source: string
+          cancelled_at: string | null
+          carrier_id: string
+          completed_at: string | null
+          cycle_started_at: string
+          departed_at: string | null
+          departure_port_side: string
+          departure_x: number
+          departure_y: number
+          departure_z: number
+          disembarked_at: string | null
+          expired_at: string | null
+          id: string
+          player_id: string
+          refunded_credits: number
+          reservation_expires_at: string
+          reserved_at: string
+          ship_id: string
+          status: string
+          ticket_fare_credits: number
+        }
+        ComputedFields: never
+        Insert: {
+          arrival_x: number
+          arrival_y: number
+          arrival_z: number
+          boarded_at?: string | null
+          boarding_source?: string
+          cancelled_at?: string | null
+          carrier_id: string
+          completed_at?: string | null
+          cycle_started_at: string
+          departed_at?: string | null
+          departure_port_side: string
+          departure_x: number
+          departure_y: number
+          departure_z: number
+          disembarked_at?: string | null
+          expired_at?: string | null
+          id?: string
+          player_id: string
+          refunded_credits?: number
+          reservation_expires_at: string
+          reserved_at?: string
+          ship_id: string
+          status?: string
+          ticket_fare_credits: number
+        }
+        Update: {
+          arrival_x?: number
+          arrival_y?: number
+          arrival_z?: number
+          boarded_at?: string | null
+          boarding_source?: string
+          cancelled_at?: string | null
+          carrier_id?: string
+          completed_at?: string | null
+          cycle_started_at?: string
+          departed_at?: string | null
+          departure_port_side?: string
+          departure_x?: number
+          departure_y?: number
+          departure_z?: number
+          disembarked_at?: string | null
+          expired_at?: string | null
+          id?: string
+          player_id?: string
+          refunded_credits?: number
+          reservation_expires_at?: string
+          reserved_at?: string
+          ship_id?: string
+          status?: string
+          ticket_fare_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interstellar_carrier_reservations_carrier_id_fkey"
+            columns: ["carrier_id"]
+            isOneToOne: false
+            referencedRelation: "interstellar_carriers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interstellar_carrier_reservations_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interstellar_carrier_reservations_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interstellar_carrier_walkup_queue: {
+        Row: {
+          boarded_at: string | null
+          carrier_id: string
+          closed_at: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          failure_code: string | null
+          id: string
+          player_id: string
+          queue_number: number
+          queued_at: string
+          reservation_id: string | null
+          ship_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          boarded_at?: string | null
+          carrier_id: string
+          closed_at?: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          failure_code?: string | null
+          id?: string
+          player_id: string
+          queue_number?: never
+          queued_at?: string
+          reservation_id?: string | null
+          ship_id: string
+          status?: string
+        }
+        Update: {
+          boarded_at?: string | null
+          carrier_id?: string
+          closed_at?: string | null
+          cycle_started_at?: string
+          departure_port_side?: string
+          failure_code?: string | null
+          id?: string
+          player_id?: string
+          queue_number?: never
+          queued_at?: string
+          reservation_id?: string | null
+          ship_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interstellar_carrier_walkup_queue_carrier_id_fkey"
+            columns: ["carrier_id"]
+            isOneToOne: false
+            referencedRelation: "interstellar_carriers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interstellar_carrier_walkup_queue_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interstellar_carrier_walkup_queue_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: true
+            referencedRelation: "interstellar_carrier_reservations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interstellar_carrier_walkup_queue_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interstellar_carriers: {
+        Row: {
+          a_x: number
+          a_y: number
+          a_z: number
+          b_x: number
+          b_y: number
+          b_z: number
+          current_port_side: string
+          fare_from_a_credits: number | null
+          fare_from_b_credits: number | null
+          id: string
+          passenger_count: number
+          phase: string
+          phase_started_at: string
+          seat_capacity: number
+        }
+        ComputedFields: never
+        Insert: {
+          a_x: number
+          a_y: number
+          a_z: number
+          b_x: number
+          b_y: number
+          b_z: number
+          current_port_side?: string
+          fare_from_a_credits?: number | null
+          fare_from_b_credits?: number | null
+          id?: string
+          passenger_count?: number
+          phase?: string
+          phase_started_at?: string
+          seat_capacity?: number
+        }
+        Update: {
+          a_x?: number
+          a_y?: number
+          a_z?: number
+          b_x?: number
+          b_y?: number
+          b_z?: number
+          current_port_side?: string
+          fare_from_a_credits?: number | null
+          fare_from_b_credits?: number | null
+          id?: string
+          passenger_count?: number
+          phase?: string
+          phase_started_at?: string
+          seat_capacity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interstellar_carriers_endpoint_a_fkey"
+            columns: ["a_x", "a_y", "a_z"]
+            isOneToOne: false
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
+          },
+          {
+            foreignKeyName: "interstellar_carriers_endpoint_b_fkey"
+            columns: ["b_x", "b_y", "b_z"]
+            isOneToOne: false
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
+          },
+        ]
+      }
+      market_transactions: {
+        Row: {
+          cargo_volume_m3: number
+          created_at: string
+          good_code: string
+          id: string
+          planet_number: number
+          quantity: number
+          ship_id: string
+          side: string
+          system_x: number
+          system_y: number
+          system_z: number
+          total_credits: number
+          unit_price_credits: number
+        }
+        ComputedFields: never
+        Insert: {
+          cargo_volume_m3: number
+          created_at?: string
+          good_code: string
+          id?: string
+          planet_number: number
+          quantity: number
+          ship_id: string
+          side: string
+          system_x: number
+          system_y: number
+          system_z: number
+          total_credits: number
+          unit_price_credits: number
+        }
+        Update: {
+          cargo_volume_m3?: number
+          created_at?: string
+          good_code?: string
+          id?: string
+          planet_number?: number
+          quantity?: number
+          ship_id?: string
+          side?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          total_credits?: number
+          unit_price_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_transactions_good_code_fkey"
+            columns: ["good_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "market_transactions_planet_fkey"
+            columns: ["system_x", "system_y", "system_z", "planet_number"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "market_transactions_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planetary_demand_missions: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          delivered_quantity: number
+          description: string
+          destination_planet: number
+          good_code: string
+          id: string
+          mission_name: string
+          player_id: string | null
+          quantity: number
+          reward_credits: number
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          delivered_quantity?: number
+          description: string
+          destination_planet: number
+          good_code: string
+          id?: string
+          mission_name: string
+          player_id?: string | null
+          quantity: number
+          reward_credits: number
+          status?: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          delivered_quantity?: number
+          description?: string
+          destination_planet?: number
+          good_code?: string
+          id?: string
+          mission_name?: string
+          player_id?: string | null
+          quantity?: number
+          reward_credits?: number
+          status?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planetary_demand_missions_destination_fkey"
+            columns: ["system_x", "system_y", "system_z", "destination_planet"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "planetary_demand_missions_good_code_fkey"
+            columns: ["good_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "planetary_demand_missions_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "planetary_demand_missions_system_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: false
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
+          },
+        ]
+      }
+      planetary_travel_config: {
+        Row: {
+          fuel_per_distance: number | null
+          local_travel_seconds_per_distance_by_ring: number[]
+          orbital_time_unit_seconds: number | null
+          ship_speed: number | null
+          singleton: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          fuel_per_distance?: number | null
+          local_travel_seconds_per_distance_by_ring?: number[]
+          orbital_time_unit_seconds?: number | null
+          ship_speed?: number | null
+          singleton?: boolean
+          updated_at?: string
+        }
+        Update: {
+          fuel_per_distance?: number | null
+          orbital_time_unit_seconds?: number | null
+          ship_speed?: number | null
+          singleton?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      planets: {
+        Row: {
+          initial_phase: number
+          name: string
+          orbital_radius: number
+          planet_number: number
+          secondary_vocations: string[]
+          system_x: number
+          system_y: number
+          system_z: number
+          vocation: string
+        }
+        ComputedFields: never
+        Insert: {
+          initial_phase: number
+          name: string
+          orbital_radius: number
+          planet_number: number
+          secondary_vocations?: string[]
+          system_x: number
+          system_y: number
+          system_z: number
+          vocation: string
+        }
+        Update: {
+          initial_phase?: number
+          name?: string
+          orbital_radius?: number
+          planet_number?: number
+          secondary_vocations?: string[]
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          vocation?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planets_system_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: false
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          faction: string
+          id: string
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          faction?: string
+          id: string
+          username?: string | null
+        }
+        Update: {
+          created_at?: string
+          faction?: string
+          id?: string
+          username?: string | null
+        }
+        Relationships: []
+      }
+      ship_interplanetary_travels: {
+        Row: {
+          arrives_at: string
+          completed_at: string | null
+          coordinate: string
+          departed_at: string
+          direction: string
+          distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_crew_count: number
+          fuel_accounted_until: string
+          fuel_consumed: number
+          fuel_cost: number
+          fuel_per_distance: number
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          reference_distance: number
+          return_of_trip_id: string | null
+          ship_id: string
+          ship_speed: number
+          side: string
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+          tier_percent: number
+        }
+        ComputedFields: never
+        Insert: {
+          arrives_at: string
+          completed_at?: string | null
+          coordinate: string
+          departed_at: string
+          direction: string
+          distance: number
+          food_accounted_until?: string
+          food_consumed?: number
+          food_consumption_multiplier?: number
+          food_crew_count?: number
+          fuel_accounted_until: string
+          fuel_consumed?: number
+          fuel_cost: number
+          fuel_per_distance: number
+          id?: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          reference_distance: number
+          return_of_trip_id?: string | null
+          ship_id: string
+          ship_speed: number
+          side: string
+          status?: string
+          system_x: number
+          system_y: number
+          system_z: number
+          tier_percent: number
+        }
+        Update: {
+          arrives_at?: string
+          completed_at?: string | null
+          coordinate?: string
+          departed_at?: string
+          direction?: string
+          distance?: number
+          food_accounted_until?: string
+          food_consumed?: number
+          food_consumption_multiplier?: number
+          food_crew_count?: number
+          fuel_accounted_until?: string
+          fuel_consumed?: number
+          fuel_cost?: number
+          fuel_per_distance?: number
+          id?: string
+          orbital_time_unit_seconds?: number
+          origin_planet?: number
+          reference_distance?: number
+          return_of_trip_id?: string | null
+          ship_id?: string
+          ship_speed?: number
+          side?: string
+          status?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          tier_percent?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_interplanetary_travels_origin_fkey"
+            columns: ["system_x", "system_y", "system_z", "origin_planet"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "ship_interplanetary_travels_return_of_trip_id_fkey"
+            columns: ["return_of_trip_id"]
+            isOneToOne: false
+            referencedRelation: "ship_interplanetary_travels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_interplanetary_travels_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ship_inventory: {
+        Row: {
+          good_code: string
+          quantity: number
+          ship_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          good_code: string
+          quantity: number
+          ship_id: string
+          updated_at?: string
+        }
+        Update: {
+          good_code?: string
+          quantity?: number
+          ship_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_inventory_good_code_fkey"
+            columns: ["good_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "ship_inventory_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ship_module_catalog: {
+        Row: {
+          accepted_fuel_types: string[]
+          cargo_capacity_m3: number
+          created_at: string
+          crew_capacity: number
+          description: string
+          family: string
+          food_capacity: number
+          fuel_capacity: number
+          module_code: string
+          name: string
+          physical_volume_m3: number
+          properties: NonNullable<Json>
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_fuel_types?: string[]
+          cargo_capacity_m3?: number
+          created_at?: string
+          crew_capacity?: number
+          description?: string
+          family: string
+          food_capacity?: number
+          fuel_capacity?: number
+          module_code: string
+          name: string
+          physical_volume_m3: number
+          properties?: NonNullable<Json>
+          tier?: string
+        }
+        Update: {
+          accepted_fuel_types?: string[]
+          cargo_capacity_m3?: number
+          created_at?: string
+          crew_capacity?: number
+          description?: string
+          family?: string
+          food_capacity?: number
+          fuel_capacity?: number
+          module_code?: string
+          name?: string
+          physical_volume_m3?: number
+          properties?: NonNullable<Json>
+          tier?: string
+        }
+        Relationships: []
+      }
+      ship_modules: {
+        Row: {
+          id: string
+          installed_at: string
+          module_code: string
+          ship_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          installed_at?: string
+          module_code: string
+          ship_id: string
+        }
+        Update: {
+          id?: string
+          installed_at?: string
+          module_code?: string
+          ship_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_modules_module_code_fkey"
+            columns: ["module_code"]
+            isOneToOne: false
+            referencedRelation: "ship_module_catalog"
+            referencedColumns: ["module_code"]
+          },
+          {
+            foreignKeyName: "ship_modules_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ship_planetary_travels: {
+        Row: {
+          arrives_at: string
+          completed_at: string | null
+          departed_at: string
+          destination_planet: number
+          distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_crew_count: number
+          fuel_accounted_until: string
+          fuel_consumed: number
+          fuel_cost: number
+          fuel_per_distance: number
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          origin_was_in_space: boolean
+          route_end_x: number
+          route_end_y: number
+          route_start_x: number
+          route_start_y: number
+          ship_id: string
+          ship_speed: number
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        ComputedFields: never
+        Insert: {
+          arrives_at: string
+          completed_at?: string | null
+          departed_at: string
+          destination_planet: number
+          distance: number
+          food_accounted_until?: string
+          food_consumed?: number
+          food_consumption_multiplier?: number
+          food_crew_count?: number
+          fuel_accounted_until: string
+          fuel_consumed?: number
+          fuel_cost: number
+          fuel_per_distance?: number
+          id?: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          origin_was_in_space?: boolean
+          route_end_x: number
+          route_end_y: number
+          route_start_x: number
+          route_start_y: number
+          ship_id: string
+          ship_speed: number
+          status?: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        Update: {
+          arrives_at?: string
+          completed_at?: string | null
+          departed_at?: string
+          destination_planet?: number
+          distance?: number
+          food_accounted_until?: string
+          food_consumed?: number
+          food_consumption_multiplier?: number
+          food_crew_count?: number
+          fuel_accounted_until?: string
+          fuel_consumed?: number
+          fuel_cost?: number
+          fuel_per_distance?: number
+          id?: string
+          orbital_time_unit_seconds?: number
+          origin_planet?: number
+          origin_was_in_space?: boolean
+          route_end_x?: number
+          route_end_y?: number
+          route_start_x?: number
+          route_start_y?: number
+          ship_id?: string
+          ship_speed?: number
+          status?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_planetary_travels_destination_fkey"
+            columns: ["system_x", "system_y", "system_z", "destination_planet"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "ship_planetary_travels_origin_fkey"
+            columns: ["system_x", "system_y", "system_z", "origin_planet"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "ship_planetary_travels_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ships: {
+        Row: {
+          cargo_capacity_m3: number
+          class: string
+          created_at: string
+          credits: number
+          food: number
+          fuel: number
+          hull_integrity: number
+          hull_volume_m3: number
+          id: string
+          local_zone_coordinate: string | null
+          local_zone_side: string | null
+          local_zone_trip_id: string | null
+          max_food: number
+          max_fuel: number
+          max_hull: number
+          name: string
+          planet_number: number
+          player_id: string
+          space_x: number | null
+          space_y: number | null
+          x: number
+          y: number
+          z: number
+        }
+        ComputedFields: never
+        Insert: {
+          cargo_capacity_m3?: number
+          class?: string
+          created_at?: string
+          credits?: number
+          food?: number
+          fuel?: number
+          hull_integrity?: number
+          hull_volume_m3?: number
+          id?: string
+          local_zone_coordinate?: string | null
+          local_zone_side?: string | null
+          local_zone_trip_id?: string | null
+          max_food?: number
+          max_fuel?: number
+          max_hull?: number
+          name: string
+          planet_number?: number
+          player_id: string
+          space_x?: number | null
+          space_y?: number | null
+          x?: number
+          y?: number
+          z?: number
+        }
+        Update: {
+          cargo_capacity_m3?: number
+          class?: string
+          created_at?: string
+          credits?: number
+          food?: number
+          fuel?: number
+          hull_integrity?: number
+          hull_volume_m3?: number
+          id?: string
+          local_zone_coordinate?: string | null
+          local_zone_side?: string | null
+          local_zone_trip_id?: string | null
+          max_food?: number
+          max_fuel?: number
+          max_hull?: number
+          name?: string
+          planet_number?: number
+          player_id?: string
+          space_x?: number | null
+          space_y?: number | null
+          x?: number
+          y?: number
+          z?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ships_local_zone_trip_fkey"
+            columns: ["local_zone_trip_id"]
+            isOneToOne: false
+            referencedRelation: "ship_interplanetary_travels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ships_planet_location_fkey"
+            columns: ["x", "y", "z", "planet_number"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "ships_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      systems: {
+        Row: {
+          jump_port_planet: number
+          name: string
+          orbit_epoch: string
+          planet_count: number
+          x: number
+          y: number
+          z: number
+        }
+        ComputedFields: never
+        Insert: {
+          jump_port_planet: number
+          name: string
+          orbit_epoch?: string
+          planet_count: number
+          x: number
+          y: number
+          z: number
+        }
+        Update: {
+          jump_port_planet?: number
+          name?: string
+          orbit_epoch?: string
+          planet_count?: number
+          x?: number
+          y?: number
+          z?: number
+        }
+        Relationships: []
+      }
+      workshop_transactions: {
+        Row: {
+          cargo_volume_m3: number
+          created_at: string
+          good_code: string
+          id: string
+          planet_number: number
+          quantity: number
+          ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+          total_credits: number
+          unit_price_credits: number
+        }
+        ComputedFields: never
+        Insert: {
+          cargo_volume_m3: number
+          created_at?: string
+          good_code: string
+          id?: string
+          planet_number: number
+          quantity: number
+          ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+          total_credits: number
+          unit_price_credits: number
+        }
+        Update: {
+          cargo_volume_m3?: number
+          created_at?: string
+          good_code?: string
+          id?: string
+          planet_number?: number
+          quantity?: number
+          ship_id?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          total_credits?: number
+          unit_price_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workshop_transactions_good_code_fkey"
+            columns: ["good_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "workshop_transactions_planet_fkey"
+            columns: ["system_x", "system_y", "system_z", "planet_number"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "workshop_transactions_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      accept_planetary_demand_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
+      buy_market_good: {
+        Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
+      }
+      buy_workshop_good: {
+        Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
+      }
+      cancel_interstellar_carrier_reservation: {
+        Args: { p_reservation_id: string }
+        Returns: {
+          arrival_x: number
+          arrival_y: number
+          arrival_z: number
+          boarded_at: string | null
+          boarding_source: string
+          cancelled_at: string | null
+          carrier_id: string
+          completed_at: string | null
+          cycle_started_at: string
+          departed_at: string | null
+          departure_port_side: string
+          departure_x: number
+          departure_y: number
+          departure_z: number
+          disembarked_at: string | null
+          expired_at: string | null
+          id: string
+          player_id: string
+          refunded_credits: number
+          reservation_expires_at: string
+          reserved_at: string
+          ship_id: string
+          status: string
+          ticket_fare_credits: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "interstellar_carrier_reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      cancel_interstellar_carrier_walkup_queue: {
+        Args: { p_queue_entry_id: string }
+        Returns: {
+          boarded_at: string | null
+          carrier_id: string
+          closed_at: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          failure_code: string | null
+          id: string
+          player_id: string
+          queue_number: number
+          queued_at: string
+          reservation_id: string | null
+          ship_id: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "interstellar_carrier_walkup_queue"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      cancel_planetary_demand_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
+      create_ship: {
+        Args: { p_ship_name: string }
+        Returns: {
+          cargo_capacity_m3: number
+          class: string
+          created_at: string
+          credits: number
+          food: number
+          fuel: number
+          hull_integrity: number
+          hull_volume_m3: number
+          id: string
+          local_zone_coordinate: string | null
+          local_zone_side: string | null
+          local_zone_trip_id: string | null
+          max_food: number
+          max_fuel: number
+          max_hull: number
+          name: string
+          planet_number: number
+          player_id: string
+          space_x: number | null
+          space_y: number | null
+          x: number
+          y: number
+          z: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ships"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      deposit_bank_credits: { Args: { p_amount: number }; Returns: Json }
+      disembark_interstellar_carrier: {
+        Args: { p_reservation_id: string }
+        Returns: {
+          arrival_x: number
+          arrival_y: number
+          arrival_z: number
+          boarded_at: string | null
+          boarding_source: string
+          cancelled_at: string | null
+          carrier_id: string
+          completed_at: string | null
+          cycle_started_at: string
+          departed_at: string | null
+          departure_port_side: string
+          departure_x: number
+          departure_y: number
+          departure_z: number
+          disembarked_at: string | null
+          expired_at: string | null
+          id: string
+          player_id: string
+          refunded_credits: number
+          reservation_expires_at: string
+          reserved_at: string
+          ship_id: string
+          status: string
+          ticket_fare_credits: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "interstellar_carrier_reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      get_bank_financial_overview: { Args: { p_days?: number }; Returns: Json }
+      get_bank_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_interstellar_carrier_agency: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          availability_is_next_cycle: boolean
+          available_seats: number
+          carrier_id: string
+          current_port_side: string
+          destination_port_planet_name: string
+          destination_system_name: string
+          destination_x: number
+          destination_y: number
+          destination_z: number
+          fare_credits: number
+          is_current_port: boolean
+          next_departure_at: string
+          origin_port_planet_name: string
+          passenger_count: number
+          phase: string
+          phase_started_at: string
+          phase_system_name: string
+          reservation_closes_at: string
+          seat_capacity: number
+        }[]
+      }
+      get_interstellar_carrier_manifest: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          seat_number: number
+          ship_class: string
+          ship_name: string
+        }[]
+      }
+      get_interstellar_carrier_walkup_queue_position: {
+        Args: { p_carrier_id: string }
+        Returns: {
+          queue_entry_id: string
+          queue_position: number
+          queued_at: string
+          status: string
+        }[]
+      }
+      get_planet_market: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_planet_workshop: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_planetary_demand_board: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_server_time: { Args: Record<PropertyKey, never>; Returns: string }
+      get_ship_loadout: { Args: Record<PropertyKey, never>; Returns: Json }
+      join_interstellar_carrier_walkup_queue: {
+        Args: { p_carrier_id: string }
+        Returns: {
+          boarded_at: string | null
+          carrier_id: string
+          closed_at: string | null
+          cycle_started_at: string
+          departure_port_side: string
+          failure_code: string | null
+          id: string
+          player_id: string
+          queue_number: number
+          queued_at: string
+          reservation_id: string | null
+          ship_id: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "interstellar_carrier_walkup_queue"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      repay_bank_loan: {
+        Args: { p_amount: number; p_loan_id: string }
+        Returns: Json
+      }
+      request_bank_loan: { Args: { p_amount: number }; Returns: Json }
+      reserve_interstellar_carrier: {
+        Args: { p_carrier_id: string }
+        Returns: {
+          arrival_x: number
+          arrival_y: number
+          arrival_z: number
+          boarded_at: string | null
+          boarding_source: string
+          cancelled_at: string | null
+          carrier_id: string
+          completed_at: string | null
+          cycle_started_at: string
+          departed_at: string | null
+          departure_port_side: string
+          departure_x: number
+          departure_y: number
+          departure_z: number
+          disembarked_at: string | null
+          expired_at: string | null
+          id: string
+          player_id: string
+          refunded_credits: number
+          reservation_expires_at: string
+          reserved_at: string
+          ship_id: string
+          status: string
+          ticket_fare_credits: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "interstellar_carrier_reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      resolve_planetary_travel: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      sell_market_good: {
+        Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
+      }
+      start_interplanetary_return: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          arrives_at: string
+          completed_at: string | null
+          coordinate: string
+          departed_at: string
+          direction: string
+          distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_crew_count: number
+          fuel_accounted_until: string
+          fuel_consumed: number
+          fuel_cost: number
+          fuel_per_distance: number
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          reference_distance: number
+          return_of_trip_id: string | null
+          ship_id: string
+          ship_speed: number
+          side: string
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+          tier_percent: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ship_interplanetary_travels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      start_interplanetary_travel: {
+        Args: { p_coordinate: string }
+        Returns: {
+          arrives_at: string
+          completed_at: string | null
+          coordinate: string
+          departed_at: string
+          direction: string
+          distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_crew_count: number
+          fuel_accounted_until: string
+          fuel_consumed: number
+          fuel_cost: number
+          fuel_per_distance: number
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          reference_distance: number
+          return_of_trip_id: string | null
+          ship_id: string
+          ship_speed: number
+          side: string
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+          tier_percent: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ship_interplanetary_travels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      start_planetary_travel: {
+        Args: { p_destination_planet: number }
+        Returns: {
+          arrives_at: string
+          completed_at: string | null
+          departed_at: string
+          destination_planet: number
+          distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_crew_count: number
+          fuel_accounted_until: string
+          fuel_consumed: number
+          fuel_cost: number
+          fuel_per_distance: number
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          origin_was_in_space: boolean
+          route_end_x: number
+          route_end_y: number
+          route_start_x: number
+          route_start_y: number
+          ship_id: string
+          ship_speed: number
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ship_planetary_travels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      stop_planetary_travel: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          arrives_at: string
+          completed_at: string | null
+          departed_at: string
+          destination_planet: number
+          distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_crew_count: number
+          fuel_accounted_until: string
+          fuel_consumed: number
+          fuel_cost: number
+          fuel_per_distance: number
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          origin_was_in_space: boolean
+          route_end_x: number
+          route_end_y: number
+          route_start_x: number
+          route_start_y: number
+          ship_id: string
+          ship_speed: number
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ship_planetary_travels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      unpack_ship_food: {
+        Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
+      }
+      unpack_ship_fuel: {
+        Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
+      }
+      withdraw_bank_deposit: {
+        Args: { p_amount: number; p_deposit_id: string }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const
+
+export type Planet = Tables<"planets">;
+export type Ship = Tables<"ships">;
+export type System = Tables<"systems">;
+export type InterstellarCarrier = Tables<"interstellar_carriers">;
+export type InterstellarCarrierReservation = Tables<"interstellar_carrier_reservations">;
+export type InterstellarCarrierWalkupQueue = Tables<"interstellar_carrier_walkup_queue">;
+export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
+export type InterstellarCarrierPortSide = "a" | "b";
+export type InterstellarCarrierReservationStatus =
+  | "reserved" | "cancelled" | "expired" | "boarded" | "in_transit" | "disembarked" | "completed";
+export type InterstellarCarrierWalkupQueueStatus =
+  | "waiting" | "boarded" | "cancelled" | "missed" | "rejected";
+export type InterstellarCarrierBoardingSource = "reservation" | "walkup";
