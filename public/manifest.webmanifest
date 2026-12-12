@@ -5,11 +5,7 @@
   "description": "Una nave. Una tripulación por reunir. Una frontera por descubrir.",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
-  "display_override": [
-    "fullscreen",
-    "standalone"
-  ],
+  "display": "fullscreen",
   "orientation": "portrait-primary",
   "background_color": "#080D1D",
   "theme_color": "#080D1D",
