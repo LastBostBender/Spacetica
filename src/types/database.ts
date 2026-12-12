@@ -1981,3 +1981,17 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
+export type Planet = Tables<"planets">;
+export type Ship = Tables<"ships">;
+export type System = Tables<"systems">;
+export type InterstellarCarrier = Tables<"interstellar_carriers">;
+export type InterstellarCarrierReservation = Tables<"interstellar_carrier_reservations">;
+export type InterstellarCarrierWalkupQueue = Tables<"interstellar_carrier_walkup_queue">;
+export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
+export type InterstellarCarrierPortSide = "a" | "b";
+export type InterstellarCarrierReservationStatus =
+  | "reserved" | "cancelled" | "expired" | "boarded" | "in_transit" | "disembarked" | "completed";
+export type InterstellarCarrierWalkupQueueStatus =
+  | "waiting" | "boarded" | "cancelled" | "missed" | "rejected";
+export type InterstellarCarrierBoardingSource = "reservation" | "walkup";
