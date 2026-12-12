@@ -4738,6 +4738,32 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: #78C8D8;
 }
 
+.ship-loadout__food-meter {
+  height: 4px;
+  overflow: hidden;
+  background: rgba(168, 182, 208, 0.16);
+}
+
+.ship-loadout__food-meter > span {
+  display: block;
+  height: 100%;
+  background: #90D9C0;
+  transition: width 160ms ease;
+}
+
+.ship-cargo-item__tag--food {
+  border-color: rgba(115, 190, 169, 0.65);
+  color: #B3E9D7 !important;
+}
+
+.ship-cargo-item__food-value {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #A9DFCE;
+  font-size: 9px;
+}
+
 .ship-loadout__free-space {
   margin: 6px 0 0;
   color: #A8B6D0;
