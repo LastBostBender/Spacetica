@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Ban, Check, ClipboardList, MapPin, Package, RefreshCw } from "lucide-react";
+import { Ban, Check, ClipboardList, LifeBuoy, MapPin, Package, RefreshCw } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../../lib/backendErrors";
@@ -18,11 +18,22 @@ type Mission = {
   system_z: number;
 };
 
+type RescueMission = {
+  id: string;
+  ship_name: string;
+  reference_planet_number: number;
+  reference_planet_name: string;
+  coordinate: string;
+  side: "inner" | "outer";
+  stranded_at: string;
+};
+
 type Board = {
   system: { name: string; x: number; y: number; z: number };
   is_at_jump_port: boolean;
   available_missions: Mission[];
   active_missions: Mission[];
+  available_rescue_missions: RescueMission[];
   active_missions_count: number;
   active_mission_limit: number;
 };
@@ -191,8 +202,42 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
 
       {error ? <p className="missions-panel__error" role="alert">{error}</p> : null}
       {notice ? <p className="missions-panel__notice" role="status">{notice}</p> : null}
+      {board.available_rescue_missions.length > 0 ? (
+        <p className="missions-panel__rescue-notice" role="status">
+          <LifeBuoy size={13} aria-hidden="true" />
+          {board.available_rescue_missions.length === 1
+            ? "Hay una nave a la deriva en este sistema."
+            : "Hay " + board.available_rescue_missions.length + " naves a la deriva en este sistema."}
+        </p>
+      ) : null}
 
       <div className="missions-panel__list">
+        {board.available_rescue_missions.length > 0 ? (
+          <section className="missions-panel__section">
+            <div className="missions-panel__section-heading">
+              <h2>Señales de auxilio</h2>
+              <span>{board.available_rescue_missions.length}</span>
+            </div>
+            {board.available_rescue_missions.map((mission) => (
+              <article className="mission-card mission-card--rescue" key={mission.id}>
+                <div className="mission-card__heading">
+                  <div className="mission-card__identity">
+                    <h3>{mission.ship_name}</h3>
+                    <span>Rescate pendiente</span>
+                  </div>
+                </div>
+                <p className="mission-card__destination">
+                  <MapPin size={12} />
+                  {mission.reference_planet_name} · {mission.coordinate} · {mission.side === "inner" ? "Hacia el Sol" : "Hacia el exterior"}
+                </p>
+                <p className="missions-panel__rescue-hint">
+                  Busca la nave en esa coordenada del mapa local.
+                </p>
+              </article>
+            ))}
+          </section>
+        ) : null}
+
         {board.active_missions.length > 0 ? (
           <section className="missions-panel__section">
             <h2>Contratos activos</h2>
