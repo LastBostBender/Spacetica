@@ -11,6 +11,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
 }
 
 const dataHoleEvent = "spacetica:data-hole";
+const sessionRecoveryEvent = "spacetica:auth-recovery-needed";
 const supabaseBaseUrl = supabaseUrl.replace(/\/+$/, "");
 
 const sessionAwareFetch: typeof fetch = async (input, init) => {
@@ -25,6 +26,7 @@ const sessionAwareFetch: typeof fetch = async (input, init) => {
   if (
     !response.ok &&
     requestUrl.startsWith(`${supabaseBaseUrl}/`) &&
+    !requestUrl.includes("/auth/v1/") &&
     typeof window !== "undefined"
   ) {
     const payload = (await response.clone().json().catch(() => null)) as
@@ -42,14 +44,17 @@ const sessionAwareFetch: typeof fetch = async (input, init) => {
       payload?.error_description,
     ].filter(Boolean).join(" ").toLowerCase();
 
-    const authorizationFailure =
-      response.status === 401 ||
-      response.status === 403 ||
-      ["42501", "PGRST301", "PGRST302", "PT401"].includes(code) ||
-      /permission denied|spacetica_session_replaced|jwt expired|invalid jwt|not authenticated|unauthorized/.test(message);
+    const sessionWasReplaced =
+      code === "PT401" || message.includes("spacetica_session_replaced");
 
-    if (authorizationFailure) {
+    if (sessionWasReplaced) {
       window.dispatchEvent(new Event(dataHoleEvent));
+    } else if (
+      response.status === 401 ||
+      ["PGRST301", "PGRST302"].includes(code) ||
+      /jwt expired|invalid jwt|not authenticated|unauthorized/.test(message)
+    ) {
+      window.dispatchEvent(new Event(sessionRecoveryEvent));
     }
   }
 
