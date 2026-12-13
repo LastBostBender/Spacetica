@@ -1,5 +1,5 @@
-import { forwardRef, useEffect, useState } from "react";
-import { AlertTriangle, ArrowLeftRight, Clock3, Orbit, Rocket, Sparkles, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertTriangle, ClockFading, Droplets, Earth, Fuel, LandPlot, Orbit, Rocket, RouteArrowRight, Sparkles, Sun, Utensils } from "lucide-react";
 import type { LucideIcon, LucideProps } from "lucide-react";
 import {
   getOrbitalDistance,
@@ -58,6 +58,17 @@ function estimateFoodConsumption(durationSeconds: number): number {
   return 2 * (durationSeconds / 60) * activeCrewCount + 1;
 }
 
+function estimateWaterConsumption(durationSeconds: number): number {
+  const activeCrewCount = 1;
+  const waterConsumptionMultiplier = 0.75;
+  return 2 * (durationSeconds / 60) * activeCrewCount * waterConsumptionMultiplier
+    + waterConsumptionMultiplier;
+}
+
+function formatResourceAmount(amount: number): string {
+  return amount.toFixed(2) + " u";
+}
+
 function formatDuration(seconds: number): string {
   const total = Math.max(0, Math.ceil(seconds));
   const hours = Math.floor(total / 3600);
@@ -73,6 +84,23 @@ function StatLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="hangar-travel-stat">
       <span>{label}</span>
+      <strong>{value}</strong>
+    </div>
+  );
+}
+
+function ResourceValue({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="hangar-resource-value" title={label} aria-label={label + ": " + value}>
+      <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
       <strong>{value}</strong>
     </div>
   );
@@ -101,7 +129,7 @@ function HangarHeader({
   disabled: boolean;
   onToggleView: () => void;
 }) {
-  const NavigationIcon = view === "planetary" ? Orbit : ArrowLeftRight;
+  const NavigationIcon = view === "planetary" ? Earth : LandPlot;
   const actionLabel = view === "planetary"
     ? "Mostrar espacio interplanetario"
     : "Mostrar viajes planeta a planeta";
@@ -109,7 +137,7 @@ function HangarHeader({
   return (
     <header className="hangar-header">
       <div className="hangar-header__location">
-        <span className="hangar-header__prefix">Hangar:</span>
+        <Orbit size={15} className="hangar-header__identity-icon" aria-hidden="true" />
         <strong title={planetName}>{planetName}</strong>
         <span className="hangar-header__separator">•</span>
         <span className="hangar-header__coordinates">[{systemCoordinate}]</span>
@@ -132,46 +160,18 @@ function HangarHeader({
   );
 }
 
-export const PlanetGlyph: LucideIcon = forwardRef<SVGSVGElement, LucideProps>(
-  function PlanetGlyph({ size = 21, strokeWidth = 1.35, className }, ref) {
-    return (
-      <svg
-        ref={ref}
-        className={className ?? "hangar-orbit-marker__icon"}
-        viewBox="0 0 24 24"
-        width={size}
-        height={size}
-        fill="none"
-        aria-hidden="true"
-      >
-        <ellipse
-          cx="12"
-          cy="12"
-          rx="10.2"
-          ry="4.1"
-          transform="rotate(-28 12 12)"
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          opacity="0.9"
-        />
-        <circle cx="12" cy="12" r="5.5" fill="currentColor" opacity="0.2" />
-        <path
-          d="M8.2 9.2c1.2-1.7 3.5-2.8 5.8-2.3M7 12.8c1.8 1 4.2 1.3 6.4 0.6"
-          stroke="currentColor"
-          strokeWidth="1.15"
-          strokeLinecap="round"
-          opacity="0.95"
-        />
-        <path
-          d="M4.3 15.9c2.2 1.2 5.1 1.3 7.7 0.4"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  },
-);
+export function PlanetGlyph({
+  className,
+  ...props
+}: LucideProps) {
+  return (
+    <Earth
+      className={className ?? "hangar-orbit-marker__icon"}
+      aria-hidden="true"
+      {...props}
+    />
+  );
+}
 
 function PlanetaryMap({
   planets,
@@ -429,14 +429,16 @@ function PlanetaryTravelView({
   const requiredFood = durationSeconds !== null ? estimateFoodConsumption(durationSeconds) : null;
   const foodAfter = requiredFood !== null ? ship.food - requiredFood : null;
   const foodWillRunOut = foodAfter !== null && foodAfter < 0;
+  const requiredWater = durationSeconds !== null ? estimateWaterConsumption(durationSeconds) : null;
   const hasFoodToDepart = ship.food > 0;
+  const hasWaterToDepart = ship.water > 0;
 
   return (
     <div className="hangar-view hangar-orbital-view">
       <div className="hangar-orbital-layout">
         <section className="hangar-orbit-column">
           <div className="hangar-view-heading">
-            <span className="hangar-view-heading__icon"><Orbit size={14} /></span>
+            <span className="hangar-view-heading__icon"><Earth size={14} /></span>
             <div>
               <strong>Fases orbitales</strong>
                 </div>
@@ -462,26 +464,50 @@ function PlanetaryTravelView({
 
         <aside className="hangar-travel-card hangar-travel-footer" aria-label="Confirmación del viaje">
           <p className="port-eyebrow hangar-travel-footer__heading">
-            Destino: <strong>{destination?.name ?? "—"}</strong>
+            <span className="hangar-travel-route">
+              <strong title={origin?.name ?? "—"}>{origin?.name ?? "—"}</strong>
+              <span aria-hidden="true">→</span>
+              <strong title={destination?.name ?? "—"}>{destination?.name ?? "—"}</strong>
+            </span>
           </p>
 
           <div className="hangar-travel-footer__body">
-            <div className="hangar-travel-stats">
-              <StatLine label="Distancia" value={distance !== null ? distance.toFixed(2) + " u" : "—"} />
-              <StatLine label="Tiempo" value={durationSeconds !== null ? formatDuration(durationSeconds) : "—"} />
-              <StatLine label="Consumo previsto" value={requiredFuel !== null ? requiredFuel.toFixed(2) + " u" : "—"} />
-              <StatLine label="Combustible al llegar" value={fuelAfter !== null ? Math.max(0, fuelAfter).toFixed(2) + " u" : "—"} />
-              <StatLine label="Alimentos previstos" value={requiredFood !== null ? requiredFood.toFixed(2) + " u" : "—"} />
-              <StatLine label="Alimentos al llegar" value={foodAfter !== null ? Math.max(0, foodAfter).toFixed(2) + " u" : "—"} />
+            <div className="hangar-travel-metrics">
+              <div className="hangar-travel-metric">
+                <RouteArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
+                <span>{distance !== null ? distance.toFixed(2) + " u" : "—"}</span>
+              </div>
+              <div className="hangar-travel-metric hangar-travel-metric--right">
+                <ClockFading size={14} strokeWidth={1.8} aria-hidden="true" />
+                <span>{durationSeconds !== null ? formatDuration(durationSeconds) : "—"}</span>
+              </div>
+            </div>
+
+            <div className="hangar-resource-row" aria-label="Consumo estimado del viaje">
+              <ResourceValue
+                icon={Fuel}
+                label="Combustible previsto"
+                value={requiredFuel !== null ? formatResourceAmount(requiredFuel) : "—"}
+              />
+              <ResourceValue
+                icon={Utensils}
+                label="Alimentos previstos"
+                value={requiredFood !== null ? formatResourceAmount(requiredFood) : "—"}
+              />
+              <ResourceValue
+                icon={Droplets}
+                label="Agua prevista"
+                value={requiredWater !== null ? formatResourceAmount(requiredWater) : "—"}
+              />
             </div>
 
             <button
               type="button"
               className="hangar-confirm-button"
-              disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasEnoughFuel || !hasFoodToDepart || starting}
+              disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasEnoughFuel || !hasFoodToDepart || !hasWaterToDepart || starting}
               onClick={() => destination && onStartTravel(destination.planet_number)}
             >
-              {starting ? "…" : shipIsInSpace ? "Fijar nuevo rumbo" : "Confirmar"}
+              {starting ? "…" : shipIsInSpace ? "Fijar nuevo rumbo" : "Despegar"}
             </button>
           </div>
 
@@ -501,6 +527,10 @@ function PlanetaryTravelView({
 
           {destination && !hasFoodToDepart ? (
             <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
+          ) : null}
+
+          {destination && !hasWaterToDepart ? (
+            <p className="hangar-travel-warning">No hay agua a bordo. No es posible iniciar el viaje.</p>
           ) : null}
 
           {destination && foodWillRunOut && hasFoodToDepart ? (
@@ -542,7 +572,7 @@ function TransitView({
       <div className="hangar-orbital-layout">
         <section className="hangar-orbit-column">
           <div className="hangar-view-heading">
-            <span className="hangar-view-heading__icon"><Orbit size={14} /></span>
+            <span className="hangar-view-heading__icon"><Earth size={14} /></span>
             <div>
               <strong>Trayectoria</strong>
             </div>
@@ -563,19 +593,28 @@ function TransitView({
               Nave en tránsito: <strong>{originName} <span>→</span> {destinationName}</strong>
             </p>
             <div className="hangar-transit-time">
-              <Clock3 size={15} />
+              <ClockFading size={15} />
               <strong>{formatDuration(remainingSeconds)}</strong>
             </div>
           </div>
 
           <div className="hangar-travel-footer__body">
-            <div className="hangar-travel-stats">
-              <StatLine label="Distancia" value={`${Number(activeTravel.distance).toFixed(2)} u`} />
-              <StatLine label="Combustible consumido" value={`${Number(activeTravel.fuel_consumed).toFixed(2)} u`} />
-              <StatLine label="Consumo total previsto" value={`${Number(activeTravel.fuel_cost).toFixed(2)} u`} />
-              <StatLine label="Combustible a bordo" value={`${Number(ship.fuel).toFixed(2)} u`} />
-              <StatLine label="Alimentos consumidos" value={`${Number(activeTravel.food_consumed).toFixed(2)} u`} />
-              <StatLine label="Alimentos a bordo" value={`${Number(ship.food).toFixed(2)} u`} />
+            <div className="hangar-resource-row" aria-label="Reservas actuales de la nave">
+              <ResourceValue
+                icon={Fuel}
+                label="Combustible a bordo"
+                value={formatResourceAmount(Number(ship.fuel))}
+              />
+              <ResourceValue
+                icon={Utensils}
+                label="Alimentos a bordo"
+                value={formatResourceAmount(Number(ship.food))}
+              />
+              <ResourceValue
+                icon={Droplets}
+                label="Agua a bordo"
+                value={formatResourceAmount(Number(ship.water))}
+              />
             </div>
             <button
               type="button"
@@ -947,7 +986,7 @@ function InterplanetaryZonesView({
   return (
     <div className="hangar-view hangar-zones-view">
       <div className="hangar-view-heading">
-        <span className="hangar-view-heading__icon"><Orbit size={14} /></span>
+        <span className="hangar-view-heading__icon"><LandPlot size={14} /></span>
         <div>
           <strong>Espacio entre planetas</strong>
         </div>
@@ -982,47 +1021,64 @@ function InterplanetaryZonesView({
         </p>
 
         <div className="hangar-travel-footer__body">
-          <div className="hangar-travel-stats">
-            <StatLine
-              label="Distancia"
-              value={displayDistance !== null && displayDistance !== undefined
-                ? Number(displayDistance).toFixed(2) + " u"
-                : "—"}
-            />
-            <StatLine
-              label="Tiempo"
-              value={displayDuration !== null && displayDuration !== undefined
-                ? formatDuration(displayDuration)
-                : "—"}
-            />
-            <StatLine
-              label={activeTrip ? "Combustible consumido" : "Consumo previsto"}
-              value={activeTrip
-                ? Number(activeTrip.fuel_consumed).toFixed(2)
-                  + " / " + Number(activeTrip.fuel_cost).toFixed(2) + " u"
-                : displayFuel !== null && displayFuel !== undefined
+          {activeTrip ? (
+            <div className="hangar-resource-row" aria-label="Reservas actuales de la nave">
+              <ResourceValue
+                icon={Fuel}
+                label="Combustible a bordo"
+                value={formatResourceAmount(Number(ship.fuel))}
+              />
+              <ResourceValue
+                icon={Utensils}
+                label="Alimentos a bordo"
+                value={formatResourceAmount(Number(ship.food))}
+              />
+              <ResourceValue
+                icon={Droplets}
+                label="Agua a bordo"
+                value={formatResourceAmount(Number(ship.water))}
+              />
+            </div>
+          ) : (
+            <div className="hangar-travel-stats">
+              <StatLine
+                label="Distancia"
+                value={displayDistance !== null && displayDistance !== undefined
+                  ? Number(displayDistance).toFixed(2) + " u"
+                  : "—"}
+              />
+              <StatLine
+                label="Tiempo"
+                value={displayDuration !== null && displayDuration !== undefined
+                  ? formatDuration(displayDuration)
+                  : "—"}
+              />
+              <StatLine
+                label="Consumo previsto"
+                value={displayFuel !== null && displayFuel !== undefined
                   ? Number(displayFuel).toFixed(2) + " u"
                   : "—"}
-            />
-            <StatLine
-              label="Al llegar"
-              value={fuelAfter !== null ? Math.max(0, fuelAfter).toFixed(2) + " u" : "—"}
-            />
-            <StatLine
-              label={activeTrip ? "Alimentos consumidos" : "Alimentos previstos"}
-              value={displayFood !== null && displayFood !== undefined
-                ? Number(displayFood).toFixed(2) + " u"
-                : "—"}
-            />
-            <StatLine
-              label="Alimentos a bordo"
-              value={Number(ship.food).toFixed(2) + " u"}
-            />
-            <StatLine
-              label="Alimentos al llegar"
-              value={foodAfter !== null ? Math.max(0, foodAfter).toFixed(2) + " u" : "—"}
-            />
-          </div>
+              />
+              <StatLine
+                label="Al llegar"
+                value={fuelAfter !== null ? Math.max(0, fuelAfter).toFixed(2) + " u" : "—"}
+              />
+              <StatLine
+                label="Alimentos previstos"
+                value={displayFood !== null && displayFood !== undefined
+                  ? Number(displayFood).toFixed(2) + " u"
+                  : "—"}
+              />
+              <StatLine
+                label="Alimentos a bordo"
+                value={Number(ship.food).toFixed(2) + " u"}
+              />
+              <StatLine
+                label="Alimentos al llegar"
+                value={foodAfter !== null ? Math.max(0, foodAfter).toFixed(2) + " u" : "—"}
+              />
+            </div>
+          )}
 
           <div className="hangar-zone-actions">
             <button
