@@ -903,19 +903,59 @@ export function DashboardPage() {
   const interpolatedFuelConsumption = activeFuelTrip
     ? Math.min(Number(ship.fuel), remainingTripFuel, fuelElapsedSeconds * fuelRatePerSecond)
     : 0;
+  const consumablesEffectiveAtMs = activeFuelTrip
+    ? Math.min(
+        now + serverClockOffsetMs,
+        Date.parse(activeFuelTrip.completed_at ?? activeFuelTrip.arrives_at),
+        Date.parse(activeFuelTrip.arrives_at),
+      )
+    : 0;
+  const foodAccountedAtMs = activeFuelTrip
+    ? Date.parse(activeFuelTrip.food_accounted_until)
+    : 0;
+  const waterAccountedAtMs = activeFuelTrip
+    ? Date.parse(activeFuelTrip.water_accounted_until)
+    : 0;
+  const foodElapsedSeconds = activeFuelTrip
+    ? Math.max(0, (consumablesEffectiveAtMs - foodAccountedAtMs) / 1000)
+    : 0;
+  const waterElapsedSeconds = activeFuelTrip
+    ? Math.max(0, (consumablesEffectiveAtMs - waterAccountedAtMs) / 1000)
+    : 0;
+  const foodRatePerSecond = activeFuelTrip
+    ? 2 * Number(activeFuelTrip.food_crew_count) * Number(activeFuelTrip.food_consumption_multiplier) / 60
+    : 0;
+  const waterRatePerSecond = activeFuelTrip
+    ? 2 * Number(activeFuelTrip.food_crew_count) * Number(activeFuelTrip.water_consumption_multiplier) / 60
+    : 0;
+  const interpolatedFoodConsumption = activeFuelTrip
+    ? Math.min(Number(ship.food), foodElapsedSeconds * foodRatePerSecond)
+    : 0;
+  const interpolatedWaterConsumption = activeFuelTrip
+    ? Math.min(Number(ship.water), waterElapsedSeconds * waterRatePerSecond)
+    : 0;
   const displayShip = activeFuelTrip
-    ? { ...ship, fuel: Math.max(0, Number(ship.fuel) - interpolatedFuelConsumption) }
+    ? {
+        ...ship,
+        fuel: Math.max(0, Number(ship.fuel) - interpolatedFuelConsumption),
+        food: Math.max(0, Number(ship.food) - interpolatedFoodConsumption),
+        water: Math.max(0, Number(ship.water) - interpolatedWaterConsumption),
+      }
     : ship;
   const displayActiveTravel = activeTravel
     ? {
         ...activeTravel,
         fuel_consumed: Number(activeTravel.fuel_consumed) + interpolatedFuelConsumption,
+        food_consumed: Number(activeTravel.food_consumed) + interpolatedFoodConsumption,
+        water_consumed: Number(activeTravel.water_consumed) + interpolatedWaterConsumption,
       }
     : null;
   const displayInterplanetaryTravel = interplanetaryTravel?.completed_at === null
     ? {
         ...interplanetaryTravel,
         fuel_consumed: Number(interplanetaryTravel.fuel_consumed) + interpolatedFuelConsumption,
+        food_consumed: Number(interplanetaryTravel.food_consumed) + interpolatedFoodConsumption,
+        water_consumed: Number(interplanetaryTravel.water_consumed) + interpolatedWaterConsumption,
       }
     : interplanetaryTravel;
   const showInterstellarJumpScreen = carrierReservation?.status === "in_transit"
