@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowDownToLine,
   BanknoteArrowDown,
@@ -48,6 +48,7 @@ type Loan = {
 };
 
 type BankOverview = {
+  server_time: string;
   ship_credits: number;
   current_bank: {
     system_x: number;
@@ -217,6 +218,10 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   const [interestWithdrawAmount, setInterestWithdrawAmount] = useState(0);
   const [loanAmount, setLoanAmount] = useState(1_000);
   const [now, setNow] = useState(Date.now());
+  const serverClockRef = useRef({
+    serverTimeMs: Date.now(),
+    monotonicTimeMs: performance.now(),
+  });
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<Operation | "withdraw-all" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -239,6 +244,14 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
 
     const nextBank = bankResult.data as unknown as BankOverview;
     const nextFinance = financeResult.data as unknown as FinancialOverview;
+    const serverTimeMs = Date.parse(nextBank.server_time);
+    if (Number.isFinite(serverTimeMs)) {
+      serverClockRef.current = {
+        serverTimeMs,
+        monotonicTimeMs: performance.now(),
+      };
+      setNow(serverTimeMs);
+    }
     setBank(nextBank);
     setFinance(nextFinance);
     setExpandedDepositId((current) =>
@@ -257,7 +270,10 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   }, [load]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1_000);
+    const timer = window.setInterval(() => {
+      const anchor = serverClockRef.current;
+      setNow(anchor.serverTimeMs + (performance.now() - anchor.monotonicTimeMs));
+    }, 1_000);
     return () => window.clearInterval(timer);
   }, []);
 
