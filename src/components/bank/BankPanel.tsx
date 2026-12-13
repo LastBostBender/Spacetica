@@ -115,6 +115,17 @@ const sameSystem = (
   item.system_y === bank.system_y &&
   item.system_z === bank.system_z;
 
+const systemCoordinates = (system: {
+  system_x: number;
+  system_y: number;
+  system_z: number;
+}) => {
+  const axis = (coordinate: number) =>
+    (coordinate < 0 ? "-" : "") + String.fromCharCode(65 + Math.abs(coordinate));
+  return "[" + axis(system.system_x) + ", " + axis(system.system_y) + ", " +
+    axis(system.system_z) + "]";
+};
+
 function timeRemaining(target: string, now: number) {
   const ms = Math.max(0, new Date(target).getTime() - now);
   const hours = Math.floor(ms / 3_600_000);
@@ -231,15 +242,15 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
 
     const nextBank = bankResult.data as unknown as BankOverview;
     const nextFinance = financeResult.data as unknown as FinancialOverview;
-    const localDeposits = nextBank.deposits.filter((deposit) =>
+    const depositsInCurrentSystem = nextBank.deposits.filter((deposit) =>
       sameSystem(deposit, nextBank.current_bank),
     );
     setBank(nextBank);
     setFinance(nextFinance);
     setSelectedDepositId((current) =>
-      localDeposits.some((deposit) => deposit.id === current)
+      nextBank.deposits.some((deposit) => deposit.id === current)
         ? current
-        : localDeposits[0]?.id ?? "",
+        : depositsInCurrentSystem[0]?.id ?? nextBank.deposits[0]?.id ?? "",
     );
     setDepositAmount((current) => Math.max(0, Math.min(current, nextBank.ship_credits)));
     setLoanAmount((current) =>
@@ -258,36 +269,49 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
     return () => window.clearInterval(timer);
   }, []);
 
-  const currentDeposits = useMemo(
-    () => bank?.deposits.filter((deposit) => bank && sameSystem(deposit, bank.current_bank)) ?? [],
-    [bank],
+  const allDeposits = useMemo(() => bank?.deposits ?? [], [bank]);
+  const currentSystemDeposits = useMemo(
+    () => bank
+      ? allDeposits.filter((deposit) => sameSystem(deposit, bank.current_bank))
+      : [],
+    [allDeposits, bank],
   );
   const currentLoan = useMemo(
     () => bank?.loans.find((loan) => bank && sameSystem(loan, bank.current_bank)) ?? null,
     [bank],
   );
-  const isLoanInterestDue = currentLoan !== null &&
-    now >= new Date(currentLoan.next_interest_at).getTime();
-
-  useEffect(() => {
-    if (!isLoanInterestDue) return;
-    void load();
-    const timer = window.setInterval(() => void load(), 60_000);
-    return () => window.clearInterval(timer);
-  }, [isLoanInterestDue, currentLoan?.id, currentLoan?.next_interest_at, load]);
   const selectedDeposit =
-    currentDeposits.find((deposit) => deposit.id === selectedDepositId) ??
-    currentDeposits[0] ??
+    allDeposits.find((deposit) => deposit.id === selectedDepositId) ??
+    currentSystemDeposits[0] ??
+    allDeposits[0] ??
     null;
   const selectedDepositNumber = selectedDeposit
-    ? currentDeposits.findIndex((deposit) => deposit.id === selectedDeposit.id) + 1
+    ? allDeposits.findIndex((deposit) => deposit.id === selectedDeposit.id) + 1
     : 0;
-  const nextDepositInterest = currentDeposits.reduce<string | null>((next, deposit) => {
+  const nextDepositInterest = allDeposits.reduce<string | null>((next, deposit) => {
     if (!next || new Date(deposit.next_interest_at).getTime() < new Date(next).getTime()) {
       return deposit.next_interest_at;
     }
     return next;
   }, null);
+  const isLoanInterestDue = currentLoan !== null &&
+    now >= new Date(currentLoan.next_interest_at).getTime();
+  const isDepositInterestDue = nextDepositInterest !== null &&
+    now >= new Date(nextDepositInterest).getTime();
+
+  useEffect(() => {
+    if (!isLoanInterestDue && !isDepositInterestDue) return;
+    void load();
+    const timer = window.setInterval(() => void load(), 60_000);
+    return () => window.clearInterval(timer);
+  }, [
+    isLoanInterestDue,
+    isDepositInterestDue,
+    currentLoan?.id,
+    currentLoan?.next_interest_at,
+    nextDepositInterest,
+    load,
+  ]);
 
   async function runOperation(
     operation: Operation | "withdraw-all",
@@ -370,10 +394,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   }
 
   const current = bank.current_bank;
-  const axis = (coordinate: number) =>
-    (coordinate < 0 ? "-" : "") + String.fromCharCode(65 + Math.abs(coordinate));
-  const coordinateLabel =
-    "[" + axis(current.system_x) + ", " + axis(current.system_y) + ", " + axis(current.system_z) + "]";
+  const coordinateLabel = systemCoordinates(current);
   const maximumLoan = Math.max(
     0,
     Math.min(current.available_loan_credits, current.treasury_credits),
@@ -626,7 +647,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                     <Wallet size={54} strokeWidth={1.4} />
                   </div>
                   <div className="finance-product-heading">
-                    <strong>Nuevo depósito</strong>
+                    <strong>Depositar en {coordinateLabel}</strong>
                     <span>Disponible: <CreditAmount value={bank.ship_credits} /></span>
                   </div>
                   <div className="finance-range-card">
@@ -664,8 +685,8 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                   </strong>
                 </div>
 
-                <div className="finance-deposit-list" aria-label="Depósitos activos del sistema">
-                  {currentDeposits.length ? currentDeposits.map((deposit, index) => (
+                <div className="finance-deposit-list" aria-label="Depósitos del jugador">
+                  {allDeposits.length ? allDeposits.map((deposit, index) => (
                     <button
                       type="button"
                       className={
@@ -684,14 +705,14 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                       <Banknote size={15} />
                       <span className="finance-deposit-option__text">
                         <strong>Depósito {index + 1}</strong>
-                        <small>Capital <CreditAmount value={deposit.principal_credits} /></small>
+                        <small>{systemCoordinates(deposit)} · Capital <CreditAmount value={deposit.principal_credits} /></small>
                       </span>
                       <strong className="finance-deposit-option__amount">
                         <CreditAmount value={deposit.total_credits} />
                       </strong>
                     </button>
                   )) : (
-                    <p className="finance-empty">No hay depósitos activos en este sistema.</p>
+                    <p className="finance-empty">No tienes depósitos activos.</p>
                   )}
                 </div>
 
