@@ -118,7 +118,7 @@ function RescueMissionCard({
         La nave del capitán {mission.captain_name}, {mission.ship_name}, se ha quedado varada.
       </p>
       {accepted ? (
-        <span className="mission-card__rescue-status">Misión aceptada</span>
+        <span className="mission-card__rescue-status">En tu registro</span>
       ) : (
         <button
           type="button"
@@ -235,7 +235,7 @@ export function MissionsPanel({ onMissionChanged, now }: { onMissionChanged: () 
       setError(errorText(actionError));
       if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
     } else {
-      setNotice("Misión de rescate aceptada: " + mission.ship_name + ".");
+      setNotice("Señal de rescate añadida a tu registro: " + mission.ship_name + ".");
       await loadBoard(true);
       onMissionChanged();
     }
@@ -325,7 +325,7 @@ export function MissionsPanel({ onMissionChanged, now }: { onMissionChanged: () 
         {board.active_rescue_missions.length > 0 ? (
           <section className="missions-panel__section missions-panel__section--rescue">
             <div className="missions-panel__section-heading">
-              <h2>Rescates aceptados</h2>
+              <h2>Rescates en tu registro</h2>
               <span>{board.active_rescue_missions.length}</span>
             </div>
             {board.active_rescue_missions.map((mission) => (
