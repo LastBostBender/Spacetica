@@ -299,13 +299,13 @@ export type Database = {
           category: string
           code: string
           food_units_per_item: number | null
-          water_units_per_item: number | null
           fuel_type: string | null
           fuel_units_per_item: number | null
           functional_type: string
           name: string
           reference_price_credits: number
           sales_channel: string
+          water_units_per_item: number | null
         }
         ComputedFields: never
         Insert: {
@@ -314,13 +314,13 @@ export type Database = {
           category?: string
           code: string
           food_units_per_item?: number | null
-          water_units_per_item?: number | null
           fuel_type?: string | null
           fuel_units_per_item?: number | null
           functional_type?: string
           name: string
           reference_price_credits: number
           sales_channel?: string
+          water_units_per_item?: number | null
         }
         Update: {
           branch?: string
@@ -328,13 +328,13 @@ export type Database = {
           category?: string
           code?: string
           food_units_per_item?: number | null
-          water_units_per_item?: number | null
           fuel_type?: string | null
           fuel_units_per_item?: number | null
           functional_type?: string
           name?: string
           reference_price_credits?: number
           sales_channel?: string
+          water_units_per_item?: number | null
         }
         Relationships: []
       }
@@ -772,6 +772,7 @@ export type Database = {
         }
         Update: {
           fuel_per_distance?: number | null
+          local_travel_seconds_per_distance_by_ring?: number[]
           orbital_time_unit_seconds?: number | null
           ship_speed?: number | null
           singleton?: boolean
@@ -858,9 +859,6 @@ export type Database = {
           food_consumed: number
           food_consumption_multiplier: number
           food_crew_count: number
-          water_accounted_until: string
-          water_consumed: number
-          water_consumption_multiplier: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -878,6 +876,9 @@ export type Database = {
           system_y: number
           system_z: number
           tier_percent: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
         }
         ComputedFields: never
         Insert: {
@@ -891,9 +892,6 @@ export type Database = {
           food_consumed?: number
           food_consumption_multiplier?: number
           food_crew_count?: number
-          water_accounted_until?: string
-          water_consumed?: number
-          water_consumption_multiplier?: number
           fuel_accounted_until: string
           fuel_consumed?: number
           fuel_cost: number
@@ -911,6 +909,9 @@ export type Database = {
           system_y: number
           system_z: number
           tier_percent: number
+          water_accounted_until?: string
+          water_consumed?: number
+          water_consumption_multiplier?: number
         }
         Update: {
           arrives_at?: string
@@ -923,9 +924,6 @@ export type Database = {
           food_consumed?: number
           food_consumption_multiplier?: number
           food_crew_count?: number
-          water_accounted_until?: string
-          water_consumed?: number
-          water_consumption_multiplier?: number
           fuel_accounted_until?: string
           fuel_consumed?: number
           fuel_cost?: number
@@ -943,6 +941,9 @@ export type Database = {
           system_y?: number
           system_z?: number
           tier_percent?: number
+          water_accounted_until?: string
+          water_consumed?: number
+          water_consumption_multiplier?: number
         }
         Relationships: [
           {
@@ -1020,12 +1021,12 @@ export type Database = {
           family: string
           food_capacity: number
           fuel_capacity: number
-          water_capacity: number
           module_code: string
           name: string
           physical_volume_m3: number
           properties: NonNullable<Json>
           tier: string
+          water_capacity: number
         }
         ComputedFields: never
         Insert: {
@@ -1037,12 +1038,12 @@ export type Database = {
           family: string
           food_capacity?: number
           fuel_capacity?: number
-          water_capacity?: number
           module_code: string
           name: string
           physical_volume_m3: number
           properties?: NonNullable<Json>
           tier?: string
+          water_capacity?: number
         }
         Update: {
           accepted_fuel_types?: string[]
@@ -1053,12 +1054,12 @@ export type Database = {
           family?: string
           food_capacity?: number
           fuel_capacity?: number
-          water_capacity?: number
           module_code?: string
           name?: string
           physical_volume_m3?: number
           properties?: NonNullable<Json>
           tier?: string
+          water_capacity?: number
         }
         Relationships: []
       }
@@ -1110,9 +1111,6 @@ export type Database = {
           food_consumed: number
           food_consumption_multiplier: number
           food_crew_count: number
-          water_accounted_until: string
-          water_consumed: number
-          water_consumption_multiplier: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1131,6 +1129,9 @@ export type Database = {
           system_x: number
           system_y: number
           system_z: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
         }
         ComputedFields: never
         Insert: {
@@ -1143,9 +1144,6 @@ export type Database = {
           food_consumed?: number
           food_consumption_multiplier?: number
           food_crew_count?: number
-          water_accounted_until?: string
-          water_consumed?: number
-          water_consumption_multiplier?: number
           fuel_accounted_until: string
           fuel_consumed?: number
           fuel_cost: number
@@ -1164,6 +1162,9 @@ export type Database = {
           system_x: number
           system_y: number
           system_z: number
+          water_accounted_until?: string
+          water_consumed?: number
+          water_consumption_multiplier?: number
         }
         Update: {
           arrives_at?: string
@@ -1175,9 +1176,6 @@ export type Database = {
           food_consumed?: number
           food_consumption_multiplier?: number
           food_crew_count?: number
-          water_accounted_until?: string
-          water_consumed?: number
-          water_consumption_multiplier?: number
           fuel_accounted_until?: string
           fuel_consumed?: number
           fuel_cost?: number
@@ -1196,6 +1194,9 @@ export type Database = {
           system_x?: number
           system_y?: number
           system_z?: number
+          water_accounted_until?: string
+          water_consumed?: number
+          water_consumption_multiplier?: number
         }
         Relationships: [
           {
@@ -1231,6 +1232,110 @@ export type Database = {
           },
         ]
       }
+      ship_rescue_missions: {
+        Row: {
+          coordinate: string
+          id: string
+          position_x: number
+          position_y: number
+          reference_planet_number: number
+          rescued_at: string | null
+          rescued_by_player_id: string | null
+          ship_id: string
+          side: string
+          status: string
+          stranded_at: string
+          stranded_player_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+          travel_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          coordinate: string
+          id?: string
+          position_x: number
+          position_y: number
+          reference_planet_number: number
+          rescued_at?: string | null
+          rescued_by_player_id?: string | null
+          ship_id: string
+          side: string
+          status?: string
+          stranded_at: string
+          stranded_player_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+          travel_id: string
+        }
+        Update: {
+          coordinate?: string
+          id?: string
+          position_x?: number
+          position_y?: number
+          reference_planet_number?: number
+          rescued_at?: string | null
+          rescued_by_player_id?: string | null
+          ship_id?: string
+          side?: string
+          status?: string
+          stranded_at?: string
+          stranded_player_id?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          travel_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_rescue_missions_reference_planet_fkey"
+            columns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "reference_planet_number",
+            ]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
+          },
+          {
+            foreignKeyName: "ship_rescue_missions_rescued_by_player_id_fkey"
+            columns: ["rescued_by_player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_rescue_missions_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_rescue_missions_stranded_player_id_fkey"
+            columns: ["stranded_player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_rescue_missions_travel_id_fkey"
+            columns: ["travel_id"]
+            isOneToOne: true
+            referencedRelation: "ship_planetary_travels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ships: {
         Row: {
           cargo_capacity_m3: number
@@ -1239,7 +1344,6 @@ export type Database = {
           credits: number
           food: number
           fuel: number
-          water: number
           hull_integrity: number
           hull_volume_m3: number
           id: string
@@ -1248,13 +1352,14 @@ export type Database = {
           local_zone_trip_id: string | null
           max_food: number
           max_fuel: number
-          max_water: number
           max_hull: number
+          max_water: number
           name: string
           planet_number: number
           player_id: string
           space_x: number | null
           space_y: number | null
+          water: number
           x: number
           y: number
           z: number
@@ -1267,7 +1372,6 @@ export type Database = {
           credits?: number
           food?: number
           fuel?: number
-          water?: number
           hull_integrity?: number
           hull_volume_m3?: number
           id?: string
@@ -1276,13 +1380,14 @@ export type Database = {
           local_zone_trip_id?: string | null
           max_food?: number
           max_fuel?: number
-          max_water?: number
           max_hull?: number
+          max_water?: number
           name: string
           planet_number?: number
           player_id: string
           space_x?: number | null
           space_y?: number | null
+          water?: number
           x?: number
           y?: number
           z?: number
@@ -1294,7 +1399,6 @@ export type Database = {
           credits?: number
           food?: number
           fuel?: number
-          water?: number
           hull_integrity?: number
           hull_volume_m3?: number
           id?: string
@@ -1303,13 +1407,14 @@ export type Database = {
           local_zone_trip_id?: string | null
           max_food?: number
           max_fuel?: number
-          max_water?: number
           max_hull?: number
+          max_water?: number
           name?: string
           planet_number?: number
           player_id?: string
           space_x?: number | null
           space_y?: number | null
+          water?: number
           x?: number
           y?: number
           z?: number
@@ -1536,7 +1641,6 @@ export type Database = {
           credits: number
           food: number
           fuel: number
-          water: number
           hull_integrity: number
           hull_volume_m3: number
           id: string
@@ -1545,13 +1649,14 @@ export type Database = {
           local_zone_trip_id: string | null
           max_food: number
           max_fuel: number
-          max_water: number
           max_hull: number
+          max_water: number
           name: string
           planet_number: number
           player_id: string
           space_x: number | null
           space_y: number | null
+          water: number
           x: number
           y: number
           z: number
@@ -1735,9 +1840,6 @@ export type Database = {
           food_consumed: number
           food_consumption_multiplier: number
           food_crew_count: number
-          water_accounted_until: string
-          water_consumed: number
-          water_consumption_multiplier: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1755,6 +1857,9 @@ export type Database = {
           system_y: number
           system_z: number
           tier_percent: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -1776,9 +1881,6 @@ export type Database = {
           food_consumed: number
           food_consumption_multiplier: number
           food_crew_count: number
-          water_accounted_until: string
-          water_consumed: number
-          water_consumption_multiplier: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1796,6 +1898,9 @@ export type Database = {
           system_y: number
           system_z: number
           tier_percent: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -1816,9 +1921,6 @@ export type Database = {
           food_consumed: number
           food_consumption_multiplier: number
           food_crew_count: number
-          water_accounted_until: string
-          water_consumed: number
-          water_consumption_multiplier: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1837,6 +1939,9 @@ export type Database = {
           system_x: number
           system_y: number
           system_z: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -1857,9 +1962,6 @@ export type Database = {
           food_consumed: number
           food_consumption_multiplier: number
           food_crew_count: number
-          water_accounted_until: string
-          water_consumed: number
-          water_consumption_multiplier: number
           fuel_accounted_until: string
           fuel_consumed: number
           fuel_cost: number
@@ -1878,6 +1980,9 @@ export type Database = {
           system_x: number
           system_y: number
           system_z: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -1890,11 +1995,11 @@ export type Database = {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
       }
-      unpack_ship_water: {
+      unpack_ship_fuel: {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
       }
-      unpack_ship_fuel: {
+      unpack_ship_water: {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
       }
@@ -2034,17 +2139,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
-export type Planet = Tables<"planets">;
-export type Ship = Tables<"ships">;
-export type System = Tables<"systems">;
-export type InterstellarCarrier = Tables<"interstellar_carriers">;
-export type InterstellarCarrierReservation = Tables<"interstellar_carrier_reservations">;
-export type InterstellarCarrierWalkupQueue = Tables<"interstellar_carrier_walkup_queue">;
-export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
-export type InterstellarCarrierPortSide = "a" | "b";
-export type InterstellarCarrierReservationStatus =
-  | "reserved" | "cancelled" | "expired" | "boarded" | "in_transit" | "disembarked" | "completed";
-export type InterstellarCarrierWalkupQueueStatus =
-  | "waiting" | "boarded" | "cancelled" | "missed" | "rejected";
-export type InterstellarCarrierBoardingSource = "reservation" | "walkup";
