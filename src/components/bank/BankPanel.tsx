@@ -226,7 +226,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
     setLoading(true);
     const [bankResult, financeResult] = await Promise.all([
       supabase.rpc("get_bank_overview"),
-      supabase.rpc("get_bank_financial_overview", { p_days: 30 }),
+      supabase.rpc("get_bank_financial_overview"),
     ]);
 
     if (bankResult.error || financeResult.error) {
@@ -385,9 +385,9 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
     ? displayedDepositAmount / bank.ship_credits * 100
     : 0;
   const loanProgress = maximumLoan > 0 ? displayedLoanAmount / maximumLoan * 100 : 0;
-  const history = finance.transactions.filter(
-    (transaction) => !transaction.event_type.startsWith("market_"),
-  );
+  const history = finance.transactions
+    .filter((transaction) => !transaction.event_type.startsWith("market_"))
+    .slice(0, 50);
 
   return (
     <section className="finance-panel">
@@ -416,7 +416,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
         <main className="finance-main finance-main--history">
           <div className="finance-section-heading">
             <div>
-              <span>Registro bancario · últimos 30 días</span>
+              <span>Últimos 50 movimientos</span>
               <h2>Historial</h2>
             </div>
             <span className="finance-history-count">{history.length} mov.</span>

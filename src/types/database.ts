@@ -77,6 +77,7 @@ export type Database = {
           created_at: string
           grace_period_ends_at: string | null
           id: string
+          interest_charged_credits: number
           interest_outstanding_credits: number
           next_interest_at: string
           original_principal_credits: number
@@ -94,6 +95,7 @@ export type Database = {
           created_at?: string
           grace_period_ends_at?: string | null
           id?: string
+          interest_charged_credits?: number
           interest_outstanding_credits?: number
           next_interest_at: string
           original_principal_credits: number
@@ -110,6 +112,7 @@ export type Database = {
           created_at?: string
           grace_period_ends_at?: string | null
           id?: string
+          interest_charged_credits?: number
           interest_outstanding_credits?: number
           next_interest_at?: string
           original_principal_credits?: number
