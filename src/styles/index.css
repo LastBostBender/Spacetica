@@ -7063,3 +7063,86 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     font-size: 8px;
   }
 }
+
+
+.port-sidebar__button.is-rescue-alert {
+  border-color: rgba(255, 112, 166, 0.36);
+  color: #FF82B0;
+  background: rgba(255, 75, 137, 0.08);
+}
+.port-sidebar__button.is-rescue-alert svg {
+  filter: drop-shadow(0 0 4px rgba(255, 92, 151, 0.82))
+    drop-shadow(0 0 9px rgba(255, 74, 132, 0.48));
+  animation: rescue-siren-pulse 1.05s steps(2, end) infinite;
+}
+@keyframes rescue-siren-pulse {
+  0%, 48% { opacity: 0.34; }
+  49%, 100% { opacity: 1; }
+}
+.missions-panel__section--rescue > .missions-panel__section-heading h2 {
+  color: #FF8AB5;
+  text-shadow: 0 0 7px rgba(255, 93, 151, 0.32);
+}
+.mission-card--rescue {
+  border-color: rgba(255, 105, 158, 0.62);
+  background: linear-gradient(115deg, rgba(93, 34, 69, 0.46), rgba(38, 29, 58, 0.9));
+  box-shadow: inset 0 0 18px rgba(255, 79, 141, 0.075), 0 0 10px rgba(255, 69, 135, 0.09);
+}
+.mission-card--rescue .mission-card__identity h3,
+.mission-card--rescue .mission-card__reward {
+  color: #FF9ABB;
+  text-shadow: 0 0 7px rgba(255, 89, 149, 0.3);
+}
+.mission-card--rescue .mission-card__identity > span {
+  color: #DFA4BE;
+}
+.mission-card__rescue-timer {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid rgba(255, 116, 166, 0.24);
+  border-bottom: 1px solid rgba(255, 116, 166, 0.24);
+  padding: 5px 0;
+  color: #E5B7CC;
+  font-size: 9px;
+}
+.mission-card__rescue-timer strong {
+  color: #FF9ABB;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 7px rgba(255, 89, 149, 0.42);
+}
+.mission-card__rescue-description {
+  margin: 0;
+  color: #D9C6D0;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.mission-card--rescue .mission-card__destination > svg {
+  color: #FF8AB5;
+}
+.mission-card__rescue-accept {
+  border-color: rgba(255, 121, 171, 0.72);
+  background: rgba(174, 53, 103, 0.25);
+  color: #FFD6E5;
+}
+.mission-card__rescue-accept:hover:not(:disabled) {
+  border-color: #FF9ABB;
+  background: rgba(196, 65, 119, 0.36);
+  color: #FFFFFF;
+}
+.mission-card__rescue-status {
+  align-self: flex-start;
+  border: 1px solid rgba(255, 121, 171, 0.48);
+  padding: 4px 7px;
+  color: #FFB3CE;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .port-sidebar__button.is-rescue-alert svg { animation: none; opacity: 1; }
+}

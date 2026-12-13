@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Ban, Check, ClipboardList, LifeBuoy, MapPin, Package, RefreshCw } from "lucide-react";
+import { Ban, Check, ClipboardList, MapPin, Package, RefreshCw } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../../lib/backendErrors";
@@ -21,11 +21,15 @@ type Mission = {
 type RescueMission = {
   id: string;
   ship_name: string;
+  captain_name: string;
   reference_planet_number: number;
   reference_planet_name: string;
   coordinate: string;
   side: "inner" | "outer";
   stranded_at: string;
+  deadline_at: string;
+  reward_credits: number;
+  accepted_at?: string | null;
 };
 
 type Board = {
@@ -34,6 +38,7 @@ type Board = {
   available_missions: Mission[];
   active_missions: Mission[];
   available_rescue_missions: RescueMission[];
+  active_rescue_missions: RescueMission[];
   active_missions_count: number;
   active_mission_limit: number;
 };
@@ -61,10 +66,79 @@ function credits(value: number): string {
   return value.toLocaleString("es-ES");
 }
 
+function formatCountdown(seconds: number): string {
+  const safeSeconds = Math.max(0, seconds);
+  const hours = Math.floor(safeSeconds / 3600);
+  const minutes = Math.floor((safeSeconds % 3600) / 60);
+  const remainingSeconds = safeSeconds % 60;
+  return [hours, minutes, remainingSeconds]
+    .map((value) => String(value).padStart(2, "0"))
+    .join(":");
+}
+
+function rescueSecondsRemaining(mission: RescueMission, now: number): number {
+  const deadline = Date.parse(mission.deadline_at);
+  if (!Number.isFinite(deadline)) return 0;
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
+
+function RescueMissionCard({
+  mission,
+  now,
+  accepted,
+  busy,
+  onAccept,
+}: {
+  mission: RescueMission;
+  now: number;
+  accepted: boolean;
+  busy: boolean;
+  onAccept: (mission: RescueMission) => void;
+}) {
+  const remaining = rescueSecondsRemaining(mission, now);
+
+  return (
+    <article className="mission-card mission-card--rescue">
+      <div className="mission-card__heading">
+        <div className="mission-card__identity">
+          <h3>Rescatar a {mission.ship_name}</h3>
+          <span>Capitán {mission.captain_name}</span>
+        </div>
+        <strong className="mission-card__reward">{credits(mission.reward_credits)} cr.</strong>
+      </div>
+      <div className="mission-card__rescue-timer">
+        <span>Tiempo de rescate</span>
+        <strong>{formatCountdown(remaining)}</strong>
+      </div>
+      <p className="mission-card__destination">
+        <MapPin size={12} />
+        {mission.reference_planet_name} · {mission.coordinate} · {mission.side === "inner" ? "Hacia el Sol" : "Hacia el exterior"}
+      </p>
+      <p className="mission-card__rescue-description">
+        La nave del capitán {mission.captain_name}, {mission.ship_name}, se ha quedado varada.
+      </p>
+      {accepted ? (
+        <span className="mission-card__rescue-status">Misión aceptada</span>
+      ) : (
+        <button
+          type="button"
+          className="mission-card__accept mission-card__rescue-accept"
+          disabled={busy || remaining <= 0}
+          onClick={() => onAccept(mission)}
+        >
+          {busy ? "Aceptando…" : remaining <= 0 ? "Plazo vencido" : <><Check size={13} /> Aceptar misión</>}
+        </button>
+      )}
+    </article>
+  );
+}
+
 function errorText(error: unknown): string {
   const message = error && typeof error === "object" && "message" in error
     ? String((error as { message?: unknown }).message ?? "")
     : typeof error === "string" ? error : "";
+  if (message.includes("RESCUE_MISSION_EXPIRED")) return "El plazo de rescate ha terminado.";
+  if (message.includes("RESCUE_MISSION_NOT_AVAILABLE")) return "La señal ya no está disponible.";
   if (message.includes("MISSION_ACTIVE_LIMIT_REACHED")) return "Ya tienes cinco contratos activos.";
   if (message.includes("MISSION_NOT_AVAILABLE")) return "La oferta ya no está disponible. El tablón se actualizará.";
   if (message.includes("SHIP_NOT_AT_JUMP_PORT")) return "Debes estar acoplado en el puerto de salto para aceptar contratos.";
@@ -74,7 +148,7 @@ function errorText(error: unknown): string {
   return backendErrorMessage(error, "No se pudo completar la operación. Vuelve a intentarlo.");
 }
 
-export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => void }) {
+export function MissionsPanel({ onMissionChanged, now }: { onMissionChanged: () => void; now: number }) {
   const { authRevision } = useAuth();
   const [board, setBoard] = useState<Board | null>(null);
   const [loading, setLoading] = useState(true);
@@ -91,14 +165,20 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
     if (syncing.current || authBlocked.current) return;
     syncing.current = true;
     if (!silent && mounted.current) setLoading(true);
-    const { data, error: requestError } = await supabase.rpc("get_planetary_demand_board");
+    const [demandResult, rescueResult] = await Promise.all([
+      supabase.rpc("get_planetary_demand_board"),
+      supabase.rpc("get_ship_rescue_missions_board"),
+    ]);
+    const requestError = demandResult.error ?? rescueResult.error;
     if (mounted.current) {
       if (requestError) {
         setError(errorText(requestError));
         if (isAuthOrRateLimitError(requestError)) authBlocked.current = true;
         if (!silent) setBoard(null);
       } else {
-        setBoard(data as unknown as Board);
+        const demandBoard = demandResult.data as unknown as Omit<Board, "available_rescue_missions" | "active_rescue_missions">;
+        const rescueBoard = rescueResult.data as unknown as Pick<Board, "available_rescue_missions" | "active_rescue_missions">;
+        setBoard({ ...demandBoard, ...rescueBoard });
         setError(null);
       }
       setLoading(false);
@@ -136,6 +216,26 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
       if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
     } else {
       setNotice("Contrato aceptado: " + mission.mission_name + ".");
+      await loadBoard(true);
+      onMissionChanged();
+    }
+    busyRef.current = false;
+    setBusyId(null);
+  }
+
+  async function acceptRescue(mission: RescueMission) {
+    busyRef.current = true;
+    setBusyId("rescue:" + mission.id);
+    setError(null);
+    setNotice(null);
+    const { error: actionError } = await supabase.rpc("accept_ship_rescue_mission", {
+      p_mission_id: mission.id,
+    });
+    if (actionError) {
+      setError(errorText(actionError));
+      if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
+    } else {
+      setNotice("Misión de rescate aceptada: " + mission.ship_name + ".");
       await loadBoard(true);
       onMissionChanged();
     }
@@ -202,38 +302,41 @@ export function MissionsPanel({ onMissionChanged }: { onMissionChanged: () => vo
 
       {error ? <p className="missions-panel__error" role="alert">{error}</p> : null}
       {notice ? <p className="missions-panel__notice" role="status">{notice}</p> : null}
-      {board.available_rescue_missions.length > 0 ? (
-        <p className="missions-panel__rescue-notice" role="status">
-          <LifeBuoy size={13} aria-hidden="true" />
-          {board.available_rescue_missions.length === 1
-            ? "Hay una nave a la deriva en este sistema."
-            : "Hay " + board.available_rescue_missions.length + " naves a la deriva en este sistema."}
-        </p>
-      ) : null}
-
       <div className="missions-panel__list">
         {board.available_rescue_missions.length > 0 ? (
-          <section className="missions-panel__section">
+          <section className="missions-panel__section missions-panel__section--rescue">
             <div className="missions-panel__section-heading">
               <h2>Señales de auxilio</h2>
               <span>{board.available_rescue_missions.length}</span>
             </div>
             {board.available_rescue_missions.map((mission) => (
-              <article className="mission-card mission-card--rescue" key={mission.id}>
-                <div className="mission-card__heading">
-                  <div className="mission-card__identity">
-                    <h3>{mission.ship_name}</h3>
-                    <span>Rescate pendiente</span>
-                  </div>
-                </div>
-                <p className="mission-card__destination">
-                  <MapPin size={12} />
-                  {mission.reference_planet_name} · {mission.coordinate} · {mission.side === "inner" ? "Hacia el Sol" : "Hacia el exterior"}
-                </p>
-                <p className="missions-panel__rescue-hint">
-                  Busca la nave en esa coordenada del mapa local.
-                </p>
-              </article>
+              <RescueMissionCard
+                key={mission.id}
+                mission={mission}
+                now={now}
+                accepted={false}
+                busy={busyId === "rescue:" + mission.id}
+                onAccept={(selectedMission) => void acceptRescue(selectedMission)}
+              />
+            ))}
+          </section>
+        ) : null}
+
+        {board.active_rescue_missions.length > 0 ? (
+          <section className="missions-panel__section missions-panel__section--rescue">
+            <div className="missions-panel__section-heading">
+              <h2>Rescates aceptados</h2>
+              <span>{board.active_rescue_missions.length}</span>
+            </div>
+            {board.active_rescue_missions.map((mission) => (
+              <RescueMissionCard
+                key={mission.id}
+                mission={mission}
+                now={now}
+                accepted
+                busy={false}
+                onAccept={() => undefined}
+              />
             ))}
           </section>
         ) : null}

@@ -1234,13 +1234,19 @@ export type Database = {
       }
       ship_rescue_missions: {
         Row: {
+          accepted_at: string | null
+          accepted_by_player_id: string | null
           coordinate: string
+          drifted_at: string | null
+          drifted_planet_number: number | null
           id: string
-          position_x: number
-          position_y: number
+          interplanetary_travel_id: string | null
+          position_x: number | null
+          position_y: number | null
           reference_planet_number: number
           rescued_at: string | null
           rescued_by_player_id: string | null
+          reward_credits: number
           ship_id: string
           side: string
           status: string
@@ -1249,17 +1255,23 @@ export type Database = {
           system_x: number
           system_y: number
           system_z: number
-          travel_id: string
+          travel_id: string | null
         }
         ComputedFields: never
         Insert: {
+          accepted_at?: string | null
+          accepted_by_player_id?: string | null
           coordinate: string
+          drifted_at?: string | null
+          drifted_planet_number?: number | null
           id?: string
-          position_x: number
-          position_y: number
+          interplanetary_travel_id?: string | null
+          position_x?: number | null
+          position_y?: number | null
           reference_planet_number: number
           rescued_at?: string | null
           rescued_by_player_id?: string | null
+          reward_credits?: number
           ship_id: string
           side: string
           status?: string
@@ -1268,16 +1280,22 @@ export type Database = {
           system_x: number
           system_y: number
           system_z: number
-          travel_id: string
+          travel_id?: string | null
         }
         Update: {
+          accepted_at?: string | null
+          accepted_by_player_id?: string | null
           coordinate?: string
+          drifted_at?: string | null
+          drifted_planet_number?: number | null
           id?: string
-          position_x?: number
-          position_y?: number
+          interplanetary_travel_id?: string | null
+          position_x?: number | null
+          position_y?: number | null
           reference_planet_number?: number
           rescued_at?: string | null
           rescued_by_player_id?: string | null
+          reward_credits?: number
           ship_id?: string
           side?: string
           status?: string
@@ -1289,6 +1307,27 @@ export type Database = {
           travel_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "ship_rescue_missions_accepted_by_player_id_fkey"
+            columns: ["accepted_by_player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_rescue_missions_drifted_planet_fkey"
+            columns: ["system_x", "system_y", "system_z", "drifted_planet_number"]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: ["system_x", "system_y", "system_z", "planet_number"]
+          },
+          {
+            foreignKeyName: "ship_rescue_missions_interplanetary_travel_id_fkey"
+            columns: ["interplanetary_travel_id"]
+            isOneToOne: false
+            referencedRelation: "ship_interplanetary_travels"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ship_rescue_missions_reference_planet_fkey"
             columns: [
@@ -1561,6 +1600,10 @@ export type Database = {
         Args: { p_mission_id: string }
         Returns: Json
       }
+      accept_ship_rescue_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
       buy_market_good: {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
@@ -1750,6 +1793,10 @@ export type Database = {
       get_planet_market: { Args: Record<PropertyKey, never>; Returns: Json }
       get_planet_workshop: { Args: Record<PropertyKey, never>; Returns: Json }
       get_planetary_demand_board: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_ship_rescue_missions_board: {
         Args: Record<PropertyKey, never>
         Returns: Json
       }

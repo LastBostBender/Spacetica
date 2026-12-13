@@ -11,6 +11,7 @@ import {
   PiggyBank,
   Rocket,
   Shield,
+  Siren,
   Store,
   Utensils,
   UserRound,
@@ -214,7 +215,12 @@ export function DashboardPage() {
   const [carrierDisembarkBusy, setCarrierDisembarkBusy] = useState(false);
   const [carrierDisembarkError, setCarrierDisembarkError] = useState<string | null>(null);
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
+  const [availableRescueMissionIds, setAvailableRescueMissionIds] = useState<string[]>([]);
+  const [viewedRescueMissionIds, setViewedRescueMissionIds] = useState<string[]>([]);
   const hangarInitialized = useRef(false);
+  const hasUnseenRescueMissions = availableRescueMissionIds.some(
+    (missionId) => !viewedRescueMissionIds.includes(missionId),
+  );
 
   useEffect(() => {
     if (!loading && !error && !ship) {
@@ -226,6 +232,51 @@ export function DashboardPage() {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!ship || !system || !user) {
+      setAvailableRescueMissionIds([]);
+      return;
+    }
+
+    let active = true;
+    let syncing = false;
+
+    async function syncRescueSignals() {
+      if (!active || syncing || document.visibilityState !== "visible") return;
+      syncing = true;
+      const { data, error: rescueBoardError } = await supabase.rpc("get_ship_rescue_missions_board");
+      if (active && !rescueBoardError) {
+        const rescueBoard = data as { available_rescue_missions?: { id: string }[] } | null;
+        setAvailableRescueMissionIds(
+          (rescueBoard?.available_rescue_missions ?? []).map((mission) => mission.id),
+        );
+      }
+      syncing = false;
+    }
+
+    void syncRescueSignals();
+    const timer = window.setInterval(() => { void syncRescueSignals(); }, 5000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void syncRescueSignals();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [ship?.id, system?.x, system?.y, system?.z, user?.id, authRevision]);
+
+  useEffect(() => {
+    if (activeSection !== "missions" || availableRescueMissionIds.length === 0) return;
+    setViewedRescueMissionIds((current) => {
+      const next = new Set(current);
+      availableRescueMissionIds.forEach((missionId) => next.add(missionId));
+      return next.size === current.length ? current : Array.from(next);
+    });
+  }, [activeSection, availableRescueMissionIds]);
 
   useEffect(() => {
     if (!ship || !user) {
@@ -855,15 +906,16 @@ export function DashboardPage() {
             {navigationGroups.map((group) => (
               <div className="port-sidebar__group" key={group.label} role="group" aria-label={group.label}>
                 {group.items.map((item) => {
-                  const Icon = item.icon;
+                  const rescueAlert = item.id === "missions" && hasUnseenRescueMissions;
+                  const Icon = rescueAlert ? Siren : item.icon;
                   const selected = activeSection === item.id;
 
                   return (
                     <button
                       key={item.id}
                       type="button"
-                      className={`port-sidebar__button${selected ? " is-active" : ""}`}
-                      aria-label={item.label}
+                      className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}`}
+                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : item.label}
                       aria-pressed={selected}
                       title={`${group.label} · ${item.label}`}
                       onClick={() => setActiveSection(item.id)}
@@ -994,7 +1046,7 @@ export function DashboardPage() {
           ) : null}
 
           {activeSection === "missions" ? (
-            <MissionsPanel onMissionChanged={refresh} />
+            <MissionsPanel onMissionChanged={refresh} now={now + serverClockOffsetMs} />
           ) : null}
 
           {activeSection === "research" ? (
