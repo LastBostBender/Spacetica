@@ -1,46 +1,50 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { ensureSingleActiveSession } from "../lib/authSessions";
 import { getUserEntryRoute, withWindowContext } from "../lib/navigation";
+
+type CallbackResult = { destination: string } | { message: string };
 
 export function AuthCallbackPage() {
   const navigate = useNavigate();
   const [message, setMessage] = useState("Validando credenciales…");
+  const completion = useRef<Promise<CallbackResult> | null>(null);
 
   useEffect(() => {
     let active = true;
 
-    async function completeSignIn() {
-      const callbackParams = new URLSearchParams(window.location.hash.slice(1));
-      const callbackError =
-        callbackParams.get("error_description") ??
-        new URLSearchParams(window.location.search).get("error_description");
+    if (!completion.current) {
+      completion.current = (async (): Promise<CallbackResult> => {
+        const callbackParams = new URLSearchParams(window.location.hash.slice(1));
+        const callbackError =
+          callbackParams.get("error_description") ??
+          new URLSearchParams(window.location.search).get("error_description");
 
-      if (callbackError) {
-        setMessage(callbackError);
-        return;
-      }
+        if (callbackError) return { message: callbackError };
 
-      const { data, error } = await supabase.auth.getSession();
-      if (!active) return;
+        const { data, error } = await supabase.auth.getSession();
+        if (error || !data.session?.user) {
+          return {
+            message: "No se pudo completar la autenticación. El enlace puede haber caducado. Regresa al acceso e inténtalo de nuevo.",
+          };
+        }
 
-      if (error || !data.session?.user) {
-        setMessage("No se pudo completar la autenticación. El enlace puede haber caducado. Regresa al acceso e inténtalo de nuevo.");
-        return;
-      }
-
-      try {
-        await ensureSingleActiveSession();
-        if (!active) return;
         const destination = await getUserEntryRoute(data.session.user.id);
-        if (active) navigate(withWindowContext(destination), { replace: true });
-      } catch {
-        if (active) setMessage("La sesión se inició, pero no se pudieron cerrar las sesiones anteriores o consultar el registro de la nave. Vuelve al acceso e inténtalo de nuevo.");
-      }
+        return { destination };
+      })().catch(() => ({
+        message: "No se pudo completar la autenticación. Regresa al acceso e inténtalo de nuevo.",
+      }));
     }
 
-    void completeSignIn();
+    void completion.current.then((result) => {
+      if (!active) return;
+      if ("message" in result) {
+        setMessage(result.message);
+      } else {
+        navigate(withWindowContext(result.destination), { replace: true });
+      }
+    });
+
     return () => { active = false; };
   }, [navigate]);
 
