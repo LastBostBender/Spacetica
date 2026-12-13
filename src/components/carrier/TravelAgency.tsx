@@ -260,46 +260,136 @@ export function TravelAgency({
   useEffect(() => {
     let active = true;
     let syncing = false;
+    let syncPending = false;
+    let lastCarrierChangeKey = "";
 
     async function syncAgency() {
-      if (syncing || !active) return;
-      syncing = true;
-
-      const { data: sessionResult } = await supabase.auth.getSession();
-      if (!sessionResult.session) {
-        if (active) setLoading(false);
-        syncing = false;
+      if (!active || document.visibilityState !== "visible") return;
+      if (syncing) {
+        syncPending = true;
         return;
       }
+      syncing = true;
 
-      const routeResult = await supabase.rpc("get_interstellar_carrier_agency");
-      const isOnboardNow = activeReservation?.status === "boarded"
-        || activeReservation?.status === "in_transit";
-      let nextManifest: CarrierManifestSlot[] | null = [];
+      try {
+        const { data: sessionResult } = await supabase.auth.getSession();
+        if (!active) return;
+        if (!sessionResult.session) {
+          setLoading(false);
+          setManifestLoading(false);
+          return;
+        }
 
-      if (isOnboardNow) {
-        const { data, error } = await supabase.rpc("get_interstellar_carrier_manifest");
-        nextManifest = error ? null : data ?? [];
+        const routeResult = await supabase.rpc("get_interstellar_carrier_agency");
+        const isOnboardNow = activeReservation?.status === "boarded"
+          || activeReservation?.status === "in_transit";
+        let nextManifest: CarrierManifestSlot[] | null = [];
+
+        if (isOnboardNow) {
+          const { data, error } = await supabase.rpc("get_interstellar_carrier_manifest");
+          nextManifest = error ? null : data ?? [];
+        }
+
+        if (active) {
+          if (!routeResult.error) setRoutes(routeResult.data ?? []);
+          if (nextManifest !== null) setManifestSlots(nextManifest);
+          setLoading(false);
+          setManifestLoading(false);
+        }
+      } finally {
+        syncing = false;
+        if (syncPending && active && document.visibilityState === "visible") {
+          syncPending = false;
+          void syncAgency();
+        }
       }
-
-      if (active) {
-        if (!routeResult.error) setRoutes(routeResult.data ?? []);
-        if (nextManifest !== null) setManifestSlots(nextManifest);
-        setLoading(false);
-        setManifestLoading(false);
-      }
-
-      syncing = false;
     }
 
+    function handleCarrierChange(payload: { new: unknown }) {
+      const carrier = payload.new as {
+        id: string;
+        a_x: number;
+        a_y: number;
+        a_z: number;
+        b_x: number;
+        b_y: number;
+        b_z: number;
+        phase: string;
+        phase_started_at: string;
+        passenger_count: number;
+      };
+
+      const adjacent = Math.abs(carrier.a_x - carrier.b_x)
+        + Math.abs(carrier.a_y - carrier.b_y)
+        + Math.abs(carrier.a_z - carrier.b_z) === 1;
+      const touchesCurrentSystem = (
+        carrier.a_x === system.x
+        && carrier.a_y === system.y
+        && carrier.a_z === system.z
+      ) || (
+        carrier.b_x === system.x
+        && carrier.b_y === system.y
+        && carrier.b_z === system.z
+      );
+
+      if (!adjacent || !touchesCurrentSystem) return;
+
+      const changeKey = [
+        carrier.id,
+        carrier.phase,
+        carrier.phase_started_at,
+        carrier.passenger_count,
+      ].join(":");
+      if (changeKey === lastCarrierChangeKey) return;
+      lastCarrierChangeKey = changeKey;
+      void syncAgency();
+    }
+
+    const channel = supabase
+      .channel("carrier-agency:" + system.x + ":" + system.y + ":" + system.z)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "interstellar_carriers",
+          filter: "a_x=eq." + system.x,
+        },
+        handleCarrierChange,
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "interstellar_carriers",
+          filter: "b_x=eq." + system.x,
+        },
+        handleCarrierChange,
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED" && active) void syncAgency();
+      });
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void syncAgency();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
     void syncAgency();
-    const timer = window.setInterval(() => { void syncAgency(); }, 5000);
 
     return () => {
       active = false;
-      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      void supabase.removeChannel(channel);
     };
-  }, [ship.id, activeReservation?.status]);
+  }, [
+    ship.id,
+    system.x,
+    system.y,
+    system.z,
+    activeReservation?.status,
+    activeReservation?.carrier_id,
+  ]);
 
   async function handleBuy(route: AgencyRoute) {
     setBusyRouteId(route.carrier_id);
