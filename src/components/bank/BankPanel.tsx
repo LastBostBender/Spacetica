@@ -482,7 +482,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                       </span>
                       <span>
                         <small>Intereses</small>
-                        <strong><CreditAmount value={currentLoan.interest_outstanding_credits} iconSize={8} /></strong>
+                        <strong><CreditAmount value={currentLoan.interest_charged_credits} iconSize={8} /></strong>
                       </span>
                     </>
                   ) : (
