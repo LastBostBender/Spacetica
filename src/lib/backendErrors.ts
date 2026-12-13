@@ -15,11 +15,6 @@ function isSessionReplaced(error: ErrorShape): boolean {
   return (error.message ?? "").toLowerCase().includes("spacetica_session_replaced");
 }
 
-function isPermissionDenied(error: ErrorShape): boolean {
-  const message = (error.message ?? "").toLowerCase();
-  return error.code === "42501" || message.includes("permission denied");
-}
-
 function isSessionAuthorizationFailure(error: ErrorShape): boolean {
   const { code = "", message = "", status, statusCode } = error;
   const text = message.toLowerCase();
@@ -27,9 +22,7 @@ function isSessionAuthorizationFailure(error: ErrorShape): boolean {
 
   return (
     isSessionReplaced(error) ||
-    isPermissionDenied(error) ||
     responseStatus === 401 ||
-    responseStatus === 403 ||
     code === "PGRST301" ||
     code === "PGRST302" ||
     code === "PT401" ||
