@@ -321,51 +321,70 @@ export function DashboardPage() {
     const shipId = ship.id;
     let active = true;
     let syncing = false;
+    let syncPending = false;
     let authBlocked = false;
     let lastActiveReservationId: string | null = null;
 
     async function syncCarrierReservation() {
-      if (
-        !active ||
-        syncing ||
-        authBlocked ||
-        document.visibilityState !== "visible"
-      ) return;
+      if (!active || authBlocked || document.visibilityState !== "visible") return;
+      if (syncing) {
+        syncPending = true;
+        return;
+      }
       syncing = true;
 
-      const { data, error: reservationError } = await supabase
-        .from("interstellar_carrier_reservations")
-        .select("*")
-        .eq("ship_id", shipId)
-        .in("status", ["reserved", "boarded", "in_transit"])
-        .order("reserved_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      try {
+        const { data, error: reservationError } = await supabase
+          .from("interstellar_carrier_reservations")
+          .select("*")
+          .eq("ship_id", shipId)
+          .in("status", ["reserved", "boarded", "in_transit"])
+          .order("reserved_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
 
-      if (!active) {
+        if (!active) return;
+
+        if (reservationError) {
+          if (isAuthOrRateLimitError(reservationError)) authBlocked = true;
+          return;
+        }
+
+        if (!data && lastActiveReservationId) {
+          lastActiveReservationId = null;
+          refresh();
+        } else if (data) {
+          lastActiveReservationId = data.id;
+        }
+        setCarrierReservation(data);
+        if (!data) setCarrierDisembarkError(null);
+      } finally {
         syncing = false;
-        return;
+        if (syncPending && active && !authBlocked && document.visibilityState === "visible") {
+          syncPending = false;
+          void syncCarrierReservation();
+        }
       }
-
-      if (reservationError) {
-        if (isAuthOrRateLimitError(reservationError)) authBlocked = true;
-        syncing = false;
-        return;
-      }
-
-      if (!data && lastActiveReservationId) {
-        lastActiveReservationId = null;
-        refresh();
-      } else if (data) {
-        lastActiveReservationId = data.id;
-      }
-      setCarrierReservation(data);
-      if (!data) setCarrierDisembarkError(null);
-      syncing = false;
     }
 
-    void syncCarrierReservation();
-    const timer = window.setInterval(() => { void syncCarrierReservation(); }, 5000);
+    const channel = supabase
+      .channel("carrier-reservation:" + shipId)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "interstellar_carrier_reservations",
+          filter: "ship_id=eq." + shipId,
+        },
+        () => {
+          if (active) void syncCarrierReservation();
+        },
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED" && active) void syncCarrierReservation();
+      });
+
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible") void syncCarrierReservation();
     };
@@ -373,8 +392,8 @@ export function DashboardPage() {
 
     return () => {
       active = false;
-      window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      void supabase.removeChannel(channel);
     };
   }, [ship?.id, user?.id, refresh, authRevision]);
 
