@@ -317,6 +317,7 @@ export function TravelAgency({
         phase: string;
         phase_started_at: string;
         passenger_count: number;
+        reservation_revision: number;
       };
 
       const adjacent = Math.abs(carrier.a_x - carrier.b_x)
@@ -339,6 +340,7 @@ export function TravelAgency({
         carrier.phase,
         carrier.phase_started_at,
         carrier.passenger_count,
+        carrier.reservation_revision,
       ].join(":");
       if (changeKey === lastCarrierChangeKey) return;
       lastCarrierChangeKey = changeKey;
