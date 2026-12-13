@@ -4656,8 +4656,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 9px;
-  color: #D6CAFF;
-  filter: drop-shadow(0 0 5px rgba(181, 156, 255, 0.65));
+  color: #B7A9E2;
 }
 
 .port-ship-profile__title svg {
@@ -4667,13 +4666,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .port-ship-profile__title h1 {
   min-width: 0;
   margin: 0;
-  color: #E6DEFF;
+  color: #D3C9ED;
   font-size: clamp(22px, 7vw, 28px);
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.05;
   overflow-wrap: anywhere;
-  text-shadow: 0 0 5px rgba(181, 156, 255, 0.75), 0 0 15px rgba(130, 104, 255, 0.38);
 }
 
 .port-ship-profile__class {
@@ -6312,41 +6310,32 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   overflow: visible;
 }
 
-.ship-resource__arc-track,
-.ship-resource__arc-value {
-  fill: none;
-  stroke-width: 4;
-  stroke-linecap: round;
+.ship-resource__tick {
+  stroke: rgba(141, 160, 194, 0.28);
+  stroke-width: 2.5;
+  stroke-linecap: butt;
+  transition: stroke 180ms ease, opacity 180ms ease;
 }
 
-.ship-resource__arc-track {
-  stroke: rgba(141, 160, 194, 0.2);
-}
-
-.ship-resource__arc-value {
+.ship-resource__tick--active {
   stroke: var(--ship-resource-accent);
-  filter: drop-shadow(0 0 3px var(--ship-resource-glow));
-  transition: stroke-dashoffset 180ms ease;
+  opacity: 0.88;
 }
 
 .ship-resource--hull {
   --ship-resource-accent: #B59CFF;
-  --ship-resource-glow: rgba(181, 156, 255, 0.55);
 }
 
 .ship-resource--fuel {
   --ship-resource-accent: #D9B77A;
-  --ship-resource-glow: rgba(217, 183, 122, 0.48);
 }
 
 .ship-resource--food {
   --ship-resource-accent: #90D9C0;
-  --ship-resource-glow: rgba(144, 217, 192, 0.48);
 }
 
 .ship-resource--water {
   --ship-resource-accent: #68D6CE;
-  --ship-resource-glow: rgba(104, 214, 206, 0.48);
 }
 
 .ship-resource__reading {
@@ -6367,7 +6356,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  text-shadow: 0 0 7px var(--ship-resource-glow);
 }
 
 .ship-resource__quantity {
@@ -6528,25 +6516,21 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .ship-resource--hull {
   --ship-resource-accent: #C2A2FF;
-  --ship-resource-glow: rgba(194, 162, 255, 0.68);
   --ship-resource-wash: rgba(158, 119, 255, 0.09);
 }
 
 .ship-resource--fuel {
   --ship-resource-accent: #FFB36F;
-  --ship-resource-glow: rgba(255, 179, 111, 0.62);
   --ship-resource-wash: rgba(255, 160, 92, 0.08);
 }
 
 .ship-resource--food {
   --ship-resource-accent: #8DE5A5;
-  --ship-resource-glow: rgba(141, 229, 165, 0.6);
   --ship-resource-wash: rgba(104, 218, 143, 0.08);
 }
 
 .ship-resource--water {
   --ship-resource-accent: #48B8FF;
-  --ship-resource-glow: rgba(72, 184, 255, 0.72);
   --ship-resource-wash: rgba(52, 159, 255, 0.1);
 }
 

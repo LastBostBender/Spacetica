@@ -12,12 +12,25 @@ type ShipResource = {
 
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const format = (value: number) => numberFormat.format(value);
+const gaugeTicks = Array.from({ length: 33 }, (_, index) => {
+  const angle = Math.PI - (index / 32) * Math.PI;
+  const outerRadius = 44;
+  const innerRadius = 38;
+
+  return {
+    x1: 52 + Math.cos(angle) * outerRadius,
+    y1: 54 - Math.sin(angle) * outerRadius,
+    x2: 52 + Math.cos(angle) * innerRadius,
+    y2: 54 - Math.sin(angle) * innerRadius,
+  };
+});
 
 function ResourceGauge({ resource }: { resource: ShipResource }) {
   const percentage = resource.maximum > 0
     ? Math.min(100, Math.max(0, resource.current / resource.maximum * 100))
     : 0;
   const roundedPercentage = Math.round(percentage);
+  const activeTickCount = Math.round((percentage / 100) * gaugeTicks.length);
 
   return (
     <article
@@ -31,18 +44,15 @@ function ResourceGauge({ resource }: { resource: ShipResource }) {
       <span className="ship-resource__label">{resource.label}</span>
       <div className="ship-resource__gauge">
         <svg viewBox="0 0 104 62" aria-hidden="true">
-          <path
-            className="ship-resource__arc-track"
-            d="M 8 54 A 44 44 0 0 1 96 54"
-            pathLength="100"
-          />
-          <path
-            className="ship-resource__arc-value"
-            d="M 8 54 A 44 44 0 0 1 96 54"
-            pathLength="100"
-            strokeDasharray="100"
-            strokeDashoffset={100 - percentage}
-          />
+          {gaugeTicks.map((tick, index) => (
+            <line
+              key={index}
+              {...tick}
+              className={index < activeTickCount
+                ? "ship-resource__tick ship-resource__tick--active"
+                : "ship-resource__tick"}
+            />
+          ))}
         </svg>
         <div className="ship-resource__reading">
           <resource.icon size={15} strokeWidth={1.8} aria-hidden="true" />
