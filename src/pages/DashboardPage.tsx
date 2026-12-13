@@ -315,7 +315,7 @@ export function DashboardPage() {
   }, [ship?.id, system?.x, system?.y, system?.z, user?.id, authRevision]);
 
   useEffect(() => {
-    if (activeSection !== "missions" || availableRescueMissionIds.length === 0) return;
+    if (activeSection !== "missions" || rescueBoard.available_rescue_missions.length === 0) return;
     setViewedRescueMissionIds((current) => {
       const next = new Set(current);
       rescueBoard.available_rescue_missions.forEach((mission) => next.add(mission.id));
