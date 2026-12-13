@@ -952,7 +952,6 @@ function InterplanetaryZonesView({
     || selectionIsCurrent
     || previewDurationSeconds === null
     || previewFuel === null
-    || previewFuel > ship.fuel
     || !hasFoodToDepart,
   );
   const returnDisabled = Boolean(
@@ -962,7 +961,6 @@ function InterplanetaryZonesView({
     || returningInterplanetaryTravel
     || returnDurationSeconds === null
     || returnFuel === null
-    || returnFuel > ship.fuel
     || !hasFoodToDepart,
   );
 
@@ -1102,7 +1100,7 @@ function InterplanetaryZonesView({
         </div>
 
         {cannotAfford ? (
-          <p className="hangar-travel-warning">Combustible insuficiente para este desplazamiento.</p>
+          <p className="hangar-travel-warning">El combustible no cubrirá todo el trayecto; la nave quedará a la deriva al agotarse.</p>
         ) : null}
         {!activeTrip && !hasFoodToDepart ? (
           <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
