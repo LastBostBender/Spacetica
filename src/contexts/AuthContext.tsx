@@ -17,6 +17,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [authRevision, setAuthRevision] = useState(0);
   const [dataHoleActive, setDataHoleActive] = useState(false);
   const appContentRef = useRef<HTMLDivElement>(null);
+  const sessionRecoveryInFlight = useRef(false);
+  const lastSessionRecoveryAt = useRef(0);
 
   useEffect(() => {
     const handleDataHole = () => setDataHoleActive(true);
@@ -24,6 +26,33 @@ export function AuthProvider({ children }: PropsWithChildren) {
     window.addEventListener("spacetica:data-hole", handleDataHole);
     return () => {
       window.removeEventListener("spacetica:data-hole", handleDataHole);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleSessionRecovery = () => {
+      const now = Date.now();
+      if (
+        sessionRecoveryInFlight.current ||
+        now - lastSessionRecoveryAt.current < 5_000
+      ) return;
+
+      sessionRecoveryInFlight.current = true;
+      lastSessionRecoveryAt.current = now;
+
+      void supabase.auth.refreshSession()
+        .then(({ data, error }) => {
+          if (!error && data.session) setSession(data.session);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          sessionRecoveryInFlight.current = false;
+        });
+    };
+
+    window.addEventListener("spacetica:auth-recovery-needed", handleSessionRecovery);
+    return () => {
+      window.removeEventListener("spacetica:auth-recovery-needed", handleSessionRecovery);
     };
   }, []);
 
@@ -43,6 +72,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setLoading(false);
 
       if (event === "SIGNED_IN") {
+        setDataHoleActive(false);
+      }
+
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
         setAuthRevision((revision) => revision + 1);
       }
     });
