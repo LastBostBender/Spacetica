@@ -837,7 +837,7 @@ export function DashboardPage() {
   }
 
   async function handleSignOut() {
-    const { error: signOutError } = await supabase.auth.signOut();
+    const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
     if (!signOutError) navigate(withWindowContext("/login"), { replace: true });
   }
 
