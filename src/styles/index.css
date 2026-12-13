@@ -6926,10 +6926,18 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-orbital-view .hangar-travel-route,
 .hangar-zone-travel-footer .hangar-travel-route {
-  width: 100%;
   min-width: 0;
   justify-content: space-between;
   gap: 7px;
+}
+
+.hangar-orbital-view .hangar-travel-route {
+  width: 100%;
+}
+
+.hangar-zone-travel-footer .hangar-travel-route {
+  width: auto;
+  flex: 1 1 auto;
 }
 
 .hangar-orbital-view .hangar-travel-route > strong,
