@@ -1121,7 +1121,7 @@ function InterplanetaryZonesView({
   );
 }
 
-export function HangarPanelexport function HangarPanel(props: HangarPanelProps) {
+export function HangarPanel(props: HangarPanelProps) {
   const currentPlanetName = getPlanetName(props.planets, props.ship.planet_number);
   const content = props.activeTravel
     ? <TransitView {...props} />
