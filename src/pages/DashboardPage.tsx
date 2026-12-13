@@ -27,7 +27,7 @@ import { TravelAgency } from "../components/carrier/TravelAgency";
 import { MarketPanel } from "../components/market/MarketPanel";
 import { WorkshopPanel } from "../components/workshop/WorkshopPanel";
 import { BankPanel } from "../components/bank/BankPanel";
-import { MissionsPanel } from "../components/missions/MissionsPanel";
+import { MissionsPanel, type RescueMissionBoard } from "../components/missions/MissionsPanel";
 import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
@@ -42,6 +42,11 @@ type SectionId = "carrier" | "hangar" | "market" | "bank" | "workshop" | "crew" 
 type TravelConfig = Tables<"planetary_travel_config">;
 type PlanetaryTravel = Tables<"ship_planetary_travels">;
 type InterplanetaryTravel = Tables<"ship_interplanetary_travels">;
+
+const EMPTY_RESCUE_MISSION_BOARD: RescueMissionBoard = {
+  available_rescue_missions: [],
+  active_rescue_missions: [],
+};
 
 type NavigationItem = {
   id: SectionId;
@@ -215,11 +220,11 @@ export function DashboardPage() {
   const [carrierDisembarkBusy, setCarrierDisembarkBusy] = useState(false);
   const [carrierDisembarkError, setCarrierDisembarkError] = useState<string | null>(null);
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
-  const [availableRescueMissionIds, setAvailableRescueMissionIds] = useState<string[]>([]);
+  const [rescueBoard, setRescueBoard] = useState<RescueMissionBoard>(EMPTY_RESCUE_MISSION_BOARD);
   const [viewedRescueMissionIds, setViewedRescueMissionIds] = useState<string[]>([]);
   const hangarInitialized = useRef(false);
-  const hasUnseenRescueMissions = availableRescueMissionIds.some(
-    (missionId) => !viewedRescueMissionIds.includes(missionId),
+  const hasUnseenRescueMissions = rescueBoard.available_rescue_missions.some(
+    (mission) => !viewedRescueMissionIds.includes(mission.id),
   );
 
   useEffect(() => {
@@ -269,7 +274,7 @@ export function DashboardPage() {
 
   useEffect(() => {
     if (!ship || !system || !user) {
-      setAvailableRescueMissionIds([]);
+      setRescueBoard(EMPTY_RESCUE_MISSION_BOARD);
       return;
     }
 
@@ -279,18 +284,24 @@ export function DashboardPage() {
     async function syncRescueSignals() {
       if (!active || syncing || document.visibilityState !== "visible") return;
       syncing = true;
-      const { data, error: rescueBoardError } = await supabase.rpc("get_ship_rescue_missions_board");
-      if (active && !rescueBoardError) {
-        const rescueBoard = data as { available_rescue_missions?: { id: string }[] } | null;
-        setAvailableRescueMissionIds(
-          (rescueBoard?.available_rescue_missions ?? []).map((mission) => mission.id),
-        );
+
+      try {
+        const { data, error: rescueBoardError } = await supabase.rpc("get_ship_rescue_missions_board");
+        if (!active || rescueBoardError) return;
+        const nextBoard = data as unknown as RescueMissionBoard | null;
+        setRescueBoard({
+          available_rescue_missions: nextBoard?.available_rescue_missions ?? [],
+          active_rescue_missions: nextBoard?.active_rescue_missions ?? [],
+        });
+      } catch {
+        // Keep the last valid signal board and retry on the next visible refresh.
+      } finally {
+        syncing = false;
       }
-      syncing = false;
     }
 
     void syncRescueSignals();
-    const timer = window.setInterval(() => { void syncRescueSignals(); }, 5000);
+    const timer = window.setInterval(() => { void syncRescueSignals(); }, 15_000);
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible") void syncRescueSignals();
     };
@@ -307,10 +318,10 @@ export function DashboardPage() {
     if (activeSection !== "missions" || availableRescueMissionIds.length === 0) return;
     setViewedRescueMissionIds((current) => {
       const next = new Set(current);
-      availableRescueMissionIds.forEach((missionId) => next.add(missionId));
+      rescueBoard.available_rescue_missions.forEach((mission) => next.add(mission.id));
       return next.size === current.length ? current : Array.from(next);
     });
-  }, [activeSection, availableRescueMissionIds]);
+  }, [activeSection, rescueBoard]);
 
   useEffect(() => {
     if (!ship || !user) {
@@ -1153,7 +1164,11 @@ export function DashboardPage() {
           ) : null}
 
           {activeSection === "missions" ? (
-            <MissionsPanel onMissionChanged={refresh} now={now + serverClockOffsetMs} />
+            <MissionsPanel
+              onMissionChanged={refresh}
+              now={now + serverClockOffsetMs}
+              rescueBoard={rescueBoard}
+            />
           ) : null}
 
           {activeSection === "research" ? (
