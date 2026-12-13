@@ -497,7 +497,7 @@ function PlanetaryTravelView({
             <button
               type="button"
               className="hangar-confirm-button"
-              disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasEnoughFuel || !hasFoodToDepart || !hasWaterToDepart || starting}
+              disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasFoodToDepart || !hasWaterToDepart || starting}
               onClick={() => destination && onStartTravel(destination.planet_number)}
             >
               {starting ? "…" : shipIsInSpace ? "Fijar nuevo rumbo" : "Despegar"}
@@ -514,7 +514,7 @@ function PlanetaryTravelView({
 
           {destination && fuelAfter !== null && !hasEnoughFuel ? (
             <p className="hangar-travel-warning">
-              Combustible insuficiente: faltan {Math.abs(fuelAfter).toFixed(2)} u.
+              Combustible insuficiente: faltan {Math.abs(fuelAfter).toFixed(2)} u. La nave podrá despegar, pero quedará a la deriva al agotarse.
             </p>
           ) : null}
 
