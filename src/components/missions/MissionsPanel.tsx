@@ -18,7 +18,7 @@ type Mission = {
   system_z: number;
 };
 
-type RescueMission = {
+export type RescueMission = {
   id: string;
   ship_name: string;
   captain_name: string;
@@ -42,6 +42,9 @@ type Board = {
   active_missions_count: number;
   active_mission_limit: number;
 };
+
+export type RescueMissionBoard = Pick<Board, "available_rescue_missions" | "active_rescue_missions">;
+type DemandBoard = Omit<Board, "available_rescue_missions" | "active_rescue_missions">;
 
 function axis(value: number): string {
   if (value === 0) return "A";
@@ -148,9 +151,18 @@ function errorText(error: unknown): string {
   return backendErrorMessage(error, "No se pudo completar la operación. Vuelve a intentarlo.");
 }
 
-export function MissionsPanel({ onMissionChanged, now }: { onMissionChanged: () => void; now: number }) {
+export function MissionsPanel({
+  onMissionChanged,
+  now,
+  rescueBoard,
+}: {
+  onMissionChanged: () => void;
+  now: number;
+  rescueBoard: RescueMissionBoard;
+}) {
   const { authRevision } = useAuth();
-  const [board, setBoard] = useState<Board | null>(null);
+  const [demandBoard, setDemandBoard] = useState<DemandBoard | null>(null);
+  const board: Board | null = demandBoard ? { ...demandBoard, ...rescueBoard } : null;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -165,25 +177,29 @@ export function MissionsPanel({ onMissionChanged, now }: { onMissionChanged: () 
     if (syncing.current || authBlocked.current) return;
     syncing.current = true;
     if (!silent && mounted.current) setLoading(true);
-    const [demandResult, rescueResult] = await Promise.all([
-      supabase.rpc("get_planetary_demand_board"),
-      supabase.rpc("get_ship_rescue_missions_board"),
-    ]);
-    const requestError = demandResult.error ?? rescueResult.error;
-    if (mounted.current) {
+
+    try {
+      const { data, error: requestError } = await supabase.rpc("get_planetary_demand_board");
+      if (!mounted.current) return;
+
       if (requestError) {
         setError(errorText(requestError));
         if (isAuthOrRateLimitError(requestError)) authBlocked.current = true;
-        if (!silent) setBoard(null);
+        if (!silent) setDemandBoard(null);
       } else {
-        const demandBoard = demandResult.data as unknown as Omit<Board, "available_rescue_missions" | "active_rescue_missions">;
-        const rescueBoard = rescueResult.data as unknown as Pick<Board, "available_rescue_missions" | "active_rescue_missions">;
-        setBoard({ ...demandBoard, ...rescueBoard });
+        setDemandBoard(data as unknown as DemandBoard);
         setError(null);
       }
-      setLoading(false);
+    } catch (requestError) {
+      if (mounted.current) {
+        setError(errorText(requestError));
+        if (isAuthOrRateLimitError(requestError)) authBlocked.current = true;
+        if (!silent) setDemandBoard(null);
+      }
+    } finally {
+      if (mounted.current) setLoading(false);
+      syncing.current = false;
     }
-    syncing.current = false;
   }, []);
 
   useEffect(() => {
@@ -196,7 +212,7 @@ export function MissionsPanel({ onMissionChanged, now }: { onMissionChanged: () 
         !authBlocked.current &&
         document.visibilityState === "visible"
       ) void loadBoard(true);
-    }, 5000);
+    }, 15_000);
     return () => {
       mounted.current = false;
       window.clearInterval(timer);
