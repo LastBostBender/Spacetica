@@ -554,4 +554,4 @@ BEGIN
     PERFORM cron.unschedule(existing_job.jobid);
   END LOOP;
 END;
-$unschedule_carrier-workers$;
+$unschedule_carrier_workers$;
