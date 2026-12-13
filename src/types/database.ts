@@ -535,6 +535,7 @@ export type Database = {
           passenger_count: number
           phase: string
           phase_started_at: string
+          reservation_revision: number
           seat_capacity: number
         }
         ComputedFields: never
@@ -552,6 +553,7 @@ export type Database = {
           passenger_count?: number
           phase?: string
           phase_started_at?: string
+          reservation_revision?: number
           seat_capacity?: number
         }
         Update: {
