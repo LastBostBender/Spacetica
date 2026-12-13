@@ -234,6 +234,40 @@ export function DashboardPage() {
   }, []);
 
   useEffect(() => {
+    if (!ship) return;
+
+    let active = true;
+    const channel = supabase
+      .channel("ship-runtime:" + ship.id)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "ships",
+          filter: "id=eq." + ship.id,
+        },
+        () => {
+          if (active) refresh();
+        },
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED" && active) refresh();
+      });
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      void supabase.removeChannel(channel);
+    };
+  }, [ship?.id, refresh, authRevision]);
+
+  useEffect(() => {
     if (!ship || !system || !user) {
       setAvailableRescueMissionIds([]);
       return;
