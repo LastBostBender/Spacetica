@@ -244,9 +244,6 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
 
     const nextBank = bankResult.data as unknown as BankOverview;
     const nextFinance = financeResult.data as unknown as FinancialOverview;
-    const depositsInCurrentSystem = nextBank.deposits.filter((deposit) =>
-      sameSystem(deposit, nextBank.current_bank),
-    );
     setBank(nextBank);
     setFinance(nextFinance);
     setExpandedDepositId((current) =>
