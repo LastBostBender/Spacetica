@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../types/database";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -54,13 +54,7 @@ const sessionAwareFetch: typeof fetch = async (input, init) => {
   return response;
 };
 
-type SupabaseHotData = {
-  client?: SupabaseClient<Database>;
-};
-
-const hotData = import.meta.hot?.data as SupabaseHotData | undefined;
-
-export const supabase = hotData?.client ?? createClient<Database>(supabaseUrl, supabasePublishableKey, {
+export const supabase = createClient<Database>(supabaseUrl, supabasePublishableKey, {
   auth: {
     autoRefreshToken: true,
     detectSessionInUrl: true,
@@ -72,5 +66,7 @@ export const supabase = hotData?.client ?? createClient<Database>(supabaseUrl, s
 });
 
 if (import.meta.hot) {
-  (import.meta.hot.data as SupabaseHotData).client = supabase;
+  import.meta.hot.dispose(() => {
+    supabase.auth.dispose();
+  });
 }
