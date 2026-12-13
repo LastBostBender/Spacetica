@@ -352,14 +352,10 @@ export function DashboardPage() {
 
       if (!hangarInitialized.current) setHangarLoading(true);
       const clockRequestStartedAt = Date.now();
-      const [planetaryResolve, clockResult] = await Promise.all([
-        supabase.rpc("resolve_planetary_travel"),
-        supabase.rpc("get_server_time"),
-      ]);
+      const clockResult = await supabase.rpc("get_server_time");
       const clockRequestFinishedAt = Date.now();
 
       if (!active) return;
-      if ((planetaryResolve.data ?? 0) > 0) refresh();
       const serverTime = clockResult.data;
       const serverTimeError = clockResult.error;
       if (!serverTimeError && serverTime) {
@@ -405,10 +401,10 @@ export function DashboardPage() {
 
       if (!active) return;
 
-      if (planetaryResolve.error || planetResult.error
+      if (clockResult.error || planetResult.error
         || configResult.error || travelResult.error || localTravelResult.error || shipZoneResult.error) {
         setTravelError(
-          planetaryResolve.error?.message
+          clockResult.error?.message
             ?? planetResult.error?.message
             ?? configResult.error?.message
             ?? travelResult.error?.message
@@ -458,16 +454,36 @@ export function DashboardPage() {
     const tripId = activeTravel.id;
     let active = true;
     let syncing = false;
-    let authBlocked = false;
-    let lastShipRefreshAt = Date.now();
 
-    async function syncTravelState() {
-      if (!active || syncing || authBlocked || document.visibilityState !== "visible") return;
+    function applyTrip(trip: PlanetaryTravel) {
+      if (!active) return;
+
+      if (trip.completed_at !== null) {
+        setTravelError(
+          trip.status === "out_of_fuel"
+            ? "La nave agotó el combustible y quedó detenida en el espacio."
+            : null,
+        );
+        setActiveTravel(null);
+      } else {
+        setActiveTravel(trip);
+        setTravelError(null);
+      }
+
+      refresh();
+    }
+
+    async function reconcileTravel() {
+      if (!active || syncing || document.visibilityState !== "visible") return;
       syncing = true;
 
       const clockRequestStartedAt = Date.now();
-      const [resolveResult, clockResult] = await Promise.all([
-        supabase.rpc("resolve_planetary_travel"),
+      const [tripResult, clockResult] = await Promise.all([
+        supabase
+          .from("ship_planetary_travels")
+          .select("*")
+          .eq("id", tripId)
+          .maybeSingle(),
         supabase.rpc("get_server_time"),
       ]);
       const clockRequestFinishedAt = Date.now();
@@ -477,15 +493,14 @@ export function DashboardPage() {
         return;
       }
 
-      const authError = resolveResult.error ?? clockResult.error;
-      if (authError && isAuthOrRateLimitError(authError)) {
-        authBlocked = true;
-        setTravelError(travelErrorMessage(authError));
+      const requestError = tripResult.error ?? clockResult.error;
+      if (requestError) {
+        setTravelError(travelErrorMessage(requestError));
         syncing = false;
         return;
       }
 
-      if (!clockResult.error && clockResult.data) {
+      if (clockResult.data) {
         const serverTimeMs = Date.parse(clockResult.data);
         if (Number.isFinite(serverTimeMs)) {
           const clientMidpoint = (clockRequestStartedAt + clockRequestFinishedAt) / 2;
@@ -493,69 +508,41 @@ export function DashboardPage() {
         }
       }
 
-      const { data: currentTrip, error: tripError } = await supabase
-        .from("ship_planetary_travels")
-        .select("*")
-        .eq("id", tripId)
-        .is("completed_at", null)
-        .maybeSingle();
-
-      if (!active) {
-        syncing = false;
-        return;
-      }
-      if (tripError) {
-        setTravelError(travelErrorMessage(tripError));
-        if (isAuthOrRateLimitError(tripError)) authBlocked = true;
-        syncing = false;
-        return;
-      }
-
-      if (currentTrip) {
-        setActiveTravel(currentTrip);
-        if (Date.now() - lastShipRefreshAt >= 5000) {
-          lastShipRefreshAt = Date.now();
-          refresh();
-        }
+      if (tripResult.data) {
+        applyTrip(tripResult.data as PlanetaryTravel);
       } else {
-        const { data: closedTrip, error: closedTripError } = await supabase
-          .from("ship_planetary_travels")
-          .select("status")
-          .eq("id", tripId)
-          .maybeSingle();
-
-        if (closedTripError && isAuthOrRateLimitError(closedTripError)) {
-          authBlocked = true;
-          setTravelError(travelErrorMessage(closedTripError));
-          syncing = false;
-          return;
-        }
-
-        if (active) {
-          if (closedTrip?.status === "out_of_fuel") {
-            setTravelError("La nave agotó el combustible y quedó detenida en el espacio.");
-          } else {
-            setTravelError(null);
-          }
-          setActiveTravel(null);
-          refresh();
-        }
+        setActiveTravel(null);
+        refresh();
       }
 
       syncing = false;
     }
 
-    void syncTravelState();
-    const timer = window.setInterval(() => { void syncTravelState(); }, 2000);
+    const channel = supabase
+      .channel("ship-planetary-travel:" + tripId)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "ship_planetary_travels",
+          filter: "id=eq." + tripId,
+        },
+        (payload) => applyTrip(payload.new as PlanetaryTravel),
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") void reconcileTravel();
+      });
+
     const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") void syncTravelState();
+      if (document.visibilityState === "visible") void reconcileTravel();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       active = false;
-      window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      void supabase.removeChannel(channel);
     };
   }, [activeTravel?.id, refresh, authRevision]);
 
@@ -565,15 +552,37 @@ export function DashboardPage() {
     const tripId = interplanetaryTravel.id;
     let active = true;
     let syncing = false;
-    let authBlocked = false;
-    let lastShipRefreshAt = Date.now();
 
-    async function syncInterplanetaryTravel() {
-      if (!active || syncing || authBlocked || document.visibilityState !== "visible") return;
+    function applyTrip(trip: InterplanetaryTravel) {
+      if (!active) return;
+
+      if (trip.completed_at !== null
+        && trip.direction === "returning"
+        && trip.status === "arrived") {
+        setInterplanetaryTravel(null);
+        setHangarView("planetary");
+      } else {
+        setInterplanetaryTravel(trip);
+        setHangarView("zones");
+      }
+
+      setTravelError(null);
+      refresh();
+    }
+
+    async function reconcileTravel() {
+      if (!active || syncing || document.visibilityState !== "visible") return;
       syncing = true;
 
       const clockRequestStartedAt = Date.now();
-      const clockResult = await supabase.rpc("get_server_time");
+      const [tripResult, clockResult] = await Promise.all([
+        supabase
+          .from("ship_interplanetary_travels")
+          .select("*")
+          .eq("id", tripId)
+          .maybeSingle(),
+        supabase.rpc("get_server_time"),
+      ]);
       const clockRequestFinishedAt = Date.now();
 
       if (!active) {
@@ -581,14 +590,14 @@ export function DashboardPage() {
         return;
       }
 
-      if (clockResult.error && isAuthOrRateLimitError(clockResult.error)) {
-        authBlocked = true;
-        setTravelError(travelErrorMessage(clockResult.error));
+      const requestError = tripResult.error ?? clockResult.error;
+      if (requestError) {
+        setTravelError(travelErrorMessage(requestError));
         syncing = false;
         return;
       }
 
-      if (!clockResult.error && clockResult.data) {
+      if (clockResult.data) {
         const serverTimeMs = Date.parse(clockResult.data);
         if (Number.isFinite(serverTimeMs)) {
           const clientMidpoint = (clockRequestStartedAt + clockRequestFinishedAt) / 2;
@@ -596,73 +605,40 @@ export function DashboardPage() {
         }
       }
 
-      const { data: currentTrip, error: tripError } = await supabase
-        .from("ship_interplanetary_travels")
-        .select("*")
-        .eq("id", tripId)
-        .is("completed_at", null)
-        .maybeSingle();
-
-      if (!active) {
-        syncing = false;
-        return;
-      }
-      if (tripError) {
-        setTravelError(travelErrorMessage(tripError));
-        if (isAuthOrRateLimitError(tripError)) authBlocked = true;
-        syncing = false;
-        return;
-      }
-
-      if (currentTrip) {
-        setInterplanetaryTravel(currentTrip);
-        if (Date.now() - lastShipRefreshAt >= 5000) {
-          lastShipRefreshAt = Date.now();
-          refresh();
-        }
-      } else {
-        const { data: closedTrip, error: closedTripError } = await supabase
-          .from("ship_interplanetary_travels")
-          .select("*")
-          .eq("id", tripId)
-          .maybeSingle();
-
-        if (closedTripError && isAuthOrRateLimitError(closedTripError)) {
-          authBlocked = true;
-          setTravelError(travelErrorMessage(closedTripError));
-          syncing = false;
-          return;
-        }
-
-        if (active && closedTrip) {
-          if (closedTrip.direction === "returning" && closedTrip.status === "arrived") {
-            setInterplanetaryTravel(null);
-            setHangarView("planetary");
-          } else {
-            setInterplanetaryTravel(closedTrip);
-            setHangarView("zones");
-          }
-          setTravelError(null);
-          refresh();
-        }
+      if (tripResult.data) {
+        applyTrip(tripResult.data as InterplanetaryTravel);
       }
 
       syncing = false;
     }
 
-    void syncInterplanetaryTravel();
-    const timer = window.setInterval(() => { void syncInterplanetaryTravel(); }, 2000);
+    const channel = supabase
+      .channel("ship-interplanetary-travel:" + tripId)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "ship_interplanetary_travels",
+          filter: "id=eq." + tripId,
+        },
+        (payload) => applyTrip(payload.new as InterplanetaryTravel),
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") void reconcileTravel();
+      });
+
     const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") void syncInterplanetaryTravel();
+      if (document.visibilityState === "visible") void reconcileTravel();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       active = false;
-      window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      void supabase.removeChannel(channel);
     };
-  }, [interplanetaryTravel?.id, refresh, authRevision]);
+  }, [interplanetaryTravel?.id, interplanetaryTravel?.completed_at, refresh, authRevision]);
 
   async function handleStartTravel(destinationPlanet: number) {
     setStartingTravel(true);
