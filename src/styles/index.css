@@ -6908,3 +6908,139 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     font-size: 7px;
   }
 }
+
+
+/* Compact, full-width Hangar travel cards */
+.hangar-orbital-view .hangar-travel-footer,
+.hangar-zone-travel-footer {
+  gap: 5px;
+  padding: 6px 8px;
+}
+
+.hangar-orbital-view .hangar-travel-footer__heading,
+.hangar-zone-travel-footer .hangar-travel-footer__heading {
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+}
+
+.hangar-orbital-view .hangar-travel-route,
+.hangar-zone-travel-footer .hangar-travel-route {
+  width: 100%;
+  min-width: 0;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.hangar-orbital-view .hangar-travel-route > strong,
+.hangar-zone-travel-footer .hangar-travel-route > strong {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+  font-size: 9px;
+}
+
+.hangar-orbital-view .hangar-travel-route > strong:last-child,
+.hangar-zone-travel-footer .hangar-travel-route > strong:last-child {
+  text-align: right;
+}
+
+.hangar-orbital-view .hangar-travel-footer__body,
+.hangar-zone-travel-footer .hangar-travel-footer__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.hangar-orbital-view .hangar-travel-metrics,
+.hangar-zone-travel-footer .hangar-travel-metrics {
+  gap: 5px;
+  padding: 3px 0;
+}
+
+.hangar-orbital-view .hangar-resource-row,
+.hangar-zone-travel-footer .hangar-resource-row {
+  gap: 3px;
+}
+
+.hangar-orbital-view .hangar-resource-value,
+.hangar-zone-travel-footer .hangar-resource-value {
+  flex-direction: row;
+  gap: 4px;
+}
+
+.hangar-orbital-view .hangar-resource-value svg,
+.hangar-zone-travel-footer .hangar-resource-value svg {
+  width: 12px;
+  height: 12px;
+}
+
+.hangar-orbital-view .hangar-resource-value strong,
+.hangar-zone-travel-footer .hangar-resource-value strong {
+  font-size: 8px;
+}
+
+.hangar-orbital-view .hangar-confirm-button,
+.hangar-zone-travel-footer .hangar-confirm-button {
+  min-height: 31px;
+}
+
+.hangar-zone-actions {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hangar-zone-actions .hangar-confirm-button,
+.hangar-zone-return-button {
+  width: 100%;
+}
+
+.hangar-zone-return-button {
+  min-height: 25px;
+  padding: 3px 6px;
+}
+
+.hangar-zone-travel-footer .hangar-transit-time {
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  color: #B59CFF;
+}
+
+.hangar-zone-travel-footer .hangar-transit-time strong {
+  color: #F0EAFE;
+  font-size: 10px;
+}
+
+@media (max-width: 360px) {
+  .hangar-orbital-view .hangar-travel-footer,
+  .hangar-zone-travel-footer {
+    gap: 4px;
+    padding: 5px 6px;
+  }
+
+  .hangar-orbital-view .hangar-resource-value,
+  .hangar-zone-travel-footer .hangar-resource-value {
+    gap: 3px;
+  }
+
+  .hangar-orbital-view .hangar-resource-value strong,
+  .hangar-zone-travel-footer .hangar-resource-value strong {
+    font-size: 7px;
+  }
+
+  .hangar-orbital-view .hangar-travel-metric,
+  .hangar-zone-travel-footer .hangar-travel-metric {
+    font-size: 8px;
+  }
+}
