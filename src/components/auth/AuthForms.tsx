@@ -1,8 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, MailCheck } from "lucide-react";
 import { supabase } from "../../lib/supabase";
-import { ensureSingleActiveSession } from "../../lib/authSessions";
 import {
   getAuthCallbackUrl,
   getUserEntryRoute,
@@ -16,9 +15,12 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const submitting = useRef(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -27,11 +29,11 @@ export function LoginForm() {
         password,
       });
       if (authError) throw authError;
-      await ensureSingleActiveSession();
       navigate(withWindowContext(await getUserEntryRoute(data.user.id)), { replace: true });
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "No se pudo iniciar sesión.");
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
@@ -62,9 +64,12 @@ export function RegisterForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmationPending, setConfirmationPending] = useState(false);
+  const submitting = useRef(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -78,7 +83,6 @@ export function RegisterForm() {
       });
       if (authError) throw authError;
       if (data.session && data.user) {
-        await ensureSingleActiveSession();
         navigate(withWindowContext(await getUserEntryRoute(data.user.id)), { replace: true });
       } else {
         setConfirmationPending(true);
@@ -86,6 +90,7 @@ export function RegisterForm() {
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "No se pudo crear la cuenta.");
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
