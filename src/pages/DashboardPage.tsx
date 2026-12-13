@@ -827,6 +827,44 @@ export function DashboardPage() {
   const travelProgress = activeTravel && travelArrivalMs > travelDepartureMs
     ? Math.max(0, Math.min(1, ((now + serverClockOffsetMs) - travelDepartureMs) / (travelArrivalMs - travelDepartureMs)))
     : null;
+  const activeFuelTrip = activeTravel
+    ?? (interplanetaryTravel?.completed_at === null ? interplanetaryTravel : null);
+  const fuelTripDurationSeconds = activeFuelTrip
+    ? Math.max(0, (Date.parse(activeFuelTrip.arrives_at) - Date.parse(activeFuelTrip.departed_at)) / 1000)
+    : 0;
+  const fuelAccountedAtMs = activeFuelTrip
+    ? Date.parse(activeFuelTrip.fuel_accounted_until)
+    : 0;
+  const fuelEffectiveAtMs = activeFuelTrip
+    ? Math.min(now + serverClockOffsetMs, Date.parse(activeFuelTrip.arrives_at))
+    : 0;
+  const fuelElapsedSeconds = activeFuelTrip
+    ? Math.max(0, (fuelEffectiveAtMs - fuelAccountedAtMs) / 1000)
+    : 0;
+  const remainingTripFuel = activeFuelTrip
+    ? Math.max(0, Number(activeFuelTrip.fuel_cost) - Number(activeFuelTrip.fuel_consumed))
+    : 0;
+  const fuelRatePerSecond = activeFuelTrip && fuelTripDurationSeconds > 0
+    ? Number(activeFuelTrip.fuel_cost) / fuelTripDurationSeconds
+    : 0;
+  const interpolatedFuelConsumption = activeFuelTrip
+    ? Math.min(Number(ship.fuel), remainingTripFuel, fuelElapsedSeconds * fuelRatePerSecond)
+    : 0;
+  const displayShip = activeFuelTrip
+    ? { ...ship, fuel: Math.max(0, Number(ship.fuel) - interpolatedFuelConsumption) }
+    : ship;
+  const displayActiveTravel = activeTravel
+    ? {
+        ...activeTravel,
+        fuel_consumed: Number(activeTravel.fuel_consumed) + interpolatedFuelConsumption,
+      }
+    : null;
+  const displayInterplanetaryTravel = interplanetaryTravel?.completed_at === null
+    ? {
+        ...interplanetaryTravel,
+        fuel_consumed: Number(interplanetaryTravel.fuel_consumed) + interpolatedFuelConsumption,
+      }
+    : interplanetaryTravel;
   const showInterstellarJumpScreen = carrierReservation?.status === "in_transit"
     && (activeSection === "carrier" || activeSection === "hangar" || activeSection === "missions");
   const captainName = typeof user?.user_metadata?.username === "string" && user.user_metadata.username.trim()
@@ -853,7 +891,7 @@ export function DashboardPage() {
           <span className="port-head__captain" title={`Cptn. ${captainName}`}>Cptn. {captainName}</span>
         </button>
         <div className="port-head__resources" aria-label="Estado de recursos">
-          <ResourceIndicator icon={Fuel} label="Combustible" current={ship.fuel} maximum={ship.max_fuel} />
+          <ResourceIndicator icon={Fuel} label="Combustible" current={displayShip.fuel} maximum={ship.max_fuel} />
           <ResourceIndicator icon={Utensils} label="Alimento" current={ship.food} maximum={ship.max_food} />
           <ResourceIndicator icon={Droplets} label="Agua" current={ship.water} maximum={ship.max_water} />
           <ResourceIndicator icon={Shield} label="Integridad del casco" current={ship.hull_integrity} maximum={ship.max_hull} />
@@ -966,12 +1004,12 @@ export function DashboardPage() {
               ) : (
                 <HangarPanel
                   view={hangarView}
-                  ship={ship}
+                  ship={displayShip}
                   system={system}
                   planets={planets}
                   travelConfig={travelConfig}
-                  activeTravel={activeTravel}
-                  interplanetaryTravel={interplanetaryTravel}
+                  activeTravel={displayActiveTravel}
+                  interplanetaryTravel={displayInterplanetaryTravel}
                   now={now + serverClockOffsetMs}
                    systemCoordinate={coordinate}
                    onToggleView={() => {
@@ -1041,7 +1079,7 @@ export function DashboardPage() {
                 </div>
                 <p className="port-ship-profile__class">{shipClassLabel}</p>
               </header>
-              <ShipResourceGrid ship={ship} />
+              <ShipResourceGrid ship={displayShip} />
               <ShipLoadoutPanel canUnpack={isDockedAtPlanet} onShipUpdated={refresh} />
             </div>
           ) : null}
