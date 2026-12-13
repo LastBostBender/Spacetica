@@ -564,12 +564,6 @@ function TransitView({
     <div className="hangar-view hangar-transit-view">
       <div className="hangar-orbital-layout">
         <section className="hangar-orbit-column">
-          <div className="hangar-view-heading">
-            <span className="hangar-view-heading__icon"><Earth size={14} /></span>
-            <div>
-              <strong>Trayectoria</strong>
-            </div>
-          </div>
           <PlanetaryMap
             planets={planets}
             elapsedUnits={elapsedUnits}
