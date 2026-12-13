@@ -4,7 +4,6 @@ import {
   BanknoteArrowDown,
   CircleStar,
   Clock3,
-  CreditCard,
   HandCoins,
   LoaderCircle,
   Minus,
@@ -478,18 +477,18 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
                   {currentLoan ? (
                     <>
                       <span>
-                        <small>Capital pendiente</small>
+                        <small>Capital</small>
                         <strong><CreditAmount value={currentLoan.principal_outstanding_credits} iconSize={8} /></strong>
                       </span>
                       <span>
-                        <small>Intereses pendientes</small>
+                        <small>Intereses</small>
                         <strong><CreditAmount value={currentLoan.interest_outstanding_credits} iconSize={8} /></strong>
                       </span>
                     </>
                   ) : (
                     <>
                       <span>
-                        <small>Límite disponible</small>
+                        <small>Límite</small>
                         <strong><CreditAmount value={maximumLoan} iconSize={8} /></strong>
                       </span>
                       <span>
