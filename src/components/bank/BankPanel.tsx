@@ -14,7 +14,6 @@ import {
   WalletCards,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
-import { useServerClock } from "../../hooks/useServerClock";
 import { backendErrorMessage } from "../../lib/backendErrors";
 
 type Deposit = {
@@ -209,7 +208,7 @@ function errorMessage(error: unknown) {
   return backendErrorMessage(error, "No se pudo completar la operación financiera.");
 }
 
-export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
+export function BankPanel({ onBankChanged, now }: { onBankChanged: () => void; now: number }) {
   const [bank, setBank] = useState<BankOverview | null>(null);
   const [finance, setFinance] = useState<FinancialOverview | null>(null);
   const [view, setView] = useState<View>("bank");
@@ -218,7 +217,6 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   const [depositAmount, setDepositAmount] = useState(1_000);
   const [interestWithdrawAmount, setInterestWithdrawAmount] = useState(0);
   const [loanAmount, setLoanAmount] = useState(1_000);
-  const { now, ready: clockReady } = useServerClock();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<Operation | "withdraw-all" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -352,7 +350,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
     setBusy(null);
   }
 
-  if ((loading && !bank) || !clockReady) {
+  if (loading && !bank) {
     return (
       <section className="finance-loading">
         <LoaderCircle className="travel-ticket__spin" size={18} />
