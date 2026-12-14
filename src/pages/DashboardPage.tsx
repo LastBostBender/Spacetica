@@ -130,7 +130,7 @@ function ResourceIndicator({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Number(percentage.toFixed(2))}
-      title={`${label}: ${Math.round(current)} / ${maximum}`}
+      title={`${label}: ${Number.isInteger(current) ? current : current.toFixed(2)} / ${maximum}`}
     >
       <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
       <span>{formattedPercentage} %</span>
