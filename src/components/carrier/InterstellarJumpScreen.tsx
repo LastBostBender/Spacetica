@@ -1,4 +1,4 @@
-import { Clock3, Orbit } from "lucide-react";
+import { Clock3, LoaderPinwheel } from "lucide-react";
 import type { InterstellarCarrierReservation } from "../../types/database";
 
 type InterstellarJumpScreenProps = {
@@ -27,29 +27,36 @@ export function InterstellarJumpScreen({ reservation, now }: InterstellarJumpScr
     : null;
 
   return (
-    <section className="interstellar-jump-screen" role="status" aria-live="off">
-      <div className="interstellar-jump-screen__content">
-        <h1>SALTANDO A OTRO SISTEMA</h1>
-
-        <div className="interstellar-jump-screen__countdown">
-          <Clock3 size={16} strokeWidth={1.8} aria-hidden="true" />
-          <strong>{remainingSeconds !== null && remainingSeconds > 0
-            ? formatCountdown(remainingSeconds)
-            : remainingSeconds === null ? "--:--:--" : "LLEGANDO"}</strong>
+    <div
+      className="data-hole-overlay interstellar-jump-screen"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="carrier-jump-title"
+      aria-describedby="carrier-jump-countdown"
+    >
+      <section className="data-hole-overlay__hologram">
+        <div className="data-hole-overlay__message">
+          <LoaderPinwheel
+            className="data-hole-overlay__icon"
+            strokeWidth={1.8}
+            aria-hidden="true"
+          />
+          <h1 id="carrier-jump-title" className="data-hole-overlay__title">
+            PORTA-NAVES EN SALTO
+          </h1>
         </div>
-
-        <div className="interstellar-jump-screen__route" aria-hidden="true">
-          <span className="interstellar-jump-screen__galaxy">
-            <Orbit size={22} strokeWidth={1.55} />
-          </span>
-          {Array.from({ length: 5 }, (_, index) => (
-            <span className="interstellar-jump-screen__dot" key={index}>•</span>
-          ))}
-          <span className="interstellar-jump-screen__galaxy">
-            <Orbit size={22} strokeWidth={1.55} />
-          </span>
-        </div>
-      </div>
-    </section>
+        <p
+          id="carrier-jump-countdown"
+          className="data-hole-overlay__instruction interstellar-jump-screen__countdown"
+        >
+          <Clock3 size={13} strokeWidth={1.8} aria-hidden="true" />
+          <strong>
+            {remainingSeconds !== null && remainingSeconds > 0
+              ? formatCountdown(remainingSeconds)
+              : remainingSeconds === null ? "--:--:--" : "LLEGANDO"}
+          </strong>
+        </p>
+      </section>
+    </div>
   );
 }
