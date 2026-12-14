@@ -5,6 +5,7 @@
 @tailwind utilities;
 
 :root {
+  --spacetica-font-scale: 1;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   color: #E8EDF8;
   background: #080D1D;
@@ -49,7 +50,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.18em;
 }
@@ -61,7 +62,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .game-launcher__mode {
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 400;
   letter-spacing: 0.1em;
 }
@@ -73,7 +74,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .game-launcher__eyebrow {
   margin-bottom: 18px;
   color: #B59CFF;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -81,7 +82,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .game-launcher__content h1 {
   max-width: 360px;
-  font-size: clamp(36px, 5vw, 48px);
+  font-size: calc((clamp(36px, 5vw, 48px)) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: -0.045em;
   line-height: 0.96;
@@ -91,7 +92,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   max-width: 350px;
   margin-top: 22px;
   color: #A8B6D0;
-  font-size: 13px;
+  font-size: calc((13px) * var(--spacetica-font-scale, 1));
   line-height: 1.7;
 }
 
@@ -105,7 +106,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: #9A82EF;
   padding: 0 16px;
   color: #F2F5FF;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -120,7 +121,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .game-launcher__message {
   margin-top: 14px;
   color: #A8B6D0;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
   line-height: 1.5;
 }
 
@@ -130,7 +131,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding-top: 16px;
   color: #91A4C4;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -168,7 +169,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 @media (max-width: 719px), (pointer: coarse) {
   .game-host { justify-content: center; }
-  .portrait-device {
+  .game-host:not([data-popup="true"]) .portrait-device {
     width: 100vw;
     height: 100dvh;
     max-width: none;
@@ -179,7 +180,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   .game-host { justify-content: center; }
-  .portrait-device {
+  .game-host:not([data-popup="true"]) .portrait-device {
     width: min(100vw, calc(100dvh * 9 / 19.5));
     height: 100dvh;
   }
@@ -269,7 +270,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 0 auto;
   color: #B59CFF;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.12em;
 }
@@ -285,7 +286,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 @media (max-width: 420px) {
   .port-head { gap: 8px; padding-right: 8px; padding-left: 8px; }
-  .port-resource { gap: 3px; font-size: 9px; }
+  .port-resource { gap: 3px; font-size: calc((9px) * var(--spacetica-font-scale, 1)); }
   .port-resource svg { width: 12px; height: 12px; }
 }
 
@@ -296,7 +297,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   gap: 5px;
   color: #DCE5F5;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -308,7 +309,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 @media (max-width: 420px) {
-  .port-resource { font-size: 9px; }
+  .port-resource { font-size: calc((9px) * var(--spacetica-font-scale, 1)); }
 }
 
 .port-workspace {
@@ -388,7 +389,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .port-eyebrow {
   margin: 0 0 10px;
   color: #B59CFF;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.18em;
   line-height: 1.4;
@@ -397,7 +398,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .port-main h1 {
   margin: 0;
-  font-size: clamp(25px, 7vw, 38px);
+  font-size: calc((clamp(25px, 7vw, 38px)) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: -0.045em;
   line-height: 0.98;
@@ -406,7 +407,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .port-main h2 {
   margin: 0;
-  font-size: clamp(17px, 4.6vw, 24px);
+  font-size: calc((clamp(17px, 4.6vw, 24px)) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.05;
@@ -417,7 +418,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   margin: 12px 0 0;
   color: #A8B6D0;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   letter-spacing: 0.1em;
 }
 
@@ -459,13 +460,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .port-location-card strong {
-  font-size: 12px;
+  font-size: calc((12px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
 }
 
 .port-location-card span {
   color: #A8B6D0;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   line-height: 1.35;
 }
 
@@ -484,7 +485,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .port-view-panel > p:not(.port-eyebrow) {
   margin: 0;
   color: #A8B6D0;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
   line-height: 1.55;
 }
 
@@ -494,7 +495,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding-top: 9px;
   color: #A8B6D0;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.4;
   text-transform: uppercase;
 }
@@ -506,7 +507,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .port-section-intro > p:last-child {
   margin: 16px 0 0;
   color: #A8B6D0;
-  font-size: 12px;
+  font-size: calc((12px) * var(--spacetica-font-scale, 1));
   line-height: 1.65;
 }
 
@@ -529,14 +530,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .port-profile-grid span {
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .port-profile-grid strong {
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
   overflow-wrap: anywhere;
 }
 
@@ -560,7 +561,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   margin: 0;
   color: #A8B6D0;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 12px;
+  font-size: calc((12px) * var(--spacetica-font-scale, 1));
   font-weight: 400;
   letter-spacing: 0.18em;
   line-height: 1.4;
@@ -573,13 +574,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .port-state__message h1 {
   margin: 8px 0;
-  font-size: 25px;
+  font-size: calc((25px) * var(--spacetica-font-scale, 1));
   line-height: 1;
 }
 
 .port-state__message p:not(.port-eyebrow) {
   color: #A8B6D0;
-  font-size: 12px;
+  font-size: calc((12px) * var(--spacetica-font-scale, 1));
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -588,7 +589,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   margin-top: 14px;
   border: 1px solid #8F7CE8;
   padding: 10px 16px;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   text-transform: uppercase;
 }
 
@@ -627,7 +628,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   display: -webkit-box;
   overflow: hidden;
   color: #AEBBD1;
-  font-size: 6.5px;
+  font-size: calc((6.5px) * var(--spacetica-font-scale, 1));
   font-weight: 550;
   line-height: 1.18;
   text-align: center;
@@ -670,7 +671,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding: 0 12px;
   color: #E9C4CC;
   font-family: "Inter Tight", sans-serif;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   cursor: pointer;
 }
@@ -684,13 +685,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .travel-agency__disembark small {
   color: #91A3C2;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .travel-agency__disembark > span {
   width: 100%;
   color: #E4B2B8;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   text-align: right;
 }
 
@@ -702,7 +703,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
   .port-resource {
     gap: 3px;
-    font-size: 9px;
+    font-size: calc((9px) * var(--spacetica-font-scale, 1));
   }
 
   .port-sidebar {
@@ -796,7 +797,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-view-heading strong {
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
 }
 
@@ -874,7 +875,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding: 0;
   color: #DCE5F5;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 6px;
+  font-size: calc((6px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -925,7 +926,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   width: 100%;
   margin: auto 0 0;
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.45;
   text-align: center;
 }
@@ -939,7 +940,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   border-top: 1px solid #394B6D;
   padding-top: 7px;
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.4;
 }
 
@@ -965,12 +966,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-travel-card .port-eyebrow {
   margin: 0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-travel-card h2 {
   margin: 0;
-  font-size: clamp(14px, 4vw, 19px);
+  font-size: calc((clamp(14px, 4vw, 19px)) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -980,7 +981,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-travel-empty {
   margin: 0;
   color: #A8B6D0;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   line-height: 1.5;
 }
 
@@ -1007,14 +1008,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-travel-stat > span {
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
 }
 
 .hangar-travel-stat > strong {
   color: #DCE5F5;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -1026,7 +1027,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   gap: 5px;
   margin: 0;
   color: #E4BA75;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.4;
 }
 
@@ -1037,7 +1038,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-travel-explanation,
 .hangar-travel-error {
   margin: 0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.45;
 }
 
@@ -1060,7 +1061,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: #9A82EF;
   padding: 6px 5px;
   color: #F2F5FF;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.08em;
   text-align: center;
@@ -1083,7 +1084,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-travel-footnote {
   margin-top: auto;
   color: #A8B6D0;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   line-height: 1.4;
 }
 
@@ -1108,13 +1109,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-transit-time strong {
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 15px;
+  font-size: calc((15px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
 }
 
 .hangar-transit-time span {
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-progress {
@@ -1140,18 +1141,18 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   justify-content: space-between;
   color: #A8B6D0;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-transit-progress-label strong {
   color: #E8EDF8;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-transit-note {
   margin: 0;
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.5;
 }
 
@@ -1167,7 +1168,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-zone-intro h2 {
   margin: 0;
-  font-size: clamp(18px, 5vw, 25px);
+  font-size: calc((clamp(18px, 5vw, 25px)) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: -0.04em;
 }
@@ -1175,7 +1176,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-zone-intro p {
   margin: 8px 0 0;
   color: #A8B6D0;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   line-height: 1.5;
 }
 
@@ -1200,12 +1201,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   justify-content: space-between;
   gap: 8px;
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-zone-band__heading strong {
   color: #DCE5F5;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
 }
 
@@ -1232,7 +1233,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: rgba(62, 84, 132, 0.38);
   color: #A8B6D0;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-zone-cell span:first-child {
@@ -1246,7 +1247,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   justify-content: center;
   gap: 8px;
   color: #B59CFF;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1262,7 +1263,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   border-top: 1px solid #394B6D;
   padding-top: 8px;
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.45;
 }
 
@@ -1272,7 +1273,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-content: center;
   color: #A8B6D0;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   text-align: center;
 }
 
@@ -1407,7 +1408,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding: 0;
   color: #DCE5F5;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -1457,7 +1458,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: #111A32;
   color: #DCE5F5;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
 }
 
@@ -1480,7 +1481,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   top: calc(50% + 23px);
   z-index: 1;
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.1em;
   line-height: 1;
@@ -1506,7 +1507,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   justify-content: space-between;
   gap: 5px;
   color: #A8B6D0;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
 }
 
@@ -1558,7 +1559,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-travel-card h2 {
-  font-size: 17px;
+  font-size: calc((17px) * var(--spacetica-font-scale, 1));
   line-height: 1;
 }
 
@@ -1572,23 +1573,23 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-travel-stat > span {
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-travel-stat > strong {
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-travel-warning,
 .hangar-travel-error {
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   line-height: 1.35;
 }
 
 .hangar-confirm-button {
   min-height: 29px;
   padding: 5px 3px;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
 }
 
 @media (max-width: 360px) {
@@ -1607,7 +1608,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     min-width: 17px;
     height: 17px;
     min-height: 17px;
-    font-size: 7px;
+    font-size: calc((7px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-travel-card {
@@ -1615,7 +1616,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   }
 
   .hangar-orbit-map__legend {
-    font-size: 6px;
+    font-size: calc((6px) * var(--spacetica-font-scale, 1));
   }
 }
 
@@ -1662,13 +1663,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 15px;
   height: 15px;
   min-height: 15px;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-orbit-marker__ghost {
   width: 15px;
   height: 15px;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-orbit-marker-wrap--ghost {
@@ -1690,7 +1691,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     min-width: 13px;
     height: 13px;
     min-height: 13px;
-    font-size: 6px;
+    font-size: calc((6px) * var(--spacetica-font-scale, 1));
   }
 }
 
@@ -1822,7 +1823,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   justify-content: flex-start;
   color: #A8B6D0;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: -0.04em;
 }
@@ -1953,7 +1954,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   justify-content: space-between;
   gap: 5px;
   color: #A8B6D0;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
 }
 
@@ -1996,7 +1997,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: transparent;
   color: #FF9BAE;
   font-family: "Inter Tight", sans-serif;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2021,7 +2022,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     width: 17px;
     min-width: 17px;
     flex-basis: 17px;
-    font-size: 6px;
+    font-size: calc((6px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-orbit-marker,
@@ -2054,7 +2055,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: "Inter Tight", sans-serif;
-  font-size: 6.5px;
+  font-size: calc((6.5px) * var(--spacetica-font-scale, 1));
   letter-spacing: 0;
 }
 
@@ -2067,7 +2068,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     width: 62px;
     min-width: 62px;
     flex-basis: 62px;
-    font-size: 6px;
+    font-size: calc((6px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-orbit-track__ship-layer {
@@ -2134,7 +2135,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-header__prefix {
   flex: 0 0 auto;
   color: #B59CFF;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2144,7 +2145,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   overflow: hidden;
   color: #E8EDF8;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2153,13 +2154,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-header__separator {
   flex: 0 0 auto;
   color: #7185A7;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-header__coordinates {
   flex: 0 0 auto;
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -2174,7 +2175,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-header__navigation > span {
   color: #A8B6D0;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -2222,11 +2223,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .hangar-header__prefix,
   .hangar-header__separator,
   .hangar-header__coordinates {
-    font-size: 7px;
+    font-size: calc((7px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-header__location strong {
-    font-size: 9px;
+    font-size: calc((9px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-header__navigation {
@@ -2234,7 +2235,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   }
 
   .hangar-header__navigation > span {
-    font-size: 6px;
+    font-size: calc((6px) * var(--spacetica-font-scale, 1));
     letter-spacing: 0.02em;
   }
 
@@ -2293,7 +2294,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   gap: 8px;
   margin: 0;
   color: #B59CFF;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.35;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -2302,7 +2303,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-travel-footer__heading strong,
 .hangar-transit-footer__heading strong {
   color: #E8EDF8;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -2330,12 +2331,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-travel-footer .hangar-travel-stat > span {
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
 }
 
 .hangar-travel-footer .hangar-travel-stat > strong {
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
 }
 
@@ -2345,7 +2346,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-height: 36px;
   align-self: center;
   padding: 6px 4px;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-travel-footer .hangar-travel-warning,
@@ -2370,7 +2371,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-transit-footer__heading .hangar-transit-time strong {
   color: #F0EAFE;
-  font-size: 13px;
+  font-size: calc((13px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-transit-footer__body {
@@ -2395,12 +2396,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .hangar-transit-footer .hangar-travel-stat > span {
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
 }
 
 .hangar-transit-footer .hangar-travel-stat > strong {
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
 }
 
@@ -2408,12 +2409,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   width: 100%;
   min-height: 36px;
   padding: 6px 4px;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-transit-footer .hangar-transit-note {
   margin: 0;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
 }
 
 @media (max-width: 360px) {
@@ -2425,7 +2426,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
   .hangar-travel-footer__heading strong,
   .hangar-transit-footer__heading strong {
-    font-size: 9px;
+    font-size: calc((9px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-travel-footer__body,
@@ -2436,19 +2437,19 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
   .hangar-travel-footer .hangar-travel-stat > span,
   .hangar-transit-footer .hangar-travel-stat > span {
-    font-size: 6px;
+    font-size: calc((6px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-travel-footer .hangar-travel-stat > strong,
   .hangar-transit-footer .hangar-travel-stat > strong {
-    font-size: 8px;
+    font-size: calc((8px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-travel-footer .hangar-confirm-button,
   .hangar-travel-footer .hangar-stop-button,
   .hangar-transit-footer .hangar-stop-button {
     min-height: 32px;
-    font-size: 6px;
+    font-size: calc((6px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-transit-footer__heading {
@@ -2460,7 +2461,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   }
 
   .hangar-transit-footer__heading .hangar-transit-time strong {
-    font-size: 11px;
+    font-size: calc((11px) * var(--spacetica-font-scale, 1));
   }
 }
 
@@ -2618,7 +2619,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-zone-endpoint > div > span {
   color: #7185A7;
-  font-size: 6px;
+  font-size: calc((6px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.1em;
   line-height: 1.1;
@@ -2628,7 +2629,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-zone-endpoint > div > strong {
   overflow: hidden;
   color: #DCE5F5;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -2675,7 +2676,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-zone-band__heading strong {
   color: #91A4C4;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2684,7 +2685,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-zone-band__heading span {
   overflow: hidden;
   color: #7185A7;
-  font-size: 6px;
+  font-size: calc((6px) * var(--spacetica-font-scale, 1));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2709,7 +2710,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: rgba(104, 214, 206, 0.025);
   color: rgba(168, 182, 208, 0.48);
   font-family: "Inter Tight", sans-serif;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
@@ -2777,7 +2778,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
   .hangar-zone-cell {
     min-height: 13px;
-    font-size: 6px;
+    font-size: calc((6px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-zone-endpoint {
@@ -2861,7 +2862,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-zone-endpoint > strong {
   overflow: hidden;
   color: #DCE5F5;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -2927,7 +2928,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: rgba(104, 214, 206, 0.025);
   color: rgba(168, 182, 208, 0.48);
   font-family: "Inter Tight", sans-serif;
-  font-size: clamp(8px, 2.6vw, 10px);
+  font-size: calc((clamp(8px, 2.6vw, 10px)) * var(--spacetica-font-scale, 1));
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
@@ -2989,13 +2990,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-height: 36px;
   align-self: center;
   padding: 6px 4px;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-zone-travel-footer .hangar-travel-footer__heading > span {
   flex: 0 0 auto;
   color: #A8B6D0;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
@@ -3114,7 +3115,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   width: 100%;
   min-height: 34px;
   padding: 5px 3px;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-zone-return-button {
@@ -3158,7 +3159,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .hangar-zone-actions .hangar-confirm-button,
   .hangar-zone-return-button {
     min-height: 31px;
-    font-size: 6px;
+    font-size: calc((6px) * var(--spacetica-font-scale, 1));
   }
 }
 
@@ -3201,7 +3202,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   max-width: min(72%, 250px);
   overflow: hidden;
   color: #DCE5F5;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3292,7 +3293,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   max-width: min(42%, 180px);
   overflow: hidden;
   color: #EEE8FF;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3326,7 +3327,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
   .hangar-zone-center > strong,
   .hangar-zone-endpoint > strong {
-    font-size: 8px;
+    font-size: calc((8px) * var(--spacetica-font-scale, 1));
   }
 }
 
@@ -3393,7 +3394,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .travel-agency__identity span {
   color: #9DADD0;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 550;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -3402,7 +3403,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .travel-agency__identity strong {
   overflow: hidden;
   color: #E8EDF8;
-  font-size: 15px;
+  font-size: calc((15px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: -0.025em;
   text-overflow: ellipsis;
@@ -3420,7 +3421,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding: 0 9px;
   color: #D8CCFF;
   font-family: "Inter Tight", sans-serif;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -3524,7 +3525,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .travel-ticket__route small {
   overflow: hidden;
   color: #91A3C2;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
   text-overflow: ellipsis;
@@ -3534,7 +3535,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .travel-ticket__route strong {
   overflow: hidden;
   color: #E8EDF8;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 620;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3561,14 +3562,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .travel-ticket__fare strong {
   color: #E8EDF8;
-  font-size: 12px;
+  font-size: calc((12px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
 .travel-ticket__fare small {
   color: #98A9C6;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .travel-ticket__fare > svg {
@@ -3602,7 +3603,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   gap: 5px;
   color: #91A3C2;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .travel-ticket__detail > strong {
@@ -3610,7 +3611,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   gap: 5px;
   color: #D8E4F7;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   text-align: right;
 }
@@ -3642,14 +3643,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .travel-ticket__metrics strong {
   color: #E6EDF9;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
 .travel-ticket__metrics small {
   color: #8192AE;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 
@@ -3665,7 +3666,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding: 0 12px;
   color: #EAE3FF;
   font-family: "Inter Tight", sans-serif;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   cursor: pointer;
 }
@@ -3686,7 +3687,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .travel-ticket__purchase > span {
   color: #E4B2B8;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.4;
   text-align: right;
 }
@@ -3696,12 +3697,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   gap: 5px;
   color: #9FE0D9;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
 }
 
 .travel-ticket__used {
   color: #8C9DB9;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .travel-agency__loading,
@@ -3736,7 +3737,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: linear-gradient(100deg, rgba(45, 120, 123, 0.2), rgba(62, 84, 132, 0.18));
   color: #C8F0EA;
   font-family: "Inter Tight", sans-serif;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 620;
   cursor: pointer;
 }
@@ -3765,7 +3766,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     min-height: 32px;
     gap: 4px;
     padding: 0 7px;
-    font-size: 8px;
+    font-size: calc((8px) * var(--spacetica-font-scale, 1));
   }
 
   .travel-ticket__summary {
@@ -3778,7 +3779,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   }
 
   .travel-ticket__route strong {
-    font-size: 9px;
+    font-size: calc((9px) * var(--spacetica-font-scale, 1));
   }
 }
 
@@ -3847,7 +3848,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .carrier-boarding-notice__identity strong {
   color: #E8EDF8;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   line-height: 1.3;
 }
@@ -3855,7 +3856,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .carrier-boarding-notice__identity span {
   overflow: hidden;
   color: #A9B9D2;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3874,12 +3875,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   gap: 4px;
   color: #9EB2CA;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .carrier-boarding-notice__countdown strong {
   color: #B9F0E7;
-  font-size: 12px;
+  font-size: calc((12px) * var(--spacetica-font-scale, 1));
   font-variant-numeric: tabular-nums;
   font-weight: 650;
 }
@@ -3903,7 +3904,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding: 0 9px;
   color: #F0D4D8;
   font-family: "Inter Tight", sans-serif;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   cursor: pointer;
 }
@@ -3918,14 +3919,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .carrier-boarding-notice__actions small {
   min-width: 0;
   color: #C6A9AE;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.35;
 }
 
 .carrier-boarding-notice__error {
   margin: 0;
   color: #F0AAB4;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.35;
 }
 
@@ -4000,7 +4001,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .interstellar-jump-screen__content h1 {
   margin: 0;
   color: #E8EDF8;
-  font-size: clamp(15px, 4.8vw, 19px);
+  font-size: calc((clamp(15px, 4.8vw, 19px)) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   letter-spacing: 0.13em;
   line-height: 1.35;
@@ -4017,7 +4018,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .interstellar-jump-screen__countdown strong {
   color: #DCE5F5;
-  font-size: 17px;
+  font-size: calc((17px) * var(--spacetica-font-scale, 1));
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -4050,7 +4051,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .interstellar-jump-screen__dot {
-  font-size: 20px;
+  font-size: calc((20px) * var(--spacetica-font-scale, 1));
   line-height: 1;
 }
 
@@ -4145,7 +4146,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .market-panel__title strong {
   flex: 0 0 auto;
   color: #E8EDF8;
-  font-size: 13px;
+  font-size: calc((13px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   line-height: 1.1;
   white-space: nowrap;
@@ -4155,7 +4156,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 1 1 auto;
   overflow: hidden;
   color: #A8B6D0;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4194,7 +4195,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   color: #E8EDF8;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -4246,7 +4247,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 0 auto;
   margin: 0;
   padding: 7px 9px;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   line-height: 1.4;
 }
 .market-panel__error {
@@ -4309,7 +4310,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .market-panel .market-good__name {
   margin: 0;
   color: #E8EDF8;
-  font-size: 12px;
+  font-size: calc((12px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -4328,14 +4329,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .market-good__details span,
 .market-good__slider > span > span {
   color: #91A1C1;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 .market-good__details strong {
   color: #DCE5F5;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -4359,7 +4360,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .market-good__slider > span > strong {
   color: #CFC3FF;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 .market-good__slider input[type="range"] {
@@ -4446,7 +4447,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: rgba(66, 83, 128, 0.5);
   padding: 4px 5px;
   color: #E8EDF8;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -4472,7 +4473,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   margin: 0;
   padding: 13px 4px;
   color: #91A1C1;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   text-align: center;
 }
 .market-panel--locked,
@@ -4487,7 +4488,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   max-width: 300px;
   margin: 0;
   color: #A8B6D0;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
   line-height: 1.55;
 }
 .market-panel__secondary-button {
@@ -4499,7 +4500,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: rgba(62, 84, 132, 0.34);
   padding: 5px 9px;
   color: #D7CCFF;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
@@ -4507,9 +4508,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .market-panel--loading { align-items: center; }
 @media (max-width: 360px) {
   .market-panel__fixed-stat { gap: 5px; padding-inline: 6px; }
-  .market-panel__fixed-stat strong { font-size: 10px; }
+  .market-panel__fixed-stat strong { font-size: calc((10px) * var(--spacetica-font-scale, 1)); }
   .market-good__trade { grid-template-columns: minmax(0, 1fr) 82px; gap: 6px; }
-  .market-good__button { padding-inline: 3px; font-size: 7px; }
+  .market-good__button { padding-inline: 3px; font-size: calc((7px) * var(--spacetica-font-scale, 1)); }
 }
 
 
@@ -4527,14 +4528,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .missions-panel__title { display: flex; min-width: 0; align-items: center; gap: 8px; color: #CFC3FF; }
 .missions-panel__title > svg { flex: 0 0 auto; }
 .missions-panel__title > div { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
-.missions-panel__title h1 { margin: 0; color: #E8EDF8; font-size: 14px; font-weight: 650; line-height: 1.1; }
+.missions-panel__title h1 { margin: 0; color: #E8EDF8; font-size: calc((14px) * var(--spacetica-font-scale, 1)); font-weight: 650; line-height: 1.1; }
 .missions-panel__title span {
-  overflow: hidden; color: #91A1C1; font-size: 9px; text-overflow: ellipsis; white-space: nowrap;
+  overflow: hidden; color: #91A1C1; font-size: calc((9px) * var(--spacetica-font-scale, 1)); text-overflow: ellipsis; white-space: nowrap;
 }
 .missions-panel__count {
   display: flex; min-width: 38px; height: 28px; align-items: center; justify-content: center;
   border: 1px solid rgba(181,156,255,.35); background: rgba(111,91,190,.18);
-  color: #DCD2FF; font-size: 10px; font-weight: 650; font-variant-numeric: tabular-nums;
+  color: #DCD2FF; font-size: calc((10px) * var(--spacetica-font-scale, 1)); font-weight: 650; font-variant-numeric: tabular-nums;
 }
 .missions-panel__list {
   display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; gap: 15px;
@@ -4543,11 +4544,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .missions-panel__section { display: flex; min-width: 0; flex-direction: column; gap: 7px; }
 .missions-panel__section h2 {
-  margin: 0; color: #B59CFF; font-size: 9px; font-weight: 650;
+  margin: 0; color: #B59CFF; font-size: calc((9px) * var(--spacetica-font-scale, 1)); font-weight: 650;
   letter-spacing: .13em; line-height: 1.3; text-transform: uppercase;
 }
 .missions-panel__section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.missions-panel__section-heading > span { color: #91A1C1; font-size: 9px; font-variant-numeric: tabular-nums; }
+.missions-panel__section-heading > span { color: #91A1C1; font-size: calc((9px) * var(--spacetica-font-scale, 1)); font-variant-numeric: tabular-nums; }
 .mission-card {
   display: flex; min-width: 0; flex-direction: column; gap: 8px;
   border: 1px solid #394B6D;
@@ -4560,29 +4561,29 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .mission-card__heading { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .mission-card__identity { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
 .mission-card__identity h3 {
-  margin: 0; color: #E8EDF8; font-size: 11px; font-weight: 650;
+  margin: 0; color: #E8EDF8; font-size: calc((11px) * var(--spacetica-font-scale, 1)); font-weight: 650;
   line-height: 1.25; overflow-wrap: anywhere;
 }
 .mission-card__identity span {
-  display: inline-flex; align-items: center; gap: 4px; color: #A8B6D0; font-size: 9px; line-height: 1.35;
+  display: inline-flex; align-items: center; gap: 4px; color: #A8B6D0; font-size: calc((9px) * var(--spacetica-font-scale, 1)); line-height: 1.35;
 }
 .mission-card__identity span svg { flex: 0 0 auto; color: #B59CFF; }
 .mission-card__reward {
-  flex: 0 0 auto; color: #B9E5DF; font-size: 10px; font-weight: 700;
+  flex: 0 0 auto; color: #B9E5DF; font-size: calc((10px) * var(--spacetica-font-scale, 1)); font-weight: 700;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .mission-card__destination {
   display: flex; min-width: 0; align-items: center; gap: 5px; margin: 0;
-  color: #91A1C1; font-size: 9px; line-height: 1.35;
+  color: #91A1C1; font-size: calc((9px) * var(--spacetica-font-scale, 1)); line-height: 1.35;
 }
 .mission-card__destination svg { flex: 0 0 auto; color: #B59CFF; }
 .mission-card__description { border-top: 1px solid rgba(95,116,157,.30); padding-top: 6px; }
-.mission-card__description summary { color: #BFCBE0; font-size: 9px; cursor: pointer; list-style-position: inside; }
-.mission-card__description p { margin: 6px 0 0; color: #A8B6D0; font-size: 9px; line-height: 1.5; }
+.mission-card__description summary { color: #BFCBE0; font-size: calc((9px) * var(--spacetica-font-scale, 1)); cursor: pointer; list-style-position: inside; }
+.mission-card__description p { margin: 6px 0 0; color: #A8B6D0; font-size: calc((9px) * var(--spacetica-font-scale, 1)); line-height: 1.5; }
 .mission-card__accept, .mission-card__cancel {
   display: inline-flex; min-height: 30px; align-items: center; justify-content: center; gap: 5px;
   border: 1px solid rgba(155,135,239,.7); background: rgba(111,91,190,.27);
-  padding: 5px 9px; color: #DCD2FF; font-size: 8px; font-weight: 650;
+  padding: 5px 9px; color: #DCD2FF; font-size: calc((8px) * var(--spacetica-font-scale, 1)); font-weight: 650;
   letter-spacing: .07em; text-transform: uppercase; cursor: pointer;
 }
 .mission-card__accept:disabled, .mission-card__cancel:disabled {
@@ -4601,48 +4602,48 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   display: flex; flex-direction: column; gap: 7px;
   border-top: 1px solid rgba(217,138,155,.24); padding-top: 7px;
 }
-.mission-card__confirm > span { color: #E0B9C2; font-size: 9px; }
+.mission-card__confirm > span { color: #E0B9C2; font-size: calc((9px) * var(--spacetica-font-scale, 1)); }
 .mission-card__confirm > div { display: flex; gap: 7px; }
 .mission-card__confirm button {
   min-height: 27px; border: 1px solid rgba(217,138,155,.48);
   background: rgba(124,54,76,.22); padding: 4px 8px; color: #F2D8DE;
-  font-size: 8px; font-weight: 650; cursor: pointer;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1)); font-weight: 650; cursor: pointer;
 }
 .mission-card__confirm button.is-secondary {
   border-color: #394B6D; background: rgba(38,54,84,.28); color: #A8B6D0;
 }
 .mission-card__confirm button:disabled { opacity: .45; cursor: wait; }
 .missions-panel__error, .missions-panel__notice {
-  flex: 0 0 auto; margin: 0; padding: 7px 9px; font-size: 9px; line-height: 1.4;
+  flex: 0 0 auto; margin: 0; padding: 7px 9px; font-size: calc((9px) * var(--spacetica-font-scale, 1)); line-height: 1.4;
 }
 .missions-panel__error { border-left: 2px solid #D98A9B; background: rgba(124,54,76,.18); color: #FFB4C3; }
 .missions-panel__notice { border-left: 2px solid #72BFB4; background: rgba(47,106,105,.18); color: #B9E5DF; }
 .missions-panel__rescue-notice {
   display: flex; align-items: center; gap: 6px; margin: 0; padding: 7px 9px;
   border-left: 2px solid #D98A9B; background: rgba(124,54,76,.18);
-  color: #FFB4C3; font-size: 9px; line-height: 1.4;
+  color: #FFB4C3; font-size: calc((9px) * var(--spacetica-font-scale, 1)); line-height: 1.4;
 }
 .missions-panel__rescue-notice svg { flex: 0 0 auto; }
 .mission-card--rescue {
   border-color: rgba(217,138,155,.38);
   background: linear-gradient(115deg, rgba(97,46,68,.32), rgba(25,38,66,.86));
 }
-.missions-panel__rescue-hint { margin: 0; color: #A8B6D0; font-size: 9px; line-height: 1.45; }
-.missions-panel__locked { margin: 0; padding: 7px 0; color: #91A1C1; font-size: 9px; line-height: 1.45; }
+.missions-panel__rescue-hint { margin: 0; color: #A8B6D0; font-size: calc((9px) * var(--spacetica-font-scale, 1)); line-height: 1.45; }
+.missions-panel__locked { margin: 0; padding: 7px 0; color: #91A1C1; font-size: calc((9px) * var(--spacetica-font-scale, 1)); line-height: 1.45; }
 .missions-panel--loading, .missions-panel--empty { align-items: center; justify-content: center; }
 .missions-panel--empty { gap: 10px; }
 .missions-panel--empty > svg { color: #B59CFF; }
-.missions-panel--empty h1 { margin: 0; color: #E8EDF8; font-size: 18px; }
+.missions-panel--empty h1 { margin: 0; color: #E8EDF8; font-size: calc((18px) * var(--spacetica-font-scale, 1)); }
 .missions-panel__retry {
   display: inline-flex; min-height: 30px; align-items: center; justify-content: center; gap: 5px;
   border: 1px solid #394B6D; background: rgba(62,84,132,.34);
-  padding: 5px 9px; color: #D7CCFF; font-size: 8px; cursor: pointer;
+  padding: 5px 9px; color: #D7CCFF; font-size: calc((8px) * var(--spacetica-font-scale, 1)); cursor: pointer;
 }
 @media (max-width: 360px) {
   .mission-card { padding: 8px; }
   .mission-card__heading { gap: 5px; }
-  .mission-card__identity h3 { font-size: 10px; }
-  .mission-card__reward { font-size: 9px; }
+  .mission-card__identity h3 { font-size: calc((10px) * var(--spacetica-font-scale, 1)); }
+  .mission-card__reward { font-size: calc((9px) * var(--spacetica-font-scale, 1)); }
 }
 
 
@@ -4679,7 +4680,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   margin: 0;
   color: #D3C9ED;
-  font-size: clamp(22px, 7vw, 28px);
+  font-size: calc((clamp(22px, 7vw, 28px)) * var(--spacetica-font-scale, 1));
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.05;
@@ -4689,7 +4690,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .port-ship-profile__class {
   margin: 0;
   color: #A8B6D0;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   letter-spacing: 0.2em;
   line-height: 1.35;
@@ -4723,7 +4724,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .ship-loadout__section-head h3 {
   margin: 2px 0 0;
   color: #E8ECF7;
-  font-size: 13px;
+  font-size: calc((13px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
 }
 
@@ -4731,14 +4732,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 0 auto;
   color: #D6CAFF;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 
 .ship-loadout__eyebrow {
   margin: 0;
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -4798,7 +4799,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   gap: 5px;
   color: #A9DFCE;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
 }
 
 .ship-cargo-item__tag--water {
@@ -4811,13 +4812,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   gap: 5px;
   color: #8DE8E1;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
 }
 
 .ship-loadout__free-space {
   margin: 6px 0 0;
   color: #A8B6D0;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   text-align: right;
 }
 
@@ -4852,14 +4853,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .ship-module strong {
   color: #E8ECF7;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .ship-module span {
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.35;
 }
 
@@ -4869,7 +4870,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   display: block;
   margin: 10px 0 0;
   color: #A8B6D0;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   line-height: 1.45;
 }
 
@@ -4901,12 +4902,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .ship-cargo-item__main strong {
   color: #E8ECF7;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
 }
 
 .ship-cargo-item__main span {
   color: #A8B6D0;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
 }
 
 .ship-cargo-item__tag {
@@ -4914,7 +4915,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   border: 1px solid #6E5FB6;
   padding: 3px 5px;
   color: #D6CAFF !important;
-  font-size: 8px !important;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1)) !important;
   text-transform: uppercase;
 }
 
@@ -4930,7 +4931,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   gap: 5px;
   color: #D6CAFF;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
 }
 
 .ship-cargo-item__controls {
@@ -4946,7 +4947,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex-direction: column;
   gap: 4px;
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .ship-cargo-item__controls input {
@@ -4958,7 +4959,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding: 7px;
   color: #E8ECF7;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
 }
 
 .ship-cargo-item__controls button,
@@ -4968,7 +4969,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: rgba(109, 91, 178, 0.24);
   padding: 8px 9px;
   color: #E8E2FF;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
 }
 
@@ -4981,14 +4982,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .ship-loadout__error {
   margin: 0;
   color: #FF9B9B;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   line-height: 1.45;
 }
 
 .ship-loadout__notice {
   margin: 0;
   color: #90D9C0;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   line-height: 1.45;
 }
 
@@ -5036,7 +5037,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-heading__title strong {
   min-width: 0;
   color: #E8EDF8;
-  font-size: 13px;
+  font-size: calc((13px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   line-height: 1.1;
 }
@@ -5080,7 +5081,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   flex: 1 1 auto;
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
@@ -5088,7 +5089,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 0 auto;
   color: #E8EDF8;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -5115,7 +5116,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-rate__label {
   min-width: 0;
   color: #91A1C1;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -5128,7 +5129,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   gap: 4px;
   color: #A8B6D0;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   line-height: 1;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -5192,7 +5193,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-product-heading strong {
   min-width: 0;
   color: #E8EDF8;
-  font-size: 12px;
+  font-size: calc((12px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -5201,7 +5202,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   flex: 0 0 auto;
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.25;
   font-weight: 500;
   text-align: right;
@@ -5235,7 +5236,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-range__amount > strong {
   min-width: 0;
   color: #DCE5F5;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   line-height: 1.25;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -5243,7 +5244,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .finance-range-card--interest .finance-range__amount > strong {
   color: #A8B6D0;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   font-weight: 500;
   line-height: 1.3;
 }
@@ -5311,7 +5312,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: rgba(111, 91, 190, 0.32);
   padding: 6px 8px;
   color: #E0D7FF;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   letter-spacing: 0.035em;
   cursor: pointer;
@@ -5329,12 +5330,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-note {
   margin: 0;
   color: #91A1C1;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.35;
 }
 .finance-insufficient {
   color: #E4A4AE;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   text-align: center;
 }
 
@@ -5358,7 +5359,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-countdown span {
   min-width: 0;
   color: #91A1C1;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.25;
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -5366,7 +5367,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-countdown strong {
   flex: 0 0 auto;
   color: #DCE5F5;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
   line-height: 1;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -5382,13 +5383,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   border-bottom: 1px solid rgba(132, 155, 195, 0.16);
   padding: 6px 2px;
   color: #91A1C1;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 .finance-countdown-inline > svg { flex: 0 0 auto; color: #BFAEFF; }
 .finance-countdown-inline strong {
   margin-left: auto;
   color: #DCE5F5;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -5437,7 +5438,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-deposit-ticket__system strong {
   min-width: 0;
   color: #DCE5F5;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   line-height: 1.3;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -5459,14 +5460,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-deposit-ticket__summary-values small {
   min-width: 0;
   color: #91A1C1;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
   white-space: nowrap;
 }
 .finance-deposit-ticket__summary-values strong {
   min-width: 0;
   color: #DCE5F5;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -5491,11 +5492,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .finance-loan-ticket__balance > span {
   color: #91A1C1;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 .finance-loan-ticket__balance > strong {
   color: #E8EDF8;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -5509,7 +5510,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   gap: 4px;
 }
 .finance-loan-ticket__slider .finance-range__amount > strong {
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
 }
 .finance-loan-ticket__details .finance-note {
   padding-left: 2px;
@@ -5531,7 +5532,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   justify-self: start;
   gap: 4px;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   line-height: 1;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -5544,7 +5545,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   justify-self: end;
   color: #E8EDF8;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
   font-weight: 650;
   text-align: right;
@@ -5580,7 +5581,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: rgba(111, 91, 190, 0.32);
   padding: 5px 4px;
   color: #E0D7FF;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.15;
   font-weight: 650;
   cursor: pointer;
@@ -5591,7 +5592,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   opacity: 0.42;
 }
 .finance-deposit-ticket__withdraw .finance-credit-amount {
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 .finance-withdraw-all {
   display: flex;
@@ -5606,7 +5607,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: rgba(47, 106, 105, 0.18);
   color: #B9E5DF;
   padding: 5px 8px;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.2;
   font-weight: 650;
   text-align: left;
@@ -5621,7 +5622,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-withdraw-all strong {
   max-width: 100%;
   color: #D5F2E9;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -5639,7 +5640,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .finance-section-heading > div > span {
   color: #91A1C1;
-  font-size: 7px;
+  font-size: calc((7px) * var(--spacetica-font-scale, 1));
   font-weight: 550;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -5647,13 +5648,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-section-heading h2 {
   margin: 3px 0 0;
   color: #E8EDF8;
-  font-size: 12px;
+  font-size: calc((12px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   letter-spacing: 0.05em;
 }
 .finance-history-count {
   color: #D7CCFF;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
 }
 .finance-history-list {
@@ -5686,18 +5687,18 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .finance-history-row__details strong {
   color: #DCE5F5;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 550;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
 .finance-history-row__details span {
   color: #91A1C1;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 .finance-history-row__amount {
   white-space: nowrap;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -5708,7 +5709,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-empty {
   margin: 4px 0;
   color: #91A1C1;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   line-height: 1.45;
 }
 
@@ -5717,7 +5718,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 0 auto;
   margin: 0;
   padding: 7px 9px;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   line-height: 1.4;
 }
 .finance-error {
@@ -5750,7 +5751,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-loading__message {
   max-width: 280px;
   color: #A8B6D0;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   line-height: 1.45;
 }
 .finance-retry {
@@ -5759,7 +5760,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: rgba(62, 84, 132, 0.34);
   padding: 5px 9px;
   color: #D7CCFF;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   cursor: pointer;
 }
 
@@ -5768,21 +5769,21 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .finance-bank-fixed { gap: 6px; }
   .finance-system-deposit { gap: 5px; padding: 6px; }
   .finance-system-deposit > svg { width: 12px; }
-  .finance-system-deposit span { font-size: 7px; }
-  .finance-system-deposit strong { font-size: 10px; }
+  .finance-system-deposit span { font-size: calc((7px) * var(--spacetica-font-scale, 1)); }
+  .finance-system-deposit strong { font-size: calc((10px) * var(--spacetica-font-scale, 1)); }
   .finance-rates { gap: 5px; }
   .finance-rate { gap: 3px; padding: 6px 5px; }
-  .finance-rate__label { font-size: 6.5px; }
-  .finance-rate__value { gap: 3px; font-size: 9px; }
+  .finance-rate__label { font-size: calc((6.5px) * var(--spacetica-font-scale, 1)); }
+  .finance-rate__value { gap: 3px; font-size: calc((9px) * var(--spacetica-font-scale, 1)); }
   .finance-product-body { gap: 7px; padding: 8px; }
-  .finance-product-heading strong { font-size: 11px; }
-  .finance-product-heading span { font-size: 7px; }
+  .finance-product-heading strong { font-size: calc((11px) * var(--spacetica-font-scale, 1)); }
+  .finance-product-heading span { font-size: calc((7px) * var(--spacetica-font-scale, 1)); }
   .finance-range-card { grid-template-columns: minmax(0, 1fr) 82px; gap: 7px; }
-  .finance-primary-button { min-height: 30px; padding: 5px 6px; font-size: 7px; }
+  .finance-primary-button { min-height: 30px; padding: 5px 6px; font-size: calc((7px) * var(--spacetica-font-scale, 1)); }
   .finance-withdraw-grid { grid-template-columns: minmax(0, 1fr) 82px; gap: 6px; }
   .finance-range-card--interest { grid-template-columns: minmax(0, 1fr) 90px; gap: 6px; }
-  .finance-withdraw-all { min-height: 40px; font-size: 6.5px; }
-  .finance-section-heading h2 { font-size: 11px; }
+  .finance-withdraw-all { min-height: 40px; font-size: calc((6.5px) * var(--spacetica-font-scale, 1)); }
+  .finance-section-heading h2 { font-size: calc((11px) * var(--spacetica-font-scale, 1)); }
 }
 
 
@@ -5845,7 +5846,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   max-width: 118px;
   overflow: hidden;
   color: #E8EDF8;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   letter-spacing: 0.015em;
   text-overflow: ellipsis;
@@ -5863,7 +5864,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .port-resource {
   flex: 0 0 auto;
   gap: 4px;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   transition: color 160ms ease, filter 160ms ease, opacity 160ms ease;
 }
@@ -5961,7 +5962,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .profile-dialog__eyebrow {
   margin: 0 0 4px;
   color: #B59CFF;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -5970,7 +5971,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .profile-dialog__header h2 {
   margin: 0;
   color: #F0F2FA;
-  font-size: 18px;
+  font-size: calc((18px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
 }
 
@@ -6036,7 +6037,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .profile-dialog__hint {
   margin: 0;
   color: #91A1C1;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   line-height: 1.4;
 }
 
@@ -6045,7 +6046,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .profile-dialog__label {
   margin-top: 3px;
   color: #B9C7DF;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
 }
 
@@ -6059,7 +6060,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding: 7px 9px;
   color: #EDF1FC;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
   outline-offset: 2px;
 }
 
@@ -6076,7 +6077,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: rgba(111, 91, 190, 0.28);
   padding: 6px 10px;
   color: #E0D7FF;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   cursor: pointer;
 }
@@ -6117,14 +6118,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .profile-dialog__section-title h3 {
   margin: 0;
   color: #E8EDF8;
-  font-size: 11px;
+  font-size: calc((11px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
 }
 
 .profile-dialog__error,
 .profile-dialog__notice {
   margin: 3px 0;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   line-height: 1.4;
 }
 
@@ -6135,9 +6136,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .port-head { gap: 6px; padding-right: 8px; padding-left: 8px; }
   .port-head__identity { gap: 4px; }
   .port-head__avatar { width: 23px; height: 23px; flex-basis: 23px; }
-  .port-head__captain { max-width: 82px; font-size: 9px; }
+  .port-head__captain { max-width: 82px; font-size: calc((9px) * var(--spacetica-font-scale, 1)); }
   .port-head__resources { gap: 6px; }
-  .port-resource { gap: 3px; font-size: 8px; }
+  .port-resource { gap: 3px; font-size: calc((8px) * var(--spacetica-font-scale, 1)); }
   .port-resource svg { width: 12px; height: 12px; }
   .profile-dialog { gap: 11px; padding: 12px; }
 }
@@ -6238,7 +6239,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   margin: 0;
   color: #E6DEFF;
-  font-size: 14px;
+  font-size: calc((14px) * var(--spacetica-font-scale, 1));
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.25;
@@ -6252,7 +6253,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .data-hole-overlay__instruction {
   margin: 0;
   color: #BFC5E8;
-  font-size: 10.5px;
+  font-size: calc((10.5px) * var(--spacetica-font-scale, 1));
   font-weight: 550;
   line-height: 1.35;
   text-align: center;
@@ -6272,8 +6273,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .data-hole-overlay__hologram { padding: 14px 11px 13px; }
   .data-hole-overlay__message { gap: 3px; }
   .data-hole-overlay__icon { width: 19px; height: 19px; flex-basis: 19px; }
-  .data-hole-overlay__title { font-size: 13px; }
-  .data-hole-overlay__instruction { font-size: 9.75px; }
+  .data-hole-overlay__title { font-size: calc((13px) * var(--spacetica-font-scale, 1)); }
+  .data-hole-overlay__instruction { font-size: calc((9.75px) * var(--spacetica-font-scale, 1)); }
 }
 
 
@@ -6299,7 +6300,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .ship-resource__label {
   max-width: 100%;
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.08em;
   line-height: 1.25;
@@ -6365,7 +6366,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .ship-resource__reading strong {
   color: #E8EDF8;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 13px;
+  font-size: calc((13px) * var(--spacetica-font-scale, 1));
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
@@ -6374,7 +6375,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   margin-top: 0;
   color: #DCE5F5;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
@@ -6440,8 +6441,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     padding-right: 3px;
     padding-left: 3px;
   }
-  .ship-resource__label { font-size: 7px; }
-  .ship-resource__quantity { font-size: 9px; }
+  .ship-resource__label { font-size: calc((7px) * var(--spacetica-font-scale, 1)); }
+  .ship-resource__quantity { font-size: calc((9px) * var(--spacetica-font-scale, 1)); }
 }
 
 
@@ -6466,7 +6467,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .port-ship-profile__title h1 {
-  font-size: clamp(27px, 8vw, 34px);
+  font-size: calc((clamp(27px, 8vw, 34px)) * var(--spacetica-font-scale, 1));
   letter-spacing: -0.025em;
   line-height: 1.08;
   overflow-wrap: break-word;
@@ -6560,10 +6561,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 @media (max-width: 380px) {
   .port-ship-profile { padding-top: 9px; }
-  .port-ship-profile__title h1 { font-size: clamp(26px, 8vw, 31px); }
+  .port-ship-profile__title h1 { font-size: calc((clamp(26px, 8vw, 31px)) * var(--spacetica-font-scale, 1)); }
   .ship-resource-grid { gap: 10px 5px; }
   .ship-resource { min-height: 100px; }
-  .ship-resource__label { font-size: 7.5px; }
+  .ship-resource__label { font-size: calc((7.5px) * var(--spacetica-font-scale, 1)); }
   .ship-resource__gauge { height: 62px; flex-basis: 62px; }
   .ship-resource__gauge > svg { height: 62px; }
   .ship-resource__reading { top: 36px; }
@@ -6600,7 +6601,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-treasury__label {
   align-self: flex-start;
   color: #A8B6D0;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 550;
   letter-spacing: 0.08em;
   line-height: 1.3;
@@ -6619,7 +6620,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .finance-treasury__amount strong {
   color: #E6DEFF;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: clamp(27px, 8vw, 34px);
+  font-size: calc((clamp(27px, 8vw, 34px)) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   line-height: 1.08;
   font-variant-numeric: tabular-nums;
@@ -6658,12 +6659,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   text-align: right;
 }
 .finance-rate__value {
-  font-size: 13px;
+  font-size: calc((13px) * var(--spacetica-font-scale, 1));
   gap: 5px;
 }
 .finance-rate__label {
   color: #A8B6D0;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 550;
   letter-spacing: 0.04em;
   line-height: 1.3;
@@ -6689,11 +6690,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 @media (max-width: 380px) {
   .finance-treasury { gap: 2px; padding-right: 2px; padding-left: 2px; }
-  .finance-treasury__label { font-size: 8px; }
-  .finance-treasury__amount strong { font-size: clamp(25px, 7.6vw, 31px); }
+  .finance-treasury__label { font-size: calc((8px) * var(--spacetica-font-scale, 1)); }
+  .finance-treasury__amount strong { font-size: calc((clamp(25px, 7.6vw, 31px)) * var(--spacetica-font-scale, 1)); }
   .finance-rates { gap: 8px; padding-right: 2px; padding-left: 2px; }
-  .finance-rate__value { font-size: 12px; }
-  .finance-rate__label { font-size: 7px; }
+  .finance-rate__value { font-size: calc((12px) * var(--spacetica-font-scale, 1)); }
+  .finance-rate__label { font-size: calc((7px) * var(--spacetica-font-scale, 1)); }
 }
 
 
@@ -6722,7 +6723,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-self: center;
 }
 .finance-treasury-summary .finance-treasury__amount strong {
-  font-size: clamp(30px, 8.8vw, 38px);
+  font-size: calc((clamp(30px, 8.8vw, 38px)) * var(--spacetica-font-scale, 1));
 }
 .finance-treasury-summary .finance-rates {
   display: grid;
@@ -6744,7 +6745,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 @media (max-width: 380px) {
   .finance-treasury-summary .finance-treasury__amount strong {
-    font-size: clamp(29px, 8.3vw, 35px);
+    font-size: calc((clamp(29px, 8.3vw, 35px)) * var(--spacetica-font-scale, 1));
   }
   .finance-treasury-summary .finance-rates {
     gap: 7px;
@@ -6802,7 +6803,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-travel-route > span {
   flex: 0 0 auto;
   color: #B59CFF;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-orbital-view .hangar-travel-footer__body,
@@ -6831,7 +6832,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center;
   gap: 5px;
   color: #DCE5F5;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -6875,7 +6876,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   max-width: 100%;
   color: #E8EDF8;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -6913,11 +6914,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
   .hangar-travel-metric {
     gap: 4px;
-    font-size: 8px;
+    font-size: calc((8px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-resource-value strong {
-    font-size: 7px;
+    font-size: calc((7px) * var(--spacetica-font-scale, 1));
   }
 }
 
@@ -6962,7 +6963,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: 1.15;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-orbital-view .hangar-travel-route > strong:last-child,
@@ -7004,7 +7005,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-orbital-view .hangar-resource-value strong,
 .hangar-zone-travel-footer .hangar-resource-value strong {
-  font-size: 8px;
+  font-size: calc((8px) * var(--spacetica-font-scale, 1));
 }
 
 .hangar-orbital-view .hangar-confirm-button,
@@ -7039,7 +7040,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-zone-travel-footer .hangar-transit-time strong {
   color: #F0EAFE;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
 }
 
 @media (max-width: 360px) {
@@ -7056,12 +7057,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
   .hangar-orbital-view .hangar-resource-value strong,
   .hangar-zone-travel-footer .hangar-resource-value strong {
-    font-size: 7px;
+    font-size: calc((7px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-orbital-view .hangar-travel-metric,
   .hangar-zone-travel-footer .hangar-travel-metric {
-    font-size: 8px;
+    font-size: calc((8px) * var(--spacetica-font-scale, 1));
   }
 }
 
@@ -7107,11 +7108,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   border-bottom: 1px solid rgba(255, 116, 166, 0.24);
   padding: 5px 0;
   color: #E5B7CC;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
 }
 .mission-card__rescue-timer strong {
   color: #FF9ABB;
-  font-size: 13px;
+  font-size: calc((13px) * var(--spacetica-font-scale, 1));
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   text-shadow: 0 0 7px rgba(255, 89, 149, 0.42);
@@ -7119,7 +7120,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .mission-card__rescue-description {
   margin: 0;
   color: #D9C6D0;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   line-height: 1.45;
 }
 .mission-card--rescue .mission-card__destination > svg {
@@ -7140,7 +7141,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   border: 1px solid rgba(255, 121, 171, 0.48);
   padding: 4px 7px;
   color: #FFB3CE;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -7167,7 +7168,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-drift-countdown__location {
   max-width: 100%;
   color: #DCE5F5;
-  font-size: 9px;
+  font-size: calc((9px) * var(--spacetica-font-scale, 1));
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
@@ -7190,7 +7191,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-drift-countdown__timer > strong {
   color: #F0EAFE;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 14px;
+  font-size: calc((14px) * var(--spacetica-font-scale, 1));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
@@ -7205,11 +7206,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 @media (max-width: 360px) {
   .hangar-drift-countdown__location {
-    font-size: 8px;
+    font-size: calc((8px) * var(--spacetica-font-scale, 1));
   }
 
   .hangar-drift-countdown__timer > strong {
-    font-size: 12px;
+    font-size: calc((12px) * var(--spacetica-font-scale, 1));
   }
 }
 
@@ -7263,7 +7264,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-no-fuel-notice > strong {
   color: #FF9CAD;
-  font-size: 10px;
+  font-size: calc((10px) * var(--spacetica-font-scale, 1));
   font-weight: 650;
   line-height: 1.2;
   text-shadow: 0 0 7px rgba(255, 75, 105, 0.28);
@@ -7287,4 +7288,19 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     animation: none;
     opacity: 1;
   }
+}
+
+
+/* Desktop game popup: enlarge its typography and Lucide glyphs without changing mobile. */
+.game-host[data-popup="true"] {
+  --spacetica-font-scale: 1.2;
+}
+
+.game-host[data-popup="true"] .portrait-device {
+  border: 1px solid #354563;
+}
+
+.game-host[data-popup="true"] .portrait-device svg.lucide {
+  scale: 1.16;
+  transform-origin: center;
 }
