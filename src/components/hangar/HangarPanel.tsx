@@ -620,6 +620,7 @@ function TransitView({
             selectedPlanet={null}
             transit={activeTravel}
             now={now}
+            interplanetaryDriftCoordinate={null}
           />
         </section>
 
