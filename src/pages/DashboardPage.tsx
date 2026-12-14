@@ -513,7 +513,7 @@ export function DashboardPage() {
           .maybeSingle(),
         supabase
           .from("ships")
-          .select("local_zone_trip_id, local_zone_side, local_zone_coordinate")
+          .select("fuel, space_x, space_y, local_zone_trip_id, local_zone_side, local_zone_coordinate")
           .eq("id", ship.id)
           .maybeSingle(),
         supabase
@@ -574,15 +574,27 @@ export function DashboardPage() {
         setInterplanetaryDriftSide(interplanetaryDrift?.side ?? null);
         setActiveTravel(travelResult.data);
         setInterplanetaryTravel(savedZoneTrip);
-        const hasSavedZonePosition = Boolean(shipZoneResult.data?.local_zone_coordinate);
+        const hasSavedZonePosition = Boolean(
+          shipZoneResult.data?.local_zone_side && shipZoneResult.data?.local_zone_coordinate,
+        );
         const hasRecentInterplanetaryDrift = Boolean(
           interplanetaryDrift
-          && Number(ship.fuel) <= 0
+          && Number(shipZoneResult.data?.fuel) <= 0
           && !travelResult.data
           && interplanetaryDrift.completed_at
           && Date.now() < Date.parse(interplanetaryDrift.completed_at) + 3 * 60 * 60 * 1000,
         );
-        if (
+        const isDockedWithNoFuel = Number(shipZoneResult.data?.fuel) <= 0
+          && !travelResult.data
+          && !localTravelResult.data
+          && shipZoneResult.data?.space_x === null
+          && shipZoneResult.data?.space_y === null
+          && shipZoneResult.data?.local_zone_trip_id === null
+          && shipZoneResult.data?.local_zone_side === null
+          && shipZoneResult.data?.local_zone_coordinate === null;
+        if (isDockedWithNoFuel) {
+          setHangarView("planetary");
+        } else if (
           localTravelResult.data
           || hasSavedZonePosition
           || shipZoneResult.data?.local_zone_trip_id
@@ -1002,8 +1014,12 @@ export function DashboardPage() {
     formatAxisCoordinate(system.z),
   ].join(", ");
   const isInPlanetarySpace = ship.space_x !== null && ship.space_y !== null;
+  const hasPersistedSpacePosition = isInPlanetarySpace || Boolean(
+    ship.local_zone_trip_id || (ship.local_zone_side && ship.local_zone_coordinate),
+  );
   const isOutOfFuel = Number(ship.fuel) <= 0;
   const rescuedShipPosition = isOutOfFuel
+    && hasPersistedSpacePosition
     && rescueBoard.stranded_ship_position
     && Number.isFinite(Date.parse(rescueBoard.stranded_ship_position.deadline_at))
     && Date.parse(rescueBoard.stranded_ship_position.deadline_at) > now + serverClockOffsetMs
@@ -1014,6 +1030,7 @@ export function DashboardPage() {
     : Number.NaN;
   const hasRecentInterplanetaryDrift = Boolean(
     isOutOfFuel
+    && hasPersistedSpacePosition
     && (
       rescuedShipPosition
       || (
