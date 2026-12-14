@@ -13,6 +13,9 @@ import {
   Ship,
   Ticket,
   Users,
+  PlaneLanding,
+  PlaneTakeoff,
+  X,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import type {
@@ -25,6 +28,13 @@ import type {
 type AgencyRoute = Database["public"]["Functions"]["get_interstellar_carrier_agency"]["Returns"][number];
 type CarrierManifestSlot = Database["public"]["Functions"]["get_interstellar_carrier_manifest"]["Returns"][number];
 
+type CarrierPortSignal = {
+  carrier_id: string;
+  origin_port_planet_name: string;
+  phase: string;
+  phase_started_at: string;
+};
+
 type TravelAgencyProps = {
   ship: PlayerShip;
   system: System;
@@ -36,6 +46,8 @@ type TravelAgencyProps = {
   onShipUpdated: () => void;
   activeReservation: InterstellarCarrierReservation | null;
   onReservationChange: (reservation: InterstellarCarrierReservation | null) => void;
+  portSignals: CarrierPortSignal[];
+  onDismissPortSignals: (keys: string[]) => void;
 };
 
 function formatAxisCoordinate(value: number): string {
@@ -334,6 +346,8 @@ export function TravelAgency({
   onShipUpdated,
   activeReservation,
   onReservationChange,
+  portSignals,
+  onDismissPortSignals,
 }: TravelAgencyProps) {
   const [view, setView] = useState<"reservations" | "passengers">("reservations");
   const [routes, setRoutes] = useState<AgencyRoute[]>([]);
@@ -611,6 +625,33 @@ export function TravelAgency({
           <span>{view === "reservations" ? "Pasajeros" : "Reservas"}</span>
         </button>
       </header>
+
+      {view === "reservations" && portSignals.length > 0 ? (
+        <div className="carrier-port-notices" aria-live="polite">
+          {(["loading", "last_call"] as const).map((phase) => {
+            const group = portSignals.filter((signal) => signal.phase === phase);
+            if (group.length === 0) return null;
+            const isLastCall = phase === "last_call";
+            const Icon = isLastCall ? PlaneTakeoff : PlaneLanding;
+            const keys = group.map((signal) => [signal.carrier_id, signal.phase, signal.phase_started_at].join(":"));
+            const locations = Array.from(new Set(group.map((signal) => signal.origin_port_planet_name)));
+            return (
+              <article className={`carrier-port-notice${isLastCall ? " is-last-call" : ""}`} key={phase}>
+                <Icon className="carrier-port-notice__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
+                <div className="carrier-port-notice__copy">
+                  <strong>{isLastCall ? "Última llamada" : "Porta-naves en puerto"}</strong>
+                  <p>{isLastCall
+                    ? `${group.length === 1 ? "Un porta-naves está a punto de partir" : `${group.length} porta-naves están a punto de partir`}${locations.length ? ` · ${locations.join(", ")}` : ""}.`
+                    : `${group.length === 1 ? "Un porta-naves ha llegado a este puerto" : `${group.length} porta-naves han llegado a este puerto`}${locations.length ? ` · ${locations.join(", ")}` : ""}.`}</p>
+                </div>
+                <button type="button" className="carrier-port-notice__accept" onClick={() => onDismissPortSignals(keys)} aria-label="Aceptar aviso">
+                  <Check size={13} aria-hidden="true" /> Aceptar
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      ) : null}
 
       {view === "passengers" ? (
         <>
