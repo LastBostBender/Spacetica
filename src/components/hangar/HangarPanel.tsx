@@ -586,12 +586,6 @@ function PlanetaryTravelView({
                 <p className="hangar-travel-warning">Falta definir el consumo de combustible por distancia.</p>
               ) : null}
 
-              {destination && fuelAfter !== null && !hasEnoughFuel ? (
-                <p className="hangar-travel-warning">
-                  Combustible insuficiente: faltan {Math.abs(fuelAfter).toFixed(2)} u. La nave podrá despegar, pero quedará a la deriva al agotarse.
-                </p>
-              ) : null}
-
               {destination && !hasFoodToDepart ? (
                 <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
               ) : null}
@@ -1213,9 +1207,6 @@ function InterplanetaryZonesView({
               ) : null}
             </div>
 
-            {hasFuelToNavigate && cannotAfford ? (
-              <p className="hangar-travel-warning">El combustible no cubrirá todo el trayecto; la nave quedará a la deriva al agotarse.</p>
-            ) : null}
             {!activeTrip && !hasFoodToDepart ? (
               <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
             ) : null}
