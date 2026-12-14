@@ -1143,10 +1143,6 @@ export function DashboardPage() {
     return <main className="port-state"><p className="loading-label">Localizando nave…</p></main>;
   }
 
-  if (!serverClockReady) {
-    return <main className="port-state"><p className="loading-label">Sincronizando reloj del servidor…</p></main>;
-  }
-
   if (error) {
     return (
       <main className="port-state">
@@ -1170,6 +1166,10 @@ export function DashboardPage() {
         <p role="alert">No se pudo resolver el sistema de la ubicación actual.</p>
       </main>
     );
+  }
+
+  if (!serverClockReady) {
+    return <main className="port-state"><p className="loading-label">Sincronizando reloj del servidor…</p></main>;
   }
 
   const coordinate = [
@@ -1532,7 +1532,7 @@ export function DashboardPage() {
             />
           ) : null}
 
-          {activeSection === "bank" ? <BankPanel onBankChanged={refresh} /> : null}
+          {activeSection === "bank" ? <BankPanel onBankChanged={refresh} now={now} /> : null}
 
           {activeSection === "workshop" ? (
             <WorkshopPanel
