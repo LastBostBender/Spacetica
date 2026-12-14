@@ -472,7 +472,7 @@ function PlanetaryTravelView({
   const hasFoodToDepart = ship.food > 0;
   const hasWaterToDepart = ship.water > 0;
   const hasFuelToNavigate = Number(ship.fuel) > 0;
-  const isStranded = !hasFuelToNavigate;
+  const isStranded = !activeTravel && Number(ship.fuel) <= 0 && Boolean(driftStartedAt);
 
   return (
     <div className="hangar-view hangar-orbital-view">
@@ -864,7 +864,7 @@ function InterplanetaryZonesView({
   onReturnInterplanetaryTravel: () => void;
 }) {
   const [selection, setSelection] = useState<ZoneCellSelection | null>(null);
-  const isStranded = Number(ship.fuel) <= 0;
+  const isStranded = Number(ship.fuel) <= 0 && Boolean(driftStartedAt);
   const referencePlanetNumber = isStranded
     ? driftReferencePlanetNumber ?? ship.planet_number
     : ship.planet_number;
