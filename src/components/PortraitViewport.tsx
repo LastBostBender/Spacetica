@@ -22,19 +22,50 @@ export function PortraitViewport({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
-    if (isPopup) {
-      if (window.opener) window.opener = null;
-      window.focus();
-      document.title = "Spacetica — Ventana de juego";
-    }
+    if (!isPopup) return;
+
+    if (window.opener) window.opener = null;
+    window.focus();
+    document.title = "Spacetica — Ventana de juego";
+
+    const fitPortraitWindow = () => {
+      const viewportHeight = window.innerHeight;
+      const targetViewportWidth = Math.min(
+        430,
+        Math.max(320, Math.round(viewportHeight * 9 / 19.5)),
+      );
+      const browserFrameWidth = Math.max(0, window.outerWidth - window.innerWidth);
+      const targetOuterWidth = Math.min(
+        window.screen.availWidth,
+        targetViewportWidth + browserFrameWidth,
+      );
+
+      if (Math.abs(window.innerWidth - targetViewportWidth) > 2) {
+        window.resizeTo(targetOuterWidth, window.outerHeight);
+      }
+    };
+
+    fitPortraitWindow();
+    window.addEventListener("resize", fitPortraitWindow);
+    return () => window.removeEventListener("resize", fitPortraitWindow);
   }, [isPopup]);
 
   function openGameWindow() {
     const targetUrl = new URL(window.location.href);
     targetUrl.searchParams.set("spaceticaWindow", "1");
 
-    const width = Math.min(480, window.screen.availWidth - 40);
-    const height = Math.min(1050, window.screen.availHeight - 40);
+    const height = Math.min(1050, window.screen.availHeight);
+    const browserFrameWidth = Math.max(0, window.outerWidth - window.innerWidth);
+    const browserFrameHeight = Math.max(0, window.outerHeight - window.innerHeight);
+    const estimatedViewportHeight = Math.max(0, height - browserFrameHeight);
+    const gameViewportWidth = Math.min(
+      430,
+      Math.max(320, Math.round(estimatedViewportHeight * 9 / 19.5)),
+    );
+    const width = Math.min(
+      window.screen.availWidth,
+      gameViewportWidth + browserFrameWidth,
+    );
     const left = Math.max(0, Math.round((window.screen.availWidth - width) / 2));
     const top = Math.max(0, Math.round((window.screen.availHeight - height) / 2));
     const features = [
