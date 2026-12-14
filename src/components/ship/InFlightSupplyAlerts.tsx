@@ -146,6 +146,8 @@ export function InFlightSupplyAlerts({
   const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([]);
   const [errors, setErrors] = useState<Partial<Record<SupplyResource, string>>>({});
   const [expandedUntil, setExpandedUntil] = useState<Record<string, number>>({});
+  const serverNowRef = useRef(now);
+  serverNowRef.current = now;
   const expandedAlertKeys = useMemo(
     () => Object.entries(expandedUntil)
       .filter(([, expiresAt]) => expiresAt > now)
@@ -225,10 +227,10 @@ export function InFlightSupplyAlerts({
 
     setExpandedUntil((current) => {
       const next = { ...current };
-      uniqueKeys.forEach((key) => { next[key] = now + 12_000; });
+      uniqueKeys.forEach((key) => { next[key] = serverNowRef.current + 12_000; });
       return next;
     });
-  }, [now]);
+  }, []);
 
   useEffect(() => {
     const nextKeys = alerts.map((alert) => alert.alertKey);
