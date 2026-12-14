@@ -10,6 +10,8 @@ import {
   MapPin,
   Orbit,
   PiggyBank,
+  PlaneLanding,
+  PlaneTakeoff,
   Rocket,
   Shield,
   Siren,
@@ -141,69 +143,6 @@ function ResourceIndicator({
       <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
       <span>{formattedPercentage} %</span>
     </div>
-  );
-}
-
-function formatCarrierPhaseCountdown(signal: CarrierPortSignal, now: number): string {
-  const phaseDurationMinutes = signal.phase === "last_call" ? 15 : 120;
-  const phaseStartMs = Date.parse(signal.phase_started_at);
-  if (!Number.isFinite(phaseStartMs)) return "--:--";
-
-  const totalSeconds = Math.max(
-    0,
-    Math.ceil((phaseStartMs + phaseDurationMinutes * 60_000 - now) / 1000),
-  );
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-
-  if (hours > 0) return `${hours} h ${minutes.toString().padStart(2, "0")} min`;
-  return `${minutes} min ${seconds.toString().padStart(2, "0")} s`;
-}
-
-function CarrierPhaseNotice({
-  signals,
-  now,
-  onOpenAgency,
-}: {
-  signals: CarrierPortSignal[];
-  now: number;
-  onOpenAgency: () => void;
-}) {
-  if (signals.length === 0) return null;
-
-  return (
-    <aside
-      className="carrier-boarding-notice carrier-phase-notice"
-      aria-label="Notificaciones del porta-naves"
-      aria-live="polite"
-    >
-      {signals.map((signal) => {
-        const isLastCall = signal.phase === "last_call";
-        const Icon = isLastCall ? Siren : MapPin;
-
-        return (
-          <button
-            key={signal.carrier_id}
-            type="button"
-            className={`carrier-phase-notice__action${isLastCall ? " is-last-call" : ""}`}
-            onClick={onOpenAgency}
-          >
-            <span className="carrier-boarding-notice__identity">
-              <Icon className="carrier-boarding-notice__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
-              <div>
-                <strong>{isLastCall ? "Última llamada" : "Porta-naves en puerto"}</strong>
-                <small>{signal.origin_port_planet_name}</small>
-              </div>
-            </span>
-            <span className="carrier-boarding-notice__countdown">
-              <span>{isLastCall ? "Salida en" : "Próxima salida"}</span>
-              <strong>{formatCarrierPhaseCountdown(signal, now)}</strong>
-            </span>
-          </button>
-        );
-      })}
-    </aside>
   );
 }
 
@@ -1386,6 +1325,15 @@ export function DashboardPage() {
                   const supplyAlert = item.id === "ship" && supplyNotificationResources.length > 0;
                   const carrierAlert = item.id === "carrier" && carrierPortSignals.length > 0;
                   const carrierLastCall = carrierPortSignals.some((signal) => signal.phase === "last_call");
+                  const carrierAlertLabel = carrierPortSignals
+                    .map((signal) => (
+                      (signal.phase === "last_call" ? "Última llamada" : "Porta-naves en puerto")
+                      + " · " + signal.origin_port_planet_name
+                    ))
+                    .join(" / ");
+                  const sidebarTitle = carrierAlert
+                    ? `${group.label} · ${item.label} · ${carrierAlertLabel}`
+                    : `${group.label} · ${item.label}`;
                   const supplyAlertTone = supplyNotificationResources.length === 1
                     ? " is-supply-alert--" + supplyNotificationResources[0]
                     : " is-supply-alert--multiple";
@@ -1396,7 +1344,7 @@ export function DashboardPage() {
                         ? supplyResourceIcons[supplyNotificationResources[0]]
                         : Bell
                       : carrierAlert
-                        ? carrierLastCall ? Siren : MapPin
+                        ? carrierLastCall ? PlaneTakeoff : PlaneLanding
                         : item.icon;
                   const selected = activeSection === item.id;
 
@@ -1405,9 +1353,9 @@ export function DashboardPage() {
                       key={item.id}
                       type="button"
                       className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}${supplyAlert ? " is-supply-alert" + supplyAlertTone : ""}${carrierAlert ? " is-carrier-alert" + (carrierLastCall ? " is-carrier-alert--last-call" : "") : ""}`}
-                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : supplyAlert ? "Registro de la nave: reservas bajas de " + supplyNotificationResources.map((resource) => supplyResourceLabels[resource]).join(", ") : carrierAlert ? carrierLastCall ? "Porta-naves: última llamada" : "Porta-naves en puerto" : item.label}
+                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : supplyAlert ? "Registro de la nave: reservas bajas de " + supplyNotificationResources.map((resource) => supplyResourceLabels[resource]).join(", ") : carrierAlert ? "Porta-naves: " + carrierAlertLabel : item.label}
                       aria-pressed={selected}
-                      title={`${group.label} · ${item.label}`}
+                      title={sidebarTitle}
                       onClick={() => {
                         if (supplyAlert) setSupplyAlertExpandSignal((current) => current + 1);
                         setActiveSection(item.id);
@@ -1435,11 +1383,6 @@ export function DashboardPage() {
         </aside>
 
         <section className={`port-main${activeSection === "market" ? " port-main--market" : activeSection === "workshop" ? " port-main--workshop" : activeSection === "bank" ? " port-main--finance" : activeSection === "missions" ? " port-main--missions" : ""}`} aria-live="polite">
-          <CarrierPhaseNotice
-            signals={carrierPortSignals}
-            now={now}
-            onOpenAgency={() => setActiveSection("carrier")}
-          />
           {carrierReservation?.status === "boarded" ? (
             <CarrierBoardingNotice
               reservation={carrierReservation}
