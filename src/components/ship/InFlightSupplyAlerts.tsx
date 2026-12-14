@@ -103,7 +103,10 @@ function refillErrorMessage(error: unknown): string {
     : typeof error === "string" ? error : "";
 
   if (message.includes("SHIP_NOT_IN_ACTIVE_LOCAL_FLIGHT")) {
-    return "El viaje ha terminado. Ya no se puede recargar en vuelo.";
+    return "El vuelo terminó antes de la transferencia. Comprueba la ubicación y vuelve a intentarlo.";
+  }
+  if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) {
+    return "La nave debe estar acoplada a un planeta o en un vuelo local activo.";
   }
   if (message.includes("SHIP_ON_INTERSTELLAR_CARRIER")) {
     return "No se pueden transferir suministros durante un salto intersistémico.";
