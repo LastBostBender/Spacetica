@@ -22,6 +22,7 @@ type HangarPanelProps = {
   interplanetaryTravel: InterplanetaryTravel | null;
   now: number;
   driftStartedAt: string | null;
+  driftCoordinate: string | null;
   systemCoordinate: string;
   onToggleView: () => void;
   starting: boolean;
@@ -81,6 +82,16 @@ function formatDuration(seconds: number): string {
   return `${remainingSeconds} s`;
 }
 
+function formatCountdown(seconds: number): string {
+  const total = Math.max(0, Math.ceil(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const remainingSeconds = total % 60;
+  return [hours, minutes, remainingSeconds]
+    .map((value) => String(value).padStart(2, "0"))
+    .join(":");
+}
+
 function DriftCountdown({
   driftStartedAt,
   now,
@@ -92,16 +103,22 @@ function DriftCountdown({
   const remainingSeconds = Number.isFinite(strandedAt)
     ? Math.max(0, (strandedAt + 3 * 60 * 60 * 1000 - now) / 1000)
     : null;
+  const countdown = remainingSeconds === null
+    ? "--:--:--"
+    : formatCountdown(remainingSeconds);
 
   return (
-    <p className="hangar-travel-empty" role="status">
-      <ClockFading size={14} aria-hidden="true" />
-      {remainingSeconds === null
-        ? "Sin combustible: no es posible fijar un nuevo rumbo."
-        : remainingSeconds > 0
-          ? `Aterrizaje por deriva en ${formatDuration(remainingSeconds)}.`
-          : "Aterrizaje por deriva inminente."}
-    </p>
+    <div
+      className="hangar-drift-countdown"
+      role="status"
+      aria-label={`A la deriva: ${countdown} hasta el aterrizaje automático`}
+    >
+      <ClockFading size={20} strokeWidth={1.7} aria-hidden="true" />
+      <div className="hangar-drift-countdown__text">
+        <span>A la deriva:</span>
+        <strong>{countdown}</strong>
+      </div>
+    </div>
   );
 }
 
@@ -371,28 +388,6 @@ function PlanetaryMap({
         ) : null}
       </div>
 
-      <div className="hangar-orbit-map__legend" aria-label="Leyenda de fases orbitales">
-        <span className="hangar-orbit-map__legend-item">
-          <span className="hangar-orbit-map__legend-planet"><PlanetGlyph /></span>
-          <span>Planeta</span>
-        </span>
-        {!transit ? (
-          <span className="hangar-orbit-map__legend-item">
-            <span className="hangar-orbit-map__legend-planet is-highlighted"><PlanetGlyph /></span>
-            <span>Ubicación actual / destino</span>
-          </span>
-        ) : null}
-        {(transit || freeShipPhase !== null) ? (
-          <span className="hangar-orbit-map__legend-item">
-            <span className="hangar-orbit-map__legend-ship"><Rocket size={14} strokeWidth={1.9} /></span>
-            <span>{transit ? "Nave en tránsito" : "Nave detenida en espacio"}</span>
-          </span>
-        ) : null}
-        <span className="hangar-orbit-map__legend-item">
-          <i className="hangar-orbit-map__legend-phase" aria-hidden="true" />
-          <span>Fase orbital · 0–360°</span>
-        </span>
-      </div>
     </div>
   );
 }
@@ -561,10 +556,6 @@ function PlanetaryTravelView({
             <p className="hangar-travel-warning">La reserva de alimentos no cubrirá todo el vuelo; la nave podrá continuar al agotarse.</p>
           ) : null}
 
-          {shipIsInSpace ? (
-            <p className="hangar-travel-empty">La nueva ruta parte de la posición donde se detuvo la nave.</p>
-          ) : null}
-
           {travelError ? <p className="hangar-travel-error" role="alert">{travelError}</p> : null}
         </aside>
       </div>
@@ -723,6 +714,7 @@ function ZoneEndpoint({
 function GlobalZoneGrid({
   selection,
   currentCoordinate,
+  stranded,
   currentPoint,
   currentPlanetName,
   innerEndpoint,
@@ -732,6 +724,7 @@ function GlobalZoneGrid({
 }: {
   selection: ZoneCellSelection | null;
   currentCoordinate: string | null;
+  stranded: boolean;
   currentPoint: ZonePoint | null;
   currentPlanetName: string;
   innerEndpoint: { label: string; kind: ZoneEndpointKind };
@@ -755,6 +748,7 @@ function GlobalZoneGrid({
             const tier = getZoneCellTravelTier(row, column, currentPoint);
             const isSelected = selection?.coordinate === coordinate;
             const isCurrent = currentCoordinate === coordinate;
+            const isStranded = stranded && isCurrent;
 
             return (
               <button
@@ -763,6 +757,7 @@ function GlobalZoneGrid({
                   "hangar-zone-cell"
                   + (isSelected ? " is-selected" : "")
                   + (isCurrent ? " is-current" : "")
+                  + (isStranded ? " is-stranded" : "")
                 }
                 key={coordinate}
                 style={{
@@ -770,9 +765,9 @@ function GlobalZoneGrid({
                   gridRow: row <= 6 ? row : row + 1,
                 }}
                 data-cost-tier={tier.percentage}
-                aria-label={coordinate + (isCurrent ? ", ubicación actual" : "")}
+                aria-label={coordinate + (isStranded ? ", coordenada de varada" : isCurrent ? ", ubicación actual" : "")}
                 aria-pressed={isSelected}
-                title={coordinate}
+                title={isStranded ? `Varada en ${coordinate}` : coordinate}
                 disabled={disabled || isCurrent}
                 onClick={() =>
                   onSelectCell({
@@ -814,6 +809,7 @@ function InterplanetaryZonesView({
   interplanetaryTravel,
   now,
   driftStartedAt,
+  driftCoordinate,
   startingInterplanetaryTravel,
   returningInterplanetaryTravel,
   onStartInterplanetaryTravel,
@@ -826,6 +822,7 @@ function InterplanetaryZonesView({
   interplanetaryTravel: InterplanetaryTravel | null;
   now: number;
   driftStartedAt: string | null;
+  driftCoordinate: string | null;
   startingInterplanetaryTravel: boolean;
   returningInterplanetaryTravel: boolean;
   onStartInterplanetaryTravel: (coordinate: string) => void;
@@ -835,7 +832,11 @@ function InterplanetaryZonesView({
   const currentPlanet = planets.find((planet) => planet.planet_number === ship.planet_number) ?? null;
   const innerNeighbor = planets.find((planet) => planet.planet_number === ship.planet_number - 1) ?? null;
   const outerNeighbor = planets.find((planet) => planet.planet_number === ship.planet_number + 1) ?? null;
-  const currentPoint = parseZoneCoordinate(ship.local_zone_coordinate);
+  const isStranded = Number(ship.fuel) <= 0;
+  const currentCoordinate = isStranded
+    ? driftCoordinate ?? ship.local_zone_coordinate
+    : ship.local_zone_coordinate;
+  const currentPoint = parseZoneCoordinate(currentCoordinate);
   const isInLocalZone = Boolean(
     currentPoint && ship.local_zone_side && ship.local_zone_trip_id,
   );
@@ -845,7 +846,7 @@ function InterplanetaryZonesView({
 
   useEffect(() => {
     const coordinate = activeTrip?.coordinate ?? (
-      isInLocalZone ? ship.local_zone_coordinate : null
+      isInLocalZone ? currentCoordinate : null
     );
     const point = parseZoneCoordinate(coordinate);
 
@@ -864,7 +865,7 @@ function InterplanetaryZonesView({
     activeTrip?.id,
     activeTrip?.coordinate,
     isInLocalZone,
-    ship.local_zone_coordinate,
+    currentCoordinate,
     currentPoint?.coordinate,
   ]);
 
@@ -1004,7 +1005,7 @@ function InterplanetaryZonesView({
     ? "Despegando…"
     : isInLocalZone ? "Desplazarse" : "Despegar";
   const routeOriginLabel = activeTrip?.direction === "returning" || showingReturnEstimate
-    ? activeTrip?.coordinate ?? ship.local_zone_coordinate ?? "—"
+    ? activeTrip?.coordinate ?? currentCoordinate ?? "—"
     : currentPlanet?.name ?? "—";
   const routeDestinationLabel = activeTrip?.direction === "returning" || showingReturnEstimate
     ? currentPlanet?.name ?? "—"
@@ -1015,7 +1016,8 @@ function InterplanetaryZonesView({
       <div className="hangar-zone-shell">
         <GlobalZoneGrid
           selection={selection}
-          currentCoordinate={ship.local_zone_coordinate}
+          currentCoordinate={currentCoordinate}
+          stranded={isStranded && Boolean(currentCoordinate)}
           currentPoint={currentPoint}
           currentPlanetName={currentPlanet?.name ?? "Planeta"}
           innerEndpoint={innerNeighbor
@@ -1159,8 +1161,13 @@ export function HangarPanel(props: HangarPanelProps) {
     && props.ship.local_zone_trip_id,
   );
   const isInPlanetarySpace = props.ship.space_x !== null && props.ship.space_y !== null;
+  const currentCoordinate = Number(props.ship.fuel) <= 0
+    ? props.driftCoordinate ?? props.ship.local_zone_coordinate
+    : props.ship.local_zone_coordinate;
   const currentLocationLabel = isInInterplanetaryZone
-    ? `Coordenada ${props.ship.local_zone_coordinate}`
+    ? Number(props.ship.fuel) <= 0
+      ? `Varada en ${currentCoordinate}`
+      : `Coordenada ${currentCoordinate}`
     : isInPlanetarySpace ? "Espacio orbital" : currentPlanetName;
   const content = props.activeTravel
     ? <TransitView {...props} />
@@ -1174,6 +1181,7 @@ export function HangarPanel(props: HangarPanelProps) {
           interplanetaryTravel={props.interplanetaryTravel}
           now={props.now}
           driftStartedAt={props.driftStartedAt}
+          driftCoordinate={props.driftCoordinate}
           startingInterplanetaryTravel={props.startingInterplanetaryTravel}
           returningInterplanetaryTravel={props.returningInterplanetaryTravel}
           onStartInterplanetaryTravel={props.onStartInterplanetaryTravel}
