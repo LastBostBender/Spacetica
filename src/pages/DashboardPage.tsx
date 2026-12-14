@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  Bell,
   BookSearch,
   ClipboardList,
   Droplets,
@@ -30,7 +31,7 @@ import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel, type RescueMissionBoard } from "../components/missions/MissionsPanel";
 import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
-import { InFlightSupplyAlerts } from "../components/ship/InFlightSupplyAlerts";
+import { InFlightSupplyAlerts, type SupplyResource } from "../components/ship/InFlightSupplyAlerts";
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
@@ -92,6 +93,13 @@ function resourcePercentage(current: number, maximum: number): number {
   if (maximum <= 0) return 0;
   return Math.round((current / maximum) * 100);
 }
+
+
+const supplyResourceIcons: Record<SupplyResource, LucideIcon> = {
+  fuel: Fuel,
+  food: Utensils,
+  water: Droplets,
+};
 
 function ResourceIndicator({
   icon: Icon,
@@ -228,6 +236,15 @@ export function DashboardPage() {
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   const [rescueBoard, setRescueBoard] = useState<RescueMissionBoard>(EMPTY_RESCUE_MISSION_BOARD);
   const [viewedRescueMissionIds, setViewedRescueMissionIds] = useState<string[]>([]);
+  const [supplyNotificationResources, setSupplyNotificationResources] = useState<SupplyResource[]>([]);
+  const [supplyAlertExpandSignal, setSupplyAlertExpandSignal] = useState(0);
+  const handleSupplyNotificationChange = useCallback((resources: SupplyResource[]) => {
+    setSupplyNotificationResources((current) => (
+      current.length === resources.length && current.every((resource, index) => resource === resources[index])
+        ? current
+        : resources
+    ));
+  }, []);
   const hangarInitialized = useRef(false);
   const hasUnseenRescueMissions = rescueBoard.available_rescue_missions.some(
     (mission) => !viewedRescueMissionIds.includes(mission.id),
@@ -1221,18 +1238,31 @@ export function DashboardPage() {
               <div className="port-sidebar__group" key={group.label} role="group" aria-label={group.label}>
                 {group.items.map((item) => {
                   const rescueAlert = item.id === "missions" && hasUnseenRescueMissions;
-                  const Icon = rescueAlert ? Siren : item.icon;
+                  const supplyAlert = item.id === "hangar" && supplyNotificationResources.length > 0;
+                  const supplyAlertTone = supplyNotificationResources.length === 1
+                    ? " is-supply-alert--" + supplyNotificationResources[0]
+                    : " is-supply-alert--multiple";
+                  const Icon = rescueAlert
+                    ? Siren
+                    : supplyAlert
+                      ? supplyNotificationResources.length === 1
+                        ? supplyResourceIcons[supplyNotificationResources[0]]
+                        : Bell
+                      : item.icon;
                   const selected = activeSection === item.id;
 
                   return (
                     <button
                       key={item.id}
                       type="button"
-                      className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}`}
-                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : item.label}
+                      className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}${supplyAlert ? " is-supply-alert" + supplyAlertTone : ""}`}
+                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : supplyAlert ? "Hangar: reservas bajas de " + supplyNotificationResources.map((resource) => resourceLabels[resource]).join(", ") : item.label}
                       aria-pressed={selected}
                       title={`${group.label} · ${item.label}`}
-                      onClick={() => setActiveSection(item.id)}
+                      onClick={() => {
+                        if (supplyAlert) setSupplyAlertExpandSignal((current) => current + 1);
+                        setActiveSection(item.id);
+                      }}
                     >
                       <Icon size={19} strokeWidth={1.7} />
                     </button>
@@ -1411,6 +1441,8 @@ export function DashboardPage() {
         displayedShip={displayShip}
         activeTripId={activeFuelTrip?.id ?? null}
         carrierStatus={carrierReservation?.status ?? null}
+        expandSignal={supplyAlertExpandSignal}
+        onNotificationChange={handleSupplyNotificationChange}
         onShipUpdated={refresh}
       />
 
