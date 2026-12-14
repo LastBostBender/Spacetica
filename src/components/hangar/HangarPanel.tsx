@@ -23,6 +23,7 @@ type HangarPanelProps = {
   now: number;
   driftStartedAt: string | null;
   driftCoordinate: string | null;
+  driftReferencePlanetNumber: number | null;
   systemCoordinate: string;
   onToggleView: () => void;
   starting: boolean;
@@ -413,6 +414,7 @@ function PlanetaryTravelView({
   now,
   driftStartedAt,
   driftCoordinate,
+  driftReferencePlanetNumber,
   starting,
   travelError,
   onStartTravel,
@@ -435,7 +437,10 @@ function PlanetaryTravelView({
     ? elapsedOrbitalUnits(now, system, orbitalTimeUnit)
     : 0;
 
-  const origin = planets.find((planet) => planet.planet_number === ship.planet_number) ?? null;
+  const originPlanetNumber = Number(ship.fuel) <= 0
+    ? driftReferencePlanetNumber ?? ship.planet_number
+    : ship.planet_number;
+  const origin = planets.find((planet) => planet.planet_number === originPlanetNumber) ?? null;
   const destination = planets.find((planet) => planet.planet_number === selectedPlanet) ?? null;
   const destinationPosition = destination
     ? getOrbitalPosition(destination, elapsedUnits)
@@ -838,6 +843,7 @@ function InterplanetaryZonesView({
   now,
   driftStartedAt,
   driftCoordinate,
+  driftReferencePlanetNumber,
   startingInterplanetaryTravel,
   returningInterplanetaryTravel,
   onStartInterplanetaryTravel,
@@ -851,16 +857,20 @@ function InterplanetaryZonesView({
   now: number;
   driftStartedAt: string | null;
   driftCoordinate: string | null;
+  driftReferencePlanetNumber: number | null;
   startingInterplanetaryTravel: boolean;
   returningInterplanetaryTravel: boolean;
   onStartInterplanetaryTravel: (coordinate: string) => void;
   onReturnInterplanetaryTravel: () => void;
 }) {
   const [selection, setSelection] = useState<ZoneCellSelection | null>(null);
-  const currentPlanet = planets.find((planet) => planet.planet_number === ship.planet_number) ?? null;
-  const innerNeighbor = planets.find((planet) => planet.planet_number === ship.planet_number - 1) ?? null;
-  const outerNeighbor = planets.find((planet) => planet.planet_number === ship.planet_number + 1) ?? null;
   const isStranded = Number(ship.fuel) <= 0;
+  const referencePlanetNumber = isStranded
+    ? driftReferencePlanetNumber ?? ship.planet_number
+    : ship.planet_number;
+  const currentPlanet = planets.find((planet) => planet.planet_number === referencePlanetNumber) ?? null;
+  const innerNeighbor = planets.find((planet) => planet.planet_number === referencePlanetNumber - 1) ?? null;
+  const outerNeighbor = planets.find((planet) => planet.planet_number === referencePlanetNumber + 1) ?? null;
   const currentCoordinate = isStranded
     ? driftCoordinate ?? ship.local_zone_coordinate
     : ship.local_zone_coordinate;
@@ -1223,6 +1233,7 @@ export function HangarPanel(props: HangarPanelProps) {
           now={props.now}
           driftStartedAt={props.driftStartedAt}
           driftCoordinate={props.driftCoordinate}
+          driftReferencePlanetNumber={props.driftReferencePlanetNumber}
           startingInterplanetaryTravel={props.startingInterplanetaryTravel}
           returningInterplanetaryTravel={props.returningInterplanetaryTravel}
           onStartInterplanetaryTravel={props.onStartInterplanetaryTravel}
@@ -1242,6 +1253,7 @@ export function HangarPanel(props: HangarPanelProps) {
           || props.interplanetaryTravel?.completed_at === null
           || (props.interplanetaryTravel?.direction === "outbound" && props.interplanetaryTravel?.completed_at !== null)
           || props.ship.local_zone_trip_id
+          || (Number(props.ship.fuel) <= 0 && props.driftCoordinate)
         )}
         onToggleView={props.onToggleView}
       />

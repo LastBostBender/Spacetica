@@ -43,7 +43,14 @@ type Board = {
   active_mission_limit: number;
 };
 
-export type RescueMissionBoard = Pick<Board, "available_rescue_missions" | "active_rescue_missions">;
+export type StrandedShipPosition = Pick<
+  RescueMission,
+  "reference_planet_number" | "reference_planet_name" | "coordinate" | "side" | "stranded_at" | "deadline_at"
+>;
+
+export type RescueMissionBoard = Pick<Board, "available_rescue_missions" | "active_rescue_missions"> & {
+  stranded_ship_position: StrandedShipPosition | null;
+};
 type DemandBoard = Omit<Board, "available_rescue_missions" | "active_rescue_missions">;
 
 function axis(value: number): string {
