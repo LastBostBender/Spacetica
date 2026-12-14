@@ -527,9 +527,11 @@ export function DashboardPage() {
 
   useEffect(() => {
     if (
-      interplanetaryTravel?.status === "out_of_fuel"
+      interplanetaryTravel
+      && interplanetaryTravel.status === "out_of_fuel"
       && interplanetaryTravel.completed_at !== null
-      && ship?.local_zone_trip_id === null
+      && ship
+      && ship.local_zone_trip_id === null
       && ship.local_zone_side === null
       && ship.local_zone_coordinate === null
     ) {
