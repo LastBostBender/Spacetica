@@ -247,6 +247,7 @@ export function DashboardPage() {
   const [travelError, setTravelError] = useState<string | null>(null);
   const [carrierReservation, setCarrierReservation] = useState<InterstellarCarrierReservation | null>(null);
   const [carrierPortSignals, setCarrierPortSignals] = useState<CarrierPortSignal[]>([]);
+  const [dismissedCarrierSignalKeys, setDismissedCarrierSignalKeys] = useState<string[]>([]);
   const [carrierDisembarkBusy, setCarrierDisembarkBusy] = useState(false);
   const [carrierDisembarkError, setCarrierDisembarkError] = useState<string | null>(null);
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
@@ -262,6 +263,12 @@ export function DashboardPage() {
     ));
   }, []);
   const hangarInitialized = useRef(false);
+  const visibleCarrierPortSignals = carrierPortSignals.filter((signal) => (
+    !dismissedCarrierSignalKeys.includes([signal.carrier_id, signal.phase, signal.phase_started_at].join(":"))
+  ));
+  const dismissCarrierPortSignals = useCallback((keys: string[]) => {
+    setDismissedCarrierSignalKeys((current) => Array.from(new Set([...current, ...keys])));
+  }, []);
   const hasUnseenRescueMissions = rescueBoard.available_rescue_missions.some(
     (mission) => !viewedRescueMissionIds.includes(mission.id),
   );
@@ -1421,6 +1428,8 @@ export function DashboardPage() {
               onShipUpdated={refresh}
               activeReservation={carrierReservation}
               onReservationChange={setCarrierReservation}
+              portSignals={visibleCarrierPortSignals}
+              onDismissPortSignals={dismissCarrierPortSignals}
             />
           ) : null}
 
