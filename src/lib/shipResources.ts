@@ -1,0 +1,17 @@
+export function shipResourcePercentage(current: number, maximum: number): number {
+  if (!Number.isFinite(current) || !Number.isFinite(maximum) || maximum <= 0) return 0;
+  return Math.min(100, Math.max(0, (current / maximum) * 100));
+}
+
+const shipResourcePercentageFormat = new Intl.NumberFormat("es-ES", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+export function formatShipResourcePercentage(current: number, maximum: number): string {
+  return shipResourcePercentageFormat.format(shipResourcePercentage(current, maximum));
+}
+
+export function shipResourcePercentageValue(current: number, maximum: number): number {
+  return Number(shipResourcePercentage(current, maximum).toFixed(2));
+}
