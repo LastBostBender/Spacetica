@@ -605,8 +605,6 @@ export function DashboardPage() {
       try {
         if (carrierReservation?.status === "boarded" || carrierReservation?.status === "in_transit") {
           setCarrierPortSignals([]);
-          setSeenCarrierSignalKeys([]);
-          setDismissedCarrierSignalKeys([]);
           return;
         }
 
