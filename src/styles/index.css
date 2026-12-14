@@ -7232,3 +7232,59 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
+
+
+/* Empty fuel warning shown after the ship has docked. */
+.hangar-no-fuel-footer__body {
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+}
+
+.hangar-no-fuel-notice {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #FF9CAD;
+  text-align: center;
+}
+
+.hangar-no-fuel-notice > svg {
+  flex: 0 0 auto;
+  color: #FF4E6D;
+  filter:
+    drop-shadow(0 0 4px rgba(255, 61, 91, 0.92))
+    drop-shadow(0 0 9px rgba(255, 45, 76, 0.55));
+  animation: hangar-fuel-empty-blink 900ms steps(2, end) infinite;
+}
+
+.hangar-no-fuel-notice > strong {
+  color: #FF9CAD;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-shadow: 0 0 7px rgba(255, 75, 105, 0.28);
+}
+
+@keyframes hangar-fuel-empty-blink {
+  0%, 44% {
+    opacity: 0.3;
+    filter: none;
+  }
+  45%, 100% {
+    opacity: 1;
+    filter:
+      drop-shadow(0 0 4px rgba(255, 61, 91, 0.92))
+      drop-shadow(0 0 9px rgba(255, 45, 76, 0.55));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hangar-no-fuel-notice > svg {
+    animation: none;
+    opacity: 1;
+  }
+}
