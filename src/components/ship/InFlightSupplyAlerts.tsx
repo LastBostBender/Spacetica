@@ -1,0 +1,286 @@
+import { useEffect, useMemo, useState } from "react";
+import { Droplets, Fuel, LoaderCircle, Utensils, X } from "lucide-react";
+import { supabase } from "../../lib/supabase";
+import { backendErrorMessage } from "../../lib/backendErrors";
+
+type SupplyResource = "fuel" | "food" | "water";
+
+type ShipSupply = {
+  id: string;
+  fuel: number;
+  max_fuel: number;
+  food: number;
+  max_food: number;
+  water: number;
+  max_water: number;
+};
+
+type CargoItem = {
+  good_code: string;
+  name: string;
+  functional_type: string;
+  fuel_type: string | null;
+  fuel_units_per_item: number | null;
+  category: string;
+  food_units_per_item: number | null;
+  water_units_per_item: number | null;
+  quantity: number;
+};
+
+type Loadout = {
+  modules: Array<{ family: string; accepted_fuel_types: string[] }>;
+  cargo: { items: CargoItem[] };
+};
+
+type Candidate = {
+  item: CargoItem;
+  packages: number;
+  addedUnits: number;
+};
+
+const resourceLabels: Record<SupplyResource, string> = {
+  fuel: "combustible",
+  food: "alimentos",
+  water: "agua",
+};
+
+const resourceIcons = {
+  fuel: Fuel,
+  food: Utensils,
+  water: Droplets,
+};
+
+function transferCandidate(
+  resource: SupplyResource,
+  loadout: Loadout,
+  ship: ShipSupply,
+): Candidate | null {
+  const current = Number(ship[resource]);
+  const maximum = Number(ship[resource === "fuel" ? "max_fuel" : resource === "food" ? "max_food" : "max_water"]);
+  const free = Math.max(0, maximum - current);
+  if (free <= 0) return null;
+
+  const acceptedFuelTypes = loadout.modules
+    .filter((module) => module.family === "engine")
+    .flatMap((module) => module.accepted_fuel_types ?? []);
+
+  const candidates = loadout.cargo.items.flatMap((item) => {
+    let unitsPerPackage = 0;
+    let compatible = false;
+
+    if (resource === "fuel") {
+      compatible = item.functional_type === "fuel"
+        && item.fuel_type !== null
+        && acceptedFuelTypes.includes(item.fuel_type)
+        && item.fuel_units_per_item !== null;
+      unitsPerPackage = Number(item.fuel_units_per_item);
+    } else if (resource === "food") {
+      compatible = item.category === "food" && item.food_units_per_item !== null;
+      unitsPerPackage = Number(item.food_units_per_item);
+    } else {
+      compatible = item.functional_type === "water" && item.water_units_per_item !== null;
+      unitsPerPackage = Number(item.water_units_per_item);
+    }
+
+    if (!compatible || !Number.isFinite(unitsPerPackage) || unitsPerPackage <= 0) return [];
+
+    const packages = Math.min(
+      Math.max(0, Math.floor(Number(item.quantity) || 0)),
+      Math.floor((free + 0.000001) / unitsPerPackage),
+    );
+    if (packages <= 0) return [];
+
+    return [{ item, packages, addedUnits: packages * unitsPerPackage }];
+  });
+
+  candidates.sort((left, right) => right.addedUnits - left.addedUnits);
+  return candidates[0] ?? null;
+}
+
+function refillErrorMessage(error: unknown): string {
+  const message = error && typeof error === "object" && "message" in error
+    ? String((error as { message?: unknown }).message ?? "")
+    : typeof error === "string" ? error : "";
+
+  if (message.includes("SHIP_NOT_IN_ACTIVE_LOCAL_FLIGHT")) {
+    return "El viaje ha terminado. Ya no se puede recargar en vuelo.";
+  }
+  if (message.includes("SHIP_ON_INTERSTELLAR_CARRIER")) {
+    return "No se pueden transferir suministros durante un salto intersistémico.";
+  }
+  if (message.includes("INSUFFICIENT_GOOD_INVENTORY")) {
+    return "La bodega ya no contiene esa cantidad de suministros.";
+  }
+  if (message.includes("INSUFFICIENT_ENGINE_FUEL_CAPACITY")
+    || message.includes("INSUFFICIENT_VENDING_FOOD_CAPACITY")
+    || message.includes("INSUFFICIENT_WATER_TANK_CAPACITY")) {
+    return "El espacio libre del depósito ha cambiado. Actualiza la nave e inténtalo de nuevo.";
+  }
+  return backendErrorMessage(error, "No se pudo transferir el suministro.");
+}
+
+export function InFlightSupplyAlerts({
+  ship,
+  displayedShip,
+  activeTripId,
+  carrierStatus,
+  onShipUpdated,
+}: {
+  ship: ShipSupply;
+  displayedShip: ShipSupply;
+  activeTripId: string | null;
+  carrierStatus: string | null;
+  onShipUpdated: () => void;
+}) {
+  const [loadout, setLoadout] = useState<Loadout | null>(null);
+  const [busyResource, setBusyResource] = useState<SupplyResource | null>(null);
+  const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([]);
+  const [errors, setErrors] = useState<Partial<Record<SupplyResource, string>>>({});
+
+  const isLocalFlight = Boolean(activeTripId)
+    && carrierStatus !== "boarded"
+    && carrierStatus !== "in_transit";
+
+  useEffect(() => {
+    let active = true;
+
+    if (!isLocalFlight) {
+      setLoadout(null);
+      setErrors({});
+      return () => { active = false; };
+    }
+
+    setLoadout(null);
+    void supabase.rpc("get_ship_loadout").then(({ data, error }) => {
+      if (!active) return;
+      if (error || !data) {
+        setLoadout(null);
+        return;
+      }
+      setLoadout(data as unknown as Loadout);
+    });
+
+    return () => { active = false; };
+  }, [
+    ship.id,
+    ship.fuel,
+    ship.food,
+    ship.water,
+    activeTripId,
+    isLocalFlight,
+  ]);
+
+  const candidates = useMemo(() => {
+    if (!loadout || !isLocalFlight) return {} as Partial<Record<SupplyResource, Candidate>>;
+    return {
+      fuel: transferCandidate("fuel", loadout, ship),
+      food: transferCandidate("food", loadout, ship),
+      water: transferCandidate("water", loadout, ship),
+    };
+  }, [loadout, isLocalFlight, ship]);
+
+  const alerts = (["fuel", "food", "water"] as const).flatMap((resource) => {
+    const current = Number(displayedShip[resource]);
+    const maximum = Number(displayedShip[
+      resource === "fuel" ? "max_fuel" : resource === "food" ? "max_food" : "max_water"
+    ]);
+    const candidate = candidates[resource];
+    const alertKey = String(activeTripId) + ":" + resource;
+
+    if (
+      !isLocalFlight
+      || !candidate
+      || maximum <= 0
+      || current > maximum * 0.1
+      || dismissedAlerts.includes(alertKey)
+    ) return [];
+
+    return [{ resource, current, maximum, candidate, alertKey }];
+  });
+
+  async function refill(resource: SupplyResource, candidate: Candidate, alertKey: string) {
+    if (busyResource) return;
+
+    setBusyResource(resource);
+    setErrors((current) => ({ ...current, [resource]: undefined }));
+
+    const rpcName = resource === "fuel"
+      ? "unpack_ship_fuel"
+      : resource === "food" ? "unpack_ship_food" : "unpack_ship_water";
+
+    try {
+      const { data, error } = await supabase.rpc(rpcName, {
+        p_good_code: candidate.item.good_code,
+        p_quantity: candidate.packages,
+      });
+
+      if (error) {
+        setErrors((current) => ({ ...current, [resource]: refillErrorMessage(error) }));
+        return;
+      }
+
+      const result = data as { error?: string } | null;
+      if (result?.error) {
+        setErrors((current) => ({ ...current, [resource]: refillErrorMessage(result.error) }));
+        if (result.error === "SHIP_NOT_IN_ACTIVE_LOCAL_FLIGHT") onShipUpdated();
+        return;
+      }
+
+      setDismissedAlerts((current) => current.filter((key) => key !== alertKey));
+      onShipUpdated();
+    } catch (error) {
+      setErrors((current) => ({ ...current, [resource]: refillErrorMessage(error) }));
+    } finally {
+      setBusyResource(null);
+    }
+  }
+
+  if (alerts.length === 0) return null;
+
+  return (
+    <aside className="supply-alert-stack" aria-label="Avisos de reservas durante el vuelo" aria-live="polite">
+      {alerts.map(({ resource, current, maximum, candidate, alertKey }) => {
+        const Icon = resourceIcons[resource];
+        const percentage = Math.max(0, Math.round((current / maximum) * 100));
+        const busy = busyResource === resource;
+
+        return (
+          <section
+            className={"supply-alert supply-alert--" + resource}
+            key={alertKey}
+            role="alert"
+          >
+            <Icon className="supply-alert__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
+            <div className="supply-alert__body">
+              <strong>Reserva de {resourceLabels[resource]} al {percentage} %</strong>
+              <span>
+                {candidate.item.name} · hasta {candidate.packages} {candidate.packages === 1 ? "paquete" : "paquetes"} disponibles.
+              </span>
+              {errors[resource] ? <p className="supply-alert__error">{errors[resource]}</p> : null}
+              <div className="supply-alert__actions">
+                <button
+                  type="button"
+                  className="supply-alert__refill"
+                  disabled={busyResource !== null}
+                  onClick={() => void refill(resource, candidate, alertKey)}
+                >
+                  {busy ? <LoaderCircle size={13} className="supply-alert__spinner" /> : null}
+                  {busy ? "Transfiriendo…" : "Recargar"}
+                </button>
+                <button
+                  type="button"
+                  className="supply-alert__cancel"
+                  disabled={busy}
+                  onClick={() => setDismissedAlerts((current) => [...current, alertKey])}
+                >
+                  <X size={12} />
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          </section>
+        );
+      })}
+    </aside>
+  );
+}
