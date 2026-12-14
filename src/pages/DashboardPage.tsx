@@ -39,12 +39,17 @@ import { shipResourcePercentage } from "../lib/shipResources";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../lib/backendErrors";
-import type { InterstellarCarrierReservation, Planet, Tables } from "../types/database";
+import type { Database, InterstellarCarrierReservation, Planet, Tables } from "../types/database";
 
 type SectionId = "carrier" | "hangar" | "market" | "bank" | "workshop" | "crew" | "missions" | "research" | "ship";
 type TravelConfig = Tables<"planetary_travel_config">;
 type PlanetaryTravel = Tables<"ship_planetary_travels">;
 type InterplanetaryTravel = Tables<"ship_interplanetary_travels">;
+type CarrierAgencyRoute = Database["public"]["Functions"]["get_interstellar_carrier_agency"]["Returns"][number];
+type CarrierPortSignal = Pick<
+  CarrierAgencyRoute,
+  "carrier_id" | "origin_port_planet_name" | "phase" | "phase_started_at"
+>;
 
 const EMPTY_RESCUE_MISSION_BOARD: RescueMissionBoard = {
   available_rescue_missions: [],
@@ -135,6 +140,69 @@ function ResourceIndicator({
       <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
       <span>{formattedPercentage} %</span>
     </div>
+  );
+}
+
+function formatCarrierPhaseCountdown(signal: CarrierPortSignal, now: number): string {
+  const phaseDurationMinutes = signal.phase === "last_call" ? 15 : 120;
+  const phaseStartMs = Date.parse(signal.phase_started_at);
+  if (!Number.isFinite(phaseStartMs)) return "--:--";
+
+  const totalSeconds = Math.max(
+    0,
+    Math.ceil((phaseStartMs + phaseDurationMinutes * 60_000 - now) / 1000),
+  );
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (hours > 0) return `${hours} h ${minutes.toString().padStart(2, "0")} min`;
+  return `${minutes} min ${seconds.toString().padStart(2, "0")} s`;
+}
+
+function CarrierPhaseNotice({
+  signals,
+  now,
+  onOpenAgency,
+}: {
+  signals: CarrierPortSignal[];
+  now: number;
+  onOpenAgency: () => void;
+}) {
+  if (signals.length === 0) return null;
+
+  return (
+    <aside
+      className="carrier-boarding-notice carrier-phase-notice"
+      aria-label="Notificaciones del porta-naves"
+      aria-live="polite"
+    >
+      {signals.map((signal) => {
+        const isLastCall = signal.phase === "last_call";
+        const Icon = isLastCall ? Siren : MapPin;
+
+        return (
+          <button
+            key={signal.carrier_id}
+            type="button"
+            className={`carrier-phase-notice__action${isLastCall ? " is-last-call" : ""}`}
+            onClick={onOpenAgency}
+          >
+            <span className="carrier-boarding-notice__identity">
+              <Icon className="carrier-boarding-notice__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
+              <div>
+                <strong>{isLastCall ? "Última llamada" : "Porta-naves en puerto"}</strong>
+                <small>{signal.origin_port_planet_name}</small>
+              </div>
+            </span>
+            <span className="carrier-boarding-notice__countdown">
+              <span>{isLastCall ? "Salida en" : "Próxima salida"}</span>
+              <strong>{formatCarrierPhaseCountdown(signal, now)}</strong>
+            </span>
+          </button>
+        );
+      })}
+    </aside>
   );
 }
 
@@ -239,6 +307,7 @@ export function DashboardPage() {
   const [now, setNow] = useState(Date.now());
   const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
   const [carrierReservation, setCarrierReservation] = useState<InterstellarCarrierReservation | null>(null);
+  const [carrierPortSignals, setCarrierPortSignals] = useState<CarrierPortSignal[]>([]);
   const [carrierDisembarkBusy, setCarrierDisembarkBusy] = useState(false);
   const [carrierDisembarkError, setCarrierDisembarkError] = useState<string | null>(null);
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
@@ -488,6 +557,133 @@ export function DashboardPage() {
       void supabase.removeChannel(channel);
     };
   }, [ship?.id, user?.id, refresh, authRevision]);
+
+  useEffect(() => {
+    if (!ship || !system || !user) {
+      setCarrierPortSignals([]);
+      return;
+    }
+
+    let active = true;
+    let syncing = false;
+    let syncPending = false;
+
+    async function syncCarrierPortSignals() {
+      if (!active || document.visibilityState !== "visible") return;
+      if (syncing) {
+        syncPending = true;
+        return;
+      }
+      syncing = true;
+
+      try {
+        if (carrierReservation?.status === "boarded" || carrierReservation?.status === "in_transit") {
+          setCarrierPortSignals([]);
+          return;
+        }
+
+        const { data, error: agencyError } = await supabase.rpc("get_interstellar_carrier_agency");
+        if (!active || agencyError || !data) return;
+
+        const nextSignals = (data as unknown as CarrierAgencyRoute[])
+          .filter((route) => (
+            route.is_current_port
+            && (
+              route.phase === "last_call"
+              || (route.phase === "loading" && !route.availability_is_next_cycle)
+            )
+          ))
+          .map((route) => ({
+            carrier_id: route.carrier_id,
+            origin_port_planet_name: route.origin_port_planet_name,
+            phase: route.phase,
+            phase_started_at: route.phase_started_at,
+          }))
+          .sort((left, right) => (
+            Number(right.phase === "last_call") - Number(left.phase === "last_call")
+            || Date.parse(left.phase_started_at) - Date.parse(right.phase_started_at)
+          ));
+
+        if (active) setCarrierPortSignals(nextSignals);
+      } catch {
+        // Retain the last valid signals and retry on the next carrier event or visibility change.
+      } finally {
+        syncing = false;
+        if (syncPending && active && document.visibilityState === "visible") {
+          syncPending = false;
+          void syncCarrierPortSignals();
+        }
+      }
+    }
+
+    function handleCarrierChange(payload: { new: unknown }) {
+      const carrier = payload.new as {
+        a_x: number;
+        a_y: number;
+        a_z: number;
+        b_x: number;
+        b_y: number;
+        b_z: number;
+      };
+      const touchesCurrentSystem = (
+        carrier.a_x === system.x
+        && carrier.a_y === system.y
+        && carrier.a_z === system.z
+      ) || (
+        carrier.b_x === system.x
+        && carrier.b_y === system.y
+        && carrier.b_z === system.z
+      );
+
+      if (touchesCurrentSystem) void syncCarrierPortSignals();
+    }
+
+    const channel = supabase
+      .channel("carrier-port-signals:" + system.x + ":" + system.y + ":" + system.z)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "interstellar_carriers",
+          filter: "a_x=eq." + system.x,
+        },
+        handleCarrierChange,
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "interstellar_carriers",
+          filter: "b_x=eq." + system.x,
+        },
+        handleCarrierChange,
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED" && active) void syncCarrierPortSignals();
+      });
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void syncCarrierPortSignals();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    void syncCarrierPortSignals();
+
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      void supabase.removeChannel(channel);
+    };
+  }, [
+    ship?.id,
+    system?.x,
+    system?.y,
+    system?.z,
+    user?.id,
+    carrierReservation?.status,
+    authRevision,
+  ]);
 
   useEffect(() => {
     let active = true;
@@ -1246,6 +1442,8 @@ export function DashboardPage() {
                 {group.items.map((item) => {
                   const rescueAlert = item.id === "missions" && hasUnseenRescueMissions;
                   const supplyAlert = item.id === "ship" && supplyNotificationResources.length > 0;
+                  const carrierAlert = item.id === "carrier" && carrierPortSignals.length > 0;
+                  const carrierLastCall = carrierPortSignals.some((signal) => signal.phase === "last_call");
                   const supplyAlertTone = supplyNotificationResources.length === 1
                     ? " is-supply-alert--" + supplyNotificationResources[0]
                     : " is-supply-alert--multiple";
@@ -1255,15 +1453,17 @@ export function DashboardPage() {
                       ? supplyNotificationResources.length === 1
                         ? supplyResourceIcons[supplyNotificationResources[0]]
                         : Bell
-                      : item.icon;
+                      : carrierAlert
+                        ? carrierLastCall ? Siren : MapPin
+                        : item.icon;
                   const selected = activeSection === item.id;
 
                   return (
                     <button
                       key={item.id}
                       type="button"
-                      className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}${supplyAlert ? " is-supply-alert" + supplyAlertTone : ""}`}
-                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : supplyAlert ? "Registro de la nave: reservas bajas de " + supplyNotificationResources.map((resource) => supplyResourceLabels[resource]).join(", ") : item.label}
+                      className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}${supplyAlert ? " is-supply-alert" + supplyAlertTone : ""}${carrierAlert ? " is-carrier-alert" + (carrierLastCall ? " is-carrier-alert--last-call" : "") : ""}`}
+                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : supplyAlert ? "Registro de la nave: reservas bajas de " + supplyNotificationResources.map((resource) => supplyResourceLabels[resource]).join(", ") : carrierAlert ? carrierLastCall ? "Porta-naves: última llamada" : "Porta-naves en puerto" : item.label}
                       aria-pressed={selected}
                       title={`${group.label} · ${item.label}`}
                       onClick={() => {
@@ -1293,6 +1493,11 @@ export function DashboardPage() {
         </aside>
 
         <section className={`port-main${activeSection === "market" ? " port-main--market" : activeSection === "workshop" ? " port-main--workshop" : activeSection === "bank" ? " port-main--finance" : activeSection === "missions" ? " port-main--missions" : ""}`} aria-live="polite">
+          <CarrierPhaseNotice
+            signals={carrierPortSignals}
+            now={now + serverClockOffsetMs}
+            onOpenAgency={() => setActiveSection("carrier")}
+          />
           {carrierReservation?.status === "boarded" ? (
             <CarrierBoardingNotice
               reservation={carrierReservation}
