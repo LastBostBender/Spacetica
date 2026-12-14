@@ -610,6 +610,7 @@ function TransitView({
   stopping,
   onStopTravel,
 }: Omit<HangarPanelProps, "view" | "starting" | "travelError" | "onStartTravel">) {
+  const [confirmingStop, setConfirmingStop] = useState(false);
   if (!activeTravel) return null;
 
   const orbitalTimeUnit = activeTravel.orbital_time_unit_seconds;
@@ -663,14 +664,38 @@ function TransitView({
                 value={formatResourceAmount(Number(ship.water))}
               />
             </div>
-            <button
-              type="button"
-              className="hangar-stop-button"
-              disabled={stopping}
-              onClick={onStopTravel}
-            >
-              {stopping ? "Deteniendo…" : "Detener nave"}
-            </button>
+            {confirmingStop ? (
+              <div className="hangar-stop-confirmation" role="group" aria-label="Confirmar detención de nave">
+                <button
+                  type="button"
+                  className="hangar-stop-button hangar-stop-button--confirm"
+                  disabled={stopping}
+                  onClick={() => {
+                    setConfirmingStop(false);
+                    onStopTravel();
+                  }}
+                >
+                  {stopping ? "Deteniendo…" : "Confirmar detención"}
+                </button>
+                <button
+                  type="button"
+                  className="hangar-stop-cancel-button"
+                  disabled={stopping}
+                  onClick={() => setConfirmingStop(false)}
+                >
+                  Continuar viaje
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="hangar-stop-button"
+                disabled={stopping}
+                onClick={() => setConfirmingStop(true)}
+              >
+                Detener nave
+              </button>
+            )}
           </div>
 
         </section>
