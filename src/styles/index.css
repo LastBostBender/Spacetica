@@ -427,6 +427,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .port-overview,
 .port-hangar-view,
+.port-ship-profile[hidden] { display: none !important; }
+
 .port-ship-profile {
   display: flex;
   height: 100%;
@@ -7364,22 +7366,19 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* In-flight supply alerts — transient holographic strips. */
+/* In-flight supply alerts — holographic strips inside the ship profile. */
 .supply-alert-stack {
-  position: absolute;
-  z-index: 18;
-  right: 10px;
-  bottom: max(10px, env(safe-area-inset-bottom));
-  left: 10px;
+  position: relative;
+  z-index: 1;
   display: flex;
-  max-height: 48%;
+  width: 100%;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   gap: 7px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 2px;
-  pointer-events: none;
+  margin: 10px 0 8px;
+  padding: 2px 0;
+  pointer-events: auto;
   scrollbar-width: thin;
 }
 
