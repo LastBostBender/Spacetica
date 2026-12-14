@@ -515,7 +515,7 @@ export function TravelAgency({
             ))}
           </div>
 
-          {!isAtJumpPort && !isOnboard ? (
+          {!isAtJumpPort && !isOnboard && Number(ship.fuel) > 0 ? (
             <div className="travel-agency__port-action">
               <button
                 type="button"
