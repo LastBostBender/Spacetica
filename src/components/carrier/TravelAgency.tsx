@@ -67,7 +67,8 @@ function reservationErrorMessage(message: string): string {
   if (message.includes("SHIP_IN_INTERSTELLAR_WALKUP_QUEUE")) return "Tu nave está en una cola de última llamada.";
   if (message.includes("RESERVATIONS_ONLY_DURING_LOADING") || message.includes("RESERVATION_WINDOW_CLOSED")) return "La ventana de reserva ha cerrado.";
   if (message.includes("INTERSTELLAR_CARRIER_NO_RESERVED_SEATS_AVAILABLE")) return "No quedan plazas reservables.";
-  if (message.includes("SHIP_MUST_BE_DOCKED_AT_A_PLANET")) return "Acopla la nave a un planeta antes de reservar.";
+  if (message.includes("SHIP_MUST_BE_IN_CARRIER_ORIGIN_SYSTEM")) return "La nave debe estar en el sistema solar de origen para reservar.";
+  if (message.includes("SHIP_MUST_BE_DOCKED_AT_A_PLANET")) return "No se puede reservar mientras la nave está embarcada en otro porta-naves.";
   if (message.includes("SHIP_NOT_IN_CARRIER_DEPARTURE_SYSTEM")) return "La nave ya no está en el sistema de origen.";
   if (message.includes("CARRIER_TICKET_ALREADY_USED")) return "El billete ya fue utilizado.";
   if (message.includes("DISEMBARK_LOCKED_WITHIN_FINAL_FIVE_MINUTES")) return "Desembarque cerrado a 5 min de la salida.";
@@ -112,8 +113,7 @@ function RouteTicket({
   const reservationCutoffMs = route.reservation_closes_at
     ? Date.parse(route.reservation_closes_at)
     : Number.POSITIVE_INFINITY;
-  const reservationWindowOpen = route.is_current_port
-    && route.phase === "loading"
+  const reservationWindowOpen = Number.isFinite(reservationCutoffMs)
     && now < reservationCutoffMs;
   const seatsAvailable = route.available_seats > 0;
   const canBuy = reservationWindowOpen
@@ -127,11 +127,13 @@ function RouteTicket({
     ? route.origin_port_planet_name
     : route.destination_port_planet_name;
   const phasePortCoordinate = route.is_current_port ? originCoordinate : destinationCoordinate;
-  const statusLabel = phaseAtPlayerPort
-    ? route.phase === "last_call" ? "Última llamada" : "En puerto"
-    : route.phase === "in_transit"
-      ? "En salto"
-      : `En puerto · ${phasePortPlanetName} [${phasePortCoordinate}]`;
+  const statusLabel = route.availability_is_next_cycle
+    ? "Próxima carga"
+    : phaseAtPlayerPort
+      ? route.phase === "last_call" ? "Última llamada" : "En puerto"
+      : route.phase === "in_transit"
+        ? "En salto"
+        : `En puerto · ${phasePortPlanetName} [${phasePortCoordinate}]`;
   const StatusIcon = route.phase === "in_transit" ? Ship : MapPin;
   const seatLabel = route.availability_is_next_cycle
     ? `${route.seat_capacity} · próxima carga`
