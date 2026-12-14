@@ -58,6 +58,40 @@ function carrierPortSignalKey(signal: Pick<CarrierPortSignal, "carrier_id" | "ph
   return [signal.carrier_id, signal.phase, signal.phase_started_at].join(":");
 }
 
+type CarrierSignalAcknowledgements = {
+  seen: string[];
+  dismissed: string[];
+};
+
+function carrierSignalStorageKey(userId: string): string {
+  return `spacetica:carrier-port-signals:v1:${userId}`;
+}
+
+function readCarrierSignalAcknowledgements(userId: string): CarrierSignalAcknowledgements {
+  try {
+    const raw = window.localStorage.getItem(carrierSignalStorageKey(userId));
+    if (!raw) return { seen: [], dismissed: [] };
+    const parsed = JSON.parse(raw) as Partial<CarrierSignalAcknowledgements>;
+    return {
+      seen: Array.isArray(parsed.seen) ? parsed.seen.filter((key): key is string => typeof key === "string").slice(-500) : [],
+      dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed.filter((key): key is string => typeof key === "string").slice(-500) : [],
+    };
+  } catch {
+    return { seen: [], dismissed: [] };
+  }
+}
+
+function writeCarrierSignalAcknowledgements(userId: string, state: CarrierSignalAcknowledgements): void {
+  try {
+    window.localStorage.setItem(carrierSignalStorageKey(userId), JSON.stringify({
+      seen: state.seen.slice(-500),
+      dismissed: state.dismissed.slice(-500),
+    }));
+  } catch {
+    // Storage can be unavailable in private browsing or restricted environments.
+  }
+}
+
 const EMPTY_RESCUE_MISSION_BOARD: RescueMissionBoard = {
   available_rescue_missions: [],
   active_rescue_missions: [],
@@ -253,6 +287,9 @@ export function DashboardPage() {
   const [carrierPortSignals, setCarrierPortSignals] = useState<CarrierPortSignal[]>([]);
   const [seenCarrierSignalKeys, setSeenCarrierSignalKeys] = useState<string[]>([]);
   const [dismissedCarrierSignalKeys, setDismissedCarrierSignalKeys] = useState<string[]>([]);
+  const [restoredSeenCarrierSignalKeys, setRestoredSeenCarrierSignalKeys] = useState<string[]>([]);
+  const [carrierSignalStorageOwnerId, setCarrierSignalStorageOwnerId] = useState<string | null>(null);
+  const carrierSignalStorageReady = Boolean(user?.id && carrierSignalStorageOwnerId === user.id);
   const [carrierDisembarkBusy, setCarrierDisembarkBusy] = useState(false);
   const [carrierDisembarkError, setCarrierDisembarkError] = useState<string | null>(null);
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
@@ -274,24 +311,50 @@ export function DashboardPage() {
   const unreadCarrierPortSignals = visibleCarrierPortSignals.filter((signal) => (
     !seenCarrierSignalKeys.includes(carrierPortSignalKey(signal))
   ));
+  const carrierNoticeSignals = visibleCarrierPortSignals.filter((signal) => (
+    !restoredSeenCarrierSignalKeys.includes(carrierPortSignalKey(signal))
+  ));
   const dismissCarrierPortSignals = useCallback((keys: string[]) => {
-    setDismissedCarrierSignalKeys((current) => Array.from(new Set([...current, ...keys])));
+    setDismissedCarrierSignalKeys((current) => Array.from(new Set([...current, ...keys])).slice(-500));
   }, []);
   const hasUnseenRescueMissions = rescueBoard.available_rescue_missions.some(
     (mission) => !viewedRescueMissionIds.includes(mission.id),
   );
 
   useEffect(() => {
-    if (activeSection !== "carrier") return;
+    if (!user?.id) {
+      setCarrierSignalStorageOwnerId(null);
+      setSeenCarrierSignalKeys([]);
+      setDismissedCarrierSignalKeys([]);
+      setRestoredSeenCarrierSignalKeys([]);
+      return;
+    }
+    const restored = readCarrierSignalAcknowledgements(user.id);
+    setSeenCarrierSignalKeys(restored.seen);
+    setDismissedCarrierSignalKeys(restored.dismissed);
+    setRestoredSeenCarrierSignalKeys(restored.seen);
+    setCarrierSignalStorageOwnerId(user.id);
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id || carrierSignalStorageOwnerId !== user.id) return;
+    writeCarrierSignalAcknowledgements(user.id, {
+      seen: seenCarrierSignalKeys,
+      dismissed: dismissedCarrierSignalKeys,
+    });
+  }, [user?.id, carrierSignalStorageOwnerId, seenCarrierSignalKeys, dismissedCarrierSignalKeys]);
+
+  useEffect(() => {
+    if (activeSection !== "carrier" || !carrierSignalStorageReady) return;
     const keys = carrierPortSignals
       .filter((signal) => !dismissedCarrierSignalKeys.includes(carrierPortSignalKey(signal)))
       .map(carrierPortSignalKey);
     if (keys.length === 0) return;
     setSeenCarrierSignalKeys((current) => {
       const next = new Set([...current, ...keys]);
-      return next.size === current.length ? current : Array.from(next);
+      return next.size === current.length ? current : Array.from(next).slice(-500);
     });
-  }, [activeSection, carrierPortSignals, dismissedCarrierSignalKeys]);
+  }, [activeSection, carrierPortSignals, dismissedCarrierSignalKeys, carrierSignalStorageReady]);
 
   useEffect(() => {
     if (!loading && !error && !ship) {
@@ -524,6 +587,7 @@ export function DashboardPage() {
       setCarrierPortSignals([]);
       return;
     }
+    if (!carrierSignalStorageReady) return;
 
     const currentSystem = { x: system.x, y: system.y, z: system.z };
     let active = true;
@@ -568,12 +632,7 @@ export function DashboardPage() {
             || Date.parse(left.phase_started_at) - Date.parse(right.phase_started_at)
           ));
 
-        if (active) {
-          const activeKeys = new Set(nextSignals.map(carrierPortSignalKey));
-          setSeenCarrierSignalKeys((current) => current.filter((key) => activeKeys.has(key)));
-          setDismissedCarrierSignalKeys((current) => current.filter((key) => activeKeys.has(key)));
-          setCarrierPortSignals(nextSignals);
-        }
+        if (active) setCarrierPortSignals(nextSignals);
       } catch {
         // Retain the last valid signals and retry on the next carrier event or visibility change.
       } finally {
@@ -654,6 +713,7 @@ export function DashboardPage() {
     system?.z,
     user?.id,
     carrierReservation?.status,
+    carrierSignalStorageReady,
     authRevision,
   ]);
 
@@ -1458,7 +1518,7 @@ export function DashboardPage() {
               onShipUpdated={refresh}
               activeReservation={carrierReservation}
               onReservationChange={setCarrierReservation}
-              portSignals={visibleCarrierPortSignals}
+              portSignals={carrierNoticeSignals}
               onDismissPortSignals={dismissCarrierPortSignals}
             />
           ) : null}
