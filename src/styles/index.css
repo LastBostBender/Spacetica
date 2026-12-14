@@ -7075,6 +7075,37 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   color: #FF82B0;
   background: rgba(255, 75, 137, 0.08);
 }
+
+.port-sidebar__button.is-supply-alert {
+  border-color: rgba(101, 207, 255, 0.38);
+  color: #65CFFF;
+  background: rgba(74, 186, 235, 0.075);
+}
+.port-sidebar__button.is-supply-alert svg {
+  filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor);
+  animation: rescue-siren-pulse 1.05s steps(2, end) infinite;
+}
+.port-sidebar__button.is-supply-alert--fuel {
+  border-color: rgba(240, 182, 106, 0.42);
+  color: #F0B66A;
+  background: rgba(240, 182, 106, 0.075);
+}
+.port-sidebar__button.is-supply-alert--food {
+  border-color: rgba(143, 215, 176, 0.42);
+  color: #8FD7B0;
+  background: rgba(143, 215, 176, 0.075);
+}
+.port-sidebar__button.is-supply-alert--water {
+  border-color: rgba(101, 207, 255, 0.42);
+  color: #65CFFF;
+  background: rgba(101, 207, 255, 0.075);
+}
+.port-sidebar__button.is-supply-alert--multiple {
+  border-color: rgba(181, 156, 255, 0.42);
+  color: #B59CFF;
+  background: rgba(181, 156, 255, 0.075);
+}
+
 .port-sidebar__button.is-rescue-alert svg {
   filter: drop-shadow(0 0 4px rgba(255, 92, 151, 0.82))
     drop-shadow(0 0 9px rgba(255, 74, 132, 0.48));
@@ -7333,7 +7364,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* In-flight supply alerts — compact holographic notices without blocking navigation. */
+/* In-flight supply alerts — transient holographic strips. */
 .supply-alert-stack {
   position: absolute;
   z-index: 18;
@@ -7354,20 +7385,51 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .supply-alert {
   --supply-accent: #F0B66A;
+  position: relative;
   display: grid;
-  width: min(100%, 370px);
+  width: min(100%, 430px);
   min-width: 0;
   grid-template-columns: 22px minmax(0, 1fr);
-  gap: 9px;
-  border: 1px solid color-mix(in srgb, var(--supply-accent) 62%, transparent);
-  border-left: 3px solid var(--supply-accent);
-  background: linear-gradient(125deg, rgba(20, 29, 52, 0.96), rgba(11, 18, 35, 0.95));
-  box-shadow: 0 7px 25px rgba(0, 0, 0, 0.32), 0 0 15px color-mix(in srgb, var(--supply-accent) 12%, transparent);
-  padding: 10px 11px;
+  align-items: start;
+  gap: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--supply-accent) 72%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--supply-accent) 58%, transparent);
+  background: linear-gradient(90deg,
+    rgba(14, 23, 45, 0.04) 0%,
+    rgba(17, 27, 51, 0.84) 9%,
+    rgba(20, 30, 56, 0.94) 50%,
+    rgba(17, 27, 51, 0.84) 91%,
+    rgba(14, 23, 45, 0.04) 100%);
+  box-shadow:
+    0 -1px 13px color-mix(in srgb, var(--supply-accent) 17%, transparent),
+    0 1px 15px color-mix(in srgb, var(--supply-accent) 13%, transparent),
+    inset 0 10px 20px -20px color-mix(in srgb, var(--supply-accent) 55%, transparent),
+    inset 0 -10px 20px -20px color-mix(in srgb, var(--supply-accent) 48%, transparent);
+  padding: 10px 16px;
   color: #E8EDF8;
   pointer-events: auto;
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
+}
+
+.supply-alert::before,
+.supply-alert::after {
+  position: absolute;
+  right: 8%;
+  left: 8%;
+  height: 1px;
+  content: "";
+  pointer-events: none;
+}
+.supply-alert::before {
+  top: -1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--supply-accent) 94%, white), transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--supply-accent) 70%, transparent);
+}
+.supply-alert::after {
+  bottom: -1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--supply-accent) 88%, white), transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--supply-accent) 60%, transparent);
 }
 
 .supply-alert--food { --supply-accent: #8FD7B0; }
@@ -7376,7 +7438,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .supply-alert__icon {
   margin-top: 1px;
   color: var(--supply-accent);
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--supply-accent) 45%, transparent));
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--supply-accent) 58%, transparent));
 }
 
 .supply-alert__body {
@@ -7387,14 +7449,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .supply-alert__body strong {
-  color: #F2F4FB;
+  color: color-mix(in srgb, var(--supply-accent) 24%, #F2F4FB);
   font-size: calc(10px * var(--spacetica-font-scale, 1));
   font-weight: 700;
   line-height: 1.25;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--supply-accent) 27%, transparent);
 }
 
 .supply-alert__body > span {
-  color: #AEBBD2;
+  color: #BFCBE0;
   font-size: calc(8px * var(--spacetica-font-scale, 1));
   line-height: 1.35;
 }
@@ -7417,23 +7480,24 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .supply-alert__refill,
 .supply-alert__cancel {
   display: inline-flex;
-  min-height: 27px;
+  min-height: 26px;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  border: 1px solid color-mix(in srgb, var(--supply-accent) 52%, transparent);
-  background: color-mix(in srgb, var(--supply-accent) 15%, rgba(12, 21, 39, 0.8));
-  padding: 5px 9px;
+  border: 1px solid color-mix(in srgb, var(--supply-accent) 54%, transparent);
+  background: color-mix(in srgb, var(--supply-accent) 8%, transparent);
+  padding: 4px 9px;
   color: #EAF1FC;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: calc(8px * var(--spacetica-font-scale, 1));
   font-weight: 650;
+  text-shadow: 0 0 6px color-mix(in srgb, var(--supply-accent) 28%, transparent);
   cursor: pointer;
 }
 
 .supply-alert__cancel {
-  border-color: rgba(136, 154, 185, 0.32);
-  background: rgba(47, 61, 86, 0.3);
+  border-color: rgba(136, 154, 185, 0.36);
+  background: rgba(47, 61, 86, 0.12);
   color: #B9C6DB;
 }
 
@@ -7449,4 +7513,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 @keyframes supply-alert-spin {
   to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .port-sidebar__button.is-supply-alert svg { animation: none; opacity: 1; }
 }
