@@ -48,7 +48,9 @@ function formatSystemCoordinate(x: number, y: number, z: number): string {
 }
 
 function formatCredits(value: number): string {
-  return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 })
+    .format(value)
+    .replace(/[.\u00A0\u202F]/g, " ");
 }
 
 type CarrierBlockingDebt = {
@@ -223,8 +225,7 @@ function RouteTicket({
         </span>
         <span className="travel-ticket__perforation" />
         <span className="travel-ticket__fare">
-          <strong>{formatCredits(route.fare_credits)}</strong>
-          <small>Crd.</small>
+          <CreditAmount value={route.fare_credits} iconSize={11} />
           {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
         </span>
       </button>
