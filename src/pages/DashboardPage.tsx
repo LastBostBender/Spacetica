@@ -1190,8 +1190,7 @@ export function DashboardPage() {
           ?? (interplanetaryTravel?.status === "out_of_fuel" ? interplanetaryTravel.completed_at : null)
         : isInPlanetarySpace ? planetaryDriftStartedAt : null)
     : null;
-  const showInterstellarJumpScreen = carrierReservation?.status === "in_transit"
-    && (activeSection === "carrier" || activeSection === "hangar" || activeSection === "missions");
+  const showInterstellarJumpScreen = carrierReservation?.status === "in_transit";
   const captainName = typeof user?.user_metadata?.username === "string" && user.user_metadata.username.trim()
     ? user.user_metadata.username.trim()
     : user?.email?.split("@")[0] ?? "Comandante";
