@@ -21,6 +21,7 @@ type HangarPanelProps = {
   activeTravel: PlanetaryTravel | null;
   interplanetaryTravel: InterplanetaryTravel | null;
   now: number;
+  driftStartedAt: string | null;
   systemCoordinate: string;
   onToggleView: () => void;
   starting: boolean;
@@ -78,6 +79,30 @@ function formatDuration(seconds: number): string {
   if (hours > 0) return `${hours} h ${minutes} min`;
   if (minutes > 0) return `${minutes} min ${remainingSeconds} s`;
   return `${remainingSeconds} s`;
+}
+
+function DriftCountdown({
+  driftStartedAt,
+  now,
+}: {
+  driftStartedAt: string | null;
+  now: number;
+}) {
+  const strandedAt = driftStartedAt ? Date.parse(driftStartedAt) : Number.NaN;
+  const remainingSeconds = Number.isFinite(strandedAt)
+    ? Math.max(0, (strandedAt + 3 * 60 * 60 * 1000 - now) / 1000)
+    : null;
+
+  return (
+    <p className="hangar-travel-empty" role="status">
+      <ClockFading size={14} aria-hidden="true" />
+      {remainingSeconds === null
+        ? "Sin combustible: no es posible fijar un nuevo rumbo."
+        : remainingSeconds > 0
+          ? `Aterrizaje por deriva en ${formatDuration(remainingSeconds)}.`
+          : "Aterrizaje por deriva inminente."}
+    </p>
+  );
 }
 
 function StatLine({ label, value }: { label: string; value: string }) {
@@ -379,6 +404,7 @@ function PlanetaryTravelView({
   travelConfig,
   activeTravel,
   now,
+  driftStartedAt,
   starting,
   travelError,
   onStartTravel,
@@ -432,6 +458,7 @@ function PlanetaryTravelView({
   const requiredWater = durationSeconds !== null ? estimateWaterConsumption(durationSeconds) : null;
   const hasFoodToDepart = ship.food > 0;
   const hasWaterToDepart = ship.water > 0;
+  const hasFuelToNavigate = Number(ship.fuel) > 0;
 
   return (
     <div className="hangar-view hangar-orbital-view">
@@ -494,14 +521,18 @@ function PlanetaryTravelView({
               />
             </div>
 
-            <button
-              type="button"
-              className="hangar-confirm-button"
-              disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasFoodToDepart || !hasWaterToDepart || starting}
-              onClick={() => destination && onStartTravel(destination.planet_number)}
-            >
-              {starting ? "…" : shipIsInSpace ? "Fijar nuevo rumbo" : "Despegar"}
-            </button>
+            {hasFuelToNavigate ? (
+              <button
+                type="button"
+                className="hangar-confirm-button"
+                disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasFoodToDepart || !hasWaterToDepart || starting}
+                onClick={() => destination && onStartTravel(destination.planet_number)}
+              >
+                {starting ? "…" : shipIsInSpace ? "Fijar nuevo rumbo" : "Despegar"}
+              </button>
+            ) : (
+              <DriftCountdown driftStartedAt={driftStartedAt} now={now} />
+            )}
           </div>
 
           {destination && !shipSpeedReady ? (
@@ -782,6 +813,7 @@ function InterplanetaryZonesView({
   travelConfig,
   interplanetaryTravel,
   now,
+  driftStartedAt,
   startingInterplanetaryTravel,
   returningInterplanetaryTravel,
   onStartInterplanetaryTravel,
@@ -943,6 +975,7 @@ function InterplanetaryZonesView({
     : ship.food - displayFood;
   const cannotCoverFood = foodAfter !== null && foodAfter < 0;
   const hasFoodToDepart = ship.food > 0;
+  const hasFuelToNavigate = Number(ship.fuel) > 0;
 
   const startDisabled = Boolean(
     activeTrip
@@ -952,7 +985,8 @@ function InterplanetaryZonesView({
     || selectionIsCurrent
     || previewDurationSeconds === null
     || previewFuel === null
-    || !hasFoodToDepart,
+    || !hasFoodToDepart
+    || !hasFuelToNavigate,
   );
   const returnDisabled = Boolean(
     !isInLocalZone
@@ -961,7 +995,8 @@ function InterplanetaryZonesView({
     || returningInterplanetaryTravel
     || returnDurationSeconds === null
     || returnFuel === null
-    || !hasFoodToDepart,
+    || !hasFoodToDepart
+    || !hasFuelToNavigate,
   );
 
   const actionLabel = startingInterplanetaryTravel
@@ -988,7 +1023,7 @@ function InterplanetaryZonesView({
           outerEndpoint={outerNeighbor
             ? { label: outerNeighbor.name, kind: "planet" }
             : { label: "Sistema intergaláctico", kind: "galaxy" }}
-          disabled={Boolean(activeTrip || startingInterplanetaryTravel || returningInterplanetaryTravel)}
+          disabled={Boolean(activeTrip || startingInterplanetaryTravel || returningInterplanetaryTravel || !hasFuelToNavigate)}
           onSelectCell={setSelection}
         />
       </div>
@@ -1073,7 +1108,7 @@ function InterplanetaryZonesView({
             </>
           )}
 
-          {!activeTrip ? (
+          {!activeTrip && hasFuelToNavigate ? (
             <div className="hangar-zone-actions">
               <button
                 type="button"
@@ -1096,6 +1131,8 @@ function InterplanetaryZonesView({
                 </button>
               ) : null}
             </div>
+          ) : !activeTrip ? (
+            <DriftCountdown driftStartedAt={driftStartedAt} now={now} />
           ) : null}
         </div>
 
@@ -1115,6 +1152,15 @@ function InterplanetaryZonesView({
 
 export function HangarPanel(props: HangarPanelProps) {
   const currentPlanetName = getPlanetName(props.planets, props.ship.planet_number);
+  const isInInterplanetaryZone = Boolean(
+    props.ship.local_zone_side
+    && props.ship.local_zone_coordinate
+    && props.ship.local_zone_trip_id,
+  );
+  const isInPlanetarySpace = props.ship.space_x !== null && props.ship.space_y !== null;
+  const currentLocationLabel = isInInterplanetaryZone
+    ? `Coordenada ${props.ship.local_zone_coordinate}`
+    : isInPlanetarySpace ? "Espacio orbital" : currentPlanetName;
   const content = props.activeTravel
     ? <TransitView {...props} />
     : props.view === "zones"
@@ -1126,6 +1172,7 @@ export function HangarPanel(props: HangarPanelProps) {
           travelConfig={props.travelConfig}
           interplanetaryTravel={props.interplanetaryTravel}
           now={props.now}
+          driftStartedAt={props.driftStartedAt}
           startingInterplanetaryTravel={props.startingInterplanetaryTravel}
           returningInterplanetaryTravel={props.returningInterplanetaryTravel}
           onStartInterplanetaryTravel={props.onStartInterplanetaryTravel}
@@ -1137,7 +1184,7 @@ export function HangarPanel(props: HangarPanelProps) {
   return (
     <div className="hangar-panel-shell">
       <HangarHeader
-        planetName={currentPlanetName}
+        planetName={currentLocationLabel}
         systemCoordinate={props.systemCoordinate}
         view={props.view}
         disabled={Boolean(
