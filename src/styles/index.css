@@ -7579,3 +7579,48 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     opacity: 1;
   }
 }
+
+
+.carrier-port-notices {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0 0 9px;
+}
+
+.carrier-port-notice {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  border-top: 1px solid rgba(181, 156, 255, 0.55);
+  border-bottom: 1px solid rgba(104, 214, 206, 0.42);
+  background: linear-gradient(90deg, rgba(16, 25, 49, 0.18), rgba(27, 37, 72, 0.72) 18%, rgba(27, 37, 72, 0.72) 82%, rgba(16, 25, 49, 0.18));
+  box-shadow: 0 0 12px rgba(181, 156, 255, 0.09), inset 0 0 16px rgba(104, 214, 206, 0.035);
+  padding: 9px 10px;
+}
+
+.carrier-port-notice::before,
+.carrier-port-notice::after {
+  position: absolute;
+  right: 7%;
+  left: 7%;
+  height: 1px;
+  content: "";
+  pointer-events: none;
+}
+.carrier-port-notice::before { top: -1px; background: linear-gradient(90deg, transparent, rgba(214, 202, 255, 0.85), transparent); box-shadow: 0 0 7px rgba(181, 156, 255, 0.55); }
+.carrier-port-notice::after { bottom: -1px; background: linear-gradient(90deg, transparent, rgba(134, 230, 222, 0.7), transparent); }
+.carrier-port-notice__icon { flex: 0 0 auto; color: #D6CAFF; filter: drop-shadow(0 0 5px rgba(181, 156, 255, 0.65)); }
+.carrier-port-notice.is-last-call .carrier-port-notice__icon { color: #FF9EB5; filter: drop-shadow(0 0 5px rgba(255, 113, 151, 0.65)); }
+.carrier-port-notice__copy { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 2px; }
+.carrier-port-notice__copy strong { color: #E6DEFF; font-size: calc(10px * var(--spacetica-font-scale, 1)); font-weight: 700; text-shadow: 0 0 7px rgba(181, 156, 255, 0.35); }
+.carrier-port-notice.is-last-call .carrier-port-notice__copy strong { color: #FFD5DF; }
+.carrier-port-notice__copy p { margin: 0; color: #BFC5E8; font-size: calc(9px * var(--spacetica-font-scale, 1)); line-height: 1.35; overflow-wrap: anywhere; }
+.carrier-port-notice__accept { display: inline-flex; min-height: 29px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 4px; border: 1px solid rgba(181, 156, 255, 0.48); background: rgba(109, 87, 176, 0.2); padding: 0 8px; color: #E6DEFF; font-size: calc(8px * var(--spacetica-font-scale, 1)); font-weight: 650; cursor: pointer; }
+.carrier-port-notice__accept:hover { border-color: rgba(214, 202, 255, 0.85); background: rgba(109, 87, 176, 0.34); }
+.carrier-port-notice.is-last-call .carrier-port-notice__accept { border-color: rgba(255, 158, 181, 0.45); background: rgba(150, 54, 82, 0.18); color: #FFD5DF; }
+@media (max-width: 380px) { .carrier-port-notice { gap: 6px; padding: 8px 7px; } .carrier-port-notice__accept { padding: 0 6px; } }
