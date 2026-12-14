@@ -227,6 +227,7 @@ function PlanetaryMap({
   selectedPlanet,
   transit,
   now,
+  interplanetaryDriftCoordinate,
   onSelectPlanet,
 }: {
   planets: Planet[];
@@ -235,6 +236,7 @@ function PlanetaryMap({
   selectedPlanet: number | null;
   transit: PlanetaryTravel | null;
   now: number;
+  interplanetaryDriftCoordinate: string | null;
   onSelectPlanet?: (planetNumber: number) => void;
 }) {
   const orderedPlanets = [...planets].sort(
@@ -279,7 +281,8 @@ function PlanetaryMap({
   }
 
   const shipHasInterplanetaryPosition = Boolean(
-    ship.local_zone_side && ship.local_zone_coordinate,
+    ship.local_zone_coordinate
+    || (Number(ship.fuel) <= 0 && interplanetaryDriftCoordinate),
   );
   const freeShipPlanetIndex = ship.space_x !== null && ship.space_y !== null
     ? orderedPlanets.findIndex((planet) => planet.planet_number === ship.planet_number)
@@ -477,6 +480,7 @@ function PlanetaryTravelView({
             selectedPlanet={selectedPlanet}
             transit={null}
             now={now}
+            interplanetaryDriftCoordinate={driftCoordinate}
             onSelectPlanet={setSelectedPlanet}
           />
 
@@ -1198,7 +1202,8 @@ function InterplanetaryZonesView({
 export function HangarPanel(props: HangarPanelProps) {
   const currentPlanetName = getPlanetName(props.planets, props.ship.planet_number);
   const isInInterplanetaryZone = Boolean(
-    props.ship.local_zone_side && props.ship.local_zone_coordinate,
+    props.ship.local_zone_coordinate
+    || (Number(props.ship.fuel) <= 0 && props.driftCoordinate),
   );
   const isInPlanetarySpace = props.ship.space_x !== null && props.ship.space_y !== null;
   const currentLocationLabel = isInInterplanetaryZone || isInPlanetarySpace

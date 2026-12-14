@@ -523,10 +523,20 @@ export function DashboardPage() {
         setInterplanetaryDriftSide(interplanetaryDrift?.side ?? null);
         setActiveTravel(travelResult.data);
         setInterplanetaryTravel(savedZoneTrip);
-        const hasSavedZonePosition = Boolean(
-          shipZoneResult.data?.local_zone_side && shipZoneResult.data?.local_zone_coordinate,
+        const hasSavedZonePosition = Boolean(shipZoneResult.data?.local_zone_coordinate);
+        const hasRecentInterplanetaryDrift = Boolean(
+          interplanetaryDrift
+          && Number(ship.fuel) <= 0
+          && !travelResult.data
+          && interplanetaryDrift.completed_at
+          && Date.now() < Date.parse(interplanetaryDrift.completed_at) + 3 * 60 * 60 * 1000,
         );
-        if (localTravelResult.data || hasSavedZonePosition || shipZoneResult.data?.local_zone_trip_id) {
+        if (
+          localTravelResult.data
+          || hasSavedZonePosition
+          || shipZoneResult.data?.local_zone_trip_id
+          || hasRecentInterplanetaryDrift
+        ) {
           setHangarView("zones");
         }
         setTravelError(null);
@@ -940,9 +950,26 @@ export function DashboardPage() {
     formatAxisCoordinate(system.y),
     formatAxisCoordinate(system.z),
   ].join(", ");
+  const isInPlanetarySpace = ship.space_x !== null && ship.space_y !== null;
+  const isOutOfFuel = Number(ship.fuel) <= 0;
+  const latestInterplanetaryDriftDeadline = interplanetaryDriftStartedAt
+    ? Date.parse(interplanetaryDriftStartedAt) + 3 * 60 * 60 * 1000
+    : Number.NaN;
+  const hasRecentInterplanetaryDrift = Boolean(
+    isOutOfFuel
+    && !isInPlanetarySpace
+    && !activeTravel
+    && interplanetaryDriftCoordinate
+    && Number.isFinite(latestInterplanetaryDriftDeadline)
+    && now + serverClockOffsetMs < latestInterplanetaryDriftDeadline,
+  );
+  const isInInterplanetaryZone = Boolean(
+    ship.local_zone_coordinate || hasRecentInterplanetaryDrift,
+  );
   const isDockedAtPlanet = !hangarLoading
     && !activeTravel
     && interplanetaryTravel?.completed_at !== null
+    && !isInInterplanetaryZone
     && ship.space_x === null
     && ship.space_y === null
     && ship.local_zone_trip_id === null
@@ -951,11 +978,6 @@ export function DashboardPage() {
   const isAtJumpPort = isDockedAtPlanet && ship.planet_number === system.jump_port_planet;
   const currentPlanetName = planets.find((planet) => planet.planet_number === ship.planet_number)?.name
     ?? "Nombre desconocido";
-  const isInInterplanetaryZone = Boolean(
-    ship.local_zone_side && ship.local_zone_coordinate,
-  );
-  const isInPlanetarySpace = ship.space_x !== null && ship.space_y !== null;
-  const isOutOfFuel = Number(ship.fuel) <= 0;
   const strandedInterplanetaryCoordinate = isOutOfFuel && isInInterplanetaryZone
     ? interplanetaryDriftCoordinate ?? ship.local_zone_coordinate
     : null;
@@ -1216,7 +1238,8 @@ export function DashboardPage() {
                      if (
                        activeTravel
                        || interplanetaryTravel?.completed_at === null
-                       || (ship.local_zone_side && ship.local_zone_coordinate)
+                       || ship.local_zone_coordinate
+                       || strandedInterplanetaryCoordinate
                      ) return;
                      setHangarView((currentView) => currentView === "planetary" ? "zones" : "planetary");
                    }}
