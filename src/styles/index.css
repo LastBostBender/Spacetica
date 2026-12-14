@@ -7567,14 +7567,22 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .port-sidebar__button.is-carrier-alert svg {
   filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor);
+  animation: carrier-signal-blink 900ms steps(2, end) infinite;
 }
 
-.port-sidebar__button.is-carrier-alert--last-call svg {
-  animation: rescue-siren-pulse 1.05s steps(2, end) infinite;
+@keyframes carrier-signal-blink {
+  0%, 44% {
+    opacity: 0.3;
+    filter: none;
+  }
+  45%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .port-sidebar__button.is-carrier-alert--last-call svg {
+  .port-sidebar__button.is-carrier-alert svg {
     animation: none;
     opacity: 1;
   }
@@ -7614,8 +7622,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .carrier-port-notice::before { top: -1px; background: linear-gradient(90deg, transparent, rgba(214, 202, 255, 0.85), transparent); box-shadow: 0 0 7px rgba(181, 156, 255, 0.55); }
 .carrier-port-notice::after { bottom: -1px; background: linear-gradient(90deg, transparent, rgba(134, 230, 222, 0.7), transparent); }
-.carrier-port-notice__icon { flex: 0 0 auto; color: #D6CAFF; filter: drop-shadow(0 0 5px rgba(181, 156, 255, 0.65)); }
+.carrier-port-notice__icon { flex: 0 0 auto; color: #D6CAFF; filter: drop-shadow(0 0 5px rgba(181, 156, 255, 0.65)); animation: carrier-signal-blink 900ms steps(2, end) infinite; }
 .carrier-port-notice.is-last-call .carrier-port-notice__icon { color: #FF9EB5; filter: drop-shadow(0 0 5px rgba(255, 113, 151, 0.65)); }
+@media (prefers-reduced-motion: reduce) { .carrier-port-notice__icon { animation: none; opacity: 1; } }
 .carrier-port-notice__copy { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 2px; }
 .carrier-port-notice__copy strong { color: #E6DEFF; font-size: calc(10px * var(--spacetica-font-scale, 1)); font-weight: 700; text-shadow: 0 0 7px rgba(181, 156, 255, 0.35); }
 .carrier-port-notice.is-last-call .carrier-port-notice__copy strong { color: #FFD5DF; }
