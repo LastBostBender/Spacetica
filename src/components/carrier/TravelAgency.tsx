@@ -61,24 +61,43 @@ function formatDuration(seconds: number): string {
   return `${remainingSeconds} s`;
 }
 
-function reservationErrorMessage(message: string): string {
-  if (message.includes("INSUFFICIENT_CREDITS")) return "Créditos insuficientes.";
-  if (message.includes("BANK_ACTIVE_DEBT_BLOCKS_INTERSTELLAR_TRAVEL")) return "Liquida la deuda bancaria activa de este sistema antes de reservar el salto.";
-  if (message.includes("SHIP_MUST_BE_IN_CARRIER_ORIGIN_SYSTEM")) return "La nave debe estar en el sistema solar de origen para reservar.";
+type CarrierActionError = {
+  message?: string;
+  details?: string | null;
+  hint?: string | null;
+  code?: string;
+};
 
-  if (message.includes("ACTIVE_INTERSTELLAR_RESERVATION_EXISTS")) return "Ya tienes una reserva activa.";
-  if (message.includes("SHIP_IN_INTERSTELLAR_WALKUP_QUEUE")) return "Tu nave está en una cola de última llamada.";
-  if (message.includes("RESERVATIONS_ONLY_DURING_LOADING") || message.includes("RESERVATION_WINDOW_CLOSED")) return "La ventana de reserva ha cerrado.";
-  if (message.includes("INTERSTELLAR_CARRIER_NO_RESERVED_SEATS_AVAILABLE")) return "No quedan plazas reservables.";
-  if (message.includes("SHIP_MUST_BE_IN_CARRIER_ORIGIN_SYSTEM")) return "La nave debe estar en el sistema solar de origen para reservar.";
-  if (message.includes("SHIP_MUST_BE_DOCKED_AT_A_PLANET")) return "No se puede reservar mientras la nave está embarcada en otro porta-naves.";
-  if (message.includes("SHIP_NOT_IN_CARRIER_DEPARTURE_SYSTEM")) return "La nave ya no está en el sistema de origen.";
-  if (message.includes("CARRIER_TICKET_ALREADY_USED")) return "El billete ya fue utilizado.";
-  if (message.includes("DISEMBARK_LOCKED_WITHIN_FINAL_FIVE_MINUTES")) return "Desembarque cerrado a 5 min de la salida.";
-  if (message.includes("CARRIER_HAS_DEPARTED")) return "El porta-naves ya ha partido.";
-  if (message.includes("PLAYER_IS_NOT_ONBOARD")) return "La nave ya no está a bordo.";
-  if (message.includes("CARRIER_ALREADY_FULL_AND_DEPARTING")) return "El porta-naves está completo y va a partir.";
-  return "No se pudo completar la operación.";
+function reservationErrorMessage(error: CarrierActionError): string {
+  // PostgREST can place a PostgreSQL exception identifier in message or details.
+  const diagnostic = [error.code, error.message, error.details, error.hint]
+    .filter((part): part is string => typeof part === "string" && part.length > 0)
+    .join(" ")
+    .toUpperCase();
+
+  if (diagnostic.includes("BANK_ACTIVE_DEBT_BLOCKS_INTERSTELLAR_TRAVEL")) {
+    return "No puedes reservar el salto mientras tengas una deuda bancaria activa en este sistema. Amortiza el préstamo pendiente y vuelve a intentarlo.";
+  }
+  if (diagnostic.includes("INSUFFICIENT_CREDITS")) return "No tienes créditos suficientes para comprar este billete.";
+  if (diagnostic.includes("SHIP_MUST_BE_IN_CARRIER_ORIGIN_SYSTEM")) return "Tu nave debe estar en el sistema solar de origen del porta-naves.";
+  if (diagnostic.includes("ACTIVE_INTERSTELLAR_RESERVATION_EXISTS")) return "Ya tienes una reserva activa.";
+  if (diagnostic.includes("SHIP_IN_INTERSTELLAR_WALKUP_QUEUE")) return "Tu nave está en una cola de última llamada.";
+  if (diagnostic.includes("RESERVATIONS_ONLY_DURING_LOADING") || diagnostic.includes("RESERVATION_WINDOW_CLOSED")) return "La ventana de reserva ha cerrado.";
+  if (diagnostic.includes("INTERSTELLAR_CARRIER_NO_RESERVED_SEATS_AVAILABLE")) return "No quedan plazas reservables para esta salida.";
+  if (diagnostic.includes("SHIP_MUST_BE_DOCKED_AT_A_PLANET")) return "No puedes reservar mientras tu nave esté embarcada en otro porta-naves.";
+  if (diagnostic.includes("SHIP_NOT_IN_CARRIER_DEPARTURE_SYSTEM")) return "Tu nave ya no está en el sistema de origen.";
+  if (diagnostic.includes("CARRIER_TICKET_ALREADY_USED")) return "Este billete ya fue utilizado.";
+  if (diagnostic.includes("DISEMBARK_LOCKED_WITHIN_FINAL_FIVE_MINUTES")) return "El desembarque se cierra durante los últimos cinco minutos antes de la salida.";
+  if (diagnostic.includes("CARRIER_HAS_DEPARTED")) return "El porta-naves ya ha partido.";
+  if (diagnostic.includes("PLAYER_IS_NOT_ONBOARD")) return "Tu nave ya no está a bordo.";
+  if (diagnostic.includes("CARRIER_ALREADY_FULL_AND_DEPARTING")) return "El porta-naves está completo y va a partir.";
+
+  // Distinguish an actual transport/server failure from a known game-rule rejection.
+  if (diagnostic.includes("FETCH") || diagnostic.includes("NETWORK") || diagnostic.includes("TIMEOUT") ||
+      diagnostic.includes("PGRST") || diagnostic.includes("5XX") || diagnostic.includes("INTERNAL SERVER ERROR")) {
+    return "No se pudo conectar con la agencia del porta-naves. La operación no se ha confirmado; actualiza la agencia antes de volver a intentarlo.";
+  }
+  return "La agencia rechazó la operación por una condición no identificada. No se ha confirmado la compra; actualiza la agencia y vuelve a intentarlo.";
 }
 
 function RouteTicket({
@@ -407,7 +426,7 @@ export function TravelAgency({
     });
 
     if (error) {
-      setActionError(reservationErrorMessage(error.message));
+      setActionError(reservationErrorMessage(error));
       setBusyRouteId(null);
       return;
     }
