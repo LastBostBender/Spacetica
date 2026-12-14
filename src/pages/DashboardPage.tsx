@@ -35,6 +35,7 @@ import { InFlightSupplyAlerts, type SupplyResource } from "../components/ship/In
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
+import { useServerClock } from "../hooks/useServerClock";
 import { shipResourcePercentage } from "../lib/shipResources";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
@@ -287,6 +288,7 @@ function travelErrorMessage(error: unknown): string {
 export function DashboardPage() {
   const { user, authRevision } = useAuth();
   const { ship, system, loading, error, refresh } = useShip();
+  const { now, ready: serverClockReady, sync: syncServerClock } = useServerClock();
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<SectionId | null>("hangar");
   const [hangarView, setHangarView] = useState<HangarView>("planetary");
@@ -304,8 +306,6 @@ export function DashboardPage() {
   const [startingInterplanetaryTravel, setStartingInterplanetaryTravel] = useState(false);
   const [returningInterplanetaryTravel, setReturningInterplanetaryTravel] = useState(false);
   const [travelError, setTravelError] = useState<string | null>(null);
-  const [now, setNow] = useState(Date.now());
-  const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
   const [carrierReservation, setCarrierReservation] = useState<InterstellarCarrierReservation | null>(null);
   const [carrierPortSignals, setCarrierPortSignals] = useState<CarrierPortSignal[]>([]);
   const [carrierDisembarkBusy, setCarrierDisembarkBusy] = useState(false);
@@ -332,11 +332,6 @@ export function DashboardPage() {
       navigate(withWindowContext("/create-ship"), { replace: true });
     }
   }, [loading, error, ship, navigate]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     if (!ship) return;
@@ -693,21 +688,8 @@ export function DashboardPage() {
       if (!ship || !system) return;
 
       if (!hangarInitialized.current) setHangarLoading(true);
-      const clockRequestStartedAt = Date.now();
-      const clockResult = await supabase.rpc("get_server_time");
-      const clockRequestFinishedAt = Date.now();
-
-      if (!active) return;
-      const serverTime = clockResult.data;
-      const serverTimeError = clockResult.error;
-      if (!serverTimeError && serverTime) {
-        const serverTimeMs = Date.parse(serverTime);
-        if (Number.isFinite(serverTimeMs)) {
-          const clientMidpoint = (clockRequestStartedAt + clockRequestFinishedAt) / 2;
-          setServerClockOffsetMs(serverTimeMs - clientMidpoint);
-        }
-      }
-      if (!active) return;
+      if (!hangarInitialized.current) setHangarLoading(true);
+      void syncServerClock();
 
       const [planetResult, configResult, travelResult, localTravelResult, shipZoneResult, planetaryDriftResult, interplanetaryDriftResult] = await Promise.all([
         supabase
@@ -760,11 +742,10 @@ export function DashboardPage() {
 
       if (!active) return;
 
-      if (clockResult.error || planetResult.error
+      if (planetResult.error
         || configResult.error || travelResult.error || localTravelResult.error || shipZoneResult.error) {
         setTravelError(
-          clockResult.error?.message
-            ?? planetResult.error?.message
+          planetResult.error?.message
             ?? configResult.error?.message
             ?? travelResult.error?.message
             ?? localTravelResult.error?.message
@@ -805,7 +786,7 @@ export function DashboardPage() {
           && Number(shipZoneResult.data?.fuel) <= 0
           && !travelResult.data
           && interplanetaryDrift.completed_at
-          && Date.now() < Date.parse(interplanetaryDrift.completed_at) + 3 * 60 * 60 * 1000,
+          && now < Date.parse(interplanetaryDrift.completed_at) + 3 * 60 * 60 * 1000,
         );
         const isDockedWithNoFuel = Number(shipZoneResult.data?.fuel) <= 0
           && !travelResult.data
@@ -895,35 +876,22 @@ export function DashboardPage() {
       if (!active || syncing || document.visibilityState !== "visible") return;
       syncing = true;
 
-      const clockRequestStartedAt = Date.now();
-      const [tripResult, clockResult] = await Promise.all([
-        supabase
-          .from("ship_planetary_travels")
-          .select("*")
-          .eq("id", tripId)
-          .maybeSingle(),
-        supabase.rpc("get_server_time"),
-      ]);
-      const clockRequestFinishedAt = Date.now();
+      const tripResult = await supabase
+        .from("ship_planetary_travels")
+        .select("*")
+        .eq("id", tripId)
+        .maybeSingle();
 
       if (!active) {
         syncing = false;
         return;
       }
 
-      const requestError = tripResult.error ?? clockResult.error;
+      const requestError = tripResult.error;
       if (requestError) {
         setTravelError(travelErrorMessage(requestError));
         syncing = false;
         return;
-      }
-
-      if (clockResult.data) {
-        const serverTimeMs = Date.parse(clockResult.data);
-        if (Number.isFinite(serverTimeMs)) {
-          const clientMidpoint = (clockRequestStartedAt + clockRequestFinishedAt) / 2;
-          setServerClockOffsetMs(serverTimeMs - clientMidpoint);
-        }
       }
 
       if (tripResult.data) {
@@ -999,35 +967,22 @@ export function DashboardPage() {
       if (!active || syncing || document.visibilityState !== "visible") return;
       syncing = true;
 
-      const clockRequestStartedAt = Date.now();
-      const [tripResult, clockResult] = await Promise.all([
-        supabase
-          .from("ship_interplanetary_travels")
-          .select("*")
-          .eq("id", tripId)
-          .maybeSingle(),
-        supabase.rpc("get_server_time"),
-      ]);
-      const clockRequestFinishedAt = Date.now();
+      const tripResult = await supabase
+        .from("ship_interplanetary_travels")
+        .select("*")
+        .eq("id", tripId)
+        .maybeSingle();
 
       if (!active) {
         syncing = false;
         return;
       }
 
-      const requestError = tripResult.error ?? clockResult.error;
+      const requestError = tripResult.error;
       if (requestError) {
         setTravelError(travelErrorMessage(requestError));
         syncing = false;
         return;
-      }
-
-      if (clockResult.data) {
-        const serverTimeMs = Date.parse(clockResult.data);
-        if (Number.isFinite(serverTimeMs)) {
-          const clientMidpoint = (clockRequestStartedAt + clockRequestFinishedAt) / 2;
-          setServerClockOffsetMs(serverTimeMs - clientMidpoint);
-        }
       }
 
       if (tripResult.data) {
@@ -1069,11 +1024,9 @@ export function DashboardPage() {
     setStartingTravel(true);
     setTravelError(null);
 
-    const requestStartedAt = Date.now();
     const { data, error: startError } = await supabase.rpc("start_planetary_travel", {
       p_destination_planet: destinationPlanet,
     });
-    const requestFinishedAt = Date.now();
 
     if (startError) {
       setTravelError(travelErrorMessage(startError));
@@ -1082,11 +1035,7 @@ export function DashboardPage() {
     }
 
     if (data) {
-      const serverDepartureMs = Date.parse(data.departed_at);
-      if (Number.isFinite(serverDepartureMs)) {
-        const clientMidpoint = (requestStartedAt + requestFinishedAt) / 2;
-        setServerClockOffsetMs(serverDepartureMs - clientMidpoint);
-      }
+      void syncServerClock();
       setActiveTravel(data);
       refresh();
     } else {
@@ -1100,11 +1049,9 @@ export function DashboardPage() {
     setStartingInterplanetaryTravel(true);
     setTravelError(null);
 
-    const requestStartedAt = Date.now();
     const { data, error: startError } = await supabase.rpc("start_interplanetary_travel", {
       p_coordinate: coordinate,
     });
-    const requestFinishedAt = Date.now();
 
     if (startError) {
       setTravelError(travelErrorMessage(startError.message));
@@ -1113,11 +1060,7 @@ export function DashboardPage() {
     }
 
     if (data) {
-      const serverDepartureMs = Date.parse(data.departed_at);
-      if (Number.isFinite(serverDepartureMs)) {
-        const clientMidpoint = (requestStartedAt + requestFinishedAt) / 2;
-        setServerClockOffsetMs(serverDepartureMs - clientMidpoint);
-      }
+      void syncServerClock();
       setInterplanetaryTravel(data);
       setHangarView("zones");
       refresh();
@@ -1132,9 +1075,7 @@ export function DashboardPage() {
     setReturningInterplanetaryTravel(true);
     setTravelError(null);
 
-    const requestStartedAt = Date.now();
     const { data, error: returnError } = await supabase.rpc("start_interplanetary_return");
-    const requestFinishedAt = Date.now();
 
     if (returnError) {
       setTravelError(travelErrorMessage(returnError));
@@ -1143,11 +1084,7 @@ export function DashboardPage() {
     }
 
     if (data) {
-      const serverDepartureMs = Date.parse(data.departed_at);
-      if (Number.isFinite(serverDepartureMs)) {
-        const clientMidpoint = (requestStartedAt + requestFinishedAt) / 2;
-        setServerClockOffsetMs(serverDepartureMs - clientMidpoint);
-      }
+      void syncServerClock();
       setInterplanetaryTravel(data);
       setHangarView("zones");
       refresh();
@@ -1206,6 +1143,10 @@ export function DashboardPage() {
     return <main className="port-state"><p className="loading-label">Localizando nave…</p></main>;
   }
 
+  if (!serverClockReady) {
+    return <main className="port-state"><p className="loading-label">Sincronizando reloj del servidor…</p></main>;
+  }
+
   if (error) {
     return (
       <main className="port-state">
@@ -1245,7 +1186,7 @@ export function DashboardPage() {
     && hasPersistedSpacePosition
     && rescueBoard.stranded_ship_position
     && Number.isFinite(Date.parse(rescueBoard.stranded_ship_position.deadline_at))
-    && Date.parse(rescueBoard.stranded_ship_position.deadline_at) > now + serverClockOffsetMs
+    && Date.parse(rescueBoard.stranded_ship_position.deadline_at) > now
     ? rescueBoard.stranded_ship_position
     : null;
   const latestInterplanetaryDriftDeadline = interplanetaryDriftStartedAt
@@ -1259,7 +1200,7 @@ export function DashboardPage() {
       || (
         interplanetaryDriftCoordinate
         && Number.isFinite(latestInterplanetaryDriftDeadline)
-        && now + serverClockOffsetMs < latestInterplanetaryDriftDeadline
+        && now < latestInterplanetaryDriftDeadline
       )
     ),
   );
@@ -1300,7 +1241,7 @@ export function DashboardPage() {
   const travelDepartureMs = activeTravel ? Date.parse(activeTravel.departed_at) : 0;
   const travelArrivalMs = activeTravel ? Date.parse(activeTravel.arrives_at) : 0;
   const travelProgress = activeTravel && travelArrivalMs > travelDepartureMs
-    ? Math.max(0, Math.min(1, ((now + serverClockOffsetMs) - travelDepartureMs) / (travelArrivalMs - travelDepartureMs)))
+    ? Math.max(0, Math.min(1, ((now) - travelDepartureMs) / (travelArrivalMs - travelDepartureMs)))
     : null;
   const activeFuelTrip = activeTravel
     ?? (interplanetaryTravel?.completed_at === null ? interplanetaryTravel : null);
@@ -1311,7 +1252,7 @@ export function DashboardPage() {
     ? Date.parse(activeFuelTrip.fuel_accounted_until)
     : 0;
   const fuelEffectiveAtMs = activeFuelTrip
-    ? Math.min(now + serverClockOffsetMs, Date.parse(activeFuelTrip.arrives_at))
+    ? Math.min(now, Date.parse(activeFuelTrip.arrives_at))
     : 0;
   const fuelElapsedSeconds = activeFuelTrip
     ? Math.max(0, (fuelEffectiveAtMs - fuelAccountedAtMs) / 1000)
@@ -1327,7 +1268,7 @@ export function DashboardPage() {
     : 0;
   const consumablesEffectiveAtMs = activeFuelTrip
     ? Math.min(
-        now + serverClockOffsetMs,
+        now,
         Date.parse(activeFuelTrip.completed_at ?? activeFuelTrip.arrives_at),
         Date.parse(activeFuelTrip.arrives_at),
       )
@@ -1496,13 +1437,13 @@ export function DashboardPage() {
         <section className={`port-main${activeSection === "market" ? " port-main--market" : activeSection === "workshop" ? " port-main--workshop" : activeSection === "bank" ? " port-main--finance" : activeSection === "missions" ? " port-main--missions" : ""}`} aria-live="polite">
           <CarrierPhaseNotice
             signals={carrierPortSignals}
-            now={now + serverClockOffsetMs}
+            now={now}
             onOpenAgency={() => setActiveSection("carrier")}
           />
           {carrierReservation?.status === "boarded" ? (
             <CarrierBoardingNotice
               reservation={carrierReservation}
-              now={now + serverClockOffsetMs}
+              now={now}
               busy={carrierDisembarkBusy}
               error={carrierDisembarkError}
               onDisembark={() => { void handleCarrierDisembark(); }}
@@ -1529,7 +1470,7 @@ export function DashboardPage() {
             <TravelAgency
               ship={ship}
               system={system}
-              now={now + serverClockOffsetMs}
+              now={now}
               isAtJumpPort={isAtJumpPort}
               isDockedAtPlanet={isDockedAtPlanet}
               startingPortTravel={startingTravel}
@@ -1553,7 +1494,7 @@ export function DashboardPage() {
                   travelConfig={travelConfig}
                   activeTravel={displayActiveTravel}
                   interplanetaryTravel={displayInterplanetaryTravel}
-                  now={now + serverClockOffsetMs}
+                  now={now}
                   driftStartedAt={driftStartedAt}
                   driftCoordinate={strandedInterplanetaryCoordinate}
                   driftReferencePlanetNumber={rescuedShipPosition?.reference_planet_number ?? null}
@@ -1613,7 +1554,7 @@ export function DashboardPage() {
           {activeSection === "missions" ? (
             <MissionsPanel
               onMissionChanged={refresh}
-              now={now + serverClockOffsetMs}
+              now={now}
               rescueBoard={rescueBoard}
             />
           ) : null}
@@ -1654,7 +1595,7 @@ export function DashboardPage() {
             {showInterstellarJumpScreen ? (
               <InterstellarJumpScreen
                 reservation={carrierReservation!}
-                now={now + serverClockOffsetMs}
+                now={now}
               />
             ) : null}
           </div>
