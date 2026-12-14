@@ -1581,6 +1581,7 @@ export function DashboardPage() {
               activeTripId={activeFuelTrip?.id ?? null}
               carrierStatus={carrierReservation?.status ?? null}
               expandSignal={supplyAlertExpandSignal}
+              now={now}
               onNotificationChange={handleSupplyNotificationChange}
               onShipUpdated={refresh}
             />
