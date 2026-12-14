@@ -35,7 +35,7 @@ import { InFlightSupplyAlerts, type SupplyResource } from "../components/ship/In
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
-import { formatShipResourcePercentage, shipResourcePercentage } from "../lib/shipResources";
+import { shipResourcePercentage } from "../lib/shipResources";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../lib/backendErrors";
@@ -120,7 +120,7 @@ function ResourceIndicator({
   maximum: number;
 }) {
   const percentage = resourcePercentage(current, maximum);
-  const formattedPercentage = formatShipResourcePercentage(current, maximum);
+  const formattedPercentage = String(Math.round(percentage));
 
   return (
     <div
@@ -130,7 +130,7 @@ function ResourceIndicator({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Number(percentage.toFixed(2))}
-      title={`${label}: ${Number.isInteger(current) ? current : current.toFixed(2)} / ${maximum}`}
+      title={`${label}: ${Math.round(current)} / ${maximum}`}
     >
       <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
       <span>{formattedPercentage} %</span>
