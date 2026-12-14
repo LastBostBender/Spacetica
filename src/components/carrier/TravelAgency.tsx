@@ -15,7 +15,6 @@ import {
   Users,
   PlaneLanding,
   PlaneTakeoff,
-  X,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import type {
