@@ -15,6 +15,29 @@ export function PortraitViewport({ children }: PropsWithChildren) {
   const isDesktopPopup = isDesktop && isPopup;
 
   useEffect(() => {
+    const visualViewport = window.visualViewport;
+    const syncAvailableViewport = () => {
+      const availableHeight = visualViewport?.height || window.innerHeight;
+      document.documentElement.style.setProperty(
+        "--spacetica-visual-viewport-height",
+        `${Math.ceil(availableHeight)}px`,
+      );
+    };
+
+    syncAvailableViewport();
+    window.addEventListener("resize", syncAvailableViewport);
+    visualViewport?.addEventListener("resize", syncAvailableViewport);
+    visualViewport?.addEventListener("scroll", syncAvailableViewport);
+
+    return () => {
+      window.removeEventListener("resize", syncAvailableViewport);
+      visualViewport?.removeEventListener("resize", syncAvailableViewport);
+      visualViewport?.removeEventListener("scroll", syncAvailableViewport);
+      document.documentElement.style.removeProperty("--spacetica-visual-viewport-height");
+    };
+  }, []);
+
+  useEffect(() => {
     const media = window.matchMedia(DESKTOP_QUERY);
     const update = () => setIsDesktop(media.matches);
     update();
