@@ -7331,3 +7331,122 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     padding: 5px 6px;
   }
 }
+
+
+/* In-flight supply alerts — compact holographic notices without blocking navigation. */
+.supply-alert-stack {
+  position: absolute;
+  z-index: 18;
+  right: 10px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 10px;
+  display: flex;
+  max-height: 48%;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 2px;
+  pointer-events: none;
+  scrollbar-width: thin;
+}
+
+.supply-alert {
+  --supply-accent: #F0B66A;
+  display: grid;
+  width: min(100%, 370px);
+  min-width: 0;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 9px;
+  border: 1px solid color-mix(in srgb, var(--supply-accent) 62%, transparent);
+  border-left: 3px solid var(--supply-accent);
+  background: linear-gradient(125deg, rgba(20, 29, 52, 0.96), rgba(11, 18, 35, 0.95));
+  box-shadow: 0 7px 25px rgba(0, 0, 0, 0.32), 0 0 15px color-mix(in srgb, var(--supply-accent) 12%, transparent);
+  padding: 10px 11px;
+  color: #E8EDF8;
+  pointer-events: auto;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.supply-alert--food { --supply-accent: #8FD7B0; }
+.supply-alert--water { --supply-accent: #65CFFF; }
+
+.supply-alert__icon {
+  margin-top: 1px;
+  color: var(--supply-accent);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--supply-accent) 45%, transparent));
+}
+
+.supply-alert__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.supply-alert__body strong {
+  color: #F2F4FB;
+  font-size: calc(10px * var(--spacetica-font-scale, 1));
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.supply-alert__body > span {
+  color: #AEBBD2;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  line-height: 1.35;
+}
+
+.supply-alert__error {
+  margin: 2px 0 0;
+  color: #FF9B9B;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  line-height: 1.35;
+}
+
+.supply-alert__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+}
+
+.supply-alert__refill,
+.supply-alert__cancel {
+  display: inline-flex;
+  min-height: 27px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid color-mix(in srgb, var(--supply-accent) 52%, transparent);
+  background: color-mix(in srgb, var(--supply-accent) 15%, rgba(12, 21, 39, 0.8));
+  padding: 5px 9px;
+  color: #EAF1FC;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.supply-alert__cancel {
+  border-color: rgba(136, 154, 185, 0.32);
+  background: rgba(47, 61, 86, 0.3);
+  color: #B9C6DB;
+}
+
+.supply-alert__refill:disabled,
+.supply-alert__cancel:disabled {
+  cursor: wait;
+  opacity: 0.5;
+}
+
+.supply-alert__spinner {
+  animation: supply-alert-spin 0.9s linear infinite;
+}
+
+@keyframes supply-alert-spin {
+  to { transform: rotate(360deg); }
+}
