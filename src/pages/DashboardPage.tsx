@@ -462,7 +462,7 @@ export function DashboardPage() {
           .maybeSingle(),
         supabase
           .from("ships")
-          .select("local_zone_trip_id")
+          .select("local_zone_trip_id, local_zone_side, local_zone_coordinate")
           .eq("id", ship.id)
           .maybeSingle(),
         supabase
@@ -523,7 +523,10 @@ export function DashboardPage() {
         setInterplanetaryDriftSide(interplanetaryDrift?.side ?? null);
         setActiveTravel(travelResult.data);
         setInterplanetaryTravel(savedZoneTrip);
-        if (localTravelResult.data || shipZoneResult.data?.local_zone_trip_id) {
+        const hasSavedZonePosition = Boolean(
+          shipZoneResult.data?.local_zone_side && shipZoneResult.data?.local_zone_coordinate,
+        );
+        if (localTravelResult.data || hasSavedZonePosition || shipZoneResult.data?.local_zone_trip_id) {
           setHangarView("zones");
         }
         setTravelError(null);
@@ -949,7 +952,7 @@ export function DashboardPage() {
   const currentPlanetName = planets.find((planet) => planet.planet_number === ship.planet_number)?.name
     ?? "Nombre desconocido";
   const isInInterplanetaryZone = Boolean(
-    ship.local_zone_side && ship.local_zone_coordinate && ship.local_zone_trip_id,
+    ship.local_zone_side && ship.local_zone_coordinate,
   );
   const isInPlanetarySpace = ship.space_x !== null && ship.space_y !== null;
   const isOutOfFuel = Number(ship.fuel) <= 0;
@@ -1210,7 +1213,11 @@ export function DashboardPage() {
                   driftCoordinate={strandedInterplanetaryCoordinate}
                   systemCoordinate={coordinate}
                    onToggleView={() => {
-                     if (activeTravel || interplanetaryTravel?.completed_at === null || ship.local_zone_trip_id) return;
+                     if (
+                       activeTravel
+                       || interplanetaryTravel?.completed_at === null
+                       || (ship.local_zone_side && ship.local_zone_coordinate)
+                     ) return;
                      setHangarView((currentView) => currentView === "planetary" ? "zones" : "planetary");
                    }}
                   starting={startingTravel}

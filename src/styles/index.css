@@ -2124,7 +2124,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .hangar-header__location {
   display: flex;
   min-width: 0;
-  align-items: baseline;
+  flex-flow: row nowrap;
+  align-items: center;
   gap: 4px;
   overflow: hidden;
   white-space: nowrap;
@@ -7148,46 +7149,45 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* Compact centered layout for the automatic drift-landing timer. */
+/* Minimal drift card: interplanetary location first, live countdown below. */
 .hangar-drift-countdown {
-  display: grid;
+  display: flex;
   width: 100%;
   min-width: 0;
-  grid-template-columns: 20px max-content;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 5px;
   margin: 0 auto;
-  padding: 4px 0;
+  padding: 3px 0;
   color: #B8C5DE;
-  text-align: left;
+  text-align: center;
 }
 
-.hangar-drift-countdown > svg {
-  grid-column: 1;
-  grid-row: 1;
+.hangar-drift-countdown__location {
+  max-width: 100%;
+  color: #DCE5F5;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.hangar-drift-countdown__timer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.hangar-drift-countdown__timer > svg {
+  flex: 0 0 auto;
   color: #B59CFF;
   filter: drop-shadow(0 0 5px rgba(181, 156, 255, 0.58));
 }
 
-.hangar-drift-countdown__text {
-  display: grid;
-  min-width: 0;
-  grid-column: 2;
-  grid-row: 1;
-  grid-template-rows: auto auto;
-  gap: 2px;
-}
-
-.hangar-drift-countdown__text > span {
-  color: #B8C5DE;
-  font-size: 8px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1.15;
-}
-
-.hangar-drift-countdown__text > strong {
+.hangar-drift-countdown__timer > strong {
   color: #F0EAFE;
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   font-size: 14px;
@@ -7196,6 +7196,21 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   letter-spacing: 0.08em;
   line-height: 1.1;
   text-shadow: 0 0 7px rgba(181, 156, 255, 0.38);
+}
+
+.hangar-drift-footer__body {
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 360px) {
+  .hangar-drift-countdown__location {
+    font-size: 8px;
+  }
+
+  .hangar-drift-countdown__timer > strong {
+    font-size: 12px;
+  }
 }
 
 /* The stranded coordinate remains distinct from an ordinary current cell. */
@@ -7216,12 +7231,4 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   filter: drop-shadow(0 0 5px rgba(181, 156, 255, 0.95));
 }
 
-@media (max-width: 360px) {
-  .hangar-drift-countdown {
-    gap: 7px;
-  }
 
-  .hangar-drift-countdown__text > strong {
-    font-size: 12px;
-  }
-}

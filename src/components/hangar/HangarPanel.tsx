@@ -95,9 +95,13 @@ function formatCountdown(seconds: number): string {
 function DriftCountdown({
   driftStartedAt,
   now,
+  coordinate,
+  planetName,
 }: {
   driftStartedAt: string | null;
   now: number;
+  coordinate: string | null;
+  planetName: string;
 }) {
   const strandedAt = driftStartedAt ? Date.parse(driftStartedAt) : Number.NaN;
   const remainingSeconds = Number.isFinite(strandedAt)
@@ -106,16 +110,17 @@ function DriftCountdown({
   const countdown = remainingSeconds === null
     ? "--:--:--"
     : formatCountdown(remainingSeconds);
+  const location = `A la deriva en ${coordinate ?? "espacio orbital"} de ${planetName}`;
 
   return (
     <div
       className="hangar-drift-countdown"
       role="status"
-      aria-label={`A la deriva: ${countdown} hasta el aterrizaje automático`}
+      aria-label={`${location}: ${countdown} hasta el aterrizaje automático`}
     >
-      <ClockFading size={20} strokeWidth={1.7} aria-hidden="true" />
-      <div className="hangar-drift-countdown__text">
-        <span>A la deriva:</span>
+      <span className="hangar-drift-countdown__location">{location}</span>
+      <div className="hangar-drift-countdown__timer">
+        <ClockFading size={16} strokeWidth={1.7} aria-hidden="true" />
         <strong>{countdown}</strong>
       </div>
     </div>
@@ -273,6 +278,9 @@ function PlanetaryMap({
     }
   }
 
+  const shipHasInterplanetaryPosition = Boolean(
+    ship.local_zone_side && ship.local_zone_coordinate,
+  );
   const freeShipPlanetIndex = ship.space_x !== null && ship.space_y !== null
     ? orderedPlanets.findIndex((planet) => planet.planet_number === ship.planet_number)
     : -1;
@@ -289,7 +297,8 @@ function PlanetaryMap({
         {markers.map(({ planet, phase }) => {
           const isSelected = planet.planet_number === selectedPlanet;
           const isCurrent = planet.planet_number === ship.planet_number
-            && ship.space_x === null;
+            && ship.space_x === null
+            && !shipHasInterplanetaryPosition;
           const primaryOpacity =
             phase < 0.035
               ? phase / 0.035
@@ -400,6 +409,7 @@ function PlanetaryTravelView({
   activeTravel,
   now,
   driftStartedAt,
+  driftCoordinate,
   starting,
   travelError,
   onStartTravel,
@@ -454,6 +464,7 @@ function PlanetaryTravelView({
   const hasFoodToDepart = ship.food > 0;
   const hasWaterToDepart = ship.water > 0;
   const hasFuelToNavigate = Number(ship.fuel) > 0;
+  const isStranded = !hasFuelToNavigate;
 
   return (
     <div className="hangar-view hangar-orbital-view">
@@ -477,86 +488,98 @@ function PlanetaryTravelView({
           ) : null}
         </section>
 
-        <aside className="hangar-travel-card hangar-travel-footer" aria-label="Confirmación del viaje">
-          <div className="port-eyebrow hangar-travel-footer__heading">
-            <span className="hangar-travel-route">
-              <strong title={origin?.name ?? "—"}>{origin?.name ?? "—"}</strong>
-              <span aria-hidden="true">→</span>
-              <strong title={destination?.name ?? "—"}>{destination?.name ?? "—"}</strong>
-            </span>
-          </div>
-
-          <div className="hangar-travel-footer__body">
-            <div className="hangar-travel-metrics">
-              <div className="hangar-travel-metric">
-                <RouteArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
-                <span>{distance !== null ? distance.toFixed(2) + " u" : "—"}</span>
-              </div>
-              <div className="hangar-travel-metric hangar-travel-metric--right">
-                <ClockFading size={14} strokeWidth={1.8} aria-hidden="true" />
-                <span>{durationSeconds !== null ? formatDuration(durationSeconds) : "—"}</span>
-              </div>
-            </div>
-
-            <div className="hangar-resource-row" aria-label="Consumo estimado del viaje">
-              <ResourceValue
-                icon={Fuel}
-                label="Combustible previsto"
-                value={requiredFuel !== null ? formatResourceAmount(requiredFuel) : "—"}
-              />
-              <ResourceValue
-                icon={Utensils}
-                label="Alimentos previstos"
-                value={requiredFood !== null ? formatResourceAmount(requiredFood) : "—"}
-              />
-              <ResourceValue
-                icon={Droplets}
-                label="Agua prevista"
-                value={requiredWater !== null ? formatResourceAmount(requiredWater) : "—"}
+        <aside
+          className="hangar-travel-card hangar-travel-footer"
+          aria-label={isStranded ? "Estado de deriva" : "Confirmación del viaje"}
+        >
+          {isStranded ? (
+            <div className="hangar-travel-footer__body hangar-drift-footer__body">
+              <DriftCountdown
+                driftStartedAt={driftStartedAt}
+                now={now}
+                coordinate={driftCoordinate}
+                planetName={origin?.name ?? "Planeta"}
               />
             </div>
+          ) : (
+            <>
+              <div className="port-eyebrow hangar-travel-footer__heading">
+                <span className="hangar-travel-route">
+                  <strong title={origin?.name ?? "—"}>{origin?.name ?? "—"}</strong>
+                  <span aria-hidden="true">→</span>
+                  <strong title={destination?.name ?? "—"}>{destination?.name ?? "—"}</strong>
+                </span>
+              </div>
 
-            {hasFuelToNavigate ? (
-              <button
-                type="button"
-                className="hangar-confirm-button"
-                disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasFoodToDepart || !hasWaterToDepart || starting}
-                onClick={() => destination && onStartTravel(destination.planet_number)}
-              >
-                {starting ? "…" : shipIsInSpace ? "Fijar nuevo rumbo" : "Despegar"}
-              </button>
-            ) : (
-              <DriftCountdown driftStartedAt={driftStartedAt} now={now} />
-            )}
-          </div>
+              <div className="hangar-travel-footer__body">
+                <div className="hangar-travel-metrics">
+                  <div className="hangar-travel-metric">
+                    <RouteArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
+                    <span>{distance !== null ? distance.toFixed(2) + " u" : "—"}</span>
+                  </div>
+                  <div className="hangar-travel-metric hangar-travel-metric--right">
+                    <ClockFading size={14} strokeWidth={1.8} aria-hidden="true" />
+                    <span>{durationSeconds !== null ? formatDuration(durationSeconds) : "—"}</span>
+                  </div>
+                </div>
 
-          {destination && !shipSpeedReady ? (
-            <p className="hangar-travel-warning">Falta configurar la velocidad de la nave.</p>
-          ) : null}
+                <div className="hangar-resource-row" aria-label="Consumo estimado del viaje">
+                  <ResourceValue
+                    icon={Fuel}
+                    label="Combustible previsto"
+                    value={requiredFuel !== null ? formatResourceAmount(requiredFuel) : "—"}
+                  />
+                  <ResourceValue
+                    icon={Utensils}
+                    label="Alimentos previstos"
+                    value={requiredFood !== null ? formatResourceAmount(requiredFood) : "—"}
+                  />
+                  <ResourceValue
+                    icon={Droplets}
+                    label="Agua prevista"
+                    value={requiredWater !== null ? formatResourceAmount(requiredWater) : "—"}
+                  />
+                </div>
 
-          {destination && !fuelRateReady ? (
-            <p className="hangar-travel-warning">Falta definir el consumo de combustible por distancia.</p>
-          ) : null}
+                <button
+                  type="button"
+                  className="hangar-confirm-button"
+                  disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasFoodToDepart || !hasWaterToDepart || starting}
+                  onClick={() => destination && onStartTravel(destination.planet_number)}
+                >
+                  {starting ? "…" : shipIsInSpace ? "Fijar nuevo rumbo" : "Despegar"}
+                </button>
+              </div>
 
-          {destination && hasFuelToNavigate && fuelAfter !== null && !hasEnoughFuel ? (
-            <p className="hangar-travel-warning">
-              Combustible insuficiente: faltan {Math.abs(fuelAfter).toFixed(2)} u. La nave podrá despegar, pero quedará a la deriva al agotarse.
-            </p>
-          ) : null}
+              {destination && !shipSpeedReady ? (
+                <p className="hangar-travel-warning">Falta configurar la velocidad de la nave.</p>
+              ) : null}
 
-          {destination && !hasFoodToDepart ? (
-            <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
-          ) : null}
+              {destination && !fuelRateReady ? (
+                <p className="hangar-travel-warning">Falta definir el consumo de combustible por distancia.</p>
+              ) : null}
 
-          {destination && !hasWaterToDepart ? (
-            <p className="hangar-travel-warning">No hay agua a bordo. No es posible iniciar el viaje.</p>
-          ) : null}
+              {destination && fuelAfter !== null && !hasEnoughFuel ? (
+                <p className="hangar-travel-warning">
+                  Combustible insuficiente: faltan {Math.abs(fuelAfter).toFixed(2)} u. La nave podrá despegar, pero quedará a la deriva al agotarse.
+                </p>
+              ) : null}
 
-          {destination && hasFuelToNavigate && foodWillRunOut && hasFoodToDepart ? (
-            <p className="hangar-travel-warning">La reserva de alimentos no cubrirá todo el vuelo; la nave podrá continuar al agotarse.</p>
-          ) : null}
+              {destination && !hasFoodToDepart ? (
+                <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
+              ) : null}
 
-          {travelError ? <p className="hangar-travel-error" role="alert">{travelError}</p> : null}
+              {destination && !hasWaterToDepart ? (
+                <p className="hangar-travel-warning">No hay agua a bordo. No es posible iniciar el viaje.</p>
+              ) : null}
+
+              {destination && foodWillRunOut && hasFoodToDepart ? (
+                <p className="hangar-travel-warning">La reserva de alimentos no cubrirá todo el vuelo; la nave podrá continuar al agotarse.</p>
+              ) : null}
+
+              {travelError ? <p className="hangar-travel-error" role="alert">{travelError}</p> : null}
+            </>
+          )}
         </aside>
       </div>
     </div>
@@ -833,16 +856,14 @@ function InterplanetaryZonesView({
   const innerNeighbor = planets.find((planet) => planet.planet_number === ship.planet_number - 1) ?? null;
   const outerNeighbor = planets.find((planet) => planet.planet_number === ship.planet_number + 1) ?? null;
   const isStranded = Number(ship.fuel) <= 0;
-  const hasLocalZoneState = Boolean(
-    ship.local_zone_side && ship.local_zone_coordinate && ship.local_zone_trip_id,
-  );
-  const currentCoordinate = isStranded && hasLocalZoneState
+  const currentCoordinate = isStranded
     ? driftCoordinate ?? ship.local_zone_coordinate
     : ship.local_zone_coordinate;
   const currentPoint = parseZoneCoordinate(currentCoordinate);
-  const isInLocalZone = Boolean(
-    currentPoint && ship.local_zone_side && ship.local_zone_trip_id,
+  const hasLocalZonePosition = Boolean(
+    ship.local_zone_coordinate || (isStranded && driftCoordinate),
   );
+  const isInLocalZone = Boolean(currentPoint && hasLocalZonePosition);
   const activeTrip = interplanetaryTravel?.completed_at === null
     ? interplanetaryTravel
     : null;
@@ -1036,121 +1057,139 @@ function InterplanetaryZonesView({
 
       <section
         className="hangar-travel-card hangar-travel-footer hangar-zone-travel-footer"
-        aria-label="Desplazamiento interplanetario"
+        aria-label={isStranded ? "Estado de deriva interplanetaria" : "Desplazamiento interplanetario"}
       >
-        <div className="port-eyebrow hangar-travel-footer__heading">
-          <span className="hangar-travel-route">
-            <strong title={routeOriginLabel}>{routeOriginLabel}</strong>
-            <span aria-hidden="true">→</span>
-            <strong title={routeDestinationLabel}>{routeDestinationLabel}</strong>
-          </span>
-          {activeTripRemaining !== null ? (
-            <span className="hangar-transit-time">
-              <ClockFading size={13} aria-hidden="true" />
-              <strong>{formatDuration(activeTripRemaining)}</strong>
-            </span>
-          ) : null}
-        </div>
-
-        <div className="hangar-travel-footer__body">
-          {activeTrip ? (
-            <div className="hangar-resource-row" aria-label="Reservas actuales de la nave">
-              <ResourceValue
-                icon={Fuel}
-                label="Combustible a bordo"
-                value={formatResourceAmount(Number(ship.fuel))}
-              />
-              <ResourceValue
-                icon={Utensils}
-                label="Alimentos a bordo"
-                value={formatResourceAmount(Number(ship.food))}
-              />
-              <ResourceValue
-                icon={Droplets}
-                label="Agua a bordo"
-                value={formatResourceAmount(Number(ship.water))}
-              />
-            </div>
-          ) : (
-            <>
-              <div className="hangar-travel-metrics">
-                <div className="hangar-travel-metric">
-                  <RouteArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
-                  <span>{displayDistance !== null && displayDistance !== undefined
-                    ? Number(displayDistance).toFixed(2) + " u"
-                    : "—"}</span>
-                </div>
-                <div className="hangar-travel-metric hangar-travel-metric--right">
-                  <ClockFading size={14} strokeWidth={1.8} aria-hidden="true" />
-                  <span>{displayDuration !== null && displayDuration !== undefined
-                    ? formatDuration(displayDuration)
-                    : "—"}</span>
-                </div>
-              </div>
-
-              <div className="hangar-resource-row" aria-label="Consumo estimado del desplazamiento">
-                <ResourceValue
-                  icon={Fuel}
-                  label="Combustible previsto"
-                  value={displayFuel !== null && displayFuel !== undefined
-                    ? formatResourceAmount(Number(displayFuel))
-                    : "—"}
-                />
-                <ResourceValue
-                  icon={Utensils}
-                  label="Alimentos previstos"
-                  value={displayFood !== null && displayFood !== undefined
-                    ? formatResourceAmount(Number(displayFood))
-                    : "—"}
-                />
-                <ResourceValue
-                  icon={Droplets}
-                  label="Agua prevista"
-                  value={displayWater !== null && displayWater !== undefined
-                    ? formatResourceAmount(Number(displayWater))
-                    : "—"}
-                />
-              </div>
-            </>
-          )}
-
-          {!activeTrip && hasFuelToNavigate ? (
-            <div className="hangar-zone-actions">
-              <button
-                type="button"
-                className="hangar-confirm-button"
-                disabled={startDisabled}
-                onClick={() => {
-                  if (selection) onStartInterplanetaryTravel(selection.coordinate);
-                }}
-              >
-                {actionLabel}
-              </button>
-              {isInLocalZone ? (
-                <button
-                  type="button"
-                  className="hangar-zone-return-button"
-                  disabled={returnDisabled}
-                  onClick={onReturnInterplanetaryTravel}
-                >
-                  {returningInterplanetaryTravel ? "Regresando…" : "Regresar"}
-                </button>
+        {isStranded ? (
+          <div className="hangar-travel-footer__body hangar-drift-footer__body">
+            <DriftCountdown
+              driftStartedAt={driftStartedAt}
+              now={now}
+              coordinate={currentCoordinate}
+              planetName={currentPlanet?.name ?? "Planeta"}
+            />
+          </div>
+        ) : (
+          <>
+            <div className="port-eyebrow hangar-travel-footer__heading">
+              <span className="hangar-travel-route">
+                <strong title={routeOriginLabel}>{routeOriginLabel}</strong>
+                <span aria-hidden="true">→</span>
+                <strong title={routeDestinationLabel}>{routeDestinationLabel}</strong>
+              </span>
+              {activeTripRemaining !== null ? (
+                <span className="hangar-transit-time">
+                  <ClockFading size={13} aria-hidden="true" />
+                  <strong>{formatDuration(activeTripRemaining)}</strong>
+                </span>
               ) : null}
             </div>
-          ) : !activeTrip ? (
-            <DriftCountdown driftStartedAt={driftStartedAt} now={now} />
-          ) : null}
-        </div>
 
-        {hasFuelToNavigate && cannotAfford ? (
-          <p className="hangar-travel-warning">El combustible no cubrirá todo el trayecto; la nave quedará a la deriva al agotarse.</p>
-        ) : null}
-        {!activeTrip && !hasFoodToDepart ? (
-          <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
-        ) : null}
-        {!activeTrip && hasFuelToNavigate && cannotCoverFood && hasFoodToDepart ? (
-          <p className="hangar-travel-warning">La reserva no cubrirá todo el vuelo; la nave podrá continuar al agotarse.</p>
-        ) : null}
+            <div className="hangar-travel-footer__body">
+              {activeTrip ? (
+                <div className="hangar-resource-row" aria-label="Reservas actuales de la nave">
+                  <ResourceValue
+                    icon={Fuel}
+                    label="Combustible a bordo"
+                    value={formatResourceAmount(Number(ship.fuel))}
+                  />
+                  <ResourceValue
+                    icon={Utensils}
+                    label="Alimentos a bordo"
+                    value={formatResourceAmount(Number(ship.food))}
+                  />
+                  <ResourceValue
+                    icon={Droplets}
+                    label="Agua a bordo"
+                    value={formatResourceAmount(Number(ship.water))}
+                  />
+                </div>
+              ) : (
+                <>
+                  <div className="hangar-travel-metrics">
+                    <div className="hangar-travel-metric">
+                      <RouteArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
+                      <span>{displayDistance !== null && displayDistance !== undefined
+                        ? Number(displayDistance).toFixed(2) + " u"
+                        : "—"}</span>
+                    </div>
+                    <div className="hangar-travel-metric hangar-travel-metric--right">
+                      <ClockFading size={14} strokeWidth={1.8} aria-hidden="true" />
+                      <span>{displayDuration !== null && displayDuration !== undefined
+                        ? formatDuration(displayDuration)
+                        : "—"}</span>
+                    </div>
+                  </div>
+
+                  <div className="hangar-resource-row" aria-label="Consumo estimado del desplazamiento">
+                    <ResourceValue
+                      icon={Fuel}
+                      label="Combustible previsto"
+                      value={displayFuel !== null && displayFuel !== undefined
+                        ? formatResourceAmount(Number(displayFuel))
+                        : "—"}
+                    />
+                    <ResourceValue
+                      icon={Utensils}
+                      label="Alimentos previstos"
+                      value={displayFood !== null && displayFood !== undefined
+                        ? formatResourceAmount(Number(displayFood))
+                        : "—"}
+                    />
+                    <ResourceValue
+                      icon={Droplets}
+                      label="Agua prevista"
+                      value={displayWater !== null && displayWater !== undefined
+                        ? formatResourceAmount(Number(displayWater))
+                        : "—"}
+                    />
+                  </div>
+                </>
+              )}
+
+              {!activeTrip && hasFuelToNavigate ? (
+                <div className="hangar-zone-actions">
+                  <button
+                    type="button"
+                    className="hangar-confirm-button"
+                    disabled={startDisabled}
+                    onClick={() => {
+                      if (selection) onStartInterplanetaryTravel(selection.coordinate);
+                    }}
+                  >
+                    {actionLabel}
+                  </button>
+                  {isInLocalZone ? (
+                    <button
+                      type="button"
+                      className="hangar-zone-return-button"
+                      disabled={returnDisabled}
+                      onClick={onReturnInterplanetaryTravel}
+                    >
+                      {returningInterplanetaryTravel ? "Regresando…" : "Regresar"}
+                    </button>
+                  ) : null}
+                </div>
+              ) : !activeTrip ? (
+                <DriftCountdown
+                  driftStartedAt={driftStartedAt}
+                  now={now}
+                  coordinate={currentCoordinate}
+                  planetName={currentPlanet?.name ?? "Planeta"}
+                />
+              ) : null}
+            </div>
+
+            {hasFuelToNavigate && cannotAfford ? (
+              <p className="hangar-travel-warning">El combustible no cubrirá todo el trayecto; la nave quedará a la deriva al agotarse.</p>
+            ) : null}
+            {!activeTrip && !hasFoodToDepart ? (
+              <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
+            ) : null}
+            {!activeTrip && hasFuelToNavigate && cannotCoverFood && hasFoodToDepart ? (
+              <p className="hangar-travel-warning">La reserva no cubrirá todo el vuelo; la nave podrá continuar al agotarse.</p>
+            ) : null}
+          </>
+        )}
       </section>
     </div>
   );
@@ -1159,19 +1198,12 @@ function InterplanetaryZonesView({
 export function HangarPanel(props: HangarPanelProps) {
   const currentPlanetName = getPlanetName(props.planets, props.ship.planet_number);
   const isInInterplanetaryZone = Boolean(
-    props.ship.local_zone_side
-    && props.ship.local_zone_coordinate
-    && props.ship.local_zone_trip_id,
+    props.ship.local_zone_side && props.ship.local_zone_coordinate,
   );
   const isInPlanetarySpace = props.ship.space_x !== null && props.ship.space_y !== null;
-  const currentCoordinate = Number(props.ship.fuel) <= 0
-    ? props.driftCoordinate ?? props.ship.local_zone_coordinate
-    : props.ship.local_zone_coordinate;
-  const currentLocationLabel = isInInterplanetaryZone
-    ? Number(props.ship.fuel) <= 0
-      ? `Varada en ${currentCoordinate}`
-      : `Coordenada ${currentCoordinate}`
-    : isInPlanetarySpace ? "Espacio orbital" : currentPlanetName;
+  const currentLocationLabel = isInInterplanetaryZone || isInPlanetarySpace
+    ? "Espacio orbital"
+    : currentPlanetName;
   const content = props.activeTravel
     ? <TransitView {...props} />
     : props.view === "zones"
