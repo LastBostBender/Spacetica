@@ -7435,3 +7435,33 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   line-height: 1.4;
   text-align: left;
 }
+
+
+/* Notification tray in the ship profile, directly below the monitoring gauges. */
+.supply-alert-stack__heading {
+  display: flex;
+  width: min(100%, 430px);
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: #A8B6D0;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.supply-alert-stack__heading svg {
+  flex: 0 0 auto;
+  color: #B59CFF;
+  filter: drop-shadow(0 0 4px rgba(181, 156, 255, 0.42));
+}
+
+.supply-alert-stack__collapsed {
+  width: min(100%, 430px);
+  margin: 0;
+  color: #91A3C2;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  line-height: 1.35;
+}
