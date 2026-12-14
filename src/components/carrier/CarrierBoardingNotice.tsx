@@ -37,10 +37,9 @@ export function CarrierBoardingNotice({
     <aside className={`carrier-boarding-notice${isBoarded ? "" : " is-transit"}`} role="status" aria-live="polite">
       <div className="carrier-boarding-notice__main">
         <div className="carrier-boarding-notice__identity">
-          <Ship size={17} strokeWidth={1.8} aria-hidden="true" />
+          <Ship className="carrier-boarding-notice__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
           <div>
             <strong>{isBoarded ? "Embarque confirmado" : "Salto en curso"}</strong>
-            <span>{isBoarded ? "Tu nave está a bordo del porta-naves" : "El desembarco será automático al llegar"}</span>
           </div>
         </div>
         {isBoarded ? (
