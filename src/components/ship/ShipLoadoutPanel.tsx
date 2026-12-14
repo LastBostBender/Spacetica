@@ -101,6 +101,8 @@ function moduleCapacity(module: ShipModule): string | null {
 
 function unpackErrorMessage(message: string): string {
   if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "Debes estar acoplado a un planeta para desempaquetar.";
+  if (message.includes("SHIP_NOT_IN_ACTIVE_LOCAL_FLIGHT")) return "El viaje ha terminado. Solo puedes transferir suministros durante un vuelo activo.";
+  if (message.includes("SHIP_ON_INTERSTELLAR_CARRIER")) return "No se pueden transferir suministros durante un salto intersistémico.";
   if (message.includes("FUEL_NOT_COMPATIBLE_WITH_ENGINE")) return "El motor instalado no admite este combustible.";
   if (message.includes("INSUFFICIENT_ENGINE_FUEL_CAPACITY")) return "La cantidad supera el espacio libre del depósito.";
   if (message.includes("INSUFFICIENT_GOOD_INVENTORY")) return "No tienes suficientes paquetes en la bodega.";
@@ -160,7 +162,12 @@ export function ShipLoadoutPanel({
     if (unpackError) {
       setError(backendErrorMessage(unpackError, unpackErrorMessage(unpackError.message)));
     } else {
-      const result = data as unknown as UnpackFuelResult;
+      const result = data as unknown as UnpackFuelResult & { error?: string };
+      if (result.error) {
+        setError(unpackErrorMessage(result.error));
+        setBusyGood(null);
+        return;
+      }
       setNotice(
         result.quantity_consumed + " " + item.name + " transferido(s) · +" + format(result.fuel_added) + " UN",
       );
@@ -183,7 +190,12 @@ export function ShipLoadoutPanel({
     if (unpackError) {
       setError(backendErrorMessage(unpackError, unpackErrorMessage(unpackError.message)));
     } else {
-      const result = data as unknown as UnpackFoodResult;
+      const result = data as unknown as UnpackFoodResult & { error?: string };
+      if (result.error) {
+        setError(unpackErrorMessage(result.error));
+        setBusyGood(null);
+        return;
+      }
       setNotice(
         result.quantity_consumed + " " + item.name + " transferida(s) · +" + format(result.food_added) + " UN",
       );
@@ -207,7 +219,12 @@ export function ShipLoadoutPanel({
     if (unpackError) {
       setError(backendErrorMessage(unpackError, unpackErrorMessage(unpackError.message)));
     } else {
-      const result = data as unknown as UnpackWaterResult;
+      const result = data as unknown as UnpackWaterResult & { error?: string };
+      if (result.error) {
+        setError(unpackErrorMessage(result.error));
+        setBusyGood(null);
+        return;
+      }
       setNotice(
         result.quantity_consumed + " " + item.name + " transferida(s) · +" + format(result.water_added) + " UN",
       );
