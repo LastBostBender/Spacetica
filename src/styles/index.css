@@ -7573,57 +7573,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   animation: rescue-siren-pulse 1.05s steps(2, end) infinite;
 }
 
-.carrier-phase-notice {
-  gap: 0;
-}
-
-.carrier-phase-notice__action {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.carrier-phase-notice__action + .carrier-phase-notice__action {
-  margin-top: 8px;
-  border-top: 1px solid rgba(132, 155, 195, 0.18);
-  padding-top: 8px;
-}
-
-.carrier-phase-notice__action:hover .carrier-boarding-notice__identity strong {
-  color: #FFFFFF;
-}
-
-.carrier-phase-notice__action:focus-visible {
-  outline: 1px solid var(--carrier-accent);
-  outline-offset: 3px;
-}
-
-.carrier-phase-notice__action.is-last-call {
-  --carrier-accent: #FF78A8;
-}
-
-.carrier-phase-notice__action.is-last-call .carrier-boarding-notice__icon {
-  animation: rescue-siren-pulse 1.05s steps(2, end) infinite;
-}
-
-.carrier-phase-notice__identity small {
-  color: #A9BAD2;
-  font-size: calc(8px * var(--spacetica-font-scale, 1));
-  line-height: 1.25;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .port-sidebar__button.is-carrier-alert--last-call svg,
-  .carrier-phase-notice__action.is-last-call .carrier-boarding-notice__icon {
+  .port-sidebar__button.is-carrier-alert--last-call svg {
     animation: none;
     opacity: 1;
   }
