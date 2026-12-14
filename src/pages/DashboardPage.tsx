@@ -95,6 +95,13 @@ function resourcePercentage(current: number, maximum: number): number {
 }
 
 
+
+const supplyResourceLabels: Record<SupplyResource, string> = {
+  fuel: "combustible",
+  food: "alimentos",
+  water: "agua",
+};
+
 const supplyResourceIcons: Record<SupplyResource, LucideIcon> = {
   fuel: Fuel,
   food: Utensils,
@@ -1256,7 +1263,7 @@ export function DashboardPage() {
                       key={item.id}
                       type="button"
                       className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}${supplyAlert ? " is-supply-alert" + supplyAlertTone : ""}`}
-                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : supplyAlert ? "Hangar: reservas bajas de " + supplyNotificationResources.map((resource) => resourceLabels[resource]).join(", ") : item.label}
+                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : supplyAlert ? "Hangar: reservas bajas de " + supplyNotificationResources.map((resource) => supplyResourceLabels[resource]).join(", ") : item.label}
                       aria-pressed={selected}
                       title={`${group.label} · ${item.label}`}
                       onClick={() => {
