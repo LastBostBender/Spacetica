@@ -9,7 +9,6 @@ export function PortraitViewport({ children }: PropsWithChildren) {
   );
   const [isPopup] = useState(
     () => typeof window !== "undefined" &&
-      window.matchMedia(DESKTOP_QUERY).matches &&
       new URLSearchParams(window.location.search).get("spaceticaWindow") === "1",
   );
   const [launchMessage, setLaunchMessage] = useState("");
