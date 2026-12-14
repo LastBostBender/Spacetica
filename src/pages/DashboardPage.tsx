@@ -526,6 +526,25 @@ export function DashboardPage() {
   ]);
 
   useEffect(() => {
+    if (
+      interplanetaryTravel?.status === "out_of_fuel"
+      && interplanetaryTravel.completed_at !== null
+      && ship?.local_zone_trip_id === null
+      && ship.local_zone_side === null
+      && ship.local_zone_coordinate === null
+    ) {
+      setHangarView("planetary");
+    }
+  }, [
+    interplanetaryTravel?.id,
+    interplanetaryTravel?.status,
+    interplanetaryTravel?.completed_at,
+    ship?.local_zone_trip_id,
+    ship?.local_zone_side,
+    ship?.local_zone_coordinate,
+  ]);
+
+  useEffect(() => {
     if (!activeTravel) return;
 
     const tripId = activeTravel.id;
@@ -903,12 +922,14 @@ export function DashboardPage() {
     ship.local_zone_side && ship.local_zone_coordinate && ship.local_zone_trip_id,
   );
   const isInPlanetarySpace = ship.space_x !== null && ship.space_y !== null;
+  const isOutOfFuel = Number(ship.fuel) <= 0;
   const currentLocationLabel = isInInterplanetaryZone
     ? `Coordenada ${ship.local_zone_coordinate}`
     : isInPlanetarySpace ? "Espacio orbital" : currentPlanetName;
   const currentLocationDescription = isInInterplanetaryZone
     ? `Espacio interplanetario · ${ship.local_zone_side === "inner" ? "lado interior" : "lado exterior"}`
-    : isInPlanetarySpace ? "Espacio orbital · nave a la deriva"
+    : isInPlanetarySpace
+      ? isOutOfFuel ? "Espacio orbital · a la deriva" : "Espacio orbital"
       : isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria";
   const travelDepartureMs = activeTravel ? Date.parse(activeTravel.departed_at) : 0;
   const travelArrivalMs = activeTravel ? Date.parse(activeTravel.arrives_at) : 0;
