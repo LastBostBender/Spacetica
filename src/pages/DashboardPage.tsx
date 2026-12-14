@@ -208,6 +208,7 @@ export function DashboardPage() {
   const [travelConfig, setTravelConfig] = useState<TravelConfig | null>(null);
   const [activeTravel, setActiveTravel] = useState<PlanetaryTravel | null>(null);
   const [interplanetaryTravel, setInterplanetaryTravel] = useState<InterplanetaryTravel | null>(null);
+  const [interplanetaryDriftStartedAt, setInterplanetaryDriftStartedAt] = useState<string | null>(null);
   const [planetaryDriftStartedAt, setPlanetaryDriftStartedAt] = useState<string | null>(null);
   const [hangarLoading, setHangarLoading] = useState(false);
   const [startingTravel, setStartingTravel] = useState(false);
@@ -432,7 +433,7 @@ export function DashboardPage() {
       }
       if (!active) return;
 
-      const [planetResult, configResult, travelResult, localTravelResult, shipZoneResult, planetaryDriftResult] = await Promise.all([
+      const [planetResult, configResult, travelResult, localTravelResult, shipZoneResult, planetaryDriftResult, interplanetaryDriftResult] = await Promise.all([
         supabase
           .from("planets")
           .select("*")
@@ -471,6 +472,14 @@ export function DashboardPage() {
           .order("completed_at", { ascending: false })
           .limit(1)
           .maybeSingle(),
+        supabase
+          .from("ship_interplanetary_travels")
+          .select("status, completed_at, departed_at")
+          .eq("ship_id", ship.id)
+          .not("completed_at", "is", null)
+          .order("departed_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
       ]);
 
       if (!active) return;
@@ -502,6 +511,11 @@ export function DashboardPage() {
         setTravelConfig(configResult.data);
         setPlanetaryDriftStartedAt(
           planetaryDriftResult.error ? null : planetaryDriftResult.data?.completed_at ?? null,
+        );
+        setInterplanetaryDriftStartedAt(
+          interplanetaryDriftResult.error || interplanetaryDriftResult.data?.status !== "out_of_fuel"
+            ? null
+            : interplanetaryDriftResult.data.completed_at,
         );
         setActiveTravel(travelResult.data);
         setInterplanetaryTravel(savedZoneTrip);
@@ -656,6 +670,12 @@ export function DashboardPage() {
 
     function applyTrip(trip: InterplanetaryTravel) {
       if (!active) return;
+
+      if (trip.completed_at !== null) {
+        setInterplanetaryDriftStartedAt(
+          trip.status === "out_of_fuel" ? trip.completed_at : null,
+        );
+      }
 
       if (trip.completed_at !== null
         && trip.direction === "returning"
@@ -1020,8 +1040,9 @@ export function DashboardPage() {
       }
     : interplanetaryTravel;
   const driftStartedAt = Number(ship.fuel) <= 0
-    ? isInInterplanetaryZone && interplanetaryTravel?.status === "out_of_fuel"
-      ? interplanetaryTravel.completed_at
+    ? isInInterplanetaryZone
+      ? interplanetaryDriftStartedAt
+        ?? (interplanetaryTravel?.status === "out_of_fuel" ? interplanetaryTravel.completed_at : null)
       : isInPlanetarySpace ? planetaryDriftStartedAt : null
     : null;
   const showInterstellarJumpScreen = carrierReservation?.status === "in_transit"
