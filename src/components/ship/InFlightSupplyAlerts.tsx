@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Droplets, Fuel, LoaderCircle, Utensils, X } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 
-type SupplyResource = "fuel" | "food" | "water";
+export type SupplyResource = "fuel" | "food" | "water";
 
 type ShipSupply = {
   id: string;
@@ -127,18 +127,26 @@ export function InFlightSupplyAlerts({
   displayedShip,
   activeTripId,
   carrierStatus,
+  expandSignal,
+  onNotificationChange,
   onShipUpdated,
 }: {
   ship: ShipSupply;
   displayedShip: ShipSupply;
   activeTripId: string | null;
   carrierStatus: string | null;
+  expandSignal: number;
+  onNotificationChange: (collapsedResources: SupplyResource[]) => void;
   onShipUpdated: () => void;
 }) {
   const [loadout, setLoadout] = useState<Loadout | null>(null);
   const [busyResource, setBusyResource] = useState<SupplyResource | null>(null);
   const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([]);
   const [errors, setErrors] = useState<Partial<Record<SupplyResource, string>>>({});
+  const [expandedAlertKeys, setExpandedAlertKeys] = useState<string[]>([]);
+  const alertTimers = useRef<Map<string, number>>(new Map());
+  const previousAlertKeys = useRef<string[]>([]);
+  const currentAlertKeys = useRef<string[]>([]);
 
   const isLocalFlight = Boolean(activeTripId)
     && carrierStatus !== "boarded"
@@ -201,6 +209,65 @@ export function InFlightSupplyAlerts({
     return [{ resource, current, maximum, candidate, alertKey }];
   });
 
+  const alertKeySignature = alerts.map((alert) => alert.alertKey).join("|");
+  currentAlertKeys.current = alerts.map((alert) => alert.alertKey);
+
+  const expandAlerts = useCallback((keys: string[]) => {
+    const uniqueKeys = Array.from(new Set(keys));
+    if (uniqueKeys.length === 0) return;
+
+    setExpandedAlertKeys((current) => Array.from(new Set([...current, ...uniqueKeys])));
+
+    uniqueKeys.forEach((key) => {
+      const previousTimer = alertTimers.current.get(key);
+      if (previousTimer !== undefined) window.clearTimeout(previousTimer);
+
+      const timer = window.setTimeout(() => {
+        setExpandedAlertKeys((current) => current.filter((existing) => existing !== key));
+        alertTimers.current.delete(key);
+      }, 12_000);
+
+      alertTimers.current.set(key, timer);
+    });
+  }, []);
+
+  useEffect(() => {
+    const nextKeys = alerts.map((alert) => alert.alertKey);
+    const previousKeys = previousAlertKeys.current;
+    const addedKeys = nextKeys.filter((key) => !previousKeys.includes(key));
+    const removedKeys = previousKeys.filter((key) => !nextKeys.includes(key));
+
+    removedKeys.forEach((key) => {
+      const timer = alertTimers.current.get(key);
+      if (timer !== undefined) window.clearTimeout(timer);
+      alertTimers.current.delete(key);
+    });
+
+    if (removedKeys.length > 0) {
+      setExpandedAlertKeys((current) => current.filter((key) => !removedKeys.includes(key)));
+    }
+
+    previousAlertKeys.current = nextKeys;
+    if (addedKeys.length > 0) expandAlerts(addedKeys);
+  }, [alertKeySignature, expandAlerts]);
+
+  useEffect(() => {
+    if (expandSignal <= 0) return;
+    expandAlerts(currentAlertKeys.current);
+  }, [expandSignal, expandAlerts]);
+
+  useEffect(() => {
+    const collapsedResources = alerts
+      .filter((alert) => !expandedAlertKeys.includes(alert.alertKey))
+      .map((alert) => alert.resource);
+    onNotificationChange(Array.from(new Set(collapsedResources)));
+  }, [alertKeySignature, expandedAlertKeys, onNotificationChange]);
+
+  useEffect(() => () => {
+    alertTimers.current.forEach((timer) => window.clearTimeout(timer));
+    alertTimers.current.clear();
+  }, []);
+
   async function refill(resource: SupplyResource, candidate: Candidate, alertKey: string) {
     if (busyResource) return;
 
@@ -219,6 +286,7 @@ export function InFlightSupplyAlerts({
 
       if (error) {
         setErrors((current) => ({ ...current, [resource]: refillErrorMessage(error) }));
+        if (String(error.message ?? "").includes("SHIP_NOT_IN_ACTIVE_LOCAL_FLIGHT")) onShipUpdated();
         return;
       }
 
@@ -229,7 +297,7 @@ export function InFlightSupplyAlerts({
         return;
       }
 
-      setDismissedAlerts((current) => current.filter((key) => key !== alertKey));
+      setDismissedAlerts((current) => [...current, alertKey]);
       onShipUpdated();
     } catch (error) {
       setErrors((current) => ({ ...current, [resource]: refillErrorMessage(error) }));
@@ -238,11 +306,12 @@ export function InFlightSupplyAlerts({
     }
   }
 
-  if (alerts.length === 0) return null;
+  const visibleAlerts = alerts.filter((alert) => expandedAlertKeys.includes(alert.alertKey));
+  if (visibleAlerts.length === 0) return null;
 
   return (
     <aside className="supply-alert-stack" aria-label="Avisos de reservas durante el vuelo" aria-live="polite">
-      {alerts.map(({ resource, current, maximum, candidate, alertKey }) => {
+      {visibleAlerts.map(({ resource, current, maximum, candidate, alertKey }) => {
         const Icon = resourceIcons[resource];
         const percentage = Math.max(0, Math.round((current / maximum) * 100));
         const busy = busyResource === resource;
