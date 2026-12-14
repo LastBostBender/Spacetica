@@ -180,7 +180,8 @@ function RouteTicket({
     && shipCredits >= route.fare_credits;
   const ownsThisTicket = activeReservation?.carrier_id === route.carrier_id;
   const canCancel = ownsThisTicket && activeReservation?.status === "reserved";
-  const phaseAtPlayerPort = route.is_current_port && route.phase !== "in_transit";
+  const phaseAtPlayerPort = route.is_current_port
+    && (route.phase === "loading" || route.phase === "last_call");
   const canPayDebt = debtCheck === "ready"
     && blockingDebt !== null
     && phaseAtPlayerPort
