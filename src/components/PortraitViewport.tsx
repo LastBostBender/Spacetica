@@ -12,6 +12,7 @@ export function PortraitViewport({ children }: PropsWithChildren) {
       new URLSearchParams(window.location.search).get("spaceticaWindow") === "1",
   );
   const [launchMessage, setLaunchMessage] = useState("");
+  const isDesktopPopup = isDesktop && isPopup;
 
   useEffect(() => {
     const media = window.matchMedia(DESKTOP_QUERY);
@@ -22,7 +23,7 @@ export function PortraitViewport({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
-    if (!isPopup) return;
+    if (!isDesktopPopup) return;
 
     if (window.opener) window.opener = null;
     window.focus();
@@ -48,7 +49,7 @@ export function PortraitViewport({ children }: PropsWithChildren) {
     fitPortraitWindow();
     window.addEventListener("resize", fitPortraitWindow);
     return () => window.removeEventListener("resize", fitPortraitWindow);
-  }, [isPopup]);
+  }, [isDesktopPopup]);
 
   function openGameWindow() {
     const targetUrl = new URL(window.location.href);
@@ -96,7 +97,7 @@ export function PortraitViewport({ children }: PropsWithChildren) {
     <div
       className="game-host"
       data-desktop={isDesktop ? "true" : "false"}
-      data-popup={isPopup ? "true" : "false"}
+      data-popup={isDesktopPopup ? "true" : "false"}
     >
       {isDesktop && !isPopup ? (
         <main className="game-launcher">
