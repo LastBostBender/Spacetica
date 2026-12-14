@@ -63,6 +63,9 @@ function formatDuration(seconds: number): string {
 
 function reservationErrorMessage(message: string): string {
   if (message.includes("INSUFFICIENT_CREDITS")) return "Créditos insuficientes.";
+  if (message.includes("BANK_ACTIVE_DEBT_BLOCKS_INTERSTELLAR_TRAVEL")) return "Liquida la deuda bancaria activa de este sistema antes de reservar el salto.";
+  if (message.includes("SHIP_MUST_BE_IN_CARRIER_ORIGIN_SYSTEM")) return "La nave debe estar en el sistema solar de origen para reservar.";
+
   if (message.includes("ACTIVE_INTERSTELLAR_RESERVATION_EXISTS")) return "Ya tienes una reserva activa.";
   if (message.includes("SHIP_IN_INTERSTELLAR_WALKUP_QUEUE")) return "Tu nave está en una cola de última llamada.";
   if (message.includes("RESERVATIONS_ONLY_DURING_LOADING") || message.includes("RESERVATION_WINDOW_CLOSED")) return "La ventana de reserva ha cerrado.";
