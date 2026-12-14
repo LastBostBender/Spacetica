@@ -433,7 +433,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .port-overview,
-.port-hangar-view,
 .port-ship-profile[hidden] { display: none !important; }
 
 .port-ship-profile {
