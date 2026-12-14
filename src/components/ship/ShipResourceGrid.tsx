@@ -1,6 +1,7 @@
 import { Droplets, Fuel, Shield, Utensils } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Ship } from "../../types/database";
+import { formatShipResourcePercentage, shipResourcePercentage, shipResourcePercentageValue } from "../../lib/shipResources";
 
 type ShipResource = {
   key: "hull" | "fuel" | "food" | "water";
@@ -26,10 +27,9 @@ const gaugeTicks = Array.from({ length: 33 }, (_, index) => {
 });
 
 function ResourceGauge({ resource }: { resource: ShipResource }) {
-  const percentage = resource.maximum > 0
-    ? Math.min(100, Math.max(0, resource.current / resource.maximum * 100))
-    : 0;
-  const roundedPercentage = Math.round(percentage);
+  const percentage = shipResourcePercentage(resource.current, resource.maximum);
+  const percentageValue = shipResourcePercentageValue(resource.current, resource.maximum);
+  const formattedPercentage = formatShipResourcePercentage(resource.current, resource.maximum);
   const activeTickCount = Math.round((percentage / 100) * gaugeTicks.length);
 
   return (
@@ -39,7 +39,7 @@ function ResourceGauge({ resource }: { resource: ShipResource }) {
       aria-label={resource.label}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={roundedPercentage}
+      aria-valuenow={percentageValue}
     >
       <span className="ship-resource__label">{resource.label}</span>
       <div className="ship-resource__gauge">
@@ -56,7 +56,7 @@ function ResourceGauge({ resource }: { resource: ShipResource }) {
         </svg>
         <div className="ship-resource__reading">
           <resource.icon size={15} strokeWidth={1.8} aria-hidden="true" />
-          <strong>{roundedPercentage}%</strong>
+          <strong>{formattedPercentage}%</strong>
         </div>
       </div>
       <strong className="ship-resource__quantity">
