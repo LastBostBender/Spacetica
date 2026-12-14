@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Droplets, Fuel, LoaderCircle, Utensils, X } from "lucide-react";
+import { Bell, Droplets, Fuel, LoaderCircle, Utensils, X } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 
@@ -305,10 +305,17 @@ export function InFlightSupplyAlerts({
   }
 
   const visibleAlerts = alerts.filter((alert) => expandedAlertKeys.includes(alert.alertKey));
-  if (visibleAlerts.length === 0) return null;
+  if (alerts.length === 0) return null;
 
   return (
-    <aside className="supply-alert-stack" aria-label="Avisos de reservas durante el vuelo" aria-live="polite">
+    <aside className="supply-alert-stack" aria-label="Notificaciones y mensajes" aria-live="polite">
+      <header className="supply-alert-stack__heading">
+        <Bell size={13} strokeWidth={1.8} aria-hidden="true" />
+        <strong>Notificaciones y mensajes</strong>
+      </header>
+      {visibleAlerts.length === 0 ? (
+        <p className="supply-alert-stack__collapsed">Aviso pendiente</p>
+      ) : null}
       {visibleAlerts.map(({ resource, current, maximum, candidate, alertKey }) => {
         const Icon = resourceIcons[resource];
         const percentage = Math.max(0, Math.round((current / maximum) * 100));
