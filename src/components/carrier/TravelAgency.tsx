@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight,
   Armchair,
   Check,
   ChevronDown,
+  CircleStar,
   ChevronUp,
   Clock3,
   LoaderCircle,
@@ -50,6 +51,31 @@ function formatCredits(value: number): string {
   return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 }).format(value);
 }
 
+type CarrierBlockingDebt = {
+  id: string;
+  system_x: number;
+  system_y: number;
+  system_z: number;
+  total_outstanding_credits: number;
+};
+
+type CarrierBankOverview = {
+  ship_credits: number;
+  loans: CarrierBlockingDebt[];
+};
+
+type DebtCheckState = "loading" | "ready" | "error";
+
+function CreditAmount({ value, iconSize = 8 }: { value: number; iconSize?: number }) {
+  const formatted = formatCredits(value);
+  return (
+    <span className="finance-credit-amount" role="img" aria-label={formatted + " créditos"}>
+      {formatted}
+      <CircleStar size={iconSize} strokeWidth={1.8} aria-hidden="true" />
+    </span>
+  );
+}
+
 function formatDuration(seconds: number): string {
   const total = Math.max(0, Math.ceil(seconds));
   const hours = Math.floor(total / 3600);
@@ -78,7 +104,9 @@ function reservationErrorMessage(error: CarrierActionError): string {
   if (diagnostic.includes("BANK_ACTIVE_DEBT_BLOCKS_INTERSTELLAR_TRAVEL")) {
     return "No puedes reservar el salto mientras tengas una deuda bancaria activa en este sistema. Amortiza el préstamo pendiente y vuelve a intentarlo.";
   }
-  if (diagnostic.includes("INSUFFICIENT_CREDITS")) return "No tienes créditos suficientes para comprar este billete.";
+  if (diagnostic.includes("INSUFFICIENT_CREDITS")) return "No tienes créditos suficientes para completar esta operación.";
+  if (diagnostic.includes("BANK_LOAN_NOT_FOUND")) return "La deuda ya no está activa. Se actualizará el ticket.";
+  if (diagnostic.includes("REPAYMENT_EXCEEDS_DEBT")) return "El saldo de la deuda cambió. Actualiza el ticket e inténtalo de nuevo.";
   if (diagnostic.includes("SHIP_MUST_BE_IN_CARRIER_ORIGIN_SYSTEM")) return "Tu nave debe estar en el sistema solar de origen del porta-naves.";
   if (diagnostic.includes("ACTIVE_INTERSTELLAR_RESERVATION_EXISTS")) return "Ya tienes una reserva activa.";
   if (diagnostic.includes("SHIP_IN_INTERSTELLAR_WALKUP_QUEUE")) return "Tu nave está en una cola de última llamada.";
@@ -112,6 +140,10 @@ function RouteTicket({
   onBuy,
   onCancel,
   actionError,
+  blockingDebt,
+  debtCheck,
+  shipCredits,
+  onPayDebt,
 }: {
   route: AgencyRoute;
   originCoordinate: string;
@@ -124,6 +156,10 @@ function RouteTicket({
   onBuy: () => void;
   onCancel: () => void;
   actionError: string | null;
+  blockingDebt: CarrierBlockingDebt | null;
+  debtCheck: DebtCheckState;
+  shipCredits: number;
+  onPayDebt: () => void;
 }) {
   const destinationCoordinate = formatSystemCoordinate(
     route.destination_x,
@@ -138,13 +174,19 @@ function RouteTicket({
   const reservationWindowOpen = Number.isFinite(reservationCutoffMs)
     && now < reservationCutoffMs;
   const seatsAvailable = route.available_seats > 0;
-  const canBuy = reservationWindowOpen
+  const canBuy = debtCheck === "ready"
+    && !blockingDebt
+    && reservationWindowOpen
     && seatsAvailable
     && !activeReservation
     && ship.credits >= route.fare_credits;
   const ownsThisTicket = activeReservation?.carrier_id === route.carrier_id;
   const canCancel = ownsThisTicket && activeReservation?.status === "reserved";
   const phaseAtPlayerPort = route.is_current_port && route.phase !== "in_transit";
+  const canPayDebt = debtCheck === "ready"
+    && blockingDebt !== null
+    && phaseAtPlayerPort
+    && shipCredits >= blockingDebt.total_outstanding_credits;
   const phasePortPlanetName = route.is_current_port
     ? route.origin_port_planet_name
     : route.destination_port_planet_name;
@@ -229,6 +271,38 @@ function RouteTicket({
                 <span className="travel-ticket__used">Billete utilizado</span>
               )}
             </div>
+          ) : blockingDebt ? (
+            <div className="travel-ticket__purchase travel-ticket__debt-payment">
+              <button
+                type="button"
+                className="travel-ticket__buy"
+                disabled={!canPayDebt || busy}
+                onClick={onPayDebt}
+              >
+                {busy ? <LoaderCircle className="travel-ticket__spin" size={14} /> : <CircleStar size={14} />}
+                {busy ? "Procesando…" : <>Pagar deuda <CreditAmount value={blockingDebt.total_outstanding_credits} iconSize={9} /></>}
+              </button>
+              {!phaseAtPlayerPort ? (
+                <small className="travel-ticket__payment-note">
+                  Disponible cuando el porta-naves esté en el planeta-puerto de este sistema.
+                </small>
+              ) : shipCredits < blockingDebt.total_outstanding_credits ? (
+                <small className="travel-ticket__payment-note">
+                  Créditos disponibles: <CreditAmount value={shipCredits} iconSize={8} />
+                </small>
+              ) : null}
+              {actionError ? <span role="alert">{actionError}</span> : null}
+            </div>
+          ) : debtCheck !== "ready" ? (
+            <div className="travel-ticket__purchase">
+              <button type="button" className="travel-ticket__buy" disabled>
+                <LoaderCircle className="travel-ticket__spin" size={14} />
+                {debtCheck === "loading" ? "Verificando deuda…" : "Deuda no verificada"}
+              </button>
+              {debtCheck === "error" ? (
+                <span role="alert">No se pudo comprobar la deuda del sistema. Actualiza la agencia.</span>
+              ) : null}
+            </div>
           ) : (
             <div className="travel-ticket__purchase">
               <button
@@ -238,7 +312,7 @@ function RouteTicket({
                 onClick={onBuy}
               >
                 {busy ? <LoaderCircle className="travel-ticket__spin" size={14} /> : <Ticket size={14} />}
-                Comprar
+                Comprar ticket
               </button>
               {actionError ? <span role="alert">{actionError}</span> : null}
             </div>
@@ -269,9 +343,32 @@ export function TravelAgency({
   const [expandedRouteId, setExpandedRouteId] = useState<string | null>(null);
   const [busyRouteId, setBusyRouteId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [blockingDebt, setBlockingDebt] = useState<CarrierBlockingDebt | null>(null);
+  const [shipCredits, setShipCredits] = useState(0);
+  const [debtCheck, setDebtCheck] = useState<DebtCheckState>("loading");
 
   const isOnboard = activeReservation?.status === "boarded"
     || activeReservation?.status === "in_transit";
+
+  const loadBlockingDebt = useCallback(async () => {
+    const { data, error } = await supabase.rpc("get_bank_overview");
+    if (error || !data) {
+      setDebtCheck("error");
+      return;
+    }
+
+    const overview = data as unknown as CarrierBankOverview;
+    const debt = overview.loans?.find((loan) =>
+      loan.system_x === system.x
+      && loan.system_y === system.y
+      && loan.system_z === system.z
+      && loan.total_outstanding_credits > 0,
+    ) ?? null;
+
+    setBlockingDebt(debt);
+    setShipCredits(Number(overview.ship_credits) || 0);
+    setDebtCheck("ready");
+  }, [system.x, system.y, system.z]);
 
   useEffect(() => {
     if (!isOnboard && view === "passengers") setView("reservations");
@@ -304,7 +401,10 @@ export function TravelAgency({
           return;
         }
 
-        const routeResult = await supabase.rpc("get_interstellar_carrier_agency");
+        const [routeResult] = await Promise.all([
+          supabase.rpc("get_interstellar_carrier_agency"),
+          loadBlockingDebt(),
+        ]);
         const isOnboardNow = activeReservation?.status === "boarded"
           || activeReservation?.status === "in_transit";
         let nextManifest: CarrierManifestSlot[] | null = [];
@@ -413,6 +513,7 @@ export function TravelAgency({
     system.x,
     system.y,
     system.z,
+    loadBlockingDebt,
     activeReservation?.status,
     activeReservation?.carrier_id,
   ]);
@@ -436,6 +537,29 @@ export function TravelAgency({
     onShipUpdated();
   }
 
+  async function handlePayDebt(route: AgencyRoute) {
+    if (!blockingDebt || debtCheck !== "ready") return;
+
+    setBusyRouteId(route.carrier_id);
+    setActionError(null);
+
+    const { error } = await supabase.rpc("repay_bank_loan", {
+      p_loan_id: blockingDebt.id,
+      p_amount: blockingDebt.total_outstanding_credits,
+    });
+
+    if (error) {
+      setActionError(reservationErrorMessage(error));
+      await loadBlockingDebt();
+      setBusyRouteId(null);
+      return;
+    }
+
+    await loadBlockingDebt();
+    setBusyRouteId(null);
+    onShipUpdated();
+  }
+
   async function handleCancel() {
     if (!activeReservation || activeReservation.status !== "reserved") return;
 
@@ -447,7 +571,7 @@ export function TravelAgency({
     });
 
     if (error) {
-      setActionError(reservationErrorMessage(error.message));
+      setActionError(reservationErrorMessage(error));
       setBusyRouteId(null);
       return;
     }
@@ -535,6 +659,10 @@ export function TravelAgency({
                 onBuy={() => { void handleBuy(route); }}
                 onCancel={() => { void handleCancel(); }}
                 actionError={expandedRouteId === route.carrier_id ? actionError : null}
+                blockingDebt={blockingDebt}
+                debtCheck={debtCheck}
+                shipCredits={shipCredits}
+                onPayDebt={() => { void handlePayDebt(route); }}
               />
             ))}
           </div>
