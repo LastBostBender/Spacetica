@@ -833,7 +833,10 @@ function InterplanetaryZonesView({
   const innerNeighbor = planets.find((planet) => planet.planet_number === ship.planet_number - 1) ?? null;
   const outerNeighbor = planets.find((planet) => planet.planet_number === ship.planet_number + 1) ?? null;
   const isStranded = Number(ship.fuel) <= 0;
-  const currentCoordinate = isStranded
+  const hasLocalZoneState = Boolean(
+    ship.local_zone_side && ship.local_zone_coordinate && ship.local_zone_trip_id,
+  );
+  const currentCoordinate = isStranded && hasLocalZoneState
     ? driftCoordinate ?? ship.local_zone_coordinate
     : ship.local_zone_coordinate;
   const currentPoint = parseZoneCoordinate(currentCoordinate);
