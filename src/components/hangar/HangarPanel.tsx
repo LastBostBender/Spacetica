@@ -1087,7 +1087,7 @@ function InterplanetaryZonesView({
           outerEndpoint={outerNeighbor
             ? { label: outerNeighbor.name, kind: "planet" }
             : { label: "Sistema intergaláctico", kind: "galaxy" }}
-          disabled={Boolean(activeTrip || startingInterplanetaryTravel || returningInterplanetaryTravel || !hasFuelToNavigate)}
+          disabled={Boolean(activeTrip || startingInterplanetaryTravel || returningInterplanetaryTravel)}
           onSelectCell={setSelection}
         />
       </div>
@@ -1248,7 +1248,7 @@ export function HangarPanel(props: HangarPanelProps) {
     && !isInPlanetarySpace
     && !hasLocalZoneState
     && !isActuallyDrifting;
-  const view = isDockedWithNoFuel ? "planetary" : props.view;
+  const view = props.view;
   const driftStartedAt = isDockedWithNoFuel ? null : props.driftStartedAt;
   const driftCoordinate = isDockedWithNoFuel ? null : props.driftCoordinate;
   const driftReferencePlanetNumber = isDockedWithNoFuel ? null : props.driftReferencePlanetNumber;
@@ -1293,8 +1293,7 @@ export function HangarPanel(props: HangarPanelProps) {
         systemCoordinate={props.systemCoordinate}
         view={view}
         disabled={Boolean(
-          isDockedWithNoFuel
-          || props.activeTravel
+          props.activeTravel
           || props.interplanetaryTravel?.completed_at === null
           || (props.interplanetaryTravel?.direction === "outbound" && props.interplanetaryTravel?.completed_at !== null)
           || props.ship.local_zone_trip_id
