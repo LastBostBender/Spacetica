@@ -30,6 +30,7 @@ import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel, type RescueMissionBoard } from "../components/missions/MissionsPanel";
 import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
+import { InFlightSupplyAlerts } from "../components/ship/InFlightSupplyAlerts";
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
@@ -1391,7 +1392,7 @@ export function DashboardPage() {
                 <p className="port-ship-profile__class">{shipClassLabel}</p>
               </header>
               <ShipResourceGrid ship={displayShip} />
-              <ShipLoadoutPanel canUnpack={isDockedAtPlanet} onShipUpdated={refresh} />
+              <ShipLoadoutPanel canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)} onShipUpdated={refresh} />
             </div>
           ) : null}
             </div>
@@ -1404,6 +1405,14 @@ export function DashboardPage() {
           </div>
         </section>
       </div>
+
+      <InFlightSupplyAlerts
+        ship={ship}
+        displayedShip={displayShip}
+        activeTripId={activeFuelTrip?.id ?? null}
+        carrierStatus={carrierReservation?.status ?? null}
+        onShipUpdated={refresh}
+      />
 
       {user ? (
         <EditProfileDialog
