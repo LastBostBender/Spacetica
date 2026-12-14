@@ -257,11 +257,9 @@ export function InFlightSupplyAlerts({
   }, [expandSignal, expandAlerts]);
 
   useEffect(() => {
-    const collapsedResources = alerts
-      .filter((alert) => !expandedAlertKeys.includes(alert.alertKey))
-      .map((alert) => alert.resource);
-    onNotificationChange(Array.from(new Set(collapsedResources)));
-  }, [alertKeySignature, expandedAlertKeys, onNotificationChange]);
+    const activeResources = alerts.map((alert) => alert.resource);
+    onNotificationChange(Array.from(new Set(activeResources)));
+  }, [alertKeySignature, onNotificationChange]);
 
   useEffect(() => () => {
     alertTimers.current.forEach((timer) => window.clearTimeout(timer));
