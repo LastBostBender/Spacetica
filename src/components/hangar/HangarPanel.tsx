@@ -1039,7 +1039,6 @@ function InterplanetaryZonesView({
     : ship.food - displayFood;
   const cannotCoverFood = foodAfter !== null && foodAfter < 0;
   const hasFoodToDepart = ship.food > 0;
-  const hasFuelToNavigate = Number(ship.fuel) > 0;
 
   const startDisabled = Boolean(
     activeTrip
