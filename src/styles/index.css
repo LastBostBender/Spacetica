@@ -172,7 +172,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 @media (max-width: 719px), (pointer: coarse) {
   .game-host {
-    justify-content: stretch;
+    justify-content: center;
   }
 
   /* Use the real browser viewport on mobile and touch devices, even when
