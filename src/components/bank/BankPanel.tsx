@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   ArrowDownToLine,
   BanknoteArrowDown,
@@ -14,6 +14,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { useServerClock } from "../../hooks/useServerClock";
 import { backendErrorMessage } from "../../lib/backendErrors";
 
 type Deposit = {
@@ -217,11 +218,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   const [depositAmount, setDepositAmount] = useState(1_000);
   const [interestWithdrawAmount, setInterestWithdrawAmount] = useState(0);
   const [loanAmount, setLoanAmount] = useState(1_000);
-  const [now, setNow] = useState(Date.now());
-  const serverClockRef = useRef({
-    serverTimeMs: Date.now(),
-    monotonicTimeMs: performance.now(),
-  });
+  const { now, ready: clockReady } = useServerClock();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<Operation | "withdraw-all" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -244,14 +241,6 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
 
     const nextBank = bankResult.data as unknown as BankOverview;
     const nextFinance = financeResult.data as unknown as FinancialOverview;
-    const serverTimeMs = Date.parse(nextBank.server_time);
-    if (Number.isFinite(serverTimeMs)) {
-      serverClockRef.current = {
-        serverTimeMs,
-        monotonicTimeMs: performance.now(),
-      };
-      setNow(serverTimeMs);
-    }
     setBank(nextBank);
     setFinance(nextFinance);
     setExpandedDepositId((current) =>
@@ -268,14 +257,6 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
   useEffect(() => {
     void load();
   }, [load]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      const anchor = serverClockRef.current;
-      setNow(anchor.serverTimeMs + (performance.now() - anchor.monotonicTimeMs));
-    }, 1_000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const allDeposits = useMemo(() => bank?.deposits ?? [], [bank]);
   const currentLoan = useMemo(
@@ -371,7 +352,7 @@ export function BankPanel({ onBankChanged }: { onBankChanged: () => void }) {
     setBusy(null);
   }
 
-  if (loading && !bank) {
+  if ((loading && !bank) || !clockReady) {
     return (
       <section className="finance-loading">
         <LoaderCircle className="travel-ticket__spin" size={18} />
