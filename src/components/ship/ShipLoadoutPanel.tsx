@@ -100,7 +100,7 @@ function moduleCapacity(module: ShipModule): string | null {
 }
 
 function unpackErrorMessage(message: string): string {
-  if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "Debes estar acoplado a un planeta para desempaquetar.";
+  if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "Solo puedes transferir suministros estando acoplado a un planeta o durante un vuelo local activo.";
   if (message.includes("SHIP_NOT_IN_ACTIVE_LOCAL_FLIGHT")) return "El viaje ha terminado. Solo puedes transferir suministros durante un vuelo activo.";
   if (message.includes("SHIP_ON_INTERSTELLAR_CARRIER")) return "No se pueden transferir suministros durante un salto intersistémico.";
   if (message.includes("FUEL_NOT_COMPATIBLE_WITH_ENGINE")) return "El motor instalado no admite este combustible.";
