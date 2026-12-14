@@ -54,6 +54,10 @@ type CarrierPortSignal = Pick<
   "carrier_id" | "origin_port_planet_name" | "phase" | "phase_started_at"
 >;
 
+function carrierPortSignalKey(signal: Pick<CarrierPortSignal, "carrier_id" | "phase" | "phase_started_at">): string {
+  return [signal.carrier_id, signal.phase, signal.phase_started_at].join(":");
+}
+
 const EMPTY_RESCUE_MISSION_BOARD: RescueMissionBoard = {
   available_rescue_missions: [],
   active_rescue_missions: [],
@@ -247,6 +251,7 @@ export function DashboardPage() {
   const [travelError, setTravelError] = useState<string | null>(null);
   const [carrierReservation, setCarrierReservation] = useState<InterstellarCarrierReservation | null>(null);
   const [carrierPortSignals, setCarrierPortSignals] = useState<CarrierPortSignal[]>([]);
+  const [seenCarrierSignalKeys, setSeenCarrierSignalKeys] = useState<string[]>([]);
   const [dismissedCarrierSignalKeys, setDismissedCarrierSignalKeys] = useState<string[]>([]);
   const [carrierDisembarkBusy, setCarrierDisembarkBusy] = useState(false);
   const [carrierDisembarkError, setCarrierDisembarkError] = useState<string | null>(null);
@@ -264,7 +269,10 @@ export function DashboardPage() {
   }, []);
   const hangarInitialized = useRef(false);
   const visibleCarrierPortSignals = carrierPortSignals.filter((signal) => (
-    !dismissedCarrierSignalKeys.includes([signal.carrier_id, signal.phase, signal.phase_started_at].join(":"))
+    !dismissedCarrierSignalKeys.includes(carrierPortSignalKey(signal))
+  ));
+  const unreadCarrierPortSignals = visibleCarrierPortSignals.filter((signal) => (
+    !seenCarrierSignalKeys.includes(carrierPortSignalKey(signal))
   ));
   const dismissCarrierPortSignals = useCallback((keys: string[]) => {
     setDismissedCarrierSignalKeys((current) => Array.from(new Set([...current, ...keys])));
@@ -272,6 +280,18 @@ export function DashboardPage() {
   const hasUnseenRescueMissions = rescueBoard.available_rescue_missions.some(
     (mission) => !viewedRescueMissionIds.includes(mission.id),
   );
+
+  useEffect(() => {
+    if (activeSection !== "carrier") return;
+    const keys = carrierPortSignals
+      .filter((signal) => !dismissedCarrierSignalKeys.includes(carrierPortSignalKey(signal)))
+      .map(carrierPortSignalKey);
+    if (keys.length === 0) return;
+    setSeenCarrierSignalKeys((current) => {
+      const next = new Set([...current, ...keys]);
+      return next.size === current.length ? current : Array.from(next);
+    });
+  }, [activeSection, carrierPortSignals, dismissedCarrierSignalKeys]);
 
   useEffect(() => {
     if (!loading && !error && !ship) {
@@ -521,6 +541,8 @@ export function DashboardPage() {
       try {
         if (carrierReservation?.status === "boarded" || carrierReservation?.status === "in_transit") {
           setCarrierPortSignals([]);
+          setSeenCarrierSignalKeys([]);
+          setDismissedCarrierSignalKeys([]);
           return;
         }
 
@@ -546,7 +568,12 @@ export function DashboardPage() {
             || Date.parse(left.phase_started_at) - Date.parse(right.phase_started_at)
           ));
 
-        if (active) setCarrierPortSignals(nextSignals);
+        if (active) {
+          const activeKeys = new Set(nextSignals.map(carrierPortSignalKey));
+          setSeenCarrierSignalKeys((current) => current.filter((key) => activeKeys.has(key)));
+          setDismissedCarrierSignalKeys((current) => current.filter((key) => activeKeys.has(key)));
+          setCarrierPortSignals(nextSignals);
+        }
       } catch {
         // Retain the last valid signals and retry on the next carrier event or visibility change.
       } finally {
@@ -611,9 +638,12 @@ export function DashboardPage() {
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
     void syncCarrierPortSignals();
+    // Server state defines expiry; this interval only refreshes it if a Realtime event is missed.
+    const refreshTimer = window.setInterval(() => { void syncCarrierPortSignals(); }, 15_000);
 
     return () => {
       active = false;
+      window.clearInterval(refreshTimer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       void supabase.removeChannel(channel);
     };
@@ -1330,9 +1360,9 @@ export function DashboardPage() {
                 {group.items.map((item) => {
                   const rescueAlert = item.id === "missions" && hasUnseenRescueMissions;
                   const supplyAlert = item.id === "ship" && supplyNotificationResources.length > 0;
-                  const carrierAlert = item.id === "carrier" && visibleCarrierPortSignals.length > 0;
-                  const carrierLastCall = visibleCarrierPortSignals.some((signal) => signal.phase === "last_call");
-                  const carrierAlertLabel = visibleCarrierPortSignals
+                  const carrierAlert = item.id === "carrier" && unreadCarrierPortSignals.length > 0;
+                  const carrierLastCall = unreadCarrierPortSignals.some((signal) => signal.phase === "last_call");
+                  const carrierAlertLabel = unreadCarrierPortSignals
                     .map((signal) => (
                       (signal.phase === "last_call" ? "Última llamada" : "Porta-naves en puerto")
                       + " · " + signal.origin_port_planet_name
