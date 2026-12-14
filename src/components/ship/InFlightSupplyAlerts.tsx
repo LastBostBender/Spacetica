@@ -128,6 +128,7 @@ export function InFlightSupplyAlerts({
   activeTripId,
   carrierStatus,
   expandSignal,
+  now,
   onNotificationChange,
   onShipUpdated,
 }: {
@@ -136,6 +137,7 @@ export function InFlightSupplyAlerts({
   activeTripId: string | null;
   carrierStatus: string | null;
   expandSignal: number;
+  now: number;
   onNotificationChange: (collapsedResources: SupplyResource[]) => void;
   onShipUpdated: () => void;
 }) {
@@ -143,8 +145,13 @@ export function InFlightSupplyAlerts({
   const [busyResource, setBusyResource] = useState<SupplyResource | null>(null);
   const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([]);
   const [errors, setErrors] = useState<Partial<Record<SupplyResource, string>>>({});
-  const [expandedAlertKeys, setExpandedAlertKeys] = useState<string[]>([]);
-  const alertTimers = useRef<Map<string, number>>(new Map());
+  const [expandedUntil, setExpandedUntil] = useState<Record<string, number>>({});
+  const expandedAlertKeys = useMemo(
+    () => Object.entries(expandedUntil)
+      .filter(([, expiresAt]) => expiresAt > now)
+      .map(([key]) => key),
+    [expandedUntil, now],
+  );
   const previousAlertKeys = useRef<string[]>([]);
   const currentAlertKeys = useRef<string[]>([]);
 
@@ -216,20 +223,12 @@ export function InFlightSupplyAlerts({
     const uniqueKeys = Array.from(new Set(keys));
     if (uniqueKeys.length === 0) return;
 
-    setExpandedAlertKeys((current) => Array.from(new Set([...current, ...uniqueKeys])));
-
-    uniqueKeys.forEach((key) => {
-      const previousTimer = alertTimers.current.get(key);
-      if (previousTimer !== undefined) window.clearTimeout(previousTimer);
-
-      const timer = window.setTimeout(() => {
-        setExpandedAlertKeys((current) => current.filter((existing) => existing !== key));
-        alertTimers.current.delete(key);
-      }, 12_000);
-
-      alertTimers.current.set(key, timer);
+    setExpandedUntil((current) => {
+      const next = { ...current };
+      uniqueKeys.forEach((key) => { next[key] = now + 12_000; });
+      return next;
     });
-  }, []);
+  }, [now]);
 
   useEffect(() => {
     const nextKeys = alerts.map((alert) => alert.alertKey);
@@ -237,14 +236,10 @@ export function InFlightSupplyAlerts({
     const addedKeys = nextKeys.filter((key) => !previousKeys.includes(key));
     const removedKeys = previousKeys.filter((key) => !nextKeys.includes(key));
 
-    removedKeys.forEach((key) => {
-      const timer = alertTimers.current.get(key);
-      if (timer !== undefined) window.clearTimeout(timer);
-      alertTimers.current.delete(key);
-    });
-
     if (removedKeys.length > 0) {
-      setExpandedAlertKeys((current) => current.filter((key) => !removedKeys.includes(key)));
+      setExpandedUntil((current) => Object.fromEntries(
+        Object.entries(current).filter(([key]) => !removedKeys.includes(key)),
+      ));
     }
 
     previousAlertKeys.current = nextKeys;
@@ -260,11 +255,6 @@ export function InFlightSupplyAlerts({
     const activeResources = alerts.map((alert) => alert.resource);
     onNotificationChange(Array.from(new Set(activeResources)));
   }, [alertKeySignature, onNotificationChange]);
-
-  useEffect(() => () => {
-    alertTimers.current.forEach((timer) => window.clearTimeout(timer));
-    alertTimers.current.clear();
-  }, []);
 
   async function refill(resource: SupplyResource, candidate: Candidate, alertKey: string) {
     if (busyResource) return;
