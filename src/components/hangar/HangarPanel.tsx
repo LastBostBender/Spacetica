@@ -825,6 +825,7 @@ function InterplanetaryZonesView({
   travelConfig: TravelConfig | null;
   interplanetaryTravel: InterplanetaryTravel | null;
   now: number;
+  driftStartedAt: string | null;
   startingInterplanetaryTravel: boolean;
   returningInterplanetaryTravel: boolean;
   onStartInterplanetaryTravel: (coordinate: string) => void;
