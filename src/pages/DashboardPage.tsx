@@ -208,6 +208,7 @@ export function DashboardPage() {
   const [travelConfig, setTravelConfig] = useState<TravelConfig | null>(null);
   const [activeTravel, setActiveTravel] = useState<PlanetaryTravel | null>(null);
   const [interplanetaryTravel, setInterplanetaryTravel] = useState<InterplanetaryTravel | null>(null);
+  const [planetaryDriftStartedAt, setPlanetaryDriftStartedAt] = useState<string | null>(null);
   const [hangarLoading, setHangarLoading] = useState(false);
   const [startingTravel, setStartingTravel] = useState(false);
   const [stoppingTravel, setStoppingTravel] = useState(false);
@@ -431,7 +432,7 @@ export function DashboardPage() {
       }
       if (!active) return;
 
-      const [planetResult, configResult, travelResult, localTravelResult, shipZoneResult] = await Promise.all([
+      const [planetResult, configResult, travelResult, localTravelResult, shipZoneResult, planetaryDriftResult] = await Promise.all([
         supabase
           .from("planets")
           .select("*")
@@ -460,6 +461,15 @@ export function DashboardPage() {
           .from("ships")
           .select("local_zone_trip_id")
           .eq("id", ship.id)
+          .maybeSingle(),
+        supabase
+          .from("ship_planetary_travels")
+          .select("completed_at")
+          .eq("ship_id", ship.id)
+          .eq("status", "out_of_fuel")
+          .not("completed_at", "is", null)
+          .order("completed_at", { ascending: false })
+          .limit(1)
           .maybeSingle(),
       ]);
 
@@ -490,6 +500,9 @@ export function DashboardPage() {
 
         setPlanets(planetResult.data ?? []);
         setTravelConfig(configResult.data);
+        setPlanetaryDriftStartedAt(
+          planetaryDriftResult.error ? null : planetaryDriftResult.data?.completed_at ?? null,
+        );
         setActiveTravel(travelResult.data);
         setInterplanetaryTravel(savedZoneTrip);
         if (localTravelResult.data || shipZoneResult.data?.local_zone_trip_id) {
@@ -886,6 +899,17 @@ export function DashboardPage() {
   const isAtJumpPort = isDockedAtPlanet && ship.planet_number === system.jump_port_planet;
   const currentPlanetName = planets.find((planet) => planet.planet_number === ship.planet_number)?.name
     ?? "Nombre desconocido";
+  const isInInterplanetaryZone = Boolean(
+    ship.local_zone_side && ship.local_zone_coordinate && ship.local_zone_trip_id,
+  );
+  const isInPlanetarySpace = ship.space_x !== null && ship.space_y !== null;
+  const currentLocationLabel = isInInterplanetaryZone
+    ? `Coordenada ${ship.local_zone_coordinate}`
+    : isInPlanetarySpace ? "Espacio orbital" : currentPlanetName;
+  const currentLocationDescription = isInInterplanetaryZone
+    ? `Espacio interplanetario · ${ship.local_zone_side === "inner" ? "lado interior" : "lado exterior"}`
+    : isInPlanetarySpace ? "Espacio orbital · nave a la deriva"
+      : isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria";
   const travelDepartureMs = activeTravel ? Date.parse(activeTravel.departed_at) : 0;
   const travelArrivalMs = activeTravel ? Date.parse(activeTravel.arrives_at) : 0;
   const travelProgress = activeTravel && travelArrivalMs > travelDepartureMs
@@ -969,6 +993,11 @@ export function DashboardPage() {
         water_consumed: Number(interplanetaryTravel.water_consumed) + interpolatedWaterConsumption,
       }
     : interplanetaryTravel;
+  const driftStartedAt = Number(ship.fuel) <= 0
+    ? isInInterplanetaryZone && interplanetaryTravel?.status === "out_of_fuel"
+      ? interplanetaryTravel.completed_at
+      : isInPlanetarySpace ? planetaryDriftStartedAt : null
+    : null;
   const showInterstellarJumpScreen = carrierReservation?.status === "in_transit"
     && (activeSection === "carrier" || activeSection === "hangar" || activeSection === "missions");
   const captainName = typeof user?.user_metadata?.username === "string" && user.user_metadata.username.trim()
@@ -1079,8 +1108,8 @@ export function DashboardPage() {
               <div className="port-location-card">
                 <MapPin size={17} />
                 <div>
-                  <strong>{currentPlanetName}</strong>
-                  <span>{isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria"}</span>
+                  <strong>{currentLocationLabel}</strong>
+                  <span>{currentLocationDescription}</span>
                 </div>
               </div>
             </div>
@@ -1115,7 +1144,8 @@ export function DashboardPage() {
                   activeTravel={displayActiveTravel}
                   interplanetaryTravel={displayInterplanetaryTravel}
                   now={now + serverClockOffsetMs}
-                   systemCoordinate={coordinate}
+                  driftStartedAt={driftStartedAt}
+                  systemCoordinate={coordinate}
                    onToggleView={() => {
                      if (activeTravel || interplanetaryTravel?.completed_at === null || ship.local_zone_trip_id) return;
                      setHangarView((currentView) => currentView === "planetary" ? "zones" : "planetary");
