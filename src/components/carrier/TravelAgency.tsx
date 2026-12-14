@@ -132,7 +132,6 @@ function RouteTicket({
   route,
   originCoordinate,
   now,
-  ship,
   activeReservation,
   expanded,
   busy,
@@ -148,7 +147,6 @@ function RouteTicket({
   route: AgencyRoute;
   originCoordinate: string;
   now: number;
-  ship: PlayerShip;
   activeReservation: InterstellarCarrierReservation | null;
   expanded: boolean;
   busy: boolean;
@@ -179,7 +177,7 @@ function RouteTicket({
     && reservationWindowOpen
     && seatsAvailable
     && !activeReservation
-    && ship.credits >= route.fare_credits;
+    && shipCredits >= route.fare_credits;
   const ownsThisTicket = activeReservation?.carrier_id === route.carrier_id;
   const canCancel = ownsThisTicket && activeReservation?.status === "reserved";
   const phaseAtPlayerPort = route.is_current_port && route.phase !== "in_transit";
@@ -649,7 +647,6 @@ export function TravelAgency({
                 route={route}
                 originCoordinate={currentCoordinate}
                 now={now}
-                ship={ship}
                 activeReservation={activeReservation}
                 expanded={expandedRouteId === route.carrier_id}
                 busy={busyRouteId === route.carrier_id}
