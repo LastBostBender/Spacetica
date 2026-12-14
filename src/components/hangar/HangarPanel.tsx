@@ -472,11 +472,7 @@ function PlanetaryTravelView({
   const requiredFuel = distance !== null && fuelRateReady && fuelRate
     ? Math.round(distance * fuelRate * 100_000_000) / 100_000_000
     : null;
-  const fuelAfter = requiredFuel !== null ? ship.fuel - requiredFuel : null;
-  const hasEnoughFuel = fuelAfter !== null && fuelAfter >= 0;
   const requiredFood = durationSeconds !== null ? estimateFoodConsumption(durationSeconds) : null;
-  const foodAfter = requiredFood !== null ? ship.food - requiredFood : null;
-  const foodWillRunOut = foodAfter !== null && foodAfter < 0;
   const requiredWater = durationSeconds !== null ? estimateWaterConsumption(durationSeconds) : null;
   const hasFoodToDepart = ship.food > 0;
   const hasWaterToDepart = ship.water > 0;
@@ -571,7 +567,7 @@ function PlanetaryTravelView({
                 <button
                   type="button"
                   className="hangar-confirm-button"
-                  disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || fuelAfter === null || !hasFoodToDepart || !hasWaterToDepart || !hasFuelToNavigate || starting}
+                  disabled={!destination || distance === null || durationSeconds === null || requiredFuel === null || !hasFoodToDepart || !hasWaterToDepart || !hasFuelToNavigate || starting}
                   onClick={() => destination && onStartTravel(destination.planet_number)}
                 >
                   {starting ? "…" : shipIsInSpace ? "Fijar nuevo rumbo" : "Despegar"}
@@ -594,9 +590,6 @@ function PlanetaryTravelView({
                 <p className="hangar-travel-warning">No hay agua a bordo. No es posible iniciar el viaje.</p>
               ) : null}
 
-              {destination && foodWillRunOut && hasFoodToDepart ? (
-                <p className="hangar-travel-warning">La reserva de alimentos no cubrirá todo el vuelo; la nave podrá continuar al agotarse.</p>
-              ) : null}
 
               {travelError ? <p className="hangar-travel-error" role="alert">{travelError}</p> : null}
             </>
@@ -1020,18 +1013,8 @@ function InterplanetaryZonesView({
   const displayFuel = activeTrip
     ? Number(activeTrip.fuel_cost)
     : showingReturnEstimate ? returnFuel : previewFuel;
-  const fuelAfter = displayFuel !== null && displayFuel !== undefined
-    ? ship.fuel - Number(activeTrip
-      ? Math.max(0, Number(activeTrip.fuel_cost) - Number(activeTrip.fuel_consumed))
-      : displayFuel)
-    : null;
-  const cannotAfford = fuelAfter !== null && fuelAfter < 0;
   const displayFood = showingReturnEstimate ? returnFood : previewFood;
   const displayWater = showingReturnEstimate ? returnWater : previewWater;
-  const foodAfter = displayFood === null || displayFood === undefined
-    ? null
-    : ship.food - displayFood;
-  const cannotCoverFood = foodAfter !== null && foodAfter < 0;
   const hasFoodToDepart = ship.food > 0;
 
   const startDisabled = Boolean(
@@ -1209,9 +1192,6 @@ function InterplanetaryZonesView({
 
             {!activeTrip && !hasFoodToDepart ? (
               <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
-            ) : null}
-            {!activeTrip && hasFuelToNavigate && cannotCoverFood && hasFoodToDepart ? (
-              <p className="hangar-travel-warning">La reserva no cubrirá todo el vuelo; la nave podrá continuar al agotarse.</p>
             ) : null}
           </>
         )}
