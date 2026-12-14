@@ -35,6 +35,7 @@ import { InFlightSupplyAlerts, type SupplyResource } from "../components/ship/In
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
+import { formatShipResourcePercentage, shipResourcePercentage } from "../lib/shipResources";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../lib/backendErrors";
@@ -90,8 +91,7 @@ function formatAxisCoordinate(value: number): string {
 }
 
 function resourcePercentage(current: number, maximum: number): number {
-  if (maximum <= 0) return 0;
-  return Math.round((current / maximum) * 100);
+  return shipResourcePercentage(current, maximum);
 }
 
 
@@ -120,6 +120,7 @@ function ResourceIndicator({
   maximum: number;
 }) {
   const percentage = resourcePercentage(current, maximum);
+  const formattedPercentage = formatShipResourcePercentage(current, maximum);
 
   return (
     <div
@@ -128,11 +129,11 @@ function ResourceIndicator({
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={percentage}
+      aria-valuenow={Number(percentage.toFixed(2))}
       title={`${label}: ${Number.isInteger(current) ? current : current.toFixed(2)} / ${maximum}`}
     >
       <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
-      <span>{percentage} %</span>
+      <span>{formattedPercentage} %</span>
     </div>
   );
 }
@@ -1215,10 +1216,10 @@ export function DashboardPage() {
           <span className="port-head__captain" title={`Cptn. ${captainName}`}>Cptn. {captainName}</span>
         </button>
         <div className="port-head__resources" aria-label="Estado de recursos">
-          <ResourceIndicator icon={Fuel} label="Combustible" current={displayShip.fuel} maximum={ship.max_fuel} />
+          <ResourceIndicator icon={Fuel} label="Combustible" current={displayShip.fuel} maximum={displayShip.max_fuel} />
           <ResourceIndicator icon={Utensils} label="Alimento" current={ship.food} maximum={ship.max_food} />
           <ResourceIndicator icon={Droplets} label="Agua" current={ship.water} maximum={ship.max_water} />
-          <ResourceIndicator icon={Shield} label="Integridad del casco" current={ship.hull_integrity} maximum={ship.max_hull} />
+          <ResourceIndicator icon={Shield} label="Integridad del casco" current={displayShip.hull_integrity} maximum={displayShip.max_hull} />
         </div>
         {travelProgress !== null ? (
           <div
@@ -1245,7 +1246,7 @@ export function DashboardPage() {
               <div className="port-sidebar__group" key={group.label} role="group" aria-label={group.label}>
                 {group.items.map((item) => {
                   const rescueAlert = item.id === "missions" && hasUnseenRescueMissions;
-                  const supplyAlert = item.id === "hangar" && supplyNotificationResources.length > 0;
+                  const supplyAlert = item.id === "ship" && supplyNotificationResources.length > 0;
                   const supplyAlertTone = supplyNotificationResources.length === 1
                     ? " is-supply-alert--" + supplyNotificationResources[0]
                     : " is-supply-alert--multiple";
@@ -1263,7 +1264,7 @@ export function DashboardPage() {
                       key={item.id}
                       type="button"
                       className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}${supplyAlert ? " is-supply-alert" + supplyAlertTone : ""}`}
-                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : supplyAlert ? "Hangar: reservas bajas de " + supplyNotificationResources.map((resource) => supplyResourceLabels[resource]).join(", ") : item.label}
+                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : supplyAlert ? "Registro de la nave: reservas bajas de " + supplyNotificationResources.map((resource) => supplyResourceLabels[resource]).join(", ") : item.label}
                       aria-pressed={selected}
                       title={`${group.label} · ${item.label}`}
                       onClick={() => {
@@ -1419,19 +1420,31 @@ export function DashboardPage() {
             />
           ) : null}
 
-          {activeSection === "ship" ? (
-            <div className="port-ship-profile">
-              <header className="port-ship-profile__heading">
-                <div className="port-ship-profile__title">
-                  <Rocket size={24} strokeWidth={1.65} aria-hidden="true" />
-                  <h1>{ship.name}</h1>
-                </div>
-                <p className="port-ship-profile__class">{shipClassLabel}</p>
-              </header>
-              <ShipResourceGrid ship={displayShip} />
-              <ShipLoadoutPanel canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)} onShipUpdated={refresh} />
-            </div>
-          ) : null}
+          <div className="port-ship-profile" hidden={activeSection !== "ship"}>
+            <header className="port-ship-profile__heading">
+              <div className="port-ship-profile__title">
+                <Rocket size={24} strokeWidth={1.65} aria-hidden="true" />
+                <h1>{ship.name}</h1>
+              </div>
+              <p className="port-ship-profile__class">{shipClassLabel}</p>
+            </header>
+            <ShipResourceGrid ship={displayShip} />
+            <InFlightSupplyAlerts
+              ship={ship}
+              displayedShip={displayShip}
+              activeTripId={activeFuelTrip?.id ?? null}
+              carrierStatus={carrierReservation?.status ?? null}
+              expandSignal={supplyAlertExpandSignal}
+              onNotificationChange={handleSupplyNotificationChange}
+              onShipUpdated={refresh}
+            />
+            {activeSection === "ship" ? (
+              <ShipLoadoutPanel
+                canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
+                onShipUpdated={refresh}
+              />
+            ) : null}
+          </div>
             </div>
             {showInterstellarJumpScreen ? (
               <InterstellarJumpScreen
@@ -1443,15 +1456,6 @@ export function DashboardPage() {
         </section>
       </div>
 
-      <InFlightSupplyAlerts
-        ship={ship}
-        displayedShip={displayShip}
-        activeTripId={activeFuelTrip?.id ?? null}
-        carrierStatus={carrierReservation?.status ?? null}
-        expandSignal={supplyAlertExpandSignal}
-        onNotificationChange={handleSupplyNotificationChange}
-        onShipUpdated={refresh}
-      />
 
       {user ? (
         <EditProfileDialog
