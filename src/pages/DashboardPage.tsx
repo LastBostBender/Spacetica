@@ -564,6 +564,7 @@ export function DashboardPage() {
       return;
     }
 
+    const currentSystem = { x: system.x, y: system.y, z: system.z };
     let active = true;
     let syncing = false;
     let syncPending = false;
@@ -626,27 +627,27 @@ export function DashboardPage() {
         b_z: number;
       };
       const touchesCurrentSystem = (
-        carrier.a_x === system.x
-        && carrier.a_y === system.y
-        && carrier.a_z === system.z
+        carrier.a_x === currentSystem.x
+        && carrier.a_y === currentSystem.y
+        && carrier.a_z === currentSystem.z
       ) || (
-        carrier.b_x === system.x
-        && carrier.b_y === system.y
-        && carrier.b_z === system.z
+        carrier.b_x === currentSystem.x
+        && carrier.b_y === currentSystem.y
+        && carrier.b_z === currentSystem.z
       );
 
       if (touchesCurrentSystem) void syncCarrierPortSignals();
     }
 
     const channel = supabase
-      .channel("carrier-port-signals:" + system.x + ":" + system.y + ":" + system.z)
+      .channel("carrier-port-signals:" + currentSystem.x + ":" + currentSystem.y + ":" + currentSystem.z)
       .on(
         "postgres_changes",
         {
           event: "UPDATE",
           schema: "public",
           table: "interstellar_carriers",
-          filter: "a_x=eq." + system.x,
+          filter: "a_x=eq." + currentSystem.x,
         },
         handleCarrierChange,
       )
@@ -656,7 +657,7 @@ export function DashboardPage() {
           event: "UPDATE",
           schema: "public",
           table: "interstellar_carriers",
-          filter: "b_x=eq." + system.x,
+          filter: "b_x=eq." + currentSystem.x,
         },
         handleCarrierChange,
       )
