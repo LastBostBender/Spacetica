@@ -318,16 +318,55 @@ export function DashboardPage() {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [ship?.id, ship?.fuel, system?.x, system?.y, system?.z, user?.id, authRevision]);
+  }, [
+    ship?.id,
+    ship?.fuel,
+    ship?.space_x,
+    ship?.space_y,
+    ship?.local_zone_side,
+    ship?.local_zone_coordinate,
+    ship?.local_zone_trip_id,
+    system?.x,
+    system?.y,
+    system?.z,
+    user?.id,
+    authRevision,
+  ]);
 
   useEffect(() => {
-    if (Number(ship?.fuel) <= 0 && rescueBoard.stranded_ship_position) {
+    if (!ship || Number(ship.fuel) > 0) return;
+
+    const hasActiveTravel = Boolean(
+      activeTravel || interplanetaryTravel?.completed_at === null,
+    );
+    if (hasActiveTravel) return;
+
+    const isInPlanetaryOrbit = ship.space_x !== null && ship.space_y !== null;
+    const isInInterplanetaryGrid = Boolean(
+      ship.local_zone_side && ship.local_zone_coordinate,
+    );
+    const isDockedAtPlanet = ship.space_x === null
+      && ship.space_y === null
+      && ship.local_zone_side === null
+      && ship.local_zone_coordinate === null
+      && ship.local_zone_trip_id === null;
+
+    if (isInPlanetaryOrbit || isInInterplanetaryGrid) {
       setHangarView("zones");
+    } else if (isDockedAtPlanet) {
+      // The drift processor has landed the ship and cleared its orbital/grid position.
+      setHangarView("planetary");
     }
   }, [
     ship?.fuel,
+    ship?.space_x,
+    ship?.space_y,
+    ship?.local_zone_side,
+    ship?.local_zone_coordinate,
+    ship?.local_zone_trip_id,
+    activeTravel?.id,
+    interplanetaryTravel?.completed_at,
     rescueBoard.stranded_ship_position?.coordinate,
-    rescueBoard.stranded_ship_position?.reference_planet_number,
   ]);
 
   useEffect(() => {

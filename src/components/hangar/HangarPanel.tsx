@@ -825,7 +825,7 @@ function GlobalZoneGrid({
         <div className="hangar-zone-center" style={{ gridColumn: "1 / -1", gridRow: 7 }}>
           <span className="hangar-zone-center__orbit" aria-hidden="true" />
           <span className="hangar-zone-center__planet"><PlanetGlyph size={22} strokeWidth={1.25} /></span>
-          <strong title={`Planeta de referencia: ${currentPlanetName}`}>Referencia: {currentPlanetName}</strong>
+          <strong title={currentPlanetName}>{currentPlanetName}</strong>
           <span className="hangar-zone-center__orbit" aria-hidden="true" />
         </div>
       </div>
