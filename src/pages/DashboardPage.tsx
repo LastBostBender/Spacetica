@@ -557,6 +557,9 @@ export function DashboardPage() {
       if (!active) return;
 
       if (trip.completed_at !== null) {
+        if (trip.status === "out_of_fuel") {
+          setPlanetaryDriftStartedAt(trip.completed_at);
+        }
         setTravelError(
           trip.status === "out_of_fuel"
             ? "La nave agotó el combustible y quedó detenida en el espacio."
