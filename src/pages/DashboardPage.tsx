@@ -1330,9 +1330,9 @@ export function DashboardPage() {
                 {group.items.map((item) => {
                   const rescueAlert = item.id === "missions" && hasUnseenRescueMissions;
                   const supplyAlert = item.id === "ship" && supplyNotificationResources.length > 0;
-                  const carrierAlert = item.id === "carrier" && carrierPortSignals.length > 0;
-                  const carrierLastCall = carrierPortSignals.some((signal) => signal.phase === "last_call");
-                  const carrierAlertLabel = carrierPortSignals
+                  const carrierAlert = item.id === "carrier" && visibleCarrierPortSignals.length > 0;
+                  const carrierLastCall = visibleCarrierPortSignals.some((signal) => signal.phase === "last_call");
+                  const carrierAlertLabel = visibleCarrierPortSignals
                     .map((signal) => (
                       (signal.phase === "last_call" ? "Última llamada" : "Porta-naves en puerto")
                       + " · " + signal.origin_port_planet_name
