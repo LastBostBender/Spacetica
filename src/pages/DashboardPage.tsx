@@ -1217,8 +1217,8 @@ export function DashboardPage() {
         </button>
         <div className="port-head__resources" aria-label="Estado de recursos">
           <ResourceIndicator icon={Fuel} label="Combustible" current={displayShip.fuel} maximum={displayShip.max_fuel} />
-          <ResourceIndicator icon={Utensils} label="Alimento" current={ship.food} maximum={ship.max_food} />
-          <ResourceIndicator icon={Droplets} label="Agua" current={ship.water} maximum={ship.max_water} />
+          <ResourceIndicator icon={Utensils} label="Alimento" current={displayShip.food} maximum={displayShip.max_food} />
+          <ResourceIndicator icon={Droplets} label="Agua" current={displayShip.water} maximum={displayShip.max_water} />
           <ResourceIndicator icon={Shield} label="Integridad del casco" current={displayShip.hull_integrity} maximum={displayShip.max_hull} />
         </div>
         {travelProgress !== null ? (
