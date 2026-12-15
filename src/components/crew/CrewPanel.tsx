@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ChevronDown,
   Crosshair,
   FlaskConical,
   FolderUsers,
@@ -127,6 +128,80 @@ const classPresentation: Record<CrewClass, {
   defense: { label: "Defensa", icon: Shield },
 };
 
+
+type CrewStoryContent = {
+  introduction: (personalName: string) => string;
+  dialogue: [string, string];
+  quote: string;
+};
+
+const crewStories: Record<CrewClass, CrewStoryContent> = {
+  agriculture: {
+    introduction: (name) => `${name} llegó a la nave con una maceta etiquetada «muestra experimental». Resultó ser una planta del puerto, pero ahora produce tomates capaces de alimentar a toda la cubierta.`,
+    dialogue: [
+      "—¿Qué necesita este cultivo para crecer?",
+      "—Sol, agua y que nadie vuelva a llamarlo «arbusto sospechoso».",
+    ],
+    quote: "«La cosecha favorece a quien riega… y a quien no prueba el fertilizante.»",
+  },
+  engineering: {
+    introduction: (name) => `${name} sostiene que cualquier avería es una oportunidad de mejora. Desde su última intervención, el motor funciona mejor y emite un sonido que él describe como «música industrial».`,
+    dialogue: [
+      "—El motor hace un ruido nuevo.",
+      "—Perfecto. Ahora tiene personalidad.",
+    ],
+    quote: "«Si funciona a la primera, seguramente todavía no has conectado todo.»",
+  },
+  science: {
+    introduction: (name) => `${name} registró una señal extraterrestre y pasó dos turnos intentando descifrarla. Era el microondas de laboratorio pidiendo que retiraran la cena de ayer.`,
+    dialogue: [
+      "—¿Has identificado la forma de vida?",
+      "—Sí. Es una bacteria y exige que la llamemos doctora.",
+    ],
+    quote: "«La hipótesis era correcta. La realidad simplemente no cooperó.»",
+  },
+  warfare: {
+    introduction: (name) => `${name} ha diseñado un protocolo táctico para cada escenario. Su maniobra favorita sigue siendo evitar el conflicto mientras explica, con mucho detalle, cómo lo habría ganado.`,
+    dialogue: [
+      "—¿Cuál es el plan de ataque?",
+      "—Que el enemigo crea que tenemos un plan.",
+    ],
+    quote: "«La estrategia es el arte de ganar sin despeinar el uniforme.»",
+  },
+  defense: {
+    introduction: (name) => `${name} revisa el blindaje con tanta dedicación que ya ha protegido tres veces la misma compuerta. La tripulación duerme tranquila; la compuerta, algo incómoda.`,
+    dialogue: [
+      "—¿Otra capa de blindaje?",
+      "—La anterior protegía la nave; esta protege la tranquilidad.",
+    ],
+    quote: "«La seguridad nunca duerme; solo toma turnos para revisar los tornillos.»",
+  },
+};
+
+function CrewStoryDetails({
+  classCode,
+  personalName,
+  id,
+}: {
+  classCode: CrewClass;
+  personalName: string;
+  id: string;
+}) {
+  const story = crewStories[classCode];
+
+  return (
+    <div className="crew-story" id={id}>
+      <p className="crew-story__introduction">{story.introduction(personalName)}</p>
+      <div className="crew-story__dialogue">
+        {story.dialogue.map((line, index) => (
+          <p key={index}>{line}</p>
+        ))}
+      </div>
+      <blockquote className="crew-story__quote">{story.quote}</blockquote>
+    </div>
+  );
+}
+
 const classOrder: CrewClass[] = [
   "agriculture",
   "engineering",
@@ -194,6 +269,8 @@ export function CrewPanel({
   const [busyCandidateId, setBusyCandidateId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [expandedCandidateId, setExpandedCandidateId] = useState<string | null>(null);
+  const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null);
   const [view, setView] = useState<"agency" | "crew">(
     isAtJumpPort ? "agency" : "crew",
   );
@@ -472,6 +549,9 @@ export function CrewPanel({
   const reserveCrew = ownedCrew.filter((member) => member.status === "reserve").length;
   const slotsByClass = new Map((agency?.slots ?? []).map((slot) => [slot.class_code, slot]));
   const recruitmentUnlocked = canRecruit && agency?.is_at_port === true;
+  const hasFreeBerth = Boolean(
+    agency && agency.onboard_count < agency.berth_capacity,
+  );
   const showAgencyView = isAtJumpPort && view === "agency";
   const showCrewView = !showAgencyView;
   const showViewToggle = isAtJumpPort && (
@@ -590,31 +670,58 @@ export function CrewPanel({
               }
 
               const busy = busyCandidateId === slot.candidate_id;
+              const expanded = expandedCandidateId === slot.candidate_id;
+              const storyId = "crew-candidate-story-" + slot.candidate_id;
               return (
                 <article className={"crew-candidate crew-candidate--" + classCode} key={slot.candidate_id}>
-                  <div className="crew-candidate__topline">
-                    <span className="crew-candidate__class">{presentation.label}</span>
-                    <span className="crew-candidate__level">NIVEL {slot.level}</span>
-                  </div>
-                  <div className="crew-candidate__identity">
-                    <span className="crew-candidate__icon"><Icon size={22} strokeWidth={1.7} /></span>
-                    <div>
-                      <strong>{slot.professional_title}</strong>
-                      <span>{slot.personal_name}</span>
-                    </div>
-                  </div>
-                  <div className="crew-candidate__price">
-                    <span>Contratación</span>
-                    <strong>{formatCredits(slot.hiring_cost_credits ?? 0)} cr.</strong>
-                  </div>
                   <button
                     type="button"
-                    className="crew-candidate__hire"
-                    onClick={() => void handleHire(slot.candidate_id!)}
-                    disabled={busyCandidateId !== null || !recruitmentUnlocked}
+                    className="crew-candidate__summary"
+                    onClick={() => setExpandedCandidateId((current) => (
+                      current === slot.candidate_id ? null : slot.candidate_id
+                    ))}
+                    aria-expanded={expanded}
+                    aria-controls={storyId}
+                    aria-label={"Mostrar historia de " + slot.personal_name}
                   >
-                    {busy ? "Contratando…" : "Contratar"}
+                    <span className="crew-candidate__icon">
+                      <Icon size={31} strokeWidth={1.6} />
+                    </span>
+                    <span className="crew-candidate__identity">
+                      <strong>{slot.personal_name}</strong>
+                      <span>{slot.professional_title}</span>
+                      <span className="crew-candidate__level">Nivel {slot.level}</span>
+                    </span>
+                    <ChevronDown
+                      className={"crew-candidate__expand" + (expanded ? " is-expanded" : "")}
+                      size={21}
+                      aria-hidden="true"
+                    />
                   </button>
+                  <div className="crew-candidate__details">
+                    <div className="crew-candidate__salary">
+                      <span>Salario</span>
+                      <strong>— cr. / unidad de vuelo</strong>
+                    </div>
+                    <button
+                      type="button"
+                      className="crew-candidate__hire"
+                      onClick={() => void handleHire(slot.candidate_id!)}
+                      disabled={busyCandidateId !== null || !recruitmentUnlocked}
+                    >
+                      {busy
+                        ? "Contratando…"
+                        : (hasFreeBerth ? "Bienvenido a bordo" : "Reservar")
+                          + " · " + formatCredits(slot.hiring_cost_credits ?? 0) + " cr."}
+                    </button>
+                  </div>
+                  {expanded ? (
+                    <CrewStoryDetails
+                      id={storyId}
+                      classCode={classCode}
+                      personalName={slot.personal_name}
+                    />
+                  ) : null}
                 </article>
               );
             })}
@@ -642,18 +749,50 @@ export function CrewPanel({
               {ownedCrew.map((member) => {
                 const presentation = classPresentation[member.class_code];
                 const Icon = presentation.icon;
+                const expanded = expandedMemberId === member.id;
+                const storyId = "crew-member-story-" + member.id;
                 return (
-                  <article className="crew-member-row" key={member.id}>
-                    <span className={"crew-member-row__icon crew-member-row__icon--" + member.class_code}>
-                      <Icon size={18} />
-                    </span>
-                    <div className="crew-member-row__identity">
-                      <strong>{member.professional_title} {member.personal_name}</strong>
-                      <span>{presentation.label} · Nivel {member.level}</span>
+                  <article className={"crew-member-row crew-member-row--" + member.class_code} key={member.id}>
+                    <button
+                      type="button"
+                      className="crew-member-row__summary"
+                      onClick={() => setExpandedMemberId((current) => (
+                        current === member.id ? null : member.id
+                      ))}
+                      aria-expanded={expanded}
+                      aria-controls={storyId}
+                      aria-label={"Mostrar historia de " + member.personal_name}
+                    >
+                      <span className={"crew-member-row__icon crew-member-row__icon--" + member.class_code}>
+                        <Icon size={29} strokeWidth={1.6} />
+                      </span>
+                      <span className="crew-member-row__identity">
+                        <strong>{member.personal_name}</strong>
+                        <span>{member.professional_title}</span>
+                        <span className="crew-member-row__level">Nivel {member.level}</span>
+                      </span>
+                      <ChevronDown
+                        className={"crew-member-row__expand" + (expanded ? " is-expanded" : "")}
+                        size={20}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <div className="crew-member-row__meta">
+                      <div className="crew-member-row__salary">
+                        <span>Salario</span>
+                        <strong>— cr. / unidad de vuelo</strong>
+                      </div>
+                      <span className={"crew-member-row__status crew-member-row__status--" + member.status}>
+                        {member.status === "onboard" ? "A bordo" : "Reserva"}
+                      </span>
                     </div>
-                    <span className={"crew-member-row__status crew-member-row__status--" + member.status}>
-                      {member.status === "onboard" ? "A bordo" : "Reserva"}
-                    </span>
+                    {expanded ? (
+                      <CrewStoryDetails
+                        id={storyId}
+                        classCode={member.class_code}
+                        personalName={member.personal_name}
+                      />
+                    ) : null}
                   </article>
                 );
               })}
