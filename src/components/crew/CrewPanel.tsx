@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowLeftRight,
   Crosshair,
   FlaskConical,
   Leaf,
+  MapPin,
+  Orbit,
   Shield,
   UserRound,
   Users,
@@ -75,8 +78,13 @@ type HireResult = {
 type CrewPanelProps = {
   system: { x: number; y: number; z: number } | null;
   canRecruit: boolean;
+  isAtJumpPort: boolean;
+  hasCrew: boolean;
+  planetName: string;
+  systemName: string;
   now: number;
   serverClockReady: boolean;
+  onCrewAvailabilityChange: (hasCrew: boolean) => void;
   onTransactionComplete: () => void;
 };
 
@@ -166,8 +174,13 @@ function recruitmentErrorMessage(error: unknown): string {
 export function CrewPanel({
   system,
   canRecruit,
+  isAtJumpPort,
+  hasCrew,
+  planetName,
+  systemName,
   now,
   serverClockReady,
+  onCrewAvailabilityChange,
   onTransactionComplete,
 }: CrewPanelProps) {
   const { user } = useAuth();
@@ -181,6 +194,20 @@ export function CrewPanel({
   const [busyCandidateId, setBusyCandidateId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [view, setView] = useState<"agency" | "crew">(
+    isAtJumpPort ? "agency" : "crew",
+  );
+
+  useEffect(() => {
+    setView(isAtJumpPort ? "agency" : "crew");
+  }, [isAtJumpPort]);
+
+  useEffect(() => {
+    if (!agency) return;
+    onCrewAvailabilityChange(
+      agency.owned_count > 0 || agency.crew_members.length > 0,
+    );
+  }, [agency, onCrewAvailabilityChange]);
 
   const activeRequestRef = useRef<{ key: string; id: number } | null>(null);
   const pendingRefreshKeyRef = useRef<string | null>(null);
@@ -271,7 +298,7 @@ export function CrewPanel({
   }, [loadAgency]);
 
   useEffect(() => {
-    if (!system || !userId || !cacheKey) return;
+    if (!isAtJumpPort || !system || !userId || !cacheKey) return;
 
     let active = true;
     const channel = supabase
@@ -318,7 +345,7 @@ export function CrewPanel({
       active = false;
       void supabase.removeChannel(channel);
     };
-  }, [cacheKey, loadAgency, system, userId]);
+  }, [cacheKey, isAtJumpPort, loadAgency, system, userId]);
 
   useEffect(() => {
     if (!cacheKey) return;
@@ -425,6 +452,7 @@ export function CrewPanel({
         });
       }
 
+      onCrewAvailabilityChange(true);
       setNotice(
         member.professional_title + " " + member.personal_name + " contratado. " +
         (member.status === "onboard"
@@ -445,22 +473,46 @@ export function CrewPanel({
   const reserveCrew = ownedCrew.filter((member) => member.status === "reserve").length;
   const slotsByClass = new Map((agency?.slots ?? []).map((slot) => [slot.class_code, slot]));
   const recruitmentUnlocked = canRecruit && agency?.is_at_port === true;
+  const showAgencyView = isAtJumpPort && view === "agency";
+  const showCrewView = !showAgencyView;
+  const showViewToggle = isAtJumpPort && (
+    hasCrew || (agency?.owned_count ?? 0) > 0
+  );
+  const headerPlanetName = isAtJumpPort
+    ? agency?.system.port_planet_name ?? planetName
+    : planetName;
+  const headerSystemName = agency?.system.name ?? systemName;
 
   return (
     <section className="crew-panel">
-      <header className="market-panel__top">
-        <div className="market-panel__title">
-          <Users size={16} aria-hidden="true" />
-          <strong>Tripulación</strong>
-          <span>
-            {agency
-              ? agency.system.name + " · Puerto " + agency.system.port_planet_name
-              : "Agencia local"}
-          </span>
+      <header className="crew-panel__header">
+        <div className="crew-panel__header-copy">
+          <div className="crew-panel__header-title">
+            <Users size={16} aria-hidden="true" />
+            <strong>
+              {showAgencyView ? "Agencia de contratación" : "Tripulación"}
+            </strong>
+          </div>
+          <div className="crew-panel__header-context">
+            <span><MapPin size={12} aria-hidden="true" />{headerPlanetName}</span>
+            <span className="crew-panel__header-divider" aria-hidden="true">|</span>
+            <span><Orbit size={12} aria-hidden="true" />{headerSystemName}</span>
+          </div>
         </div>
+        {showViewToggle ? (
+          <button
+            type="button"
+            className="crew-panel__view-toggle"
+            onClick={() => setView((current) => current === "agency" ? "crew" : "agency")}
+            aria-label={showAgencyView ? "Mostrar propiedades de tripulación" : "Volver a la agencia de contratación"}
+          >
+            <ArrowLeftRight size={14} aria-hidden="true" />
+            <span>{showAgencyView ? "Tripulación" : "Agencia"}</span>
+          </button>
+        ) : null}
       </header>
 
-      {agency ? (
+      {agency && showAgencyView ? (
         <div className="crew-panel__economy">
           <div className="crew-panel__economy-item">
             <Wallet size={15} />
@@ -496,7 +548,7 @@ export function CrewPanel({
         </div>
       ) : null}
 
-      {agency && !recruitmentUnlocked ? (
+      {agency && showAgencyView && !recruitmentUnlocked ? (
         <div className="crew-panel__locked">
           <Users size={24} />
           <strong>Centro de contratación fuera de alcance</strong>
@@ -504,7 +556,7 @@ export function CrewPanel({
         </div>
       ) : null}
 
-      {agency && recruitmentUnlocked ? (
+      {agency && showAgencyView && recruitmentUnlocked ? (
         <section className="crew-panel__agency">
           <div className="crew-panel__section-heading">
             <div>
@@ -586,14 +638,13 @@ export function CrewPanel({
         </section>
       ) : null}
 
-      {agency ? (
+      {agency && showCrewView ? (
         <section className="crew-panel__roster">
           <div className="crew-panel__section-heading">
             <div>
               <span>PERSONAL PROPIO</span>
-              <h2>Tripulantes contratados</h2>
+              <h2>Propiedades de tripulación</h2>
             </div>
-            <small>{agency.owned_count} en propiedad · {onboardCrew} a bordo · {reserveCrew} en reserva</small>
           </div>
           {ownedCrew.length === 0 ? (
             <div className="crew-panel__empty-roster">
