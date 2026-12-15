@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, ClockFading, Droplets, Earth, Fuel, LandPlot, Orbit, Rocket, RouteArrowRight, Sparkles, Sun, Utensils } from "lucide-react";
 import type { LucideIcon, LucideProps } from "lucide-react";
+import { ModuleHeader } from "../ModuleHeader";
 import {
   getOrbitalDistance,
   getOrbitalPosition,
@@ -177,34 +178,28 @@ function HangarHeader({
   disabled: boolean;
   onToggleView: () => void;
 }) {
-  const NavigationIcon = view === "planetary" ? Earth : LandPlot;
+  const TitleIcon = view === "planetary" ? Earth : LandPlot;
+  const ActionIcon = view === "planetary" ? LandPlot : Earth;
+  const title = view === "planetary"
+    ? "Panel de navegación del sistema"
+    : "Panel de navegación interplanetaria";
   const actionLabel = view === "planetary"
-    ? "Mostrar espacio interplanetario"
-    : "Mostrar viajes planeta a planeta";
+    ? "Mostrar navegación interplanetaria"
+    : "Mostrar navegación del sistema";
 
   return (
-    <header className="hangar-header">
-      <div className="hangar-header__location">
-        <Orbit size={15} className="hangar-header__identity-icon" aria-hidden="true" />
-        <strong title={planetName}>{planetName}</strong>
-        <span className="hangar-header__separator">•</span>
-        <span className="hangar-header__coordinates">[{systemCoordinate}]</span>
-      </div>
-      <div className="hangar-header__navigation">
-        <span>Panel de navegación</span>
-        <button
-          type="button"
-          className="hangar-header__toggle"
-          aria-label={actionLabel}
-          aria-pressed={view === "zones"}
-          title={disabled ? "Disponible al finalizar el tránsito" : actionLabel}
-          disabled={disabled}
-          onClick={onToggleView}
-        >
-          <NavigationIcon size={16} strokeWidth={1.8} />
-        </button>
-      </div>
-    </header>
+    <ModuleHeader
+      title={title}
+      titleIcon={TitleIcon}
+      planetName={planetName}
+      systemCoordinate={systemCoordinate}
+      actionIcon={ActionIcon}
+      actionLabel={actionLabel}
+      actionTitle={disabled ? "Disponible al finalizar el tránsito" : actionLabel}
+      actionDisabled={disabled}
+      actionPressed={view === "zones"}
+      onAction={onToggleView}
+    />
   );
 }
 
@@ -1239,13 +1234,13 @@ export function HangarPanel(props: HangarPanelProps) {
   const driftStartedAt = isDockedWithNoFuel ? null : props.driftStartedAt;
   const driftCoordinate = isDockedWithNoFuel ? null : props.driftCoordinate;
   const driftReferencePlanetNumber = isDockedWithNoFuel ? null : props.driftReferencePlanetNumber;
+  const headerPlanetName = driftReferencePlanetNumber !== null
+    ? getPlanetName(props.planets, driftReferencePlanetNumber)
+    : currentPlanetName;
   const isInInterplanetaryZone = Boolean(
     props.ship.local_zone_coordinate
     || (!hasFuel && driftCoordinate),
   );
-  const currentLocationLabel = isInInterplanetaryZone || isInPlanetarySpace
-    ? "Espacio orbital"
-    : currentPlanetName;
   const content = props.activeTravel
     ? <TransitView {...props} />
     : view === "zones"
@@ -1276,7 +1271,7 @@ export function HangarPanel(props: HangarPanelProps) {
   return (
     <div className="hangar-panel-shell">
       <HangarHeader
-        planetName={currentLocationLabel}
+        planetName={headerPlanetName}
         systemCoordinate={props.systemCoordinate}
         view={view}
         disabled={Boolean(

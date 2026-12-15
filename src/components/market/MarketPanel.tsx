@@ -9,12 +9,13 @@ import {
   Layers,
   Mountain,
   Package,
-  PackageOpen,
-  ShoppingCart,
   Store,
+  TagPlus,
+  TagX,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
+import { ModuleHeader } from "../ModuleHeader";
 
 type TradeSide = "buy" | "sell";
 type MarketGood = {
@@ -78,9 +79,13 @@ function maxBuyQuantity(good: MarketGood, market: MarketState): number {
 
 export function MarketPanel({
   canTrade,
+  planetName,
+  systemCoordinate,
   onTransactionComplete,
 }: {
   canTrade: boolean;
+  planetName: string;
+  systemCoordinate: string;
   onTransactionComplete: () => void;
 }) {
   const [market, setMarket] = useState<MarketState | null>(null);
@@ -141,20 +146,40 @@ export function MarketPanel({
   if (!canTrade) {
     return (
       <section className="market-panel market-panel--locked">
+        <ModuleHeader
+          title="Mercado"
+          titleIcon={Store}
+          planetName={planetName}
+          systemCoordinate={systemCoordinate}
+        />
         <div className="market-panel__locked-mark"><Store size={21} /></div>
-        <h1>Mercado</h1>
         <p>Disponible cuando la nave está acoplada a un planeta y no tiene un embarque activo.</p>
       </section>
     );
   }
   if (loading && !market) {
-    return <section className="market-panel market-panel--loading"><span className="loading-label">Consultando mercado…</span></section>;
+    return (
+      <section className="market-panel market-panel--loading">
+        <ModuleHeader
+          title="Mercado"
+          titleIcon={Store}
+          planetName={planetName}
+          systemCoordinate={systemCoordinate}
+        />
+        <span className="loading-label">Consultando mercado…</span>
+      </section>
+    );
   }
   if (!market) {
     return (
       <section className="market-panel market-panel--locked">
+        <ModuleHeader
+          title="Mercado"
+          titleIcon={Store}
+          planetName={planetName}
+          systemCoordinate={systemCoordinate}
+        />
         <Store size={22} />
-        <h1>Mercado</h1>
         <p className="market-panel__error" role="alert">{error ?? "No se pudo cargar el mercado."}</p>
         <button type="button" className="market-panel__secondary-button" onClick={() => void loadMarket()}>Reintentar</button>
       </section>
@@ -167,33 +192,29 @@ export function MarketPanel({
     (side === "buy" || good.inventory_quantity > 0) &&
     (categoryFilter === "all" || good.branch === categoryFilter),
   );
+  const TitleIcon = side === "buy" ? TagPlus : TagX;
+  const ActionIcon = side === "buy" ? TagX : TagPlus;
 
   return (
     <section className="market-panel">
-      <header className="market-panel__top">
-        <div className="market-panel__title">
-          <Store size={16} />
-          <strong>Mercado</strong>
-          <span title={market.planet.name}>{market.planet.name}</span>
-        </div>
-        <button
-          type="button"
-          className="market-panel__view-toggle"
-          aria-label={side === "buy" ? "Cambiar a ventas" : "Cambiar a compras"}
-          title={side === "buy" ? "Ver bienes de la bodega para vender" : "Ver bienes disponibles para comprar"}
-          aria-pressed={side === "sell"}
-          disabled={busy !== null}
-          onClick={() => {
-            setSide((current) => current === "buy" ? "sell" : "buy");
-            setCategoryFilter("all");
-            filterViewportRef.current?.scrollTo({ left: 0 });
-            setError(null);
-            setNotice(null);
-          }}
-        >
-          {side === "buy" ? <PackageOpen size={18} /> : <ShoppingCart size={18} />}
-        </button>
-      </header>
+      <ModuleHeader
+        title={side === "buy" ? "Comprar" : "Vender"}
+        titleIcon={TitleIcon}
+        planetName={market.planet.name || planetName}
+        systemCoordinate={systemCoordinate}
+        actionIcon={ActionIcon}
+        actionLabel={side === "buy" ? "Cambiar a vender" : "Cambiar a comprar"}
+        actionTitle={side === "buy" ? "Vender bienes de la bodega" : "Comprar bienes del mercado"}
+        actionDisabled={busy !== null}
+        actionPressed={side === "sell"}
+        onAction={() => {
+          setSide((current) => current === "buy" ? "sell" : "buy");
+          setCategoryFilter("all");
+          filterViewportRef.current?.scrollTo({ left: 0 });
+          setError(null);
+          setNotice(null);
+        }}
+      />
 
       <div className="market-panel__fixed-stats">
         <div className="market-panel__fixed-stat"><Coins size={14} /><strong>{credits(market.credits)} cr.</strong></div>

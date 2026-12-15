@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Crosshair,
-  Earth,
   FlaskConical,
   FolderUsers,
-  Galaxy,
   Leaf,
   Shield,
   UserRound,
@@ -17,6 +15,7 @@ import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { useAuth } from "../../hooks/useAuth";
+import { ModuleHeader } from "../ModuleHeader";
 
 type CrewClass = "agriculture" | "engineering" | "science" | "warfare" | "defense";
 
@@ -486,32 +485,17 @@ export function CrewPanel({
 
   return (
     <section className="crew-panel">
-      <header className="crew-panel__header">
-        <div className="crew-panel__header-copy">
-          <div className="crew-panel__header-title">
-            <HeaderIdentityIcon size={16} aria-hidden="true" />
-            <strong>
-              {showAgencyView ? "Agencia de contratación" : "Tripulación"}
-            </strong>
-          </div>
-          <div className="crew-panel__header-context">
-            <span><Earth size={12} aria-hidden="true" />{headerPlanetName}</span>
-            <span className="crew-panel__header-divider" aria-hidden="true">|</span>
-            <span><Galaxy size={12} aria-hidden="true" />[{systemCoordinate}]</span>
-          </div>
-        </div>
-        {showViewToggle ? (
-          <button
-            type="button"
-            className="hangar-header__toggle"
-            onClick={() => setView((current) => current === "agency" ? "crew" : "agency")}
-            aria-label={showAgencyView ? "Mostrar propiedades de tripulación" : "Volver a la agencia de contratación"}
-            title={showAgencyView ? "Mostrar propiedades de tripulación" : "Volver a la agencia de contratación"}
-          >
-            <SwitchViewIcon size={16} strokeWidth={1.8} aria-hidden="true" />
-          </button>
-        ) : null}
-      </header>
+      <ModuleHeader
+        title={showAgencyView ? "Agencia de contratación" : "Tripulación"}
+        titleIcon={HeaderIdentityIcon}
+        planetName={headerPlanetName}
+        systemCoordinate={systemCoordinate}
+        actionIcon={showViewToggle ? SwitchViewIcon : undefined}
+        actionLabel={showAgencyView ? "Mostrar propiedades de tripulación" : "Volver a la agencia de contratación"}
+        onAction={showViewToggle
+          ? () => setView((current) => current === "agency" ? "crew" : "agency")
+          : undefined}
+      />
 
       {agency && showAgencyView ? (
         <div className="crew-panel__economy">

@@ -8,15 +8,17 @@ import {
   ChevronUp,
   Clock3,
   LoaderCircle,
+  Lighthouse,
   MapPin,
   Plane,
   Ship,
   Ticket,
-  Users,
+  UserRoundGroup,
   PlaneLanding,
   PlaneTakeoff,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { ModuleHeader } from "../ModuleHeader";
 import type {
   Database,
   InterstellarCarrierReservation,
@@ -37,6 +39,7 @@ type CarrierPortSignal = {
 type TravelAgencyProps = {
   ship: PlayerShip;
   system: System;
+  planetName: string;
   now: number;
   isAtJumpPort: boolean;
   isDockedAtPlanet: boolean;
@@ -333,6 +336,7 @@ function RouteTicket({
 export function TravelAgency({
   ship,
   system,
+  planetName,
   now,
   isAtJumpPort,
   isDockedAtPlanet,
@@ -600,26 +604,18 @@ export function TravelAgency({
 
   return (
     <section className="travel-agency">
-      <header className="travel-agency__header">
-        <div className="travel-agency__identity">
-          <Ticket size={20} strokeWidth={1.65} />
-          <div>
-            <span>{view === "reservations" ? "Porta-naves" : "Pasajeros"}</span>
-            <strong>[{currentCoordinate}]</strong>
-          </div>
-        </div>
-        <button
-          type="button"
-          className="travel-agency__view-toggle"
-          disabled={!isOnboard}
-          onClick={() => setView((current) => current === "reservations" ? "passengers" : "reservations")}
-          aria-label={view === "reservations" ? "Mostrar pasajeros" : "Mostrar reservas"}
-          title={isOnboard ? (view === "reservations" ? "Pasajeros" : "Reservas") : "Disponible a bordo"}
-        >
-          {view === "reservations" ? <Users size={16} /> : <Ticket size={16} />}
-          <span>{view === "reservations" ? "Pasajeros" : "Reservas"}</span>
-        </button>
-      </header>
+      <ModuleHeader
+        title={view === "reservations" ? "Puerto galáctico" : "Pasajeros"}
+        titleIcon={view === "reservations" ? Lighthouse : UserRoundGroup}
+        planetName={planetName}
+        systemCoordinate={currentCoordinate}
+        actionIcon={view === "reservations" ? UserRoundGroup : Lighthouse}
+        actionLabel={view === "reservations" ? "Mostrar pasajeros" : "Volver al puerto galáctico"}
+        actionTitle={view === "reservations" ? "Pasajeros" : "Puerto galáctico"}
+        onAction={isOnboard
+          ? () => setView((current) => current === "reservations" ? "passengers" : "reservations")
+          : undefined}
+      />
 
       {view === "reservations" && portSignals.length > 0 ? (
         <div className="carrier-port-notices" aria-live="polite">

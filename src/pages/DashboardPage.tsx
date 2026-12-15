@@ -5,7 +5,7 @@ import {
   ClipboardList,
   Droplets,
   Fuel,
-  Galaxy,
+  Lighthouse,
   LogOut,
   MapPin,
   Orbit,
@@ -116,7 +116,7 @@ const navigationGroups: { label: string; items: NavigationItem[] }[] = [
   {
     label: "Dónde estoy",
     items: [
-      { id: "carrier", label: "Porta-naves", icon: Galaxy },
+      { id: "carrier", label: "Puerto galáctico", icon: Lighthouse },
       { id: "hangar", label: "Hangar", icon: Orbit },
     ],
   },
@@ -1566,6 +1566,7 @@ export function DashboardPage() {
               ship={ship}
               system={system}
               now={now}
+              planetName={currentPlanetName}
               isAtJumpPort={isAtJumpPort}
               isDockedAtPlanet={isDockedAtPlanet}
               startingPortTravel={startingTravel}
@@ -1625,11 +1626,20 @@ export function DashboardPage() {
                 isDockedAtPlanet
                 && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
               }
+              planetName={currentPlanetName}
+              systemCoordinate={coordinate}
               onTransactionComplete={refresh}
             />
           ) : null}
 
-          {activeSection === "bank" ? <BankPanel onBankChanged={refresh} now={now} /> : null}
+          {activeSection === "bank" ? (
+            <BankPanel
+              onBankChanged={refresh}
+              now={now}
+              planetName={currentPlanetName}
+              systemCoordinate={coordinate}
+            />
+          ) : null}
 
           {activeSection === "workshop" ? (
             <WorkshopPanel

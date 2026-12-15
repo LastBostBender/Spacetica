@@ -329,6 +329,75 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   overflow: hidden;
 }
 
+.module-header {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid rgba(132, 155, 195, .2);
+  padding: 0 0 5px;
+}
+.module-header__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+.module-header__title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: #E7EEFF;
+}
+.module-header__title > svg {
+  flex: 0 0 auto;
+  color: #83CFE0;
+}
+.module-header__title strong {
+  min-width: 0;
+  color: #E7EEFF;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.module-header__context {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  color: #8E9DBB;
+  font-size: 10px;
+  line-height: 1.25;
+}
+.module-header__context > span {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+.module-header__context svg {
+  flex: 0 0 auto;
+  color: #7693B8;
+}
+.module-header__planet {
+  overflow: hidden;
+}
+.module-header__planet > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.module-header__divider { color: #536783; }
+.module-header__coordinate { flex: 0 0 auto; }
+.module-header__coordinate > span { white-space: nowrap; }
+
 .port-sidebar {
   display: flex;
   width: 50px;
@@ -2110,8 +2179,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   overflow: hidden;
+  padding: 1px 2px 2px 0;
 }
 
 .hangar-panel-content {
@@ -3369,6 +3439,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex-direction: column;
   gap: 10px;
   overflow: hidden;
+  padding: 1px 2px 2px 0;
 }
 
 .travel-agency__header {
@@ -4918,7 +4989,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   overflow: hidden;
   padding: 1px 2px 2px 0;
   color: #E8EDF8;

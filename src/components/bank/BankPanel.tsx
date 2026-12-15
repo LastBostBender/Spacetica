@@ -4,17 +4,17 @@ import {
   BanknoteArrowDown,
   CircleStar,
   Clock3,
-  HandCoins,
+  History,
   LoaderCircle,
   Minus,
   PiggyBank,
-  RotateCwFadingClock,
   Triangle,
   Wallet,
   WalletCards,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
+import { ModuleHeader } from "../ModuleHeader";
 
 type Deposit = {
   id: string;
@@ -208,7 +208,17 @@ function errorMessage(error: unknown) {
   return backendErrorMessage(error, "No se pudo completar la operación financiera.");
 }
 
-export function BankPanel({ onBankChanged, now }: { onBankChanged: () => void; now: number }) {
+export function BankPanel({
+  onBankChanged,
+  now,
+  planetName,
+  systemCoordinate,
+}: {
+  onBankChanged: () => void;
+  now: number;
+  planetName: string;
+  systemCoordinate: string;
+}) {
   const [bank, setBank] = useState<BankOverview | null>(null);
   const [finance, setFinance] = useState<FinancialOverview | null>(null);
   const [view, setView] = useState<View>("bank");
@@ -352,24 +362,43 @@ export function BankPanel({ onBankChanged, now }: { onBankChanged: () => void; n
 
   if (loading && !bank) {
     return (
-      <section className="finance-loading">
-        <LoaderCircle className="travel-ticket__spin" size={18} />
+      <section className="finance-panel">
+        <ModuleHeader
+          title="Finanzas"
+          titleIcon={PiggyBank}
+          planetName={planetName}
+          systemCoordinate={systemCoordinate}
+        />
+        <div className="finance-loading">
+          <LoaderCircle className="travel-ticket__spin" size={18} />
+        </div>
       </section>
     );
   }
 
   if (!bank || !finance) {
     return (
-      <section className="finance-loading">
-        <PiggyBank size={18} />
-        <span className="finance-loading__message">{error ?? "Datos bancarios no disponibles."}</span>
-        <button type="button" className="finance-retry" onClick={() => void load()}>Reintentar</button>
+      <section className="finance-panel">
+        <ModuleHeader
+          title="Finanzas"
+          titleIcon={PiggyBank}
+          planetName={planetName}
+          systemCoordinate={systemCoordinate}
+        />
+        <div className="finance-loading">
+          <PiggyBank size={18} />
+          <span className="finance-loading__message">{error ?? "Datos bancarios no disponibles."}</span>
+          <button type="button" className="finance-retry" onClick={() => void load()}>Reintentar</button>
+        </div>
       </section>
     );
   }
 
   const current = bank.current_bank;
   const coordinateLabel = systemCoordinates(current);
+  const bankCoordinate = coordinateLabel.slice(1, -1);
+  const HeaderIcon = view === "bank" ? PiggyBank : History;
+  const ActionIcon = view === "bank" ? History : PiggyBank;
   const maximumLoan = Math.max(
     0,
     Math.min(current.available_loan_credits, current.treasury_credits),
@@ -386,26 +415,22 @@ export function BankPanel({ onBankChanged, now }: { onBankChanged: () => void; n
 
   return (
     <section className="finance-panel">
-      <header className="finance-heading">
-        <div className="finance-heading__title">
-          <PiggyBank size={16} />
-          <strong>Finanzas</strong>
-        </div>
-        <button
-          type="button"
-          className="finance-view-toggle"
-          aria-label={view === "bank" ? "Abrir historial bancario" : "Volver al banco del sistema"}
-          title={view === "bank" ? "Historial" : "Banco del sistema"}
-          aria-pressed={view === "history"}
-          onClick={() => {
-            setView((currentView) => currentView === "bank" ? "history" : "bank");
-            setError(null);
-            setNotice(null);
-          }}
-        >
-          {view === "bank" ? <RotateCwFadingClock size={19} /> : <HandCoins size={19} />}
-        </button>
-      </header>
+      <ModuleHeader
+        title={view === "bank" ? "Finanzas" : "Historial"}
+        titleIcon={HeaderIcon}
+        planetName={planetName}
+        systemCoordinate={bankCoordinate}
+        actionIcon={ActionIcon}
+        actionLabel={view === "bank" ? "Abrir historial" : "Volver a finanzas"}
+        actionTitle={view === "bank" ? "Historial" : "Finanzas"}
+        actionDisabled={busy !== null}
+        actionPressed={view === "history"}
+        onAction={() => {
+          setView((currentView) => currentView === "bank" ? "history" : "bank");
+          setError(null);
+          setNotice(null);
+        }}
+      />
 
       {view === "history" ? (
         <main className="finance-main finance-main--history">
