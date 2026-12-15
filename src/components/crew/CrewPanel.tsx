@@ -347,8 +347,11 @@ const crewStories: Record<CrewClass, CrewStoryContent[]> = {
   ],
 };
 
-function crewStoryVariantIndex(classCode: CrewClass, characterId: string): number {
-  const seed = classCode + ":" + characterId;
+function crewStoryVariantIndex(classCode: CrewClass, personalName: string): number {
+  // The same name and class identify the character before and after hiring.
+  // This keeps the exact agency story when the candidate becomes crew.
+  const stableIdentity = personalName.trim().toLocaleLowerCase("es");
+  const seed = classCode + ":" + stableIdentity;
   let hash = 2166136261;
   for (let index = 0; index < seed.length; index += 1) {
     hash ^= seed.charCodeAt(index);
@@ -360,16 +363,14 @@ function crewStoryVariantIndex(classCode: CrewClass, characterId: string): numbe
 function CrewStoryDetails({
   classCode,
   personalName,
-  characterId,
   id,
 }: {
   classCode: CrewClass;
   personalName: string;
-  characterId: string;
   id: string;
 }) {
   const variants = crewStories[classCode];
-  const story = variants[crewStoryVariantIndex(classCode, characterId)];
+  const story = variants[crewStoryVariantIndex(classCode, personalName)];
 
   return (
     <div className="crew-story" id={id}>
@@ -857,7 +858,6 @@ export function CrewPanel({
                         id={storyId}
                         classCode={classCode}
                         personalName={slot.personal_name}
-                        characterId={slot.candidate_id}
                       />
                       <div className="crew-hologram__footer">
                         <div className="crew-hologram__salary">
@@ -935,7 +935,6 @@ export function CrewPanel({
                           id={storyId}
                           classCode={member.class_code}
                           personalName={member.personal_name}
-                          characterId={member.id}
                         />
                         <div className="crew-hologram__footer">
                           <div className="crew-hologram__salary">
