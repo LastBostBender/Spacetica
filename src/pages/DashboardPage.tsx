@@ -322,6 +322,19 @@ export function DashboardPage() {
   const hasUnseenRescueMissions = rescueBoard.available_rescue_missions.some(
     (mission) => !viewedRescueMissionIds.includes(mission.id),
   );
+  const crewAccessAtJumpPort = Boolean(
+    ship
+    && system
+    && !hangarLoading
+    && !activeTravel
+    && interplanetaryTravel?.completed_at !== null
+    && ship.space_x === null
+    && ship.space_y === null
+    && ship.local_zone_trip_id === null
+    && ship.local_zone_side === null
+    && ship.local_zone_coordinate === null
+    && ship.planet_number === system.jump_port_planet
+  );
 
   useEffect(() => {
     const playerId = user?.id;
@@ -353,6 +366,12 @@ export function DashboardPage() {
       active = false;
     };
   }, [user?.id]);
+
+  useEffect(() => {
+    if (activeSection === "crew" && !crewAccessAtJumpPort && !hasOwnedCrew) {
+      setActiveSection("hangar");
+    }
+  }, [activeSection, crewAccessAtJumpPort, hasOwnedCrew]);
 
   useEffect(() => {
     if (!user?.id) {
@@ -1287,12 +1306,6 @@ export function DashboardPage() {
   const referencePlanetNumber = rescuedShipPosition?.reference_planet_number ?? ship.planet_number;
   const currentPlanetName = planets.find((planet) => planet.planet_number === referencePlanetNumber)?.name
     ?? "Nombre desconocido";
-
-  useEffect(() => {
-    if (activeSection === "crew" && !isAtJumpPort && !hasOwnedCrew) {
-      setActiveSection("hangar");
-    }
-  }, [activeSection, isAtJumpPort, hasOwnedCrew]);
 
   const strandedInterplanetaryCoordinate = isOutOfFuel && isInInterplanetaryZone
     ? rescuedShipPosition?.coordinate ?? interplanetaryDriftCoordinate ?? ship.local_zone_coordinate
