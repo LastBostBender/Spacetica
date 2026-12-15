@@ -293,8 +293,7 @@ function RouteTicket({
                 {busy ? <LoaderCircle className="travel-ticket__spin" size={14} /> : <CircleStar size={14} />}
                 {busy ? "Procesando…" : <>Pagar deuda <CreditAmount value={blockingDebt.total_outstanding_credits} iconSize={9} /></>}
               </button>
-              {!phaseAtPlayerPort ? (
-              ) : shipCredits < blockingDebt.total_outstanding_credits ? (
+              {shipCredits < blockingDebt.total_outstanding_credits ? (
                 <small className="travel-ticket__payment-note">
                   Créditos disponibles: <CreditAmount value={shipCredits} iconSize={8} />
                 </small>
