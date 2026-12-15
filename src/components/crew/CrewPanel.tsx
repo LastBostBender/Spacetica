@@ -469,7 +469,6 @@ export function CrewPanel({
   }
 
   const ownedCrew = agency?.crew_members ?? [];
-  const onboardCrew = ownedCrew.filter((member) => member.status === "onboard").length;
   const reserveCrew = ownedCrew.filter((member) => member.status === "reserve").length;
   const slotsByClass = new Map((agency?.slots ?? []).map((slot) => [slot.class_code, slot]));
   const recruitmentUnlocked = canRecruit && agency?.is_at_port === true;
@@ -536,7 +535,9 @@ export function CrewPanel({
       {notice ? <p className="crew-panel__feedback crew-panel__feedback--success" role="status">{notice}</p> : null}
 
       {loading && !agency ? (
-        <div className="crew-panel__loading">Sincronizando el centro de contratación…</div>
+        <div className="crew-panel__loading">
+          {isAtJumpPort ? "Sincronizando la agencia de contratación…" : "Sincronizando tripulación…"}
+        </div>
       ) : null}
 
       {!loading && !agency ? (
