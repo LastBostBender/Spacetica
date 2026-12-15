@@ -337,11 +337,11 @@ export function DashboardPage() {
   );
 
   useEffect(() => {
-    const playerId = user?.id;
-    if (!playerId) {
+    if (!user?.id) {
       setHasOwnedCrew(false);
       return;
     }
+    const playerId: string = user.id;
 
     let active = true;
     setHasOwnedCrew(false);
