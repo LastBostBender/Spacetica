@@ -15,6 +15,7 @@ import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { useAuth } from "../../hooks/useAuth";
 import { ModuleHeader } from "../ModuleHeader";
+import { CreditAmount } from "../CreditAmount";
 
 type CrewClass = "agriculture" | "engineering" | "science" | "warfare" | "defense";
 
@@ -392,14 +393,6 @@ const classOrder: CrewClass[] = [
   "warfare",
   "defense",
 ];
-
-const creditsFormat = new Intl.NumberFormat("es-ES", {
-  maximumFractionDigits: 0,
-});
-
-function formatCredits(value: number): string {
-  return creditsFormat.format(value);
-}
 
 function formatCountdown(restockAt: string, now: number, clockReady: boolean): string {
   if (!clockReady) return "SINCRONIZANDO";
@@ -870,10 +863,12 @@ export function CrewPanel({
                           onClick={() => void handleHire(slot.candidate_id!)}
                           disabled={busyCandidateId !== null || !recruitmentUnlocked}
                         >
-                          {busy
-                            ? "Contratando…"
-                            : (hasFreeBerth ? "Bienvenido a bordo" : "Reservar")
-                              + " · " + formatCredits(slot.hiring_cost_credits ?? 0) + " cr."}
+                          {busy ? "Contratando…" : (
+                            <>
+                              {hasFreeBerth ? "Bienvenido a bordo" : "Reservar"} ·{" "}
+                              <CreditAmount value={slot.hiring_cost_credits ?? 0} iconSize={9} />
+                            </>
+                          )}
                         </button>
                       </div>
                     </div>

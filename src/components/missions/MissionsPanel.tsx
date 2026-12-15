@@ -3,6 +3,7 @@ import { Ban, Check, ClipboardList, MapPin, Package, RefreshCw } from "lucide-re
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../../lib/backendErrors";
+import { CreditAmount } from "../CreditAmount";
 
 type Mission = {
   id: string;
@@ -62,20 +63,6 @@ function coordinate(x: number, y: number, z: number): string {
   return "[" + axis(x) + ", " + axis(y) + ", " + axis(z) + "]";
 }
 
-function credits(value: number): string {
-  const absolute = Math.abs(value);
-  if (absolute >= 1_000_000_000) {
-    return (value / 1_000_000_000).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + "b";
-  }
-  if (absolute >= 1_000_000) {
-    return (value / 1_000_000).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + "m";
-  }
-  if (absolute >= 1_000) {
-    return (value / 1_000).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + "k";
-  }
-  return value.toLocaleString("es-ES");
-}
-
 function formatCountdown(seconds: number): string {
   const safeSeconds = Math.max(0, seconds);
   const hours = Math.floor(safeSeconds / 3600);
@@ -114,7 +101,7 @@ function RescueMissionCard({
           <h3>Rescatar a {mission.ship_name}</h3>
           <span>Capitán {mission.captain_name}</span>
         </div>
-        <strong className="mission-card__reward">{credits(mission.reward_credits)} cr.</strong>
+        <strong className="mission-card__reward"><CreditAmount value={mission.reward_credits} iconSize={9} /></strong>
       </div>
       <div className="mission-card__rescue-timer">
         <span>Tiempo de rescate</span>
@@ -395,7 +382,7 @@ export function MissionsPanel({
                   </details>
                   {confirmCancelId === mission.id ? (
                     <div className="mission-card__confirm">
-                      <span>Cancelar cuesta {credits(fee)} cr. (20 %).</span>
+                      <span>Cancelar cuesta <CreditAmount value={fee} iconSize={9} /> (20 %).</span>
                       <div>
                         <button type="button" disabled={busy} onClick={() => void cancel(mission)}>
                           {busy ? "Cancelando…" : "Confirmar"}

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "r
 import {
   ArrowDownToLine,
   BanknoteArrowDown,
-  CircleStar,
   Clock3,
   History,
   LoaderCircle,
@@ -15,6 +14,7 @@ import {
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
+import { CreditAmount } from "../CreditAmount";
 
 type Deposit = {
   id: string;
@@ -86,18 +86,6 @@ type FinancialOverview = { transactions: Transaction[] };
 type View = "bank" | "history";
 type Operation = "deposit" | "withdraw" | "loan" | "repay";
 
-const money = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 });
-const formatCredits = (value: number) => money.format(value).split(".").join(" ");
-
-function CreditAmount({ value, iconSize = 10 }: { value: number; iconSize?: number }) {
-  const formatted = formatCredits(value);
-  return (
-    <span className="finance-credit-amount" role="img" aria-label={formatted + " créditos"}>
-      {formatted}
-      <CircleStar size={iconSize} strokeWidth={1.8} aria-hidden="true" />
-    </span>
-  );
-}
 const fmtDate = (value: string) =>
   new Date(value).toLocaleString("es-ES", {
     day: "2-digit",
@@ -450,8 +438,7 @@ export function BankPanel({
               <section className="finance-treasury">
                 <span className="finance-treasury__label">Tesorería de {coordinateLabel}</span>
                 <div className="finance-treasury__amount">
-                  <strong>{formatCredits(current.treasury_credits)}</strong>
-                  <CircleStar size={19} strokeWidth={1.8} aria-hidden="true" />
+                  <strong><CreditAmount value={current.treasury_credits} iconSize={19} /></strong>
                 </div>
               </section>
 

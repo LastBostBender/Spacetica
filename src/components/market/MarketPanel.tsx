@@ -3,7 +3,6 @@ import {
   ArrowDownToLine,
   ArrowUpFromLine,
   Cog,
-  Coins,
   FlaskConical,
   Leaf,
   Layers,
@@ -16,6 +15,7 @@ import {
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
+import { CreditAmount } from "../CreditAmount";
 
 type TradeSide = "buy" | "sell";
 type MarketGood = {
@@ -38,9 +38,8 @@ type MarketState = {
 };
 type TradeResult = { total_credits: number };
 
-const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
-const credits = (value: number) => numberFormat.format(value);
-const volume = (value: number) => numberFormat.format(value);
+const volumeFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
+const volume = (value: number) => volumeFormat.format(value);
 
 const branchLabels: Record<string, string> = {
   agriculture: "Agricultura",
@@ -95,7 +94,7 @@ export function MarketPanel({
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ message: string; totalCredits: number } | null>(null);
   const filterViewportRef = useRef<HTMLDivElement>(null);
 
   const loadMarket = useCallback(async () => {
@@ -134,10 +133,10 @@ export function MarketPanel({
       return;
     }
     const result = data as unknown as TradeResult;
-    setNotice(
-      (side === "buy" ? "Compra" : "Venta") + " registrada · " + quantity + " " +
-      good.name + " · " + credits(result.total_credits) + " cr.",
-    );
+    setNotice({
+      message: (side === "buy" ? "Compra" : "Venta") + " registrada · " + quantity + " " + good.name,
+      totalCredits: result.total_credits,
+    });
     await loadMarket();
     onTransactionComplete();
     setBusy(null);
@@ -217,7 +216,7 @@ export function MarketPanel({
       />
 
       <div className="market-panel__fixed-stats">
-        <div className="market-panel__fixed-stat"><Coins size={14} /><strong>{credits(market.credits)} cr.</strong></div>
+        <div className="market-panel__fixed-stat"><strong><CreditAmount value={market.credits} iconSize={14} /></strong></div>
         <div className="market-panel__fixed-stat"><Package size={14} /><strong>{volume(market.used_cargo_m3)} / {volume(market.cargo_capacity_m3)} m³</strong></div>
       </div>
 
@@ -271,7 +270,7 @@ export function MarketPanel({
       </div>
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
-      {notice ? <p className="market-panel__notice" role="status">{notice}</p> : null}
+      {notice ? <p className="market-panel__notice" role="status">{notice.message} · <CreditAmount value={notice.totalCredits} iconSize={10} /></p> : null}
 
       <div className="market-panel__goods">
         {visibleGoods.map((good) => {
@@ -302,7 +301,7 @@ export function MarketPanel({
               <div className="market-good__details">
                 <div>
                   <span>Precio unitario / total</span>
-                  <strong>{credits(unitPrice)} / {credits(totalPrice)} cr.</strong>
+                  <strong><CreditAmount value={unitPrice} iconSize={9} /> / <CreditAmount value={totalPrice} iconSize={9} /></strong>
                 </div>
                 <div>
                   <span>Volumen unitario / total</span>

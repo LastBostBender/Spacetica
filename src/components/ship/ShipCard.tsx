@@ -1,4 +1,5 @@
-import { Coins, Fuel, Shield, Ship as ShipIcon } from "lucide-react";
+import { Blend, Fuel, Shield, Ship as ShipIcon } from "lucide-react";
+import { formatCredits } from "../../lib/credits";
 import type { Ship } from "../../types/database";
 import { Panel } from "../ui";
 
@@ -36,8 +37,8 @@ export function ShipCard({ ship }: { ship: Ship }) {
         })}
       </div>
       <div className="flex items-center justify-between border-t border-hairline pt-5">
-        <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em]"><Coins size={15} strokeWidth={1.5} /> Créditos</span>
-        <span className="font-mono text-2xl tabular-nums">{ship.credits.toLocaleString("es-ES")}</span>
+        <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em]"><Blend size={15} strokeWidth={1.5} /> Créditos</span>
+        <span className="font-mono text-2xl tabular-nums">{formatCredits(ship.credits)}</span>
       </div>
     </Panel>
   );

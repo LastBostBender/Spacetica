@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight,
-  Armchair,
+  Blend,  Armchair,
   Check,
   ChevronDown,
-  CircleStar,
   ChevronUp,
   Clock3,
   LoaderCircle,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { ModuleHeader } from "../ModuleHeader";
+import { CreditAmount } from "../CreditAmount";
 import type {
   Database,
   InterstellarCarrierReservation,
@@ -61,12 +61,6 @@ function formatSystemCoordinate(x: number, y: number, z: number): string {
   return [x, y, z].map(formatAxisCoordinate).join(", ");
 }
 
-function formatCredits(value: number): string {
-  return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 })
-    .format(value)
-    .replace(/[.\u00A0\u202F]/g, " ");
-}
-
 type CarrierBlockingDebt = {
   id: string;
   system_x: number;
@@ -81,16 +75,6 @@ type CarrierBankOverview = {
 };
 
 type DebtCheckState = "loading" | "ready" | "error";
-
-function CreditAmount({ value, iconSize = 8 }: { value: number; iconSize?: number }) {
-  const formatted = formatCredits(value);
-  return (
-    <span className="finance-credit-amount" role="img" aria-label={formatted + " créditos"}>
-      {formatted}
-      <CircleStar size={iconSize} strokeWidth={1.8} aria-hidden="true" />
-    </span>
-  );
-}
 
 function formatDuration(seconds: number): string {
   const total = Math.max(0, Math.ceil(seconds));
@@ -293,7 +277,7 @@ function RouteTicket({
                 disabled={!canPayDebt || busy}
                 onClick={onPayDebt}
               >
-                {busy ? <LoaderCircle className="travel-ticket__spin" size={14} /> : <CircleStar size={14} />}
+                {busy ? <LoaderCircle className="travel-ticket__spin" size={14} /> : <Blend size={14} />}
                 {busy ? "Procesando…" : <>Pagar deuda <CreditAmount value={blockingDebt.total_outstanding_credits} iconSize={9} /></>}
               </button>
               {shipCredits < blockingDebt.total_outstanding_credits ? (
