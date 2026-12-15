@@ -7638,51 +7638,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 /* Crew recruitment: shared system agency and crew roster. */
 .crew-panel {
   display: flex;
+  width: 100%;
   min-width: 0;
   flex-direction: column;
-  gap: 16px;
-  padding: 18px 18px 28px;
+  gap: 10px;
+  padding: 1px 2px 2px 0;
   color: #E5EAFB;
 }
-.crew-panel__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-.crew-panel__heading { min-width: 0; }
-.crew-panel__heading h1 {
-  margin: 3px 0 0;
-  color: #F1F4FF;
-  font-size: clamp(23px, 4vw, 31px);
-  font-weight: 720;
-  letter-spacing: -.035em;
-}
-.crew-panel__system {
-  margin: 5px 0 0;
-  color: #8F9FBE;
-  font-size: 11px;
-}
-.crew-panel__refresh {
-  display: inline-flex;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(126, 160, 218, .24);
-  border-radius: 7px;
-  background: rgba(31, 47, 78, .55);
-  color: #AFC5EB;
-  cursor: pointer;
-}
-.crew-panel__refresh:hover:not(:disabled) {
-  border-color: rgba(116, 204, 239, .55);
-  color: #DDF7FF;
-}
-.crew-panel__refresh:disabled { opacity: .48; cursor: default; }
-.crew-panel__refresh .is-spinning { animation: crew-refresh-spin 800ms linear infinite; }
-@keyframes crew-refresh-spin { to { transform: rotate(360deg); } }
 .crew-panel__economy {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
