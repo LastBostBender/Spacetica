@@ -8051,6 +8051,53 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-weight: 570;
   line-height: 1.25;
 }
+.crew-hologram__salary-note {
+  color: #A7B4D0;
+  font-size: 8px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.crew-payroll-alert {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid rgba(181, 156, 255, .6);
+  border-bottom: 1px solid rgba(104, 214, 206, .46);
+  background: linear-gradient(90deg, rgba(22, 31, 62, .2), rgba(25, 37, 70, .76), rgba(22, 31, 62, .2));
+  box-shadow: 0 0 12px rgba(181, 156, 255, .1);
+  padding: 8px 10px;
+}
+.crew-payroll-alert__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.crew-payroll-alert__copy strong {
+  color: #E5E9FF;
+  font-size: 10px;
+  font-weight: 680;
+}
+.crew-payroll-alert__copy span {
+  color: #AFC0DA;
+  font-size: 8px;
+  line-height: 1.35;
+}
+.crew-payroll-alert__action {
+  min-height: 30px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(133, 220, 216, .48);
+  border-radius: 0;
+  background: rgba(72, 184, 176, .1);
+  padding: 5px 9px;
+  color: #DDFBF5;
+  font-size: 9px;
+  font-weight: 680;
+  cursor: pointer;
+}
+.crew-payroll-alert__action:disabled { opacity: .48; cursor: default; }
 .crew-candidate__hire {
   min-height: 31px;
   flex: 0 0 auto;
@@ -8132,8 +8179,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   gap: 0;
 }
 .crew-member-row--reserve {
-  opacity: .48;
-  filter: saturate(.45);
+  opacity: .72;
+  filter: saturate(.55);
 }
 @keyframes crew-restock-pulse {
   0%, 44% { opacity: .48; }
@@ -8163,6 +8210,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 @media (max-width: 520px) {
   .crew-panel { gap: 7px; padding: 1px 1px 18px 0; }
+  .crew-payroll-alert { align-items: stretch; flex-direction: column; gap: 7px; }
+  .crew-payroll-alert__action { width: 100%; }
   .crew-candidate__summary,
   .crew-member-row__summary { min-height: 53px; padding: 5px 8px; gap: 7px; }
   .crew-candidate__icon,

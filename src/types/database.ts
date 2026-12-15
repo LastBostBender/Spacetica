@@ -295,6 +295,7 @@ export type Database = {
       crew_members: {
         Row: {
           assigned_ship_id: string | null
+          career_earnings_credits: number
           class_code: string
           created_at: string
           experience_points: number
@@ -306,13 +307,16 @@ export type Database = {
           id: string
           level: number
           owner_player_id: string
+          personal_credits: number
           personal_name: string
           professional_title: string
+          salary_arrears_credits: number
           status: string
         }
         ComputedFields: never
         Insert: {
           assigned_ship_id?: string | null
+          career_earnings_credits?: number
           class_code: string
           created_at?: string
           experience_points?: number
@@ -324,12 +328,15 @@ export type Database = {
           id?: string
           level: number
           owner_player_id: string
+          personal_credits?: number
           personal_name: string
           professional_title: string
+          salary_arrears_credits?: number
           status?: string
         }
         Update: {
           assigned_ship_id?: string | null
+          career_earnings_credits?: number
           class_code?: string
           created_at?: string
           experience_points?: number
@@ -341,8 +348,10 @@ export type Database = {
           id?: string
           level?: number
           owner_player_id?: string
+          personal_credits?: number
           personal_name?: string
           professional_title?: string
+          salary_arrears_credits?: number
           status?: string
         }
         Relationships: [
@@ -997,6 +1006,7 @@ export type Database = {
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
+          payroll_accounted_until: string
           reference_distance: number
           return_of_trip_id: string | null
           ship_id: string
@@ -1030,6 +1040,7 @@ export type Database = {
           id?: string
           orbital_time_unit_seconds: number
           origin_planet: number
+          payroll_accounted_until?: string
           reference_distance: number
           return_of_trip_id?: string | null
           ship_id: string
@@ -1062,6 +1073,7 @@ export type Database = {
           id?: string
           orbital_time_unit_seconds?: number
           origin_planet?: number
+          payroll_accounted_until?: string
           reference_distance?: number
           return_of_trip_id?: string | null
           ship_id?: string
@@ -1250,6 +1262,7 @@ export type Database = {
           orbital_time_unit_seconds: number
           origin_planet: number
           origin_was_in_space: boolean
+          payroll_accounted_until: string
           route_end_x: number
           route_end_y: number
           route_start_x: number
@@ -1283,6 +1296,7 @@ export type Database = {
           orbital_time_unit_seconds: number
           origin_planet: number
           origin_was_in_space?: boolean
+          payroll_accounted_until?: string
           route_end_x: number
           route_end_y: number
           route_start_x: number
@@ -1315,6 +1329,7 @@ export type Database = {
           orbital_time_unit_seconds?: number
           origin_planet?: number
           origin_was_in_space?: boolean
+          payroll_accounted_until?: string
           route_end_x?: number
           route_end_y?: number
           route_start_x?: number
@@ -1573,6 +1588,7 @@ export type Database = {
           player_id: string
           space_x: number | null
           space_y: number | null
+          starting_allowance_granted_at: string | null
           water: number
           x: number
           y: number
@@ -1601,6 +1617,7 @@ export type Database = {
           player_id: string
           space_x?: number | null
           space_y?: number | null
+          starting_allowance_granted_at?: string | null
           water?: number
           x?: number
           y?: number
@@ -1628,6 +1645,7 @@ export type Database = {
           player_id?: string
           space_x?: number | null
           space_y?: number | null
+          starting_allowance_granted_at?: string | null
           water?: number
           x?: number
           y?: number
@@ -1779,6 +1797,10 @@ export type Database = {
         Args: { p_mission_id: string }
         Returns: Json
       }
+      assign_crew_member: {
+        Args: { p_assign_to_ship: boolean; p_crew_member_id: string }
+        Returns: Json
+      }
       buy_market_good: {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
@@ -1874,6 +1896,7 @@ export type Database = {
           player_id: string
           space_x: number | null
           space_y: number | null
+          starting_allowance_granted_at: string | null
           water: number
           x: number
           y: number
@@ -2057,6 +2080,7 @@ export type Database = {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
       }
+      settle_crew_payroll: { Args: Record<PropertyKey, never>; Returns: Json }
       start_interplanetary_return: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2077,6 +2101,7 @@ export type Database = {
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
+          payroll_accounted_until: string
           reference_distance: number
           return_of_trip_id: string | null
           ship_id: string
@@ -2118,6 +2143,7 @@ export type Database = {
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
+          payroll_accounted_until: string
           reference_distance: number
           return_of_trip_id: string | null
           ship_id: string
@@ -2159,6 +2185,7 @@ export type Database = {
           orbital_time_unit_seconds: number
           origin_planet: number
           origin_was_in_space: boolean
+          payroll_accounted_until: string
           route_end_x: number
           route_end_y: number
           route_start_x: number
@@ -2200,6 +2227,7 @@ export type Database = {
           orbital_time_unit_seconds: number
           origin_planet: number
           origin_was_in_space: boolean
+          payroll_accounted_until: string
           route_end_x: number
           route_end_y: number
           route_start_x: number
@@ -2369,17 +2397,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
-export type Planet = Tables<"planets">;
-export type Ship = Tables<"ships">;
-export type System = Tables<"systems">;
-export type InterstellarCarrier = Tables<"interstellar_carriers">;
-export type InterstellarCarrierReservation = Tables<"interstellar_carrier_reservations">;
-export type InterstellarCarrierWalkupQueue = Tables<"interstellar_carrier_walkup_queue">;
-export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
-export type InterstellarCarrierPortSide = "a" | "b";
-export type InterstellarCarrierReservationStatus =
-  | "reserved" | "cancelled" | "expired" | "boarded" | "in_transit" | "disembarked" | "completed";
-export type InterstellarCarrierWalkupQueueStatus =
-  | "waiting" | "boarded" | "cancelled" | "missed" | "rejected";
-export type InterstellarCarrierBoardingSource = "reservation" | "walkup";

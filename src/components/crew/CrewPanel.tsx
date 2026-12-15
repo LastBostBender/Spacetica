@@ -26,6 +26,7 @@ type AgencySlot = {
   personal_name: string | null;
   level: number | null;
   hiring_cost_credits: number | null;
+  salary_per_flight_unit_credits: number | null;
   restock_at: string | null;
 };
 
@@ -46,6 +47,10 @@ type CrewMember = {
   assigned_ship_id: string | null;
   hiring_cost_credits: number;
   hired_at: string;
+  personal_credits: number;
+  career_earnings_credits: number;
+  salary_arrears_credits: number;
+  salary_per_flight_unit_credits: number;
 };
 
 type RecruitmentAgencyState = {
@@ -62,17 +67,15 @@ type RecruitmentAgencyState = {
   berth_capacity: number;
   onboard_count: number;
   owned_count: number;
+  payroll_debt_credits: number;
+  salary_unit_seconds: number;
   slots: AgencySlot[];
   crew_members: CrewMember[];
   server_now: string;
 };
 
 type HireResult = {
-  crew_member: CrewMember;
-  credits: number;
-  restock_at: string;
-  berth_capacity: number;
-  onboard_count: number;
+  crew_member: Pick<CrewMember, "id" | "class_code" | "personal_name" | "status">;
 };
 
 type CrewPanelProps = {
@@ -419,7 +422,16 @@ function recruitmentErrorMessage(error: unknown): string {
   if (message.includes("SHIP_NOT_FOUND")) {
     return "No se encontró una nave asociada a esta cuenta.";
   }
-  return backendErrorMessage(error, "No se pudo completar la contratación. Vuelve a intentarlo.");
+  if (message.includes("CREW_BERTH_CAPACITY_REACHED")) {
+    return "No hay literas libres. Envía a alguien a reserva o amplía el alojamiento.";
+  }
+  if (message.includes("CREW_ASSIGNMENT_ONLY_WHILE_DOCKED")) {
+    return "La composición de la tripulación solo se puede cambiar con la nave acoplada.";
+  }
+  if (message.includes("CREW_PAYROLL_SETTLEMENT_ONLY_WHILE_DOCKED")) {
+    return "La nómina se puede liquidar cuando la nave esté acoplada.";
+  }
+  return backendErrorMessage(error, "No se pudo completar la operación de tripulación. Vuelve a intentarlo.");
 }
 
 export function CrewPanel({
@@ -443,6 +455,8 @@ export function CrewPanel({
   const [agency, setAgency] = useState<RecruitmentAgencyState | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyCandidateId, setBusyCandidateId] = useState<string | null>(null);
+  const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
+  const [settlingPayroll, setSettlingPayroll] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [expandedCandidateId, setExpandedCandidateId] = useState<string | null>(null);
@@ -549,6 +563,30 @@ export function CrewPanel({
   useEffect(() => {
     void loadAgency();
   }, [loadAgency]);
+
+  useEffect(() => {
+    if (!userId || !cacheKey) return;
+
+    const channel = supabase
+      .channel("crew-wallet:" + userId)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "crew_members",
+          filter: "owner_player_id=eq." + userId,
+        },
+        () => {
+          void loadAgency(true);
+        },
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [cacheKey, loadAgency, userId]);
 
   useEffect(() => {
     if (!isAtJumpPort || !system || !userId || !cacheKey) return;
@@ -671,39 +709,7 @@ export function CrewPanel({
       const result = data as unknown as HireResult;
       const member = result.crew_member;
 
-      if (cacheKey) {
-        setAgency((current) => {
-          if (!current) return current;
-
-          const updatedAgency: RecruitmentAgencyState = {
-            ...current,
-            credits: result.credits,
-            onboard_count: result.onboard_count,
-            owned_count: current.owned_count + 1,
-            crew_members: [member, ...current.crew_members],
-            slots: current.slots.map((slot) => (
-              slot.class_code === member.class_code
-                ? {
-                    ...slot,
-                    candidate_id: null,
-                    professional_title: null,
-                    personal_name: null,
-                    level: null,
-                    hiring_cost_credits: null,
-                    restock_at: result.restock_at,
-                  }
-                : slot
-            )),
-            server_now: serverClockReady ? new Date(now).toISOString() : current.server_now,
-          };
-
-          recruitmentAgencyCache.set(cacheKey, {
-            data: updatedAgency,
-            cachedAt: performance.now(),
-          });
-          return updatedAgency;
-        });
-      }
+      await loadAgency(true);
 
       onCrewAvailabilityChange(true);
       setNotice(member.personal_name + " se ha incorporado a tu tripulación.");
@@ -717,6 +723,83 @@ export function CrewPanel({
       await loadAgency(true);
     } finally {
       setBusyCandidateId(null);
+    }
+  }
+
+  async function handleCrewAssignment(member: CrewMember) {
+    if (busyMemberId) return;
+
+    setBusyMemberId(member.id);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const { error: assignmentError } = await supabase.rpc(
+        "assign_crew_member",
+        {
+          p_crew_member_id: member.id,
+          p_assign_to_ship: member.status === "reserve",
+        },
+      );
+
+      if (assignmentError) {
+        setError(recruitmentErrorMessage(assignmentError));
+        return;
+      }
+
+      setNotice(
+        member.status === "reserve"
+          ? member.personal_name + " se ha embarcado."
+          : member.personal_name + " ha pasado a la reserva.",
+      );
+      await loadAgency(true);
+      onTransactionComplete();
+    } catch (assignmentError) {
+      setError(recruitmentErrorMessage(assignmentError));
+      await loadAgency(true);
+    } finally {
+      setBusyMemberId(null);
+    }
+  }
+
+  async function handlePayrollSettlement() {
+    if (settlingPayroll) return;
+
+    setSettlingPayroll(true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const { data, error: settlementError } = await supabase.rpc("settle_crew_payroll");
+
+      if (settlementError) {
+        setError(recruitmentErrorMessage(settlementError));
+        return;
+      }
+
+      const result = data as {
+        paid_credits: number;
+        payroll_debt_credits: number;
+        credits: number;
+      };
+
+      if (result.payroll_debt_credits > 0) {
+        setError(
+          "La nave todavía no tiene créditos suficientes para liquidar toda la nómina pendiente.",
+        );
+      } else if (result.paid_credits > 0) {
+        setNotice("Nómina liquidada: " + result.paid_credits.toLocaleString("es-ES") + " créditos abonados a las cuentas personales.");
+      } else {
+        setNotice("No hay salarios pendientes de liquidación.");
+      }
+
+      await loadAgency(true);
+      onTransactionComplete();
+    } catch (settlementError) {
+      setError(recruitmentErrorMessage(settlementError));
+      await loadAgency(true);
+    } finally {
+      setSettlingPayroll(false);
     }
   }
 
@@ -753,6 +836,23 @@ export function CrewPanel({
 
       {error ? <p className="crew-panel__feedback crew-panel__feedback--error" role="alert">{error}</p> : null}
       {notice ? <p className="crew-panel__feedback crew-panel__feedback--success" role="status">{notice}</p> : null}
+
+      {agency && agency.payroll_debt_credits > 0 ? (
+        <aside className="crew-payroll-alert" role="status">
+          <div className="crew-payroll-alert__copy">
+            <strong>Nómina pendiente · <CreditAmount value={agency.payroll_debt_credits} iconSize={10} /></strong>
+            <span>Los salarios devengados están registrados y se abonarán al patrimonio personal cuando se liquide la nómina.</span>
+          </div>
+          <button
+            type="button"
+            className="crew-payroll-alert__action"
+            onClick={() => void handlePayrollSettlement()}
+            disabled={settlingPayroll || !agency.is_at_port}
+          >
+            {settlingPayroll ? "Liquidando…" : agency.is_at_port ? "Liquidar nómina" : "Disponible en el planeta-puerto"}
+          </button>
+        </aside>
+      ) : null}
 
       {loading && !agency ? (
         <div className="crew-panel__loading">
@@ -854,8 +954,12 @@ export function CrewPanel({
                       />
                       <div className="crew-hologram__footer">
                         <div className="crew-hologram__salary">
-                          <span>Salario</span>
-                          <strong>No definido / unidad de vuelo</strong>
+                          <span>Salario por tripulante</span>
+                          <strong>
+                            <CreditAmount value={slot.salary_per_flight_unit_credits ?? 0} iconSize={9} />
+                            {" / "}{Math.round((agency.salary_unit_seconds || 180) / 60)} min de vuelo
+                          </strong>
+                          <span className="crew-hologram__salary-note">Solo se paga mientras esté embarcado.</span>
                         </div>
                         <button
                           type="button"
@@ -933,9 +1037,44 @@ export function CrewPanel({
                         />
                         <div className="crew-hologram__footer">
                           <div className="crew-hologram__salary">
-                            <span>Salario</span>
-                            <strong>No definido / unidad de vuelo</strong>
+                            <span>{member.status === "onboard" ? "Salario por tripulante" : "Situación salarial"}</span>
+                            <strong>
+                              {member.status === "onboard" ? (
+                                <>
+                                  <CreditAmount value={member.salary_per_flight_unit_credits} iconSize={9} />
+                                  {" / "}{Math.round((agency.salary_unit_seconds || 180) / 60)} min de vuelo
+                                </>
+                              ) : "En reserva · sin nómina"}
+                            </strong>
+                            <span className="crew-hologram__salary-note">
+                              Saldo personal: <CreditAmount value={member.personal_credits} iconSize={8} />
+                            </span>
+                            <span className="crew-hologram__salary-note">
+                              Ganancias acumuladas: <CreditAmount value={member.career_earnings_credits} iconSize={8} />
+                            </span>
+                            {member.salary_arrears_credits > 0 ? (
+                              <span className="crew-hologram__salary-note">
+                                Pendiente de pago: <CreditAmount value={member.salary_arrears_credits} iconSize={8} />
+                              </span>
+                            ) : null}
                           </div>
+                          {agency.is_at_port ? (
+                            <button
+                              type="button"
+                              className="crew-candidate__hire"
+                              onClick={() => void handleCrewAssignment(member)}
+                              disabled={
+                                busyMemberId !== null
+                                || (member.status === "reserve" && !hasFreeBerth)
+                              }
+                            >
+                              {busyMemberId === member.id
+                                ? "Actualizando…"
+                                : member.status === "reserve"
+                                  ? hasFreeBerth ? "Embarcar" : "Sin literas"
+                                  : "Enviar a reserva"}
+                            </button>
+                          ) : null}
                         </div>
                       </div>
                     ) : null}
