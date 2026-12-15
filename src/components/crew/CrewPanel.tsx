@@ -619,12 +619,13 @@ export function CrewPanel({
               if (!slot.candidate_id && slot.restock_at) {
                 return (
                   <article className={"crew-candidate crew-candidate--empty crew-candidate--" + classCode} key={classCode}>
-                    <div className="crew-candidate__restock-icon"><Icon size={20} /></div>
-                    <span className="crew-candidate__class">{presentation.label}</span>
-                    <span className="crew-candidate__restock-label">NUEVO CANDIDATO EN</span>
-                    <strong className="crew-candidate__countdown">
-                      {formatCountdown(slot.restock_at, now, serverClockReady)}
-                    </strong>
+                    <div className="crew-candidate__restock-icon"><Icon size={15} /></div>
+                    <div className="crew-candidate__restock-copy">
+                      <span className="crew-candidate__restock-label">{presentation.label.toUpperCase()} · NUEVO EN</span>
+                      <strong className="crew-candidate__countdown">
+                        {formatCountdown(slot.restock_at, now, serverClockReady)}
+                      </strong>
+                    </div>
                   </article>
                 );
               }

@@ -8064,44 +8064,55 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .crew-candidate--empty {
   display: flex;
   width: 100%;
-  min-height: 57px;
+  min-height: 40px;
+  flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
+  gap: 8px;
   border: 1px dashed color-mix(in srgb, var(--crew-accent, #8FC5E4) 62%, rgba(106, 151, 196, .36));
   border-radius: 0;
   background:
     radial-gradient(ellipse at center, var(--crew-glow, rgba(130, 170, 210, .08)), transparent 72%),
     rgba(8, 19, 38, .68);
-  padding: 7px 10px;
-  box-shadow: inset 0 0 16px var(--crew-glow, rgba(130, 170, 210, .08));
+  padding: 5px 8px;
+  box-shadow: inset 0 0 11px var(--crew-glow, rgba(130, 170, 210, .08));
 }
 .crew-candidate__restock-icon {
   display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--crew-accent, #8FC5E4) 36%, transparent);
   border-radius: 50%;
   color: var(--crew-accent, #8FC5E4);
-  filter: drop-shadow(0 0 6px var(--crew-glow, rgba(130, 170, 210, .08)));
+  filter: drop-shadow(0 0 5px var(--crew-glow, rgba(130, 170, 210, .08)));
   animation: crew-restock-pulse 1200ms steps(2, end) infinite;
 }
+.crew-candidate__restock-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.crew-candidate__class,
 .crew-candidate__restock-label {
   color: #8DA1C1;
-  font-size: 8px;
+  font-size: 7px;
   font-weight: 680;
-  letter-spacing: .08em;
+  letter-spacing: .07em;
+  line-height: 1.1;
 }
 .crew-candidate__countdown {
   color: var(--crew-accent, #9CB8D9);
-  font-size: 15px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   font-weight: 720;
   letter-spacing: .04em;
   line-height: 1;
-  text-shadow: 0 0 8px var(--crew-glow, rgba(130, 170, 210, .08));
+  text-shadow: 0 0 7px var(--crew-glow, rgba(130, 170, 210, .08));
 }
 .crew-member-row {
   display: flex;
@@ -8157,7 +8168,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .crew-hologram__footer { align-items: center; gap: 7px; }
   .crew-hologram__salary strong { font-size: 8px; }
   .crew-candidate__hire { min-height: 29px; padding: 4px 7px; font-size: 8px; }
-  .crew-candidate--empty { min-height: 53px; padding: 6px 8px; }
+  .crew-candidate--empty { min-height: 38px; padding: 4px 7px; gap: 7px; }
+  .crew-candidate__restock-icon { width: 22px; height: 22px; flex-basis: 22px; }
 }
 @media (max-width: 360px) {
   .crew-hologram__footer { align-items: flex-start; flex-wrap: wrap; }
