@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight,
-  Blend,  Armchair,
+  Armchair,
+  Blend,
   Check,
   ChevronDown,
   ChevronUp,

@@ -4182,6 +4182,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.market-panel__fixed-stat .finance-credit-amount {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
 .market-panel__filters {
   position: relative;
   display: flex;
@@ -4551,8 +4555,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .mission-card__identity span svg { flex: 0 0 auto; color: #B59CFF; }
 .mission-card__reward {
-  flex: 0 0 auto; color: #B9E5DF; font-size: calc(10px * var(--spacetica-font-scale, 1)); font-weight: 700;
-  font-variant-numeric: tabular-nums; white-space: nowrap;
+  flex: 0 0 auto; max-width: 48%; color: #B9E5DF;
+  font-size: calc(10px * var(--spacetica-font-scale, 1)); font-weight: 700;
+  font-variant-numeric: tabular-nums; text-align: right; white-space: normal;
+}
+.mission-card__reward .finance-credit-amount {
+  justify-content: flex-end;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .mission-card__destination {
   display: flex; min-width: 0; align-items: center; gap: 5px; margin: 0;

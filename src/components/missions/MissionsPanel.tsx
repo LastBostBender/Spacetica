@@ -365,7 +365,7 @@ export function MissionsPanel({
                       <h3>{mission.mission_name}</h3>
                       <span>{mission.good_name} · {mission.delivered_quantity.toLocaleString("es-ES")} / {mission.quantity.toLocaleString("es-ES")}</span>
                     </div>
-                    <strong className="mission-card__reward">{credits(mission.reward_credits)} cr.</strong>
+                    <strong className="mission-card__reward"><CreditAmount value={mission.reward_credits} iconSize={9} /></strong>
                   </div>
                   <div className="mission-card__progress" role="progressbar"
                     aria-valuemin={0} aria-valuemax={mission.quantity}
@@ -422,7 +422,7 @@ export function MissionsPanel({
                   <h3>{mission.mission_name}</h3>
                   <span><Package size={12} /> {mission.quantity.toLocaleString("es-ES")} × {mission.good_name}</span>
                 </div>
-                <strong className="mission-card__reward">{credits(mission.reward_credits)} cr.</strong>
+                <strong className="mission-card__reward"><CreditAmount value={mission.reward_credits} iconSize={9} /></strong>
               </div>
               <p className="mission-card__destination">
                 <MapPin size={12} /> {mission.destination_name} · {coordinate(mission.system_x, mission.system_y, mission.system_z)}
