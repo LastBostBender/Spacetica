@@ -7664,10 +7664,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   color: #83CFE0;
 }
 .crew-panel__header-title strong {
-  overflow: hidden;
-  font-size: 14px;
+  overflow: visible;
+  font-size: 13px;
   font-weight: 700;
-  text-overflow: ellipsis;
+  line-height: 1.2;
   white-space: nowrap;
 }
 .crew-panel__header-context {
@@ -7692,32 +7692,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .crew-panel__header-divider {
   color: #536783;
-}
-.crew-panel__view-toggle {
-  display: inline-flex;
-  min-width: 0;
-  min-height: 32px;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: 1px solid rgba(126, 190, 218, .34);
-  border-radius: 6px;
-  background: rgba(44, 91, 119, .18);
-  padding: 6px 9px;
-  color: #C8F5FF;
-  font: inherit;
-  font-size: 10px;
-  font-weight: 650;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 120ms ease, border-color 120ms ease;
-}
-.crew-panel__view-toggle:hover {
-  border-color: rgba(126, 190, 218, .62);
-  background: rgba(44, 112, 144, .28);
-}
-.crew-panel__view-toggle svg {
-  flex: 0 0 auto;
 }
 .crew-panel {
   display: flex;
