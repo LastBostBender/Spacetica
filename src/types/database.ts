@@ -292,6 +292,83 @@ export type Database = {
           },
         ]
       }
+      crew_members: {
+        Row: {
+          assigned_ship_id: string | null
+          class_code: string
+          created_at: string
+          experience_points: number
+          hired_at: string
+          hired_system_x: number
+          hired_system_y: number
+          hired_system_z: number
+          hiring_cost_credits: number
+          id: string
+          level: number
+          owner_player_id: string
+          personal_name: string
+          professional_title: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_ship_id?: string | null
+          class_code: string
+          created_at?: string
+          experience_points?: number
+          hired_at?: string
+          hired_system_x: number
+          hired_system_y: number
+          hired_system_z: number
+          hiring_cost_credits: number
+          id?: string
+          level: number
+          owner_player_id: string
+          personal_name: string
+          professional_title: string
+          status?: string
+        }
+        Update: {
+          assigned_ship_id?: string | null
+          class_code?: string
+          created_at?: string
+          experience_points?: number
+          hired_at?: string
+          hired_system_x?: number
+          hired_system_y?: number
+          hired_system_z?: number
+          hiring_cost_credits?: number
+          id?: string
+          level?: number
+          owner_player_id?: string
+          personal_name?: string
+          professional_title?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_members_assigned_ship_id_fkey"
+            columns: ["assigned_ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_members_hired_system_fkey"
+            columns: ["hired_system_x", "hired_system_y", "hired_system_z"]
+            isOneToOne: false
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
+          },
+          {
+            foreignKeyName: "crew_members_owner_player_id_fkey"
+            columns: ["owner_player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       goods: {
         Row: {
           branch: string
@@ -847,6 +924,60 @@ export type Database = {
         }
         Relationships: []
       }
+      recruitment_agency_slots: {
+        Row: {
+          candidate_id: string | null
+          class_code: string
+          created_at: string
+          hiring_cost_credits: number | null
+          level: number | null
+          personal_name: string | null
+          professional_title: string | null
+          restock_at: string | null
+          system_x: number
+          system_y: number
+          system_z: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          candidate_id?: string | null
+          class_code: string
+          created_at?: string
+          hiring_cost_credits?: number | null
+          level?: number | null
+          personal_name?: string | null
+          professional_title?: string | null
+          restock_at?: string | null
+          system_x: number
+          system_y: number
+          system_z: number
+          updated_at?: string
+        }
+        Update: {
+          candidate_id?: string | null
+          class_code?: string
+          created_at?: string
+          hiring_cost_credits?: number | null
+          level?: number | null
+          personal_name?: string | null
+          professional_title?: string | null
+          restock_at?: string | null
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruitment_agency_slots_system_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: false
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
+          },
+        ]
+      }
       ship_interplanetary_travels: {
         Row: {
           arrives_at: string
@@ -1232,6 +1363,40 @@ export type Database = {
           },
         ]
       }
+      ship_rescue_mission_acceptances: {
+        Row: {
+          accepted_at: string
+          mission_id: string
+          player_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string
+          mission_id: string
+          player_id: string
+        }
+        Update: {
+          accepted_at?: string
+          mission_id?: string
+          player_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_rescue_mission_acceptances_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "ship_rescue_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_rescue_mission_acceptances_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ship_rescue_missions: {
         Row: {
           accepted_at: string | null
@@ -1304,7 +1469,7 @@ export type Database = {
           system_x?: number
           system_y?: number
           system_z?: number
-          travel_id?: string
+          travel_id?: string | null
         }
         Relationships: [
           {
@@ -1316,10 +1481,20 @@ export type Database = {
           },
           {
             foreignKeyName: "ship_rescue_missions_drifted_planet_fkey"
-            columns: ["system_x", "system_y", "system_z", "drifted_planet_number"]
+            columns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "drifted_planet_number",
+            ]
             isOneToOne: false
             referencedRelation: "planets"
-            referencedColumns: ["system_x", "system_y", "system_z", "planet_number"]
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
           },
           {
             foreignKeyName: "ship_rescue_missions_interplanetary_travel_id_fkey"
@@ -1796,12 +1971,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
-      get_ship_rescue_missions_board: {
+      get_recruitment_agency: {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
       get_server_time: { Args: Record<PropertyKey, never>; Returns: string }
       get_ship_loadout: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_ship_rescue_missions_board: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      hire_recruitment_candidate: {
+        Args: { p_candidate_id: string }
+        Returns: Json
+      }
       join_interstellar_carrier_walkup_queue: {
         Args: { p_carrier_id: string }
         Returns: {
@@ -2186,17 +2369,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
-export type Planet = Tables<"planets">;
-export type Ship = Tables<"ships">;
-export type System = Tables<"systems">;
-export type InterstellarCarrier = Tables<"interstellar_carriers">;
-export type InterstellarCarrierReservation = Tables<"interstellar_carrier_reservations">;
-export type InterstellarCarrierWalkupQueue = Tables<"interstellar_carrier_walkup_queue">;
-export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
-export type InterstellarCarrierPortSide = "a" | "b";
-export type InterstellarCarrierReservationStatus =
-  | "reserved" | "cancelled" | "expired" | "boarded" | "in_transit" | "disembarked" | "completed";
-export type InterstellarCarrierWalkupQueueStatus =
-  | "waiting" | "boarded" | "cancelled" | "missed" | "rejected";
-export type InterstellarCarrierBoardingSource = "reservation" | "walkup";
