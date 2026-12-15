@@ -294,9 +294,6 @@ function RouteTicket({
                 {busy ? "Procesando…" : <>Pagar deuda <CreditAmount value={blockingDebt.total_outstanding_credits} iconSize={9} /></>}
               </button>
               {!phaseAtPlayerPort ? (
-                <small className="travel-ticket__payment-note">
-                  Disponible cuando el porta-naves esté en el planeta-puerto de este sistema.
-                </small>
               ) : shipCredits < blockingDebt.total_outstanding_credits ? (
                 <small className="travel-ticket__payment-note">
                   Créditos disponibles: <CreditAmount value={shipCredits} iconSize={8} />
