@@ -133,59 +133,243 @@ type CrewStoryContent = {
   quote: string;
 };
 
-const crewStories: Record<CrewClass, CrewStoryContent> = {
-  agriculture: {
-    introduction: (name) => `${name} llegó a la nave con una maceta etiquetada «muestra experimental». Resultó ser una planta del puerto, pero ahora produce tomates capaces de alimentar a toda la cubierta.`,
-    dialogue: [
-      "—¿Qué necesita este cultivo para crecer?",
-      "—Sol, agua y que nadie vuelva a llamarlo «arbusto sospechoso».",
-    ],
-    quote: "«La cosecha favorece a quien riega… y a quien no prueba el fertilizante.»",
-  },
-  engineering: {
-    introduction: (name) => `${name} sostiene que cualquier avería es una oportunidad de mejora. Desde su última intervención, el motor funciona mejor y emite un sonido que él describe como «música industrial».`,
-    dialogue: [
-      "—El motor hace un ruido nuevo.",
-      "—Perfecto. Ahora tiene personalidad.",
-    ],
-    quote: "«Si funciona a la primera, seguramente todavía no has conectado todo.»",
-  },
-  science: {
-    introduction: (name) => `${name} registró una señal extraterrestre y pasó dos turnos intentando descifrarla. Era el microondas de laboratorio pidiendo que retiraran la cena de ayer.`,
-    dialogue: [
-      "—¿Has identificado la forma de vida?",
-      "—Sí. Es una bacteria y exige que la llamemos doctora.",
-    ],
-    quote: "«La hipótesis era correcta. La realidad simplemente no cooperó.»",
-  },
-  warfare: {
-    introduction: (name) => `${name} ha diseñado un protocolo táctico para cada escenario. Su maniobra favorita sigue siendo evitar el conflicto mientras explica, con mucho detalle, cómo lo habría ganado.`,
-    dialogue: [
-      "—¿Cuál es el plan de ataque?",
-      "—Que el enemigo crea que tenemos un plan.",
-    ],
-    quote: "«La estrategia es el arte de ganar sin despeinar el uniforme.»",
-  },
-  defense: {
-    introduction: (name) => `${name} revisa el blindaje con tanta dedicación que ya ha protegido tres veces la misma compuerta. La tripulación duerme tranquila; la compuerta, algo incómoda.`,
-    dialogue: [
-      "—¿Otra capa de blindaje?",
-      "—La anterior protegía la nave; esta protege la tranquilidad.",
-    ],
-    quote: "«La seguridad nunca duerme; solo toma turnos para revisar los tornillos.»",
-  },
+/* Five narrative variants per class. The selected variant is stable per crew ID. */
+const crewStories: Record<CrewClass, CrewStoryContent[]> = {
+  agriculture: [
+    {
+      introduction: (name) => name + " convirtió el módulo hidropónico en una jungla comestible. La mitad de la cosecha crece en gravedad cero y la otra mitad insiste en seguir a " + name + " por los pasillos.",
+      dialogue: [
+        "—¿Por qué hay una sandía flotando junto al reactor?",
+        "—Está madurando. Y, por favor, no la contradigas: es la jefa del invernadero.",
+      ],
+      quote: "«Quien siembra vientos recoge tomates… si instaló bien los soportes.»",
+    },
+    {
+      introduction: (name) => name + " asegura que puede cultivar cualquier cosa en cualquier planeta. Su primer experimento fue una patata que desarrolló complejo de superioridad y ahora solo responde al título de tubérculo mayor.",
+      dialogue: [
+        "—¿La patata está lista para cosechar?",
+        "—No. Está negociando mejores condiciones de suelo.",
+      ],
+      quote: "«A grandes males, raíces profundas y un buen sistema de riego.»",
+    },
+    {
+      introduction: (name) => name + " diseñó un fertilizante tan eficaz que las zanahorias crecieron hasta tocar el techo. La tripulación tuvo que pedir permiso a una para pasar por el comedor.",
+      dialogue: [
+        "—¿Qué hacemos con esta cosecha gigante?",
+        "—Primero, le ponemos nombre. Después, negociamos con ella.",
+      ],
+      quote: "«La paciencia es amarga, pero sus frutos pueden bloquear una compuerta.»",
+    },
+    {
+      introduction: (name) => name + " salió a recolectar muestras botánicas y regresó con una planta carnívora domesticada. La llama Pepita; Pepita llama a toda la tripulación 'aperitivo'.",
+      dialogue: [
+        "—¿Es seguro acercarse a la maceta?",
+        "—Claro. Ya ha comido y hoy está de buen humor.",
+      ],
+      quote: "«No dejes para mañana el riego que puedes automatizar hoy.»",
+    },
+    {
+      introduction: (name) => name + " descubrió un hongo extraterrestre que brilla al ritmo de las comunicaciones de la nave. Ahora el laboratorio tiene iluminación ambiental y una colonia que exige vacaciones.",
+      dialogue: [
+        "—¿Has comprobado si el hongo es comestible?",
+        "—Sí. Él nos ha comprobado primero y ha dicho que no.",
+      ],
+      quote: "«En la duda, cultiva; en la cosecha, no preguntes qué está cantando.»",
+    },
+  ],
+  engineering: [
+    {
+      introduction: (name) => name + " reparó una compuerta que llevaba meses chirriando. Ahora se abre sin ruido, pero reproduce una fanfarria cada vez que alguien entra. " + name + " lo considera una mejora de seguridad.",
+      dialogue: [
+        "—¿Podemos quitar la música de la puerta?",
+        "—Por supuesto. Pero perderíamos el aviso de entrada triunfal.",
+      ],
+      quote: "«Avería que no suena, avería que trabaja en secreto.»",
+    },
+    {
+      introduction: (name) => name + " imprimió en 3D una llave inglesa multifunción. Tiene diecisiete herramientas, una cafetera y una función que nadie ha conseguido desactivar: reproduce el himno de la nave.",
+      dialogue: [
+        "—¿Cuál es la herramienta para ajustar el motor?",
+        "—La número doce. La trece prepara un capuchino.",
+      ],
+      quote: "«Dame un punto de apoyo y moveré el universo; dame un destornillador y al menos dejaré de oír ese ruido.»",
+    },
+    {
+      introduction: (name) => name + " afirma que los motores también tienen sentimientos. Tras una semana de mantenimiento, el propulsor responde mejor, aunque ahora se niega a arrancar los lunes.",
+      dialogue: [
+        "—El motor no quiere encender.",
+        "—Es lunes. Dale un minuto y háblale con respeto.",
+      ],
+      quote: "«Lo que no se puede reparar con una llave, quizá necesite una llave más grande.»",
+    },
+    {
+      introduction: (name) => name + " instaló un sistema de diagnóstico que detecta fallos antes de que ocurran. La única alerta recurrente es: 'Alguien volverá a tocar este panel sin leer las instrucciones'.",
+      dialogue: [
+        "—¿Qué significa la luz roja?",
+        "—Que el sistema te ha visto acercarte con un destornillador.",
+      ],
+      quote: "«Medir dos veces, cortar una y guardar el repuesto por si acaso.»",
+    },
+    {
+      introduction: (name) => name + " recalibró el generador de gravedad. Desde entonces, los objetos caen correctamente, salvo la taza de " + name + ", que flota por un antiguo conflicto personal.",
+      dialogue: [
+        "—¿La gravedad vuelve a estar estable?",
+        "—Sí. La taza tiene una excepción administrativa.",
+      ],
+      quote: "«La gravedad es una ley; el mantenimiento, una negociación diaria.»",
+    },
+  ],
+  science: [
+    {
+      introduction: (name) => name + " aisló una bacteria capaz de imitar voces humanas. El cultivo ya sabe pedir café, cancelar reuniones y decir 'eso no entra en el presupuesto' con una precisión inquietante.",
+      dialogue: [
+        "—¿Quién acaba de decir que la reunión se suspende?",
+        "—La placa de Petri. Y parece tener autoridad.",
+      ],
+      quote: "«En ciencia no hay preguntas tontas; solo cultivos que escuchan demasiado.»",
+    },
+    {
+      introduction: (name) => name + " detectó una señal inteligente procedente del espacio profundo. Tras tres días de análisis, el mensaje resultó ser una estrella pulsando en código morse: '¿Podrían bajar el volumen?'.",
+      dialogue: [
+        "—¿Hemos contactado con otra civilización?",
+        "—Sí. Y ya se ha quejado de nuestro ruido.",
+      ],
+      quote: "«La verdad está ahí fuera, pero primero hay que calibrar el telescopio.»",
+    },
+    {
+      introduction: (name) => name + " dejó una muestra fermentando para estudiar microorganismos en microgravedad. El experimento desarrolló burbujas, carácter propio y una nota formal solicitando mejores condiciones de laboratorio.",
+      dialogue: [
+        "—¿Cuánto lleva creciendo ese cultivo?",
+        "—Lo suficiente para pedir vacaciones y un microscopio privado.",
+      ],
+      quote: "«No todo lo que burbujea es un descubrimiento; a veces es el almuerzo.»",
+    },
+    {
+      introduction: (name) => name + " investigó una anomalía temporal en el laboratorio. El reloj se atrasó cinco minutos, el café se enfrió y " + name + " presentó el informe antes de empezar el experimento.",
+      dialogue: [
+        "—¿Has descubierto cómo viajar en el tiempo?",
+        "—No, pero ya entregué tarde el informe de mañana.",
+      ],
+      quote: "«La ciencia avanza paso a paso; el tiempo, cuando quiere, a saltos.»",
+    },
+    {
+      introduction: (name) => name + " encontró un organismo transparente que cambia de color según el estado de ánimo de quien lo observa. La tripulación intenta mantener la calma; el organismo lleva toda la semana en rojo.",
+      dialogue: [
+        "—¿Por qué está rojo el espécimen?",
+        "—Porque alguien volvió a etiquetar las muestras con letra ilegible.",
+      ],
+      quote: "«Observar sin intervenir es difícil cuando el espécimen te está juzgando.»",
+    },
+  ],
+  warfare: [
+    {
+      introduction: (name) => name + " preparó un simulacro táctico tan complejo que el equipo rival se rindió al recibir el manual de instrucciones. " + name + " lo registró como una victoria sin disparar un solo proyectil.",
+      dialogue: [
+        "—¿Cuál fue la maniobra decisiva?",
+        "—El índice del manual. Nadie llegó a la página dos.",
+      ],
+      quote: "«La mejor batalla es la que termina antes de que alguien encuentre el botón.»",
+    },
+    {
+      introduction: (name) => name + " juega al ajedrez estratégico contra el ordenador de combate. Ganó tantas veces que la máquina pidió cambiar de departamento y ahora calcula rutas de evacuación.",
+      dialogue: [
+        "—¿El ordenador ha presentado una queja?",
+        "—Sí. Dice que esto ya no es entrenamiento, sino acoso deportivo.",
+      ],
+      quote: "«Conócete a ti mismo y conoce al rival; luego revisa que el tablero esté bien orientado.»",
+    },
+    {
+      introduction: (name) => name + " diseñó una táctica de distracción basada en lanzar señuelos luminosos. Funcionó perfectamente: el adversario siguió las luces y la tripulación acabó persiguiéndolas también.",
+      dialogue: [
+        "—¿El enemigo mordió el anzuelo?",
+        "—Sí. Nosotros también. La operación fue un éxito compartido.",
+      ],
+      quote: "«Divide y vencerás; reúne después al equipo para explicar dónde se perdió.»",
+    },
+    {
+      introduction: (name) => name + " convirtió el comedor en un centro de entrenamiento táctico. Ahora cada bandeja tiene una ruta de aproximación y nadie puede servirse postre sin autorización de mando.",
+      dialogue: [
+        "—¿Necesito permiso para una segunda ración?",
+        "—Depende. ¿Es una maniobra ofensiva o una retirada estratégica?",
+      ],
+      quote: "«El valor no consiste en no tener miedo, sino en no confundirlo con hambre.»",
+    },
+    {
+      introduction: (name) => name + " negoció una tregua durante un ejercicio de combate. La otra parte aceptó porque " + name + " llevaba tres horas explicando el plan alternativo con diagramas y flechas.",
+      dialogue: [
+        "—¿Cómo conseguiste que se rindieran?",
+        "—Les ofrecí el resumen ejecutivo. Tenía cuarenta páginas.",
+      ],
+      quote: "«La pluma es más poderosa que la espada; el esquema táctico, más largo que ambas.»",
+    },
+  ],
+  defense: [
+    {
+      introduction: (name) => name + " inspecciona tanto el casco que ha detectado un tornillo ligeramente preocupado. La nave está protegida; el tornillo recibe ahora seguimiento psicológico.",
+      dialogue: [
+        "—¿El casco presenta alguna vulnerabilidad?",
+        "—Ninguna. Pero el tornillo de estribor necesita hablar.",
+      ],
+      quote: "«Más vale prevenir que reparar a tres años luz de casa.»",
+    },
+    {
+      introduction: (name) => name + " ajustó los escudos para desviar micrometeoritos. El sistema funciona tan bien que también desvía las cucharillas; el comedor ya trabaja en una solución diplomática.",
+      dialogue: [
+        "—¿Por qué mi cuchara rebota en el escudo?",
+        "—Está protegida. Quizá demasiado protegida.",
+      ],
+      quote: "«Un escudo a tiempo evita cien informes de daños.»",
+    },
+    {
+      introduction: (name) => name + " instaló sensores capaces de detectar vibraciones mínimas. Desde entonces, la nave alerta de cada paso, bostezo y estornudo. " + name + " lo llama tranquilidad preventiva.",
+      dialogue: [
+        "—¿Qué ha activado la alarma?",
+        "—Un estornudo en la cubierta tres. Estamos investigando el origen.",
+      ],
+      quote: "«La vigilancia eterna es agotadora; por eso inventamos los turnos.»",
+    },
+    {
+      introduction: (name) => name + " reforzó la esclusa hasta convertirla en la puerta más segura de la galaxia. El único inconveniente es que ahora se necesitan tres autorizaciones para salir a tirar la basura.",
+      dialogue: [
+        "—¿Puedo abrir la esclusa?",
+        "—Claro. Solo faltan dos firmas y la autorización de la propia puerta.",
+      ],
+      quote: "«La seguridad no tiene precio, aunque el papeleo sí tiene páginas.»",
+    },
+    {
+      introduction: (name) => name + " organizó un simulacro de evacuación tan eficiente que toda la tripulación llegó al punto de reunión antes de que sonara la alarma. La alarma presentó una reclamación por falta de protagonismo.",
+      dialogue: [
+        "—¿Por qué estamos todos fuera si no hay emergencia?",
+        "—Era un simulacro. La alarma aún está intentando alcanzarnos.",
+      ],
+      quote: "«Esperar lo inesperado es fácil; lo difícil es encontrar dónde guardarlo.»",
+    },
+  ],
 };
+
+function crewStoryVariantIndex(classCode: CrewClass, characterId: string): number {
+  const seed = classCode + ":" + characterId;
+  let hash = 2166136261;
+  for (let index = 0; index < seed.length; index += 1) {
+    hash ^= seed.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) % crewStories[classCode].length;
+}
 
 function CrewStoryDetails({
   classCode,
   personalName,
+  characterId,
   id,
 }: {
   classCode: CrewClass;
   personalName: string;
+  characterId: string;
   id: string;
 }) {
-  const story = crewStories[classCode];
+  const variants = crewStories[classCode];
+  const story = variants[crewStoryVariantIndex(classCode, characterId)];
 
   return (
     <div className="crew-story" id={id}>
@@ -673,6 +857,7 @@ export function CrewPanel({
                         id={storyId}
                         classCode={classCode}
                         personalName={slot.personal_name}
+                        characterId={slot.candidate_id}
                       />
                       <div className="crew-hologram__footer">
                         <div className="crew-hologram__salary">
@@ -750,6 +935,7 @@ export function CrewPanel({
                           id={storyId}
                           classCode={member.class_code}
                           personalName={member.personal_name}
+                          characterId={member.id}
                         />
                         <div className="crew-hologram__footer">
                           <div className="crew-hologram__salary">
