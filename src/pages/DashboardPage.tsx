@@ -1651,7 +1651,7 @@ export function DashboardPage() {
               isAtJumpPort={isAtJumpPort}
               hasCrew={hasOwnedCrew}
               planetName={currentPlanetName}
-              systemName={system.name}
+              systemCoordinate={coordinate}
               now={now}
               serverClockReady={serverClockReady}
               onCrewAvailabilityChange={setHasOwnedCrew}
