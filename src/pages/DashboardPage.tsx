@@ -269,6 +269,7 @@ export function DashboardPage() {
   const { now, ready: serverClockReady, sync: syncServerClock } = useServerClock();
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<SectionId | null>("hangar");
+  const [hasOwnedCrew, setHasOwnedCrew] = useState(false);
   const [hangarView, setHangarView] = useState<HangarView>("planetary");
   const [planets, setPlanets] = useState<Planet[]>([]);
   const [travelConfig, setTravelConfig] = useState<TravelConfig | null>(null);
@@ -321,6 +322,37 @@ export function DashboardPage() {
   const hasUnseenRescueMissions = rescueBoard.available_rescue_missions.some(
     (mission) => !viewedRescueMissionIds.includes(mission.id),
   );
+
+  useEffect(() => {
+    const playerId = user?.id;
+    if (!playerId) {
+      setHasOwnedCrew(false);
+      return;
+    }
+
+    let active = true;
+    setHasOwnedCrew(false);
+
+    async function loadCrewAvailability() {
+      try {
+        const { data, error: crewError } = await supabase
+          .from("crew_members")
+          .select("id")
+          .eq("owner_player_id", playerId)
+          .limit(1)
+          .maybeSingle();
+
+        if (active && !crewError) setHasOwnedCrew(Boolean(data));
+      } catch {
+        // The crew panel reconciles availability when its own data is loaded.
+      }
+    }
+
+    void loadCrewAvailability();
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     if (!user?.id) {
@@ -1255,6 +1287,13 @@ export function DashboardPage() {
   const referencePlanetNumber = rescuedShipPosition?.reference_planet_number ?? ship.planet_number;
   const currentPlanetName = planets.find((planet) => planet.planet_number === referencePlanetNumber)?.name
     ?? "Nombre desconocido";
+
+  useEffect(() => {
+    if (activeSection === "crew" && !isAtJumpPort && !hasOwnedCrew) {
+      setActiveSection("hangar");
+    }
+  }, [activeSection, isAtJumpPort, hasOwnedCrew]);
+
   const strandedInterplanetaryCoordinate = isOutOfFuel && isInInterplanetaryZone
     ? rescuedShipPosition?.coordinate ?? interplanetaryDriftCoordinate ?? ship.local_zone_coordinate
     : null;
@@ -1417,6 +1456,10 @@ export function DashboardPage() {
             {navigationGroups.map((group) => (
               <div className="port-sidebar__group" key={group.label} role="group" aria-label={group.label}>
                 {group.items.map((item) => {
+                  if (item.id === "crew" && !isAtJumpPort && !hasOwnedCrew) return null;
+                  const visibleItemLabel = item.id === "crew" && isAtJumpPort
+                    ? "Agencia de contratación"
+                    : item.label;
                   const rescueAlert = item.id === "missions" && hasUnseenRescueMissions;
                   const supplyAlert = item.id === "ship" && supplyNotificationResources.length > 0;
                   const carrierAlert = item.id === "carrier" && unreadCarrierPortSignals.length > 0;
@@ -1428,8 +1471,8 @@ export function DashboardPage() {
                     ))
                     .join(" / ");
                   const sidebarTitle = carrierAlert
-                    ? `${group.label} · ${item.label} · ${carrierAlertLabel}`
-                    : `${group.label} · ${item.label}`;
+                    ? `${group.label} · ${visibleItemLabel} · ${carrierAlertLabel}`
+                    : `${group.label} · ${visibleItemLabel}`;
                   const supplyAlertTone = supplyNotificationResources.length === 1
                     ? " is-supply-alert--" + supplyNotificationResources[0]
                     : " is-supply-alert--multiple";
@@ -1449,7 +1492,7 @@ export function DashboardPage() {
                       key={item.id}
                       type="button"
                       className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}${supplyAlert ? " is-supply-alert" + supplyAlertTone : ""}${carrierAlert ? " is-carrier-alert" + (carrierLastCall ? " is-carrier-alert--last-call" : "") : ""}`}
-                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : supplyAlert ? "Registro de la nave: reservas bajas de " + supplyNotificationResources.map((resource) => supplyResourceLabels[resource]).join(", ") : carrierAlert ? "Porta-naves: " + carrierAlertLabel : item.label}
+                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : supplyAlert ? "Registro de la nave: reservas bajas de " + supplyNotificationResources.map((resource) => supplyResourceLabels[resource]).join(", ") : carrierAlert ? "Porta-naves: " + carrierAlertLabel : visibleItemLabel}
                       aria-pressed={selected}
                       title={sidebarTitle}
                       onClick={() => {
@@ -1592,8 +1635,13 @@ export function DashboardPage() {
                 isAtJumpPort
                 && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
               }
+              isAtJumpPort={isAtJumpPort}
+              hasCrew={hasOwnedCrew}
+              planetName={currentPlanetName}
+              systemName={system.name}
               now={now}
               serverClockReady={serverClockReady}
+              onCrewAvailabilityChange={setHasOwnedCrew}
               onTransactionComplete={refresh}
             />
           ) : null}
