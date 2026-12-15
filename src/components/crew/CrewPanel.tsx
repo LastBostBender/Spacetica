@@ -78,10 +78,10 @@ const classPresentation: Record<CrewClass, {
   label: string;
   icon: LucideIcon;
 }> = {
-  agriculture: { label: "Agroalimentación", icon: Leaf },
+  agriculture: { label: "Agricultura", icon: Leaf },
   engineering: { label: "Ingeniería", icon: Wrench },
   science: { label: "Ciencia", icon: FlaskConical },
-  warfare: { label: "Táctica", icon: Crosshair },
+  warfare: { label: "Guerra", icon: Crosshair },
   defense: { label: "Defensa", icon: Shield },
 };
 
