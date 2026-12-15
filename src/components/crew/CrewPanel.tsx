@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowLeftRight,
   Crosshair,
+  Earth,
   FlaskConical,
+  FolderUsers,
+  Galaxy,
   Leaf,
-  MapPin,
-  Orbit,
   Shield,
   UserRound,
+  UserRoundGroup,
   Users,
   Wallet,
   Wrench,
@@ -81,7 +82,7 @@ type CrewPanelProps = {
   isAtJumpPort: boolean;
   hasCrew: boolean;
   planetName: string;
-  systemName: string;
+  systemCoordinate: string;
   now: number;
   serverClockReady: boolean;
   onCrewAvailabilityChange: (hasCrew: boolean) => void;
@@ -177,7 +178,7 @@ export function CrewPanel({
   isAtJumpPort,
   hasCrew,
   planetName,
-  systemName,
+  systemCoordinate,
   now,
   serverClockReady,
   onCrewAvailabilityChange,
@@ -480,33 +481,34 @@ export function CrewPanel({
   const headerPlanetName = isAtJumpPort
     ? agency?.system.port_planet_name ?? planetName
     : planetName;
-  const headerSystemName = agency?.system.name ?? systemName;
+  const HeaderIdentityIcon = showAgencyView ? FolderUsers : UserRoundGroup;
+  const SwitchViewIcon = showAgencyView ? UserRoundGroup : FolderUsers;
 
   return (
     <section className="crew-panel">
       <header className="crew-panel__header">
         <div className="crew-panel__header-copy">
           <div className="crew-panel__header-title">
-            <Users size={16} aria-hidden="true" />
+            <HeaderIdentityIcon size={16} aria-hidden="true" />
             <strong>
               {showAgencyView ? "Agencia de contratación" : "Tripulación"}
             </strong>
           </div>
           <div className="crew-panel__header-context">
-            <span><MapPin size={12} aria-hidden="true" />{headerPlanetName}</span>
+            <span><Earth size={12} aria-hidden="true" />{headerPlanetName}</span>
             <span className="crew-panel__header-divider" aria-hidden="true">|</span>
-            <span><Orbit size={12} aria-hidden="true" />{headerSystemName}</span>
+            <span><Galaxy size={12} aria-hidden="true" />[{systemCoordinate}]</span>
           </div>
         </div>
         {showViewToggle ? (
           <button
             type="button"
-            className="crew-panel__view-toggle"
+            className="hangar-header__toggle"
             onClick={() => setView((current) => current === "agency" ? "crew" : "agency")}
             aria-label={showAgencyView ? "Mostrar propiedades de tripulación" : "Volver a la agencia de contratación"}
+            title={showAgencyView ? "Mostrar propiedades de tripulación" : "Volver a la agencia de contratación"}
           >
-            <ArrowLeftRight size={14} aria-hidden="true" />
-            <span>{showAgencyView ? "Tripulación" : "Agencia"}</span>
+            <SwitchViewIcon size={16} strokeWidth={1.8} aria-hidden="true" />
           </button>
         ) : null}
       </header>
