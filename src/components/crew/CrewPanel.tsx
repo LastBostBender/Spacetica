@@ -188,6 +188,8 @@ export function CrewPanel({
 
   const loadAgency = useCallback(async (force = false) => {
     if (!cacheKey) {
+      setAgency(null);
+      setError(null);
       setLoading(false);
       return;
     }
@@ -199,7 +201,12 @@ export function CrewPanel({
       setAgency(null);
     }
 
-    if (!force && cached && isAgencyCacheFresh(cached)) {
+    if (
+      !force
+      && cached
+      && cached.data.is_at_port === canRecruit
+      && isAgencyCacheFresh(cached)
+    ) {
       setLoading(false);
       setError(null);
       return;
@@ -257,7 +264,7 @@ export function CrewPanel({
         }
       }
     }
-  }, [cacheKey]);
+  }, [cacheKey, canRecruit]);
 
   useEffect(() => {
     void loadAgency();
