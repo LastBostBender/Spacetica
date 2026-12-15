@@ -3,7 +3,6 @@ import {
   Crosshair,
   FlaskConical,
   Leaf,
-  RefreshCw,
   Shield,
   UserRound,
   Users,
@@ -13,6 +12,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
+import { useAuth } from "../../hooks/useAuth";
 
 type CrewClass = "agriculture" | "engineering" | "science" | "warfare" | "defense";
 
@@ -24,6 +24,12 @@ type AgencySlot = {
   level: number | null;
   hiring_cost_credits: number | null;
   restock_at: string | null;
+};
+
+type AgencySlotEvent = Partial<AgencySlot> & {
+  system_x?: number;
+  system_y?: number;
+  system_z?: number;
 };
 
 type CrewMember = {
@@ -73,6 +79,34 @@ type CrewPanelProps = {
   serverClockReady: boolean;
   onTransactionComplete: () => void;
 };
+
+type CachedAgency = {
+  data: RecruitmentAgencyState;
+  cachedAt: number;
+};
+
+const AGENCY_CACHE_TTL_MS = 60_000;
+const recruitmentAgencyCache = new Map<string, CachedAgency>();
+
+function makeAgencyCacheKey(
+  userId: string,
+  system: { x: number; y: number; z: number },
+): string {
+  return userId + ":" + system.x + ":" + system.y + ":" + system.z;
+}
+
+function isAgencyCacheFresh(entry: CachedAgency): boolean {
+  const elapsed = Math.max(0, performance.now() - entry.cachedAt);
+  if (elapsed >= AGENCY_CACHE_TTL_MS) return false;
+
+  const serverTime = Date.parse(entry.data.server_now);
+  if (!Number.isFinite(serverTime)) return false;
+
+  const estimatedServerNow = serverTime + elapsed;
+  return !entry.data.slots.some((slot) => (
+    slot.restock_at !== null && Date.parse(slot.restock_at) <= estimatedServerNow
+  ));
+}
 
 const classPresentation: Record<CrewClass, {
   label: string;
@@ -136,48 +170,105 @@ export function CrewPanel({
   serverClockReady,
   onTransactionComplete,
 }: CrewPanelProps) {
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const cacheKey = userId && system ? makeAgencyCacheKey(userId, system) : null;
+  const cacheKeyRef = useRef<string | null>(cacheKey);
+  cacheKeyRef.current = cacheKey;
+
   const [agency, setAgency] = useState<RecruitmentAgencyState | null>(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [busyCandidateId, setBusyCandidateId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const loadingRef = useRef(false);
 
-  const loadAgency = useCallback(async (background = false) => {
-    if (loadingRef.current) return;
-    loadingRef.current = true;
-    if (background) setRefreshing(true);
-    else setLoading(true);
+  const activeRequestRef = useRef<{ key: string; id: number } | null>(null);
+  const pendingRefreshKeyRef = useRef<string | null>(null);
+  const requestSequenceRef = useRef(0);
+
+  const loadAgency = useCallback(async (force = false) => {
+    if (!cacheKey) {
+      setLoading(false);
+      return;
+    }
+
+    const cached = recruitmentAgencyCache.get(cacheKey);
+    if (cached) {
+      setAgency(cached.data);
+    } else {
+      setAgency(null);
+    }
+
+    if (!force && cached && isAgencyCacheFresh(cached)) {
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
+    const activeRequest = activeRequestRef.current;
+    if (activeRequest?.key === cacheKey) {
+      if (force) pendingRefreshKeyRef.current = cacheKey;
+      return;
+    }
+
+    if (!cached) setLoading(true);
     setError(null);
+
+    const requestId = ++requestSequenceRef.current;
+    activeRequestRef.current = { key: cacheKey, id: requestId };
 
     try {
       const { data, error: loadError } = await supabase.rpc("get_recruitment_agency");
+
+      if (
+        requestId !== requestSequenceRef.current
+        || cacheKeyRef.current !== cacheKey
+      ) {
+        return;
+      }
+
       if (loadError) {
         setError(recruitmentErrorMessage(loadError));
-        if (!background) setAgency(null);
+        if (!cached) setAgency(null);
+      } else if (data) {
+        const nextAgency = data as unknown as RecruitmentAgencyState;
+        recruitmentAgencyCache.set(cacheKey, {
+          data: nextAgency,
+          cachedAt: performance.now(),
+        });
+        setAgency(nextAgency);
       } else {
-        setAgency(data as unknown as RecruitmentAgencyState);
+        setError("El servidor no devolvió los datos de la agencia.");
+        if (!cached) setAgency(null);
       }
     } catch (loadError) {
-      setError(recruitmentErrorMessage(loadError));
-      if (!background) setAgency(null);
+      if (requestId === requestSequenceRef.current && cacheKeyRef.current === cacheKey) {
+        setError(recruitmentErrorMessage(loadError));
+        if (!cached) setAgency(null);
+      }
     } finally {
-      loadingRef.current = false;
-      setLoading(false);
-      setRefreshing(false);
+      if (activeRequestRef.current?.id === requestId) {
+        activeRequestRef.current = null;
+        setLoading(false);
+
+        if (pendingRefreshKeyRef.current === cacheKey) {
+          pendingRefreshKeyRef.current = null;
+          if (cacheKeyRef.current === cacheKey) void loadAgency(true);
+        }
+      }
     }
-  }, []);
+  }, [cacheKey]);
 
   useEffect(() => {
     void loadAgency();
-  }, [loadAgency, system?.x, system?.y, system?.z]);
+  }, [loadAgency]);
 
   useEffect(() => {
-    if (!system) return;
+    if (!system || !userId || !cacheKey) return;
+
     let active = true;
     const channel = supabase
-      .channel("crew-agency:" + system.x + ":" + system.y + ":" + system.z)
+      .channel("crew-agency:" + userId + ":" + system.x + ":" + system.y + ":" + system.z)
       .on(
         "postgres_changes",
         {
@@ -186,59 +277,160 @@ export function CrewPanel({
           table: "recruitment_agency_slots",
           filter: "system_x=eq." + system.x,
         },
-        () => {
-          if (active) void loadAgency(true);
+        (payload) => {
+          if (!active) return;
+
+          const changedRow = (
+            payload.eventType === "DELETE" ? payload.old : payload.new
+          ) as AgencySlotEvent;
+
+          if (
+            changedRow.system_x !== system.x
+            || changedRow.system_y !== system.y
+            || changedRow.system_z !== system.z
+          ) {
+            return;
+          }
+
+          const cached = recruitmentAgencyCache.get(cacheKey);
+          const currentSlot = cached?.data.slots.find(
+            (slot) => slot.class_code === changedRow.class_code,
+          );
+
+          const eventMatchesCache = payload.eventType !== "DELETE"
+            && currentSlot
+            && currentSlot.candidate_id === (changedRow.candidate_id ?? null)
+            && currentSlot.restock_at === (changedRow.restock_at ?? null);
+
+          if (!eventMatchesCache) void loadAgency(true);
         },
       )
       .subscribe();
 
-    const pollTimer = window.setInterval(() => {
-      if (active && document.visibilityState === "visible") {
-        void loadAgency(true);
-      }
-    }, 5_000);
-    const onVisibilityChange = () => {
-      if (active && document.visibilityState === "visible") void loadAgency(true);
-    };
-    document.addEventListener("visibilitychange", onVisibilityChange);
-
     return () => {
       active = false;
-      window.clearInterval(pollTimer);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
       void supabase.removeChannel(channel);
     };
-  }, [system?.x, system?.y, system?.z, loadAgency]);
+  }, [cacheKey, loadAgency, system, userId]);
+
+  useEffect(() => {
+    if (!cacheKey) return;
+
+    const refreshIfStale = () => {
+      if (document.visibilityState === "hidden") return;
+      const cached = recruitmentAgencyCache.get(cacheKey);
+      if (!cached || !isAgencyCacheFresh(cached)) void loadAgency(true);
+    };
+
+    document.addEventListener("visibilitychange", refreshIfStale);
+    window.addEventListener("online", refreshIfStale);
+    window.addEventListener("focus", refreshIfStale);
+
+    return () => {
+      document.removeEventListener("visibilitychange", refreshIfStale);
+      window.removeEventListener("online", refreshIfStale);
+      window.removeEventListener("focus", refreshIfStale);
+    };
+  }, [cacheKey, loadAgency]);
+
+  const nextRestockAt = agency?.slots.reduce<string | null>((earliest, slot) => {
+    if (!slot.restock_at) return earliest;
+    if (!earliest || Date.parse(slot.restock_at) < Date.parse(earliest)) {
+      return slot.restock_at;
+    }
+    return earliest;
+  }, null) ?? null;
+
+  useEffect(() => {
+    if (!agency || !nextRestockAt) return;
+
+    const dueAt = Date.parse(nextRestockAt);
+    const serverNow = Date.parse(agency.server_now);
+    if (!Number.isFinite(dueAt) || !Number.isFinite(serverNow)) return;
+
+    const delay = Math.max(0, dueAt - serverNow) + 200;
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState === "visible") void loadAgency(true);
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [agency, loadAgency, nextRestockAt]);
 
   async function handleHire(candidateId: string) {
     if (busyCandidateId) return;
+
     setBusyCandidateId(candidateId);
     setError(null);
     setNotice(null);
 
-    const { data, error: hireError } = await supabase.rpc(
-      "hire_recruitment_candidate",
-      { p_candidate_id: candidateId },
-    );
+    try {
+      const { data, error: hireError } = await supabase.rpc(
+        "hire_recruitment_candidate",
+        { p_candidate_id: candidateId },
+      );
 
-    if (hireError) {
+      if (hireError) {
+        setError(recruitmentErrorMessage(hireError));
+        await loadAgency(true);
+        return;
+      }
+
+      if (!data) {
+        setError("El servidor no devolvió la confirmación de contratación.");
+        await loadAgency(true);
+        return;
+      }
+
+      const result = data as unknown as HireResult;
+      const member = result.crew_member;
+
+      if (cacheKey) {
+        setAgency((current) => {
+          if (!current) return current;
+
+          const updatedAgency: RecruitmentAgencyState = {
+            ...current,
+            credits: result.credits,
+            onboard_count: result.onboard_count,
+            owned_count: current.owned_count + 1,
+            crew_members: [member, ...current.crew_members],
+            slots: current.slots.map((slot) => (
+              slot.class_code === member.class_code
+                ? {
+                    ...slot,
+                    candidate_id: null,
+                    professional_title: null,
+                    personal_name: null,
+                    level: null,
+                    hiring_cost_credits: null,
+                    restock_at: result.restock_at,
+                  }
+                : slot
+            )),
+            server_now: serverClockReady ? new Date(now).toISOString() : current.server_now,
+          };
+
+          recruitmentAgencyCache.set(cacheKey, {
+            data: updatedAgency,
+            cachedAt: performance.now(),
+          });
+          return updatedAgency;
+        });
+      }
+
+      setNotice(
+        member.professional_title + " " + member.personal_name + " contratado. " +
+        (member.status === "onboard"
+          ? "Se ha incorporado a bordo."
+          : "Queda en reserva: no hay plazas de habitación disponibles."),
+      );
+      onTransactionComplete();
+    } catch (hireError) {
       setError(recruitmentErrorMessage(hireError));
-      setBusyCandidateId(null);
       await loadAgency(true);
-      return;
+    } finally {
+      setBusyCandidateId(null);
     }
-
-    const result = data as unknown as HireResult;
-    const member = result.crew_member;
-    setNotice(
-      member.professional_title + " " + member.personal_name + " contratado. " +
-      (member.status === "onboard"
-        ? "Se ha incorporado a bordo."
-        : "Queda en reserva: no hay plazas de habitación disponibles."),
-    );
-    await loadAgency(true);
-    onTransactionComplete();
-    setBusyCandidateId(null);
   }
 
   const ownedCrew = agency?.crew_members ?? [];
@@ -249,25 +441,16 @@ export function CrewPanel({
 
   return (
     <section className="crew-panel">
-      <header className="crew-panel__header">
-        <div className="crew-panel__heading">
-          <p className="port-eyebrow">PERSONAL DE A BORDO</p>
-          <h1>Tripulación</h1>
-          <p className="crew-panel__system">
-            {agency?.system.name ?? "Centro de contratación"}
-            {agency?.system.port_planet_name ? " · Puerto " + agency.system.port_planet_name : ""}
-          </p>
+      <header className="market-panel__top">
+        <div className="market-panel__title">
+          <Users size={16} aria-hidden="true" />
+          <strong>Tripulación</strong>
+          <span>
+            {agency
+              ? agency.system.name + " · Puerto " + agency.system.port_planet_name
+              : "Agencia local"}
+          </span>
         </div>
-        <button
-          type="button"
-          className="crew-panel__refresh"
-          onClick={() => void loadAgency(true)}
-          disabled={loading || refreshing}
-          aria-label="Actualizar agencia"
-          title="Actualizar agencia"
-        >
-          <RefreshCw size={15} className={refreshing ? "is-spinning" : ""} />
-        </button>
       </header>
 
       {agency ? (
@@ -302,7 +485,7 @@ export function CrewPanel({
           <Users size={25} />
           <strong>No se pudo consultar la tripulación</strong>
           <p>{error ?? "Comprueba la conexión e inténtalo de nuevo."}</p>
-          <button type="button" onClick={() => void loadAgency()}>Reintentar</button>
+          <button type="button" onClick={() => void loadAgency(true)}>Reintentar</button>
         </div>
       ) : null}
 
