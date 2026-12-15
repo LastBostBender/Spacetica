@@ -29,6 +29,7 @@ import { InterstellarJumpScreen } from "../components/carrier/InterstellarJumpSc
 import { TravelAgency } from "../components/carrier/TravelAgency";
 import { MarketPanel } from "../components/market/MarketPanel";
 import { WorkshopPanel } from "../components/workshop/WorkshopPanel";
+import { CrewPanel } from "../components/crew/CrewPanel";
 import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel, type RescueMissionBoard } from "../components/missions/MissionsPanel";
 import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
@@ -1585,9 +1586,15 @@ export function DashboardPage() {
           ) : null}
 
           {activeSection === "crew" ? (
-            <SectionIntro
-              eyebrow="Personal de a bordo"
-              title="Tripulación"
+            <CrewPanel
+              system={system ? { x: system.x, y: system.y, z: system.z } : null}
+              canRecruit={
+                isAtJumpPort
+                && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
+              }
+              now={now}
+              serverClockReady={serverClockReady}
+              onTransactionComplete={refresh}
             />
           ) : null}
 
