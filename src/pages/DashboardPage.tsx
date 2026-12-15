@@ -1534,7 +1534,7 @@ export function DashboardPage() {
           </div>
         </aside>
 
-        <section className={`port-main${activeSection === "market" ? " port-main--market" : activeSection === "workshop" ? " port-main--workshop" : activeSection === "bank" ? " port-main--finance" : activeSection === "missions" ? " port-main--missions" : ""}`} aria-live="polite">
+        <section className={`port-main${activeSection === "market" ? " port-main--market" : activeSection === "workshop" ? " port-main--workshop" : activeSection === "bank" ? " port-main--finance" : activeSection === "missions" ? " port-main--missions" : activeSection === "crew" ? " port-main--crew" : ""}`} aria-live="polite">
           {carrierReservation?.status === "boarded" ? (
             <CarrierBoardingNotice
               reservation={carrierReservation}

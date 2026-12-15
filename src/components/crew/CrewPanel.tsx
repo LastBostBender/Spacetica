@@ -6,10 +6,8 @@ import {
   FolderUsers,
   Leaf,
   Shield,
-  UserRound,
   UserRoundGroup,
   Users,
-  Wallet,
   Wrench,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -530,12 +528,11 @@ export function CrewPanel({
       }
 
       onCrewAvailabilityChange(true);
-      setNotice(
-        member.professional_title + " " + member.personal_name + " contratado. " +
-        (member.status === "onboard"
-          ? "Se ha incorporado a bordo."
-          : "Queda en reserva: no hay plazas de habitación disponibles."),
-      );
+      setNotice(member.personal_name + " se ha incorporado a tu tripulación.");
+      if (member.status === "reserve") {
+        setView("crew");
+        setExpandedMemberId(member.id);
+      }
       onTransactionComplete();
     } catch (hireError) {
       setError(recruitmentErrorMessage(hireError));
@@ -546,7 +543,6 @@ export function CrewPanel({
   }
 
   const ownedCrew = agency?.crew_members ?? [];
-  const reserveCrew = ownedCrew.filter((member) => member.status === "reserve").length;
   const slotsByClass = new Map((agency?.slots ?? []).map((slot) => [slot.class_code, slot]));
   const recruitmentUnlocked = canRecruit && agency?.is_at_port === true;
   const hasFreeBerth = Boolean(
@@ -577,26 +573,6 @@ export function CrewPanel({
           : undefined}
       />
 
-      {agency && showAgencyView ? (
-        <div className="crew-panel__economy">
-          <div className="crew-panel__economy-item">
-            <Wallet size={15} />
-            <span>Saldo</span>
-            <strong>{formatCredits(agency.credits)} cr.</strong>
-          </div>
-          <div className="crew-panel__economy-item">
-            <Users size={15} />
-            <span>A bordo</span>
-            <strong>{agency.onboard_count} / {agency.berth_capacity}</strong>
-          </div>
-          <div className="crew-panel__economy-item">
-            <UserRound size={15} />
-            <span>En reserva</span>
-            <strong>{reserveCrew}</strong>
-          </div>
-        </div>
-      ) : null}
-
       {error ? <p className="crew-panel__feedback crew-panel__feedback--error" role="alert">{error}</p> : null}
       {notice ? <p className="crew-panel__feedback crew-panel__feedback--success" role="status">{notice}</p> : null}
 
@@ -625,13 +601,6 @@ export function CrewPanel({
 
       {agency && showAgencyView && recruitmentUnlocked ? (
         <section className="crew-panel__agency">
-          <div className="crew-panel__section-heading">
-            <div>
-              <span>AGENCIA LOCAL</span>
-              <h2>Candidatos disponibles</h2>
-            </div>
-            <small>5 clases · Inventario compartido</small>
-          </div>
           <div className="crew-panel__candidate-grid">
             {classOrder.map((classCode) => {
               const slot = slotsByClass.get(classCode);
@@ -685,61 +654,53 @@ export function CrewPanel({
                     aria-label={"Mostrar historia de " + slot.personal_name}
                   >
                     <span className="crew-candidate__icon">
-                      <Icon size={31} strokeWidth={1.6} />
+                      <Icon size={20} strokeWidth={1.6} />
                     </span>
                     <span className="crew-candidate__identity">
                       <strong>{slot.personal_name}</strong>
                       <span>{slot.professional_title}</span>
-                      <span className="crew-candidate__level">Nivel {slot.level}</span>
                     </span>
                     <ChevronDown
                       className={"crew-candidate__expand" + (expanded ? " is-expanded" : "")}
-                      size={21}
+                      size={16}
                       aria-hidden="true"
                     />
                   </button>
-                  <div className="crew-candidate__details">
-                    <div className="crew-candidate__salary">
-                      <span>Salario</span>
-                      <strong>— cr. / unidad de vuelo</strong>
-                    </div>
-                    <button
-                      type="button"
-                      className="crew-candidate__hire"
-                      onClick={() => void handleHire(slot.candidate_id!)}
-                      disabled={busyCandidateId !== null || !recruitmentUnlocked}
-                    >
-                      {busy
-                        ? "Contratando…"
-                        : (hasFreeBerth ? "Bienvenido a bordo" : "Reservar")
-                          + " · " + formatCredits(slot.hiring_cost_credits ?? 0) + " cr."}
-                    </button>
-                  </div>
                   {expanded ? (
-                    <CrewStoryDetails
-                      id={storyId}
-                      classCode={classCode}
-                      personalName={slot.personal_name}
-                    />
+                    <div className="crew-hologram">
+                      <CrewStoryDetails
+                        id={storyId}
+                        classCode={classCode}
+                        personalName={slot.personal_name}
+                      />
+                      <div className="crew-hologram__footer">
+                        <div className="crew-hologram__salary">
+                          <span>Salario</span>
+                          <strong>No definido / unidad de vuelo</strong>
+                        </div>
+                        <button
+                          type="button"
+                          className="crew-candidate__hire"
+                          onClick={() => void handleHire(slot.candidate_id!)}
+                          disabled={busyCandidateId !== null || !recruitmentUnlocked}
+                        >
+                          {busy
+                            ? "Contratando…"
+                            : (hasFreeBerth ? "Bienvenido a bordo" : "Reservar")
+                              + " · " + formatCredits(slot.hiring_cost_credits ?? 0) + " cr."}
+                        </button>
+                      </div>
+                    </div>
                   ) : null}
                 </article>
               );
             })}
           </div>
-          <p className="crew-panel__agency-footnote">
-            La agencia es compartida por todos los jugadores del sistema. Cada clase repone su candidato diez minutos después de una contratación.
-          </p>
         </section>
       ) : null}
 
       {agency && showCrewView ? (
         <section className="crew-panel__roster">
-          <div className="crew-panel__section-heading">
-            <div>
-              <span>PERSONAL PROPIO</span>
-              <h2>Propiedades de tripulación</h2>
-            </div>
-          </div>
           {ownedCrew.length === 0 ? (
             <div className="crew-panel__empty-roster">
               Todavía no has contratado personal. Los candidatos que contrates se incorporarán aquí.
@@ -752,7 +713,13 @@ export function CrewPanel({
                 const expanded = expandedMemberId === member.id;
                 const storyId = "crew-member-story-" + member.id;
                 return (
-                  <article className={"crew-member-row crew-member-row--" + member.class_code} key={member.id}>
+                  <article
+                    className={
+                      "crew-member-row crew-member-row--" + member.class_code +
+                      (member.status === "reserve" ? " crew-member-row--reserve" : "")
+                    }
+                    key={member.id}
+                  >
                     <button
                       type="button"
                       className="crew-member-row__summary"
@@ -764,34 +731,32 @@ export function CrewPanel({
                       aria-label={"Mostrar historia de " + member.personal_name}
                     >
                       <span className={"crew-member-row__icon crew-member-row__icon--" + member.class_code}>
-                        <Icon size={29} strokeWidth={1.6} />
+                        <Icon size={20} strokeWidth={1.6} />
                       </span>
                       <span className="crew-member-row__identity">
                         <strong>{member.personal_name}</strong>
                         <span>{member.professional_title}</span>
-                        <span className="crew-member-row__level">Nivel {member.level}</span>
                       </span>
                       <ChevronDown
                         className={"crew-member-row__expand" + (expanded ? " is-expanded" : "")}
-                        size={20}
+                        size={16}
                         aria-hidden="true"
                       />
                     </button>
-                    <div className="crew-member-row__meta">
-                      <div className="crew-member-row__salary">
-                        <span>Salario</span>
-                        <strong>— cr. / unidad de vuelo</strong>
-                      </div>
-                      <span className={"crew-member-row__status crew-member-row__status--" + member.status}>
-                        {member.status === "onboard" ? "A bordo" : "Reserva"}
-                      </span>
-                    </div>
                     {expanded ? (
-                      <CrewStoryDetails
-                        id={storyId}
-                        classCode={member.class_code}
-                        personalName={member.personal_name}
-                      />
+                      <div className="crew-hologram">
+                        <CrewStoryDetails
+                          id={storyId}
+                          classCode={member.class_code}
+                          personalName={member.personal_name}
+                        />
+                        <div className="crew-hologram__footer">
+                          <div className="crew-hologram__salary">
+                            <span>Salario</span>
+                            <strong>No definido / unidad de vuelo</strong>
+                          </div>
+                        </div>
+                      </div>
                     ) : null}
                   </article>
                 );
