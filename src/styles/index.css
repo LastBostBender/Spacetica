@@ -8010,6 +8010,5 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .crew-panel__section-heading small { max-width: 42%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .crew-panel__refresh .is-spinning,
   .crew-candidate__restock-icon { animation: none; }
 }
