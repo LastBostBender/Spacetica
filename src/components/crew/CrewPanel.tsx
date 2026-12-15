@@ -171,7 +171,7 @@ export function CrewPanel({
 
   useEffect(() => {
     void loadAgency();
-  }, [loadAgency]);
+  }, [loadAgency, system?.x, system?.y, system?.z]);
 
   useEffect(() => {
     if (!system) return;
