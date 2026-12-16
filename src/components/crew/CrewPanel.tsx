@@ -424,6 +424,9 @@ function recruitmentErrorMessage(error: unknown): string {
   if (message.includes("CREW_BERTH_CAPACITY_REACHED")) {
     return "No hay literas libres. Envía a alguien a reserva o amplía el alojamiento.";
   }
+  if (message.includes("CREW_ASSIGNMENT_ONLY_AT_JUMP_PORT")) {
+    return "Solo puedes embarcar personal o enviarlo a reserva en el planeta-puerto.";
+  }
   if (message.includes("CREW_ASSIGNMENT_ONLY_WHILE_DOCKED")) {
     return "La composición de la tripulación solo se puede cambiar con la nave acoplada.";
   }
