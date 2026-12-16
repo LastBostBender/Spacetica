@@ -28,7 +28,7 @@ type CargoItem = {
 };
 
 type Loadout = {
-  modules: Array<{ module_code: string; family: string; accepted_fuel_types: string[] }>;
+  modules: Array<{ family: string; accepted_fuel_types: string[] }>;
   cargo: { items: CargoItem[] };
 };
 
@@ -65,17 +65,12 @@ function transferCandidate(
     let compatible = false;
 
     if (resource === "fuel") {
-      const fuelType = item.fuel_type ?? "";
-      const hasCompatibleEngine = loadout.modules.some((module) =>
-        module.family === "engine"
-        && (
-          (module.accepted_fuel_types ?? []).includes(fuelType)
-          || (module.module_code === "engine_basic" && item.good_code === "petreoro")
-        )
-      );
+      const acceptedFuelTypes = loadout.modules
+        .filter((module) => module.family === "engine")
+        .flatMap((module) => module.accepted_fuel_types ?? []);
       compatible = item.functional_type === "fuel"
         && item.fuel_type !== null
-        && hasCompatibleEngine
+        && acceptedFuelTypes.includes(item.fuel_type)
         && item.fuel_units_per_item !== null;
       unitsPerPackage = Number(item.fuel_units_per_item);
     } else if (resource === "food") {
