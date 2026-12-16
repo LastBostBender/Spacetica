@@ -165,8 +165,20 @@ function RouteTicket({
     route.destination_y,
     route.destination_z,
   );
-  const departureMs = Date.parse(route.next_departure_at);
-  const departureSeconds = Number.isFinite(departureMs) ? (departureMs - now) / 1000 : 0;
+  const isAtPlayerPort = route.is_current_port
+    && (route.phase === "loading" || route.phase === "last_call")
+    && activeReservation?.status !== "in_transit";
+  const timerDeadlineMs = isAtPlayerPort
+    ? (
+      route.passenger_count >= route.seat_capacity
+        ? now
+        : Date.parse(route.phase_started_at)
+          + (route.phase === "last_call" ? 15 : 120) * 60 * 1000
+    )
+    : Date.parse(route.next_departure_at) - 2 * 60 * 60 * 1000;
+  const timerSeconds = Number.isFinite(timerDeadlineMs)
+    ? Math.max(0, (timerDeadlineMs - now) / 1000)
+    : 0;
   const reservationCutoffMs = route.reservation_closes_at
     ? Date.parse(route.reservation_closes_at)
     : Number.POSITIVE_INFINITY;
@@ -192,9 +204,7 @@ function RouteTicket({
   const statusCoordinate = isTravelling
     ? (route.is_current_port ? destinationCoordinate : originCoordinate)
     : (route.is_current_port ? originCoordinate : destinationCoordinate);
-  const seatLabel = route.availability_is_next_cycle
-    ? `${route.seat_capacity} · próxima carga`
-    : `${route.available_seats} / ${route.seat_capacity}`;
+  const seatLabel = `${route.available_seats} / ${route.seat_capacity}`;
 
   return (
     <article className={`travel-ticket${expanded ? " is-expanded" : ""}`}>
@@ -224,27 +234,27 @@ function RouteTicket({
 
       {expanded ? (
         <div className="crew-hologram travel-ticket__details">
-          <div className="travel-ticket__status" aria-label="Estado del porta-naves">
-            <div className={"travel-ticket__status-line" + (isTravelling ? " is-travelling" : "")}>
-              {isTravelling
-                ? <Rocket size={14} strokeWidth={1.8} aria-hidden="true" />
-                : <Lighthouse size={14} strokeWidth={1.8} aria-hidden="true" />}
-              <strong>{isTravelling ? "Viajando a:" : "En puerto"}</strong>
+          <div className="travel-ticket__overview">
+            <div className="travel-ticket__status" aria-label="Estado del porta-naves">
+              <div className={"travel-ticket__status-line" + (isTravelling ? " is-travelling" : "")}>
+                {isTravelling
+                  ? <Rocket size={14} strokeWidth={1.8} aria-hidden="true" />
+                  : <Lighthouse size={14} strokeWidth={1.8} aria-hidden="true" />}
+                <strong>{isTravelling ? "Viajando a:" : "En puerto"}</strong>
+              </div>
+              <div className="travel-ticket__status-coordinate">
+                <Orbit size={13} strokeWidth={1.8} aria-hidden="true" />
+                <span>[{statusCoordinate}]</span>
+              </div>
             </div>
-            <div className="travel-ticket__status-coordinate">
-              <Orbit size={13} strokeWidth={1.8} aria-hidden="true" />
-              <span>[{statusCoordinate}]</span>
-            </div>
-          </div>
-          <div className="travel-ticket__metrics">
-            <div>
-              <span><Clock3 size={12} /> Próxima salida</span>
-              <strong>{formatDuration(departureSeconds)}</strong>
-            </div>
-            <div>
-              <span><Armchair size={12} /> Plazas disponibles</span>
+            <div className="travel-ticket__availability" aria-label="Plazas disponibles">
+              <span><Armchair size={12} aria-hidden="true" /> Plazas disponibles</span>
               <strong>{seatLabel}</strong>
             </div>
+          </div>
+          <div className="travel-ticket__countdown" aria-live="off">
+            <span><Clock3 size={12} aria-hidden="true" /> {isAtPlayerPort ? "Salida" : "Llegada"}</span>
+            <strong>{formatDuration(timerSeconds)}</strong>
           </div>
 
           {ownsThisTicket ? (
