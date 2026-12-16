@@ -193,13 +193,15 @@ export function ResearchPanel({ now }: { now: number }) {
 
   return (
     <section className="crew-research">
-      <header className="crew-research__heading">
-        <div className="crew-research__heading-title">
-          <BookOpen size={16} strokeWidth={1.8} aria-hidden="true" />
-          <strong>Investigación</strong>
-        </div>
-      </header>
-      <div className="crew-research__divider" aria-hidden="true" />
+      <div className="crew-research__sticky-heading">
+        <header className="crew-research__heading">
+          <div className="crew-research__heading-title">
+            <BookOpen size={16} strokeWidth={1.8} aria-hidden="true" />
+            <strong>Investigación</strong>
+          </div>
+        </header>
+        <div className="crew-research__divider" aria-hidden="true" />
+      </div>
 
       {error ? <p className="crew-research__error" role="alert">{error}</p> : null}
       {!data ? <p className="crew-research__loading">Sincronizando investigación…</p> : null}
