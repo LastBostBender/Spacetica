@@ -8347,3 +8347,105 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .travel-ticket__details.crew-hologram {
   gap: 10px;
 }
+
+
+/* Carrier ticket detail: state and availability side by side, countdown centered below. */
+.travel-ticket__overview {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+
+.travel-ticket__availability {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+
+.travel-ticket__availability > span,
+.travel-ticket__countdown > span {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  color: #91A3C2;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  line-height: 1.2;
+}
+
+.travel-ticket__availability > span {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.travel-ticket__availability > span svg,
+.travel-ticket__countdown > span svg {
+  flex: 0 0 auto;
+  color: #9EB3D2;
+}
+
+.travel-ticket__availability > strong {
+  color: #E6EDF9;
+  font-size: calc(10px * var(--spacetica-font-scale, 1));
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.travel-ticket__countdown {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-top: 1px solid rgba(132, 155, 195, .16);
+  border-bottom: 1px solid rgba(132, 155, 195, .16);
+  padding: 8px 0;
+  text-align: center;
+}
+
+.travel-ticket__countdown > span {
+  justify-content: center;
+  color: #BFC5E8;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.travel-ticket__countdown > span svg {
+  color: #68D6CE;
+  filter: drop-shadow(0 0 4px rgba(104, 214, 206, .35));
+}
+
+.travel-ticket__countdown > strong {
+  color: #E6DEFF;
+  font-size: calc(13px * var(--spacetica-font-scale, 1));
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .035em;
+  text-shadow: 0 0 7px rgba(181, 156, 255, .22);
+}
+
+@media (max-width: 360px) {
+  .travel-ticket__overview {
+    gap: 7px;
+  }
+
+  .travel-ticket__availability > span {
+    gap: 3px;
+    font-size: calc(7px * var(--spacetica-font-scale, 1));
+  }
+
+  .travel-ticket__availability > strong {
+    font-size: calc(9px * var(--spacetica-font-scale, 1));
+  }
+
+  .travel-ticket__status-coordinate {
+    font-size: calc(7px * var(--spacetica-font-scale, 1));
+  }
+}
