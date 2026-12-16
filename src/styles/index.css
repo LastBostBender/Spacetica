@@ -348,6 +348,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   justify-content: center;
   gap: 3px;
 }
+.module-header--single-line {
+  align-items: start;
+}
+.module-header--single-line .module-header__copy {
+  justify-content: flex-start;
+}
 .module-header__title {
   display: flex;
   min-width: 0;
@@ -8496,7 +8502,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 /* Research view: compact holographic header, horizontal specialist selectors and rarity-coloured ranks. */
-.crew-research{display:flex;min-width:0;flex-direction:column;gap:8px;padding:0 1px 22px 0}
+.crew-research{display:flex;min-width:0;flex-direction:column;gap:8px;padding:1px 1px 22px 0}
 .crew-research__error,.crew-research__loading{margin:2px 0;color:#A8B6D0;font-size:10px}
 .crew-research__error{color:#FF9A9F}
 .crew-research__empty{padding:12px 8px;color:#91A3C2;font-size:10px;text-align:center;border:1px dashed rgba(125,151,190,.24);background:rgba(13,26,48,.28)}
