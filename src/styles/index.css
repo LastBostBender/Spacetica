@@ -8496,13 +8496,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 /* Research view: compact holographic header, horizontal specialist selectors and rarity-coloured ranks. */
-.crew-research{display:flex;min-width:0;flex-direction:column;gap:8px;padding:3px 1px 22px 0}
-.crew-research__sticky-heading{position:sticky;top:0;z-index:30;display:flex;flex-direction:column;gap:0;padding:3px 0 5px;background:linear-gradient(180deg,rgba(17,26,50,.99),rgba(17,26,50,.96));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.crew-research__heading{display:flex;align-items:center;min-height:30px}
-.crew-research__heading-title{display:flex;min-width:0;align-items:center;gap:8px;color:#E7EEFF}
-.crew-research__heading-title>svg{flex:0 0 auto;color:#83CFE0}
-.crew-research__heading-title strong{min-width:0;color:#E7EEFF;font-size:13px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
-.crew-research__divider{height:1px;width:100%;flex:0 0 1px;background:linear-gradient(90deg,rgba(181,156,255,.58),rgba(125,151,190,.22) 55%,rgba(104,214,206,.34));box-shadow:0 0 7px rgba(181,156,255,.12)}
+.crew-research{display:flex;min-width:0;flex-direction:column;gap:8px;padding:0 1px 22px 0}
 .crew-research__error,.crew-research__loading{margin:2px 0;color:#A8B6D0;font-size:10px}
 .crew-research__error{color:#FF9A9F}
 .crew-research__empty{padding:12px 8px;color:#91A3C2;font-size:10px;text-align:center;border:1px dashed rgba(125,151,190,.24);background:rgba(13,26,48,.28)}
@@ -8583,12 +8577,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
    The ship profile heading is intentionally excluded. */
 .module-header,
 .market-panel__top,
-.missions-panel__top,
-.crew-research__sticky-heading{
+.missions-panel__top{
   position:sticky;
   top:0;
   z-index:30;
-  background:linear-gradient(180deg,rgba(17,26,50,.99),rgba(17,26,50,.96));
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
+  background:#111A32;
 }
