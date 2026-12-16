@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { BookOpen, Clock3, LockKeyhole, CheckCircle2, Coins } from "lucide-react";
+import { BookOpen, Clock3, LockKeyhole, CheckCircle2 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { CreditAmount } from "../CreditAmount";
@@ -107,13 +107,6 @@ export function ResearchPanel({ now }: { now: number }) {
 
   const member = data?.crew_members.find((item) => item.id === selected) ?? null;
   const nodes = member?.nodes.filter((node) => node.rank === rank) ?? [];
-  const currentRank = member?.ranks.find((item) => item.rank === member.level);
-  const canPromote = Boolean(
-    member?.is_active
-      && member.level < 6
-      && currentRank?.status === "mastered"
-      && member.personal_credits >= (member.promotion_cost_credits ?? Number.MAX_SAFE_INTEGER),
-  );
 
   async function learn(node: N) {
     if (!member?.is_active) return;
@@ -124,18 +117,6 @@ export function ResearchPanel({ now }: { now: number }) {
     });
     if (requestError) setError(requestError.message);
     else await reload();
-  }
-
-  async function promote() {
-    if (!member) return;
-    const { error: requestError } = await supabase.rpc("promote_crew_member", {
-      p_crew_member_id: member.id,
-    });
-    if (requestError) setError(requestError.message);
-    else {
-      setRank(Math.min(6, member.level + 1));
-      await reload();
-    }
   }
 
   return (
@@ -286,17 +267,6 @@ export function ResearchPanel({ now }: { now: number }) {
             })}
           </div>
 
-          <footer>
-            <div>
-              <h3>Ascenso profesional</h3>
-              <p>Dominar todos los nodos y pagar con créditos personales.</p>
-            </div>
-            {member.level < 6 ? (
-              <button type="button" disabled={!canPromote} onClick={() => { void promote(); }}>
-                <Coins size={12} /> Ascender · <CreditAmount value={member.promotion_cost_credits ?? 0} iconSize={9} />
-              </button>
-            ) : null}
-          </footer>
         </div>
       ) : null}
     </section>
