@@ -180,14 +180,19 @@ export function ResearchPanel({ now }: { now: number }) {
     if (!member?.is_active || busyNode) return;
     setBusyNode(node.node_code);
     setError(null);
-    const { error: requestError } = await supabase.rpc("start_crew_research_node", {
-      p_crew_member_id: member.id,
-      p_rank: node.rank,
-      p_node_index: node.node_index,
-    });
-    if (requestError) setError(requestError.message);
-    else await reload();
-    setBusyNode(null);
+    try {
+      const { error: requestError } = await supabase.rpc("start_crew_research_node", {
+        p_crew_member_id: member.id,
+        p_rank: node.rank,
+        p_node_index: node.node_index,
+      });
+      if (requestError) setError(requestError.message);
+      else await reload();
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "No se pudo iniciar el aprendizaje.");
+    } finally {
+      setBusyNode(null);
+    }
   }
 
   return (
@@ -332,25 +337,30 @@ export function ResearchPanel({ now }: { now: number }) {
                           </span>
                         </div>
 
-                        {node.work_units_required > 0 || node.goods_requirements.length > 0
-                          || nodeKnowledge.length > 0 || isLearning ? (
-                          <div className="crew-research__node-details">
-                            {node.work_units_required > 0 ? (
-                              <span>Trabajo: {node.work_units_completed}/{node.work_units_required} UT</span>
-                            ) : null}
-                            {node.goods_requirements.map((good) => (
-                              <span key={good.good_code}>{good.good_code} × {good.quantity}</span>
-                            ))}
-                            {nodeKnowledge.map((item) => (
-                              <span className="is-earned" key={item.knowledge_type + ":" + item.knowledge_code}>
-                                {knowledgeLabel(item)}
-                              </span>
-                            ))}
-                            {isLearning && node.learning_finishes_at ? (
-                              <span>Termina en {remainingLearning(now, node.learning_finishes_at)}</span>
-                            ) : null}
-                          </div>
-                        ) : null}
+                        <div className="crew-research__node-details">
+                          <span>Aprendizaje · {node.learning_seconds >= 3600
+                            ? Math.floor(node.learning_seconds / 3600) + " h"
+                            : Math.ceil(node.learning_seconds / 60) + " min"}</span>
+                          {node.work_units_required > 0 ? (
+                            <span>Trabajo · {node.work_units_completed}/{node.work_units_required} UT</span>
+                          ) : null}
+                          {node.work_products.map((product) => (
+                            <span key={product.good_code}>
+                              {product.good_code} · {product.work_units_per_item} UT/pieza
+                            </span>
+                          ))}
+                          {node.goods_requirements.map((good) => (
+                            <span key={good.good_code}>{good.good_code} × {good.quantity}</span>
+                          ))}
+                          {nodeKnowledge.map((item) => (
+                            <span className="is-earned" key={item.knowledge_type + ":" + item.knowledge_code}>
+                              {knowledgeLabel(item)}
+                            </span>
+                          ))}
+                          {isLearning && node.learning_finishes_at ? (
+                            <span>Termina en {remainingLearning(now, node.learning_finishes_at)}</span>
+                          ) : null}
+                        </div>
 
                         {canLearn ? (
                           <button
