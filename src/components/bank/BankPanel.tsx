@@ -15,6 +15,7 @@ import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
 import { CreditAmount } from "../CreditAmount";
+import { useAuth } from "../../hooks/useAuth";
 
 type Deposit = {
   id: string;
@@ -83,6 +84,15 @@ type Transaction = {
 };
 
 type FinancialOverview = { transactions: Transaction[] };
+type SalaryDebt = {
+  crew_member_id: string;
+  personal_name: string;
+  salary_arrears_credits: number;
+};
+type SalaryDebtOverview = {
+  is_docked: boolean;
+  debts: SalaryDebt[];
+};
 type View = "bank" | "history";
 type Operation = "deposit" | "withdraw" | "loan" | "repay";
 
@@ -207,7 +217,14 @@ export function BankPanel({
   planetName: string;
   systemCoordinate: string;
 }) {
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
   const [bank, setBank] = useState<BankOverview | null>(null);
+  const [salaryDebtOverview, setSalaryDebtOverview] = useState<SalaryDebtOverview>({
+    is_docked: false,
+    debts: [],
+  });
+  const [payingSalaryMemberId, setPayingSalaryMemberId] = useState<string | null>(null);
   const [finance, setFinance] = useState<FinancialOverview | null>(null);
   const [view, setView] = useState<View>("bank");
   const [expandedLoan, setExpandedLoan] = useState(false);
@@ -222,12 +239,13 @@ export function BankPanel({
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [bankResult, financeResult] = await Promise.all([
+    const [bankResult, financeResult, salaryDebtResult] = await Promise.all([
       supabase.rpc("get_bank_overview"),
       supabase.rpc("get_bank_financial_overview"),
+      supabase.rpc("get_crew_salary_debts"),
     ]);
 
-    if (bankResult.error || financeResult.error) {
+    if (bankResult.error || financeResult.error || salaryDebtResult.error) {
       setBank(null);
       setFinance(null);
       setError(errorMessage(bankResult.error ?? financeResult.error));
@@ -237,8 +255,10 @@ export function BankPanel({
 
     const nextBank = bankResult.data as unknown as BankOverview;
     const nextFinance = financeResult.data as unknown as FinancialOverview;
+    const nextSalaryDebt = salaryDebtResult.data as unknown as SalaryDebtOverview;
     setBank(nextBank);
     setFinance(nextFinance);
+    setSalaryDebtOverview(nextSalaryDebt);
     setExpandedDepositId((current) =>
       nextBank.deposits.some((deposit) => deposit.id === current) ? current : "",
     );
@@ -253,6 +273,30 @@ export function BankPanel({
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!userId) return;
+
+    const channel = supabase
+      .channel("finance-crew-debts:" + userId)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "crew_members",
+          filter: "owner_player_id=eq." + userId,
+        },
+        () => {
+          void load();
+        },
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [load, userId]);
 
   const allDeposits = useMemo(() => bank?.deposits ?? [], [bank]);
   const currentLoan = useMemo(
@@ -289,7 +333,7 @@ export function BankPanel({
     amount: number,
     depositId?: string,
   ) {
-    if (!bank || busy) return;
+    if (!bank || busy || payingSalaryMemberId) return;
     if (!Number.isSafeInteger(amount) || amount <= 0) {
       setError("Introduce una cantidad entera y positiva.");
       return;
@@ -346,6 +390,50 @@ export function BankPanel({
     await load();
     onBankChanged();
     setBusy(null);
+  }
+
+  async function paySalaryDebt(debt: SalaryDebt) {
+    if (!bank || busy || payingSalaryMemberId) return;
+
+    setPayingSalaryMemberId(debt.crew_member_id);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const { data, error: paymentError } = await supabase.rpc(
+        "settle_crew_member_salary",
+        { p_crew_member_id: debt.crew_member_id },
+      );
+
+      if (paymentError) {
+        setError(errorMessage(paymentError));
+        return;
+      }
+
+      const result = data as {
+        paid_credits: number;
+        salary_arrears_credits: number;
+      };
+      await load();
+      onBankChanged();
+
+      if (result.paid_credits > 0) {
+        const partial = result.salary_arrears_credits > 0
+          ? " Resta una deuda de " + result.salary_arrears_credits.toLocaleString("es-ES") + " créditos."
+          : "";
+        setNotice(
+          "Pago a " + debt.personal_name + ": "
+          + result.paid_credits.toLocaleString("es-ES") + " créditos." + partial,
+        );
+      } else {
+        setError("La nave no dispone de créditos para pagar esta deuda.");
+      }
+    } catch (paymentError) {
+      await load();
+      setError(errorMessage(paymentError));
+    } finally {
+      setPayingSalaryMemberId(null);
+    }
   }
 
   if (loading && !bank) {
@@ -584,6 +672,35 @@ export function BankPanel({
                 </div>
               ) : null}
             </article>
+
+            {salaryDebtOverview.debts.map((debt) => (
+              <article className="finance-deposit-ticket finance-salary-ticket" key={debt.crew_member_id}>
+                <div className="finance-salary-ticket__summary">
+                  <strong>Deuda salarial de {debt.personal_name}</strong>
+                  <strong><CreditAmount value={debt.salary_arrears_credits} iconSize={9} /></strong>
+                </div>
+                <div className="finance-deposit-ticket__details finance-loan-ticket__details finance-salary-ticket__details">
+                  <button
+                    type="button"
+                    className="finance-deposit-ticket__withdraw finance-loan-ticket__repay finance-salary-ticket__button"
+                    disabled={
+                      busy !== null
+                      || payingSalaryMemberId !== null
+                      || !salaryDebtOverview.is_docked
+                      || bank.ship_credits <= 0
+                    }
+                    onClick={() => void paySalaryDebt(debt)}
+                  >
+                    {payingSalaryMemberId === debt.crew_member_id ? "Pagando…" : "Pagar"}
+                  </button>
+                  {!salaryDebtOverview.is_docked ? (
+                    <small className="finance-insufficient">Disponible al aterrizar.</small>
+                  ) : bank.ship_credits <= 0 ? (
+                    <small className="finance-insufficient">La nave no tiene créditos disponibles.</small>
+                  ) : null}
+                </div>
+              </article>
+            ))}
 
             <article className="finance-product-body">
               <div className="finance-watermark" aria-hidden="true">

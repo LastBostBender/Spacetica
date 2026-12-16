@@ -48,8 +48,6 @@ type CrewMember = {
   hiring_cost_credits: number;
   hired_at: string;
   personal_credits: number;
-  career_earnings_credits: number;
-  salary_arrears_credits: number;
   salary_per_hour_credits: number;
 };
 
@@ -430,9 +428,6 @@ function recruitmentErrorMessage(error: unknown): string {
   if (message.includes("CREW_ASSIGNMENT_ONLY_WHILE_DOCKED")) {
     return "La composición de la tripulación solo se puede cambiar con la nave acoplada.";
   }
-  if (message.includes("CREW_PAYROLL_SETTLEMENT_ONLY_WHILE_DOCKED")) {
-    return "La nómina se puede liquidar cuando la nave esté acoplada.";
-  }
   return backendErrorMessage(error, "No se pudo completar la operación de tripulación. Vuelve a intentarlo.");
 }
 
@@ -458,7 +453,6 @@ export function CrewPanel({
   const [loading, setLoading] = useState(true);
   const [busyCandidateId, setBusyCandidateId] = useState<string | null>(null);
   const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
-  const [settlingPayroll, setSettlingPayroll] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [expandedCandidateId, setExpandedCandidateId] = useState<string | null>(null);
@@ -764,47 +758,6 @@ export function CrewPanel({
     }
   }
 
-  async function handlePayrollSettlement() {
-    if (settlingPayroll) return;
-
-    setSettlingPayroll(true);
-    setError(null);
-    setNotice(null);
-
-    try {
-      const { data, error: settlementError } = await supabase.rpc("settle_crew_payroll");
-
-      if (settlementError) {
-        setError(recruitmentErrorMessage(settlementError));
-        return;
-      }
-
-      const result = data as {
-        paid_credits: number;
-        payroll_debt_credits: number;
-        credits: number;
-      };
-
-      if (result.payroll_debt_credits > 0) {
-        setError(
-          "La nave todavía no tiene créditos suficientes para liquidar toda la nómina pendiente.",
-        );
-      } else if (result.paid_credits > 0) {
-        setNotice("Nómina liquidada: " + result.paid_credits.toLocaleString("es-ES") + " créditos abonados a las cuentas personales.");
-      } else {
-        setNotice("No hay salarios pendientes de liquidación.");
-      }
-
-      await loadAgency(true);
-      onTransactionComplete();
-    } catch (settlementError) {
-      setError(recruitmentErrorMessage(settlementError));
-      await loadAgency(true);
-    } finally {
-      setSettlingPayroll(false);
-    }
-  }
-
   const ownedCrew = agency?.crew_members ?? [];
   const slotsByClass = new Map((agency?.slots ?? []).map((slot) => [slot.class_code, slot]));
   const recruitmentUnlocked = canRecruit && agency?.is_at_port === true;
@@ -838,23 +791,6 @@ export function CrewPanel({
 
       {error ? <p className="crew-panel__feedback crew-panel__feedback--error" role="alert">{error}</p> : null}
       {notice ? <p className="crew-panel__feedback crew-panel__feedback--success" role="status">{notice}</p> : null}
-
-      {agency && agency.payroll_debt_credits > 0 ? (
-        <aside className="crew-payroll-alert" role="status">
-          <div className="crew-payroll-alert__copy">
-            <strong>Nómina pendiente · <CreditAmount value={agency.payroll_debt_credits} iconSize={10} /></strong>
-            <span>Los salarios devengados están registrados y se abonarán al patrimonio personal cuando se liquide la nómina.</span>
-          </div>
-          <button
-            type="button"
-            className="crew-payroll-alert__action"
-            onClick={() => void handlePayrollSettlement()}
-            disabled={settlingPayroll || !agency.is_at_port}
-          >
-            {settlingPayroll ? "Liquidando…" : agency.is_at_port ? "Liquidar nómina" : "Disponible en el planeta-puerto"}
-          </button>
-        </aside>
-      ) : null}
 
       {loading && !agency ? (
         <div className="crew-panel__loading">
@@ -1038,7 +974,7 @@ export function CrewPanel({
                         />
                         <div className="crew-hologram__footer">
                           <div className="crew-hologram__salary">
-                            <span>{member.status === "onboard" ? "Salario" : "Salario"}</span>
+                            <span>Salario</span>
                             <strong>
                               {member.status === "onboard" ? (
                                 <>
@@ -1050,14 +986,6 @@ export function CrewPanel({
                             <span className="crew-hologram__salary-note">
                               Saldo: <CreditAmount value={member.personal_credits} iconSize={8} />
                             </span>
-                            <span className="crew-hologram__salary-note">
-                              Acumulado: <CreditAmount value={member.career_earnings_credits} iconSize={8} />
-                            </span>
-                            {member.salary_arrears_credits > 0 ? (
-                              <span className="crew-hologram__salary-note">
-                                Pendiente: <CreditAmount value={member.salary_arrears_credits} iconSize={8} />
-                              </span>
-                            ) : null}
                           </div>
                           {agency.is_at_port ? (
                             <button

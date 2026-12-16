@@ -1947,6 +1947,7 @@ export type Database = {
       }
       get_bank_financial_overview: { Args: { p_days?: number }; Returns: Json }
       get_bank_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_crew_salary_debts: { Args: Record<PropertyKey, never>; Returns: Json }
       get_interstellar_carrier_agency: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2078,6 +2079,10 @@ export type Database = {
       }
       sell_market_good: {
         Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
+      }
+      settle_crew_member_salary: {
+        Args: { p_crew_member_id: string }
         Returns: Json
       }
       settle_crew_payroll: { Args: Record<PropertyKey, never>; Returns: Json }
