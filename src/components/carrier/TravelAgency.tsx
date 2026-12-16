@@ -225,7 +225,7 @@ function RouteTicket({
       {expanded ? (
         <div className="crew-hologram travel-ticket__details">
           <div className="travel-ticket__status" aria-label="Estado del porta-naves">
-            <div className="travel-ticket__status-line">
+            <div className={"travel-ticket__status-line" + (isTravelling ? " is-travelling" : "")}>
               {isTravelling
                 ? <Rocket size={14} strokeWidth={1.8} aria-hidden="true" />
                 : <Lighthouse size={14} strokeWidth={1.8} aria-hidden="true" />}
