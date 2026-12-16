@@ -26,7 +26,7 @@ type AgencySlot = {
   personal_name: string | null;
   level: number | null;
   hiring_cost_credits: number | null;
-  salary_per_flight_unit_credits: number | null;
+  salary_per_hour_credits: number | null;
   restock_at: string | null;
 };
 
@@ -50,7 +50,7 @@ type CrewMember = {
   personal_credits: number;
   career_earnings_credits: number;
   salary_arrears_credits: number;
-  salary_per_flight_unit_credits: number;
+  salary_per_hour_credits: number;
 };
 
 type RecruitmentAgencyState = {
@@ -68,7 +68,6 @@ type RecruitmentAgencyState = {
   onboard_count: number;
   owned_count: number;
   payroll_debt_credits: number;
-  salary_unit_seconds: number;
   slots: AgencySlot[];
   crew_members: CrewMember[];
   server_now: string;
@@ -954,12 +953,11 @@ export function CrewPanel({
                       />
                       <div className="crew-hologram__footer">
                         <div className="crew-hologram__salary">
-                          <span>Salario por tripulante</span>
+                          <span>Salario</span>
                           <strong>
-                            <CreditAmount value={slot.salary_per_flight_unit_credits ?? 0} iconSize={9} />
-                            {" / "}{Math.round((agency.salary_unit_seconds || 180) / 60)} min de vuelo
+                            <CreditAmount value={slot.salary_per_hour_credits ?? 0} iconSize={9} />
+                            {" / h de vuelo"}
                           </strong>
-                          <span className="crew-hologram__salary-note">Solo se paga mientras esté embarcado.</span>
                         </div>
                         <button
                           type="button"
@@ -969,7 +967,7 @@ export function CrewPanel({
                         >
                           {busy ? "Contratando…" : (
                             <>
-                              {hasFreeBerth ? "Bienvenido a bordo" : "Reservar"} ·{" "}
+                              {hasFreeBerth ? "Contratar" : "Reservar"} ·{" "}
                               <CreditAmount value={slot.hiring_cost_credits ?? 0} iconSize={9} />
                             </>
                           )}
@@ -1037,24 +1035,24 @@ export function CrewPanel({
                         />
                         <div className="crew-hologram__footer">
                           <div className="crew-hologram__salary">
-                            <span>{member.status === "onboard" ? "Salario por tripulante" : "Situación salarial"}</span>
+                            <span>{member.status === "onboard" ? "Salario" : "Salario"}</span>
                             <strong>
                               {member.status === "onboard" ? (
                                 <>
-                                  <CreditAmount value={member.salary_per_flight_unit_credits} iconSize={9} />
-                                  {" / "}{Math.round((agency.salary_unit_seconds || 180) / 60)} min de vuelo
+                                  <CreditAmount value={member.salary_per_hour_credits} iconSize={9} />
+                                  {" / h de vuelo"}
                                 </>
-                              ) : "En reserva · sin nómina"}
+                              ) : "En reserva"}
                             </strong>
                             <span className="crew-hologram__salary-note">
-                              Saldo personal: <CreditAmount value={member.personal_credits} iconSize={8} />
+                              Saldo: <CreditAmount value={member.personal_credits} iconSize={8} />
                             </span>
                             <span className="crew-hologram__salary-note">
-                              Ganancias acumuladas: <CreditAmount value={member.career_earnings_credits} iconSize={8} />
+                              Acumulado: <CreditAmount value={member.career_earnings_credits} iconSize={8} />
                             </span>
                             {member.salary_arrears_credits > 0 ? (
                               <span className="crew-hologram__salary-note">
-                                Pendiente de pago: <CreditAmount value={member.salary_arrears_credits} iconSize={8} />
+                                Pendiente: <CreditAmount value={member.salary_arrears_credits} iconSize={8} />
                               </span>
                             ) : null}
                           </div>
