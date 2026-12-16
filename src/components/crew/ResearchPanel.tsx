@@ -14,6 +14,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
+import { ModuleHeader } from "../ModuleHeader";
 
 type CrewClass = "agriculture" | "engineering" | "science" | "warfare" | "defense";
 
@@ -117,7 +118,7 @@ function remainingLearning(now: number, finishesAt: string): string {
   return remainingMinutes + " min";
 }
 
-export function ResearchPanel({ now }: { now: number }) {
+export function ResearchPanel({ now, planetName, systemCoordinate }: { now: number; planetName: string; systemCoordinate: string }) {
   const { user } = useAuth();
   const [data, setData] = useState<D | null>(null);
   const [selectedBranch, setSelectedBranch] = useState<CrewClass | null>(null);
@@ -193,15 +194,12 @@ export function ResearchPanel({ now }: { now: number }) {
 
   return (
     <section className="crew-research">
-      <div className="crew-research__sticky-heading">
-        <header className="crew-research__heading">
-          <div className="crew-research__heading-title">
-            <BookOpen size={16} strokeWidth={1.8} aria-hidden="true" />
-            <strong>Investigación</strong>
-          </div>
-        </header>
-        <div className="crew-research__divider" aria-hidden="true" />
-      </div>
+      <ModuleHeader
+        title="Investigación"
+        titleIcon={BookOpen}
+        planetName={planetName}
+        systemCoordinate={systemCoordinate}
+      />
 
       {error ? <p className="crew-research__error" role="alert">{error}</p> : null}
       {!data ? <p className="crew-research__loading">Sincronizando investigación…</p> : null}
