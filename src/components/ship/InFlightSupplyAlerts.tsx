@@ -142,6 +142,7 @@ export function InFlightSupplyAlerts({
   onShipUpdated: () => void;
 }) {
   const [loadout, setLoadout] = useState<Loadout | null>(null);
+  const [loadoutRevision, setLoadoutRevision] = useState(0);
   const [busyResource, setBusyResource] = useState<SupplyResource | null>(null);
   const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([]);
   const [errors, setErrors] = useState<Partial<Record<SupplyResource, string>>>({});
@@ -178,16 +179,16 @@ export function InFlightSupplyAlerts({
         return;
       }
       setLoadout(data as unknown as Loadout);
+    }).catch(() => {
+      if (active) setLoadout(null);
     });
 
     return () => { active = false; };
   }, [
     ship.id,
-    ship.fuel,
-    ship.food,
-    ship.water,
     activeTripId,
     isLocalFlight,
+    loadoutRevision,
   ]);
 
   const candidates = useMemo(() => {
@@ -204,12 +205,11 @@ export function InFlightSupplyAlerts({
     const maximum = Number(displayedShip[
       resource === "fuel" ? "max_fuel" : resource === "food" ? "max_food" : "max_water"
     ]);
-    const candidate = candidates[resource];
+    const candidate = candidates[resource] ?? null;
     const alertKey = String(activeTripId) + ":" + resource;
 
     if (
       !isLocalFlight
-      || !candidate
       || maximum <= 0
       || current > maximum * 0.1
       || dismissedAlerts.includes(alertKey)
@@ -288,6 +288,7 @@ export function InFlightSupplyAlerts({
       }
 
       setDismissedAlerts((current) => [...current, alertKey]);
+      setLoadoutRevision((current) => current + 1);
       onShipUpdated();
     } catch (error) {
       setErrors((current) => ({ ...current, [resource]: refillErrorMessage(error) }));
@@ -323,19 +324,23 @@ export function InFlightSupplyAlerts({
             <div className="supply-alert__body">
               <strong>Reserva de {resourceLabels[resource]} al {percentage} %</strong>
               <span>
-                {candidate.item.name} · hasta {candidate.packages} {candidate.packages === 1 ? "paquete" : "paquetes"} disponibles.
+                {candidate
+                  ? candidate.item.name + " · hasta " + candidate.packages + " " + (candidate.packages === 1 ? "paquete" : "paquetes") + " disponibles."
+                  : "No hay paquetes compatibles de " + resourceLabels[resource] + " en la bodega. El aviso se mantiene activo."}
               </span>
               {errors[resource] ? <p className="supply-alert__error">{errors[resource]}</p> : null}
               <div className="supply-alert__actions">
-                <button
-                  type="button"
-                  className="supply-alert__refill"
-                  disabled={busyResource !== null}
-                  onClick={() => void refill(resource, candidate, alertKey)}
-                >
-                  {busy ? <LoaderCircle size={13} className="supply-alert__spinner" /> : null}
-                  {busy ? "Transfiriendo…" : "Recargar"}
-                </button>
+                {candidate ? (
+                  <button
+                    type="button"
+                    className="supply-alert__refill"
+                    disabled={busyResource !== null}
+                    onClick={() => void refill(resource, candidate, alertKey)}
+                  >
+                    {busy ? <LoaderCircle size={13} className="supply-alert__spinner" /> : null}
+                    {busy ? "Transfiriendo…" : "Recargar"}
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   className="supply-alert__cancel"
