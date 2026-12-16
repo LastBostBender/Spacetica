@@ -1999,6 +1999,9 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_crew_research: { Args: Record<PropertyKey, never>; Returns: Json }
+      promote_crew_member: { Args: { p_crew_member_id: string }; Returns: Json }
+      start_crew_research_node: { Args: { p_crew_member_id: string; p_rank: number; p_node_index: number }; Returns: Json }
       get_server_time: { Args: Record<PropertyKey, never>; Returns: string }
       get_ship_loadout: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_rescue_missions_board: {

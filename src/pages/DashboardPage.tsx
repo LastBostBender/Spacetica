@@ -30,6 +30,7 @@ import { TravelAgency } from "../components/carrier/TravelAgency";
 import { MarketPanel } from "../components/market/MarketPanel";
 import { WorkshopPanel } from "../components/workshop/WorkshopPanel";
 import { CrewPanel } from "../components/crew/CrewPanel";
+import { ResearchPanel } from "../components/crew/ResearchPanel";
 import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel, type RescueMissionBoard } from "../components/missions/MissionsPanel";
 import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
@@ -1545,7 +1546,7 @@ export function DashboardPage() {
           </div>
         </aside>
 
-        <section className={`port-main${activeSection === "market" ? " port-main--market" : activeSection === "workshop" ? " port-main--workshop" : activeSection === "bank" ? " port-main--finance" : activeSection === "missions" ? " port-main--missions" : activeSection === "crew" ? " port-main--crew" : ""}`} aria-live="polite">
+        <section className={`port-main${activeSection === "market" ? " port-main--market" : activeSection === "workshop" ? " port-main--workshop" : activeSection === "bank" ? " port-main--finance" : activeSection === "missions" ? " port-main--missions" : activeSection === "crew" ? " port-main--crew" : activeSection === "research" ? " port-main--research" : ""}`} aria-live="polite">
           {carrierReservation?.status === "boarded" ? (
             <CarrierBoardingNotice
               reservation={carrierReservation}
@@ -1689,10 +1690,7 @@ export function DashboardPage() {
           ) : null}
 
           {activeSection === "research" ? (
-            <SectionIntro
-              eyebrow="Desarrollo tecnológico"
-              title="Investigación"
-            />
+            <ResearchPanel now={now} />
           ) : null}
 
           <div className="port-ship-profile" hidden={activeSection !== "ship"}>
