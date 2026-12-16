@@ -4,7 +4,7 @@ import { Earth, Galaxy } from "lucide-react";
 type ModuleHeaderProps = {
   title: string;
   titleIcon: LucideIcon;
-  planetName: string;
+  planetName?: string;
   systemCoordinate?: string;
   showContext?: boolean;
   actionIcon?: LucideIcon;
