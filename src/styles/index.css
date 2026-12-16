@@ -8282,3 +8282,88 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .crew-candidate__restock-icon { animation: none; }
   .crew-hologram { animation: none; }
 }
+
+
+/* Carrier tickets: centered fare, full-width purchase action and explicit live port state. */
+.travel-ticket__fare {
+  position: relative;
+  justify-content: center;
+}
+
+.travel-ticket__fare > .finance-credit-amount {
+  margin-inline: auto;
+}
+
+.travel-ticket__fare > svg {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  margin-left: 0;
+  transform: translateY(-50%);
+}
+
+.travel-ticket__purchase:not(.travel-ticket__debt-payment) {
+  width: 100%;
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.travel-ticket__purchase:not(.travel-ticket__debt-payment) > .travel-ticket__buy {
+  width: 100%;
+  flex: 1 1 auto;
+}
+
+.travel-ticket__status {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.travel-ticket__status-line,
+.travel-ticket__status-coordinate {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.travel-ticket__status-line {
+  color: #DCE7F8;
+}
+
+.travel-ticket__status-line strong {
+  color: #E6DEFF;
+  font-size: calc(9px * var(--spacetica-font-scale, 1));
+  font-weight: 680;
+  line-height: 1.2;
+}
+
+.travel-ticket__status-line svg {
+  flex: 0 0 auto;
+  color: #D6CAFF;
+  filter: drop-shadow(0 0 4px rgba(181, 156, 255, .42));
+}
+
+.travel-ticket__status-line.is-travelling svg {
+  color: #83DDE0;
+  filter: drop-shadow(0 0 4px rgba(104, 214, 206, .48));
+}
+
+.travel-ticket__status-coordinate {
+  color: #BFCFE8;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+
+.travel-ticket__status-coordinate svg {
+  flex: 0 0 auto;
+  color: #68D6CE;
+  filter: drop-shadow(0 0 4px rgba(104, 214, 206, .38));
+}
+
+.travel-ticket__details.crew-hologram {
+  gap: 10px;
+}
