@@ -2,15 +2,15 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight,
   Armchair,
-  Blend,
   Check,
   ChevronDown,
   ChevronUp,
   Clock3,
   LoaderCircle,
   Lighthouse,
-  MapPin,
+  Orbit,
   Plane,
+  Rocket,
   Ship,
   Ticket,
   UserRoundGroup,
@@ -187,18 +187,11 @@ function RouteTicket({
     && blockingDebt !== null
     && phaseAtPlayerPort
     && shipCredits >= blockingDebt.total_outstanding_credits;
-  const phasePortPlanetName = route.is_current_port
-    ? route.origin_port_planet_name
-    : route.destination_port_planet_name;
-  const phasePortCoordinate = route.is_current_port ? originCoordinate : destinationCoordinate;
-  const statusLabel = route.availability_is_next_cycle
-    ? "Próxima carga"
-    : phaseAtPlayerPort
-      ? route.phase === "last_call" ? "Última llamada" : "En puerto"
-      : route.phase === "in_transit"
-        ? "En salto"
-        : `En puerto · ${phasePortPlanetName} [${phasePortCoordinate}]`;
-  const StatusIcon = route.phase === "in_transit" ? Ship : MapPin;
+  const isTravelling = route.phase === "in_transit"
+    || activeReservation?.status === "in_transit";
+  const statusCoordinate = isTravelling
+    ? (route.is_current_port ? destinationCoordinate : originCoordinate)
+    : (route.is_current_port ? originCoordinate : destinationCoordinate);
   const seatLabel = route.availability_is_next_cycle
     ? `${route.seat_capacity} · próxima carga`
     : `${route.available_seats} / ${route.seat_capacity}`;
@@ -230,17 +223,18 @@ function RouteTicket({
       </button>
 
       {expanded ? (
-        <div className="travel-ticket__details">
-          <div className="travel-ticket__detail">
-            <span>Estado</span>
-            <strong>
-              <StatusIcon size={14} strokeWidth={1.8} />
-              {ownsThisTicket && activeReservation?.status === "in_transit"
-                ? "En salto"
-                : ownsThisTicket && activeReservation?.status === "boarded"
-                  ? "En puerto"
-                  : statusLabel}
-            </strong>
+        <div className="crew-hologram travel-ticket__details">
+          <div className="travel-ticket__status" aria-label="Estado del porta-naves">
+            <div className="travel-ticket__status-line">
+              {isTravelling
+                ? <Rocket size={14} strokeWidth={1.8} aria-hidden="true" />
+                : <Lighthouse size={14} strokeWidth={1.8} aria-hidden="true" />}
+              <strong>{isTravelling ? "Viajando a:" : "En puerto"}</strong>
+            </div>
+            <div className="travel-ticket__status-coordinate">
+              <Orbit size={13} strokeWidth={1.8} aria-hidden="true" />
+              <span>[{statusCoordinate}]</span>
+            </div>
           </div>
           <div className="travel-ticket__metrics">
             <div>
@@ -278,7 +272,7 @@ function RouteTicket({
                 disabled={!canPayDebt || busy}
                 onClick={onPayDebt}
               >
-                {busy ? <LoaderCircle className="travel-ticket__spin" size={14} /> : <Blend size={14} />}
+                {busy ? <LoaderCircle className="travel-ticket__spin" size={14} /> : null}
                 {busy ? "Procesando…" : <>Pagar deuda <CreditAmount value={blockingDebt.total_outstanding_credits} iconSize={9} /></>}
               </button>
               {shipCredits < blockingDebt.total_outstanding_credits ? (
