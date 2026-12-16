@@ -276,7 +276,7 @@ export function ResearchPanel({ now }: { now: number }) {
                         <strong>{rankNodes.length} nodos</strong>
                         {rankItem.status === "mastered" ? <small>DOMINADO</small> : null}
                       </header>
-                      <div className="crew-research__nodes">
+                      <div className={"crew-research__nodes crew-research__nodes--rank-" + rankItem.rank}>
                         {rankNodes.map((node) => {
                           const nodeKnowledge = member.knowledge.filter((item) => (
                             item.source_rank === node.rank && item.source_node_index === node.node_index
