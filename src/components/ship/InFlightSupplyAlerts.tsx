@@ -172,16 +172,19 @@ export function InFlightSupplyAlerts({
     }
 
     setLoadout(null);
-    void supabase.rpc("get_ship_loadout").then(({ data, error }) => {
-      if (!active) return;
-      if (error || !data) {
-        setLoadout(null);
-        return;
+    void (async () => {
+      try {
+        const { data, error } = await supabase.rpc("get_ship_loadout");
+        if (!active) return;
+        if (error || !data) {
+          setLoadout(null);
+          return;
+        }
+        setLoadout(data as unknown as Loadout);
+      } catch {
+        if (active) setLoadout(null);
       }
-      setLoadout(data as unknown as Loadout);
-    }).catch(() => {
-      if (active) setLoadout(null);
-    });
+    })();
 
     return () => { active = false; };
   }, [
