@@ -365,6 +365,8 @@ export function ResearchPanel({ now }: { now: number }) {
               })}
             </div>
           ) : null}
+        </>
+      ) : null}
     </section>
   );
 }
