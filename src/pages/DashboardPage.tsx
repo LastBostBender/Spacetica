@@ -1690,7 +1690,7 @@ export function DashboardPage() {
           ) : null}
 
           {activeSection === "research" ? (
-            <ResearchPanel now={now} planetName={currentPlanetName} systemCoordinate={coordinate} />
+            <ResearchPanel now={now} />
           ) : null}
 
           <div className="port-ship-profile" hidden={activeSection !== "ship"}>
