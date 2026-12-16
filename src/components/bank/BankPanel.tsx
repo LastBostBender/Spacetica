@@ -90,7 +90,6 @@ type SalaryDebt = {
   salary_arrears_credits: number;
 };
 type SalaryDebtOverview = {
-  is_docked: boolean;
   debts: SalaryDebt[];
 };
 type View = "bank" | "history";
@@ -221,7 +220,6 @@ export function BankPanel({
   const userId = user?.id ?? null;
   const [bank, setBank] = useState<BankOverview | null>(null);
   const [salaryDebtOverview, setSalaryDebtOverview] = useState<SalaryDebtOverview>({
-    is_docked: false,
     debts: [],
   });
   const [payingSalaryMemberId, setPayingSalaryMemberId] = useState<string | null>(null);
@@ -380,7 +378,12 @@ export function BankPanel({
       loan: "Préstamo concedido. Dispones de 48 horas sin intereses.",
       repay: "Amortización realizada.",
     };
-    setNotice(messages[operation]);
+    const withdrawnDeposit = operation === "withdraw" || operation === "withdraw-all";
+    setNotice(
+      withdrawnDeposit && salaryDebtOverview.debts.length > 0
+        ? messages[operation] + " Ya puedes abonar las deudas salariales desde sus tarjetas."
+        : messages[operation],
+    );
     if (operation === "loan") setExpandedLoan(true);
     if (operation === "repay") setExpandedLoan(false);
     if (operation === "deposit") setDepositAmount(0);
@@ -686,16 +689,13 @@ export function BankPanel({
                     disabled={
                       busy !== null
                       || payingSalaryMemberId !== null
-                      || !salaryDebtOverview.is_docked
                       || bank.ship_credits <= 0
                     }
                     onClick={() => void paySalaryDebt(debt)}
                   >
                     {payingSalaryMemberId === debt.crew_member_id ? "Pagando…" : "Pagar"}
                   </button>
-                  {!salaryDebtOverview.is_docked ? (
-                    <small className="finance-insufficient">Disponible al aterrizar.</small>
-                  ) : bank.ship_credits <= 0 ? (
+                  {bank.ship_credits <= 0 ? (
                     <small className="finance-insufficient">La nave no tiene créditos disponibles.</small>
                   ) : null}
                 </div>
