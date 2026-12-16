@@ -5,7 +5,6 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  Clock3,
   LoaderCircle,
   Lighthouse,
   Orbit,
@@ -255,7 +254,10 @@ function RouteTicket({
             </div>
           </div>
           <div className="travel-ticket__countdown" aria-live="off">
-            <span><Clock3 size={12} aria-hidden="true" /> {isAtPlayerPort ? "Salida" : "Llegada"}</span>
+            <span>{isAtPlayerPort
+              ? <PlaneTakeoff size={12} aria-hidden="true" />
+              : <PlaneLanding size={12} aria-hidden="true" />}
+              {isAtPlayerPort ? "Salida" : "Llegada"}</span>
             <strong>{formatDuration(timerSeconds)}</strong>
           </div>
 
