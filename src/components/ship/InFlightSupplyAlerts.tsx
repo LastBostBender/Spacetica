@@ -230,7 +230,7 @@ export function InFlightSupplyAlerts({
 
     setExpandedUntil((current) => {
       const next = { ...current };
-      uniqueKeys.forEach((key) => { next[key] = serverNowRef.current + 12_000; });
+      uniqueKeys.forEach((key) => { next[key] = Number.MAX_SAFE_INTEGER; });
       return next;
     });
   }, []);
