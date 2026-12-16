@@ -260,7 +260,6 @@ export function ResearchPanel({ now }: { now: number }) {
             <div className="crew-research__layout">
               {member.ranks.map((rankItem) => {
                 const rankNodes = member.nodes.filter((node) => node.rank === rankItem.rank);
-                const unlockedCount = rankNodes.filter((node) => node.status === "unlocked").length;
                 return (
                   <section
                     className={"crew-research__rank-group crew-research__nodes--rank-" + rankItem.rank}
