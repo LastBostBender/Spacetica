@@ -5,7 +5,8 @@ type ModuleHeaderProps = {
   title: string;
   titleIcon: LucideIcon;
   planetName: string;
-  systemCoordinate: string;
+  systemCoordinate?: string;
+  showContext?: boolean;
   actionIcon?: LucideIcon;
   actionLabel?: string;
   actionTitle?: string;
@@ -19,6 +20,7 @@ export function ModuleHeader({
   titleIcon: TitleIcon,
   planetName,
   systemCoordinate,
+  showContext = true,
   actionIcon: ActionIcon,
   actionLabel,
   actionTitle,
@@ -27,23 +29,25 @@ export function ModuleHeader({
   onAction,
 }: ModuleHeaderProps) {
   return (
-    <header className="module-header">
+    <header className={`module-header${showContext ? "" : " module-header--single-line"}`}>
       <div className="module-header__copy">
         <div className="module-header__title">
           <TitleIcon size={16} strokeWidth={1.8} aria-hidden="true" />
           <strong>{title}</strong>
         </div>
-        <div className="module-header__context">
-          <span className="module-header__planet">
-            <Earth size={12} aria-hidden="true" />
-            <span title={planetName}>{planetName}</span>
-          </span>
-          <span className="module-header__divider" aria-hidden="true">|</span>
-          <span className="module-header__coordinate">
-            <Galaxy size={12} aria-hidden="true" />
-            <span>[{systemCoordinate}]</span>
-          </span>
-        </div>
+        {showContext && systemCoordinate ? (
+          <div className="module-header__context">
+            <span className="module-header__planet">
+              <Earth size={12} aria-hidden="true" />
+              <span title={planetName}>{planetName}</span>
+            </span>
+            <span className="module-header__divider" aria-hidden="true">|</span>
+            <span className="module-header__coordinate">
+              <Galaxy size={12} aria-hidden="true" />
+              <span>[{systemCoordinate}]</span>
+            </span>
+          </div>
+        ) : null}
       </div>
       {ActionIcon && onAction ? (
         <button
