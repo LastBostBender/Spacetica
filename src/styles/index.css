@@ -8461,3 +8461,36 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .crew-research__knowledge-list span{padding:4px 7px;color:#D4DDF0;border:1px solid rgba(125,151,190,.22);border-radius:5px;background:rgba(59,79,112,.24);font-size:9px;overflow-wrap:anywhere}
 .crew-research__node-rewards{display:flex;flex-direction:column;gap:3px;padding:6px 7px;border-left:2px solid rgba(164,145,235,.48);background:rgba(107,84,176,.08)}
 .crew-research__node-rewards small:first-child{color:#B6A8EE}
+
+/* Level-up checklist and side-by-side crew wallet/action area. */
+.crew-promotion{display:flex;min-width:0;flex-direction:column;gap:6px;padding:8px 0 2px;border-top:1px solid rgba(133,163,205,.16)}
+.crew-promotion__heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.crew-promotion__heading strong{color:#D9E3F6;font-size:9px;font-weight:650}
+.crew-promotion__heading span{color:#A99AE9;font-size:8px;white-space:nowrap}
+.crew-promotion__requirements{display:flex;flex-direction:column;gap:5px;margin:0;padding:0;list-style:none}
+.crew-promotion__requirements li{display:grid;grid-template-columns:13px minmax(0,1fr) auto;align-items:center;gap:6px;color:#9AAAC4;font-size:8px;line-height:1.3}
+.crew-promotion__requirements li svg{color:#7385A3}
+.crew-promotion__requirements li.is-complete{color:#C7D8DF}
+.crew-promotion__requirements li.is-complete svg{color:#67D6BF}
+.crew-promotion__requirements li strong{color:#C8D5E9;font-size:8px;font-weight:600;white-space:nowrap}
+.crew-promotion__footer{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0;align-items:center;gap:9px;padding-top:7px;border-top:1px solid rgba(133,163,205,.16)}
+.crew-promotion__finances{display:flex;min-width:0;flex-direction:column;gap:5px}
+.crew-promotion__finances>div{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:5px}
+.crew-promotion__finances span{color:#A7B4D0;font-size:8px}
+.crew-promotion__finances strong{color:#D9E3F6;font-size:9px;font-weight:570;line-height:1.25;white-space:nowrap}
+.crew-promotion__button{min-width:102px;white-space:nowrap}
+.crew-promotion__button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.55)}
+.crew-promotion__max{color:#75D6C4;font-size:8px;font-weight:650;letter-spacing:.05em;white-space:nowrap}
+.crew-hologram__footer--assignment{grid-template-columns:1fr}
+.crew-hologram__footer--assignment button{justify-self:end}
+@media(max-width:520px){
+  .crew-promotion__footer{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  .crew-promotion__finances>div{grid-template-columns:48px minmax(0,1fr)}
+  .crew-promotion__finances strong{font-size:8px}
+  .crew-promotion__button{min-width:94px;padding-inline:6px;font-size:8px}
+}
+@media(max-width:360px){
+  .crew-promotion__footer{grid-template-columns:minmax(0,1fr) auto;gap:5px}
+  .crew-promotion__finances>div{grid-template-columns:42px minmax(0,1fr)}
+  .crew-promotion__button{min-width:86px;padding-inline:5px}
+}
