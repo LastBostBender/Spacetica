@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  BookOpen,
   CheckCircle2,
   Circle,
   Clock3,
@@ -198,7 +199,10 @@ export function ResearchPanel({ now }: { now: number }) {
   return (
     <section className="crew-research">
       <header className="crew-research__heading">
-        <h1>Investigación</h1>
+        <div className="crew-research__heading-title">
+          <BookOpen size={16} strokeWidth={1.8} aria-hidden="true" />
+          <strong>Investigación</strong>
+        </div>
       </header>
       <div className="crew-research__divider" aria-hidden="true" />
 
@@ -254,7 +258,6 @@ export function ResearchPanel({ now }: { now: number }) {
                   }}
                 >
                   <span>{item.personal_name}</span>
-                  <small>N{item.level}</small>
                 </button>
               ))}
             </nav>
@@ -262,13 +265,6 @@ export function ResearchPanel({ now }: { now: number }) {
 
           {member ? (
             <>
-              <div className="crew-research__member-heading">
-                <div>
-                  <strong>{member.personal_name}</strong>
-                  <span>{member.professional_title} · Nivel {member.level}/6</span>
-                </div>
-              </div>
-
               <div className="crew-research__layout">
                 <nav className="crew-research__ranks" aria-label="Rangos de investigación">
                   {member.ranks.map((item) => {
