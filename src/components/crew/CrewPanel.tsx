@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  CheckCircle2,
+  Circle,
   ChevronDown,
   Crosshair,
   FlaskConical,
@@ -50,6 +52,30 @@ type CrewMember = {
   personal_credits: number;
   salary_per_hour_credits: number;
 };
+
+type ResearchNode = {
+  rank: number;
+  node_index: number;
+  node_code: string;
+  display_name: string;
+  status: string;
+};
+
+type CrewResearchMember = {
+  id: string;
+  level: number;
+  personal_credits: number;
+  salary_per_hour_credits: number;
+  promotion_cost_credits: number | null;
+  is_active: boolean;
+  nodes: ResearchNode[];
+};
+
+type CrewResearchState = {
+  crew_members: CrewResearchMember[];
+};
+
+const rankRoman = ["I", "II", "III", "IV", "V", "VI"];
 
 type RecruitmentAgencyState = {
   system: {
@@ -457,6 +483,27 @@ export function CrewPanel({
   const [notice, setNotice] = useState<string | null>(null);
   const [expandedCandidateId, setExpandedCandidateId] = useState<string | null>(null);
   const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null);
+  const [researchCrew, setResearchCrew] = useState<CrewResearchMember[]>([]);
+  const [busyPromotionId, setBusyPromotionId] = useState<string | null>(null);
+
+  const loadCrewResearch = useCallback(async () => {
+    if (!userId) {
+      setResearchCrew([]);
+      return;
+    }
+    const { data, error: researchError } = await supabase.rpc("get_crew_research");
+    if (researchError) {
+      setError(backendErrorMessage(researchError, "No se pudieron consultar los requisitos de ascenso."));
+      return;
+    }
+    const result = data as unknown as CrewResearchState;
+    setResearchCrew(result.crew_members ?? []);
+  }, [userId]);
+
+  useEffect(() => {
+    void loadCrewResearch();
+  }, [loadCrewResearch]);
+
   const [view, setView] = useState<"agency" | "crew">(
     isAtJumpPort ? "agency" : "crew",
   );
@@ -575,6 +622,7 @@ export function CrewPanel({
         },
         () => {
           void loadAgency(true);
+          void loadCrewResearch();
         },
       )
       .subscribe();
@@ -582,7 +630,7 @@ export function CrewPanel({
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [cacheKey, loadAgency, userId]);
+  }, [cacheKey, loadAgency, loadCrewResearch, userId]);
 
   useEffect(() => {
     if (!isAtJumpPort || !system || !userId || !cacheKey) return;
@@ -705,7 +753,7 @@ export function CrewPanel({
       const result = data as unknown as HireResult;
       const member = result.crew_member;
 
-      await loadAgency(true);
+      await Promise.all([loadAgency(true), loadCrewResearch()]);
 
       onCrewAvailabilityChange(true);
       setNotice(member.personal_name + " se ha incorporado a tu tripulación.");
@@ -748,13 +796,55 @@ export function CrewPanel({
           ? member.personal_name + " se ha embarcado."
           : member.personal_name + " ha pasado a la reserva.",
       );
-      await loadAgency(true);
+      await Promise.all([loadAgency(true), loadCrewResearch()]);
       onTransactionComplete();
     } catch (assignmentError) {
       setError(recruitmentErrorMessage(assignmentError));
       await loadAgency(true);
     } finally {
       setBusyMemberId(null);
+    }
+  }
+
+  async function handleCrewPromotion(member: CrewMember) {
+    if (busyPromotionId) return;
+
+    setBusyPromotionId(member.id);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const { data, error: promotionError } = await supabase.rpc(
+        "promote_crew_member",
+        { p_crew_member_id: member.id },
+      );
+
+      if (promotionError) {
+        const message = promotionError.message ?? "";
+        if (message.includes("CURRENT_RANK_NODES_INCOMPLETE")) {
+          setError("Todavía quedan nodos de su nivel por aprender.");
+        } else if (message.includes("INSUFFICIENT_PERSONAL_CREDITS")) {
+          setError("El saldo personal no cubre el costo del ascenso.");
+        } else if (message.includes("PROMOTION_SPECIALIST_NOT_ONBOARD")) {
+          setError("El ascenso solo puede realizarse con el tripulante a bordo.");
+        } else if (message.includes("MAXIMUM_CREW_LEVEL_REACHED")) {
+          setError("Este tripulante ya alcanzó el nivel máximo.");
+        } else {
+          setError(backendErrorMessage(promotionError, "No se pudo completar el ascenso."));
+        }
+        return;
+      }
+
+      const result = data as { new_level?: number } | null;
+      setNotice(
+        member.personal_name + " ha ascendido al nivel " + String(result?.new_level ?? member.level + 1) + ".",
+      );
+      await Promise.all([loadAgency(true), loadCrewResearch()]);
+      onTransactionComplete();
+    } catch (promotionError) {
+      setError(backendErrorMessage(promotionError, "No se pudo completar el ascenso."));
+    } finally {
+      setBusyPromotionId(null);
     }
   }
 
@@ -934,6 +1024,18 @@ export function CrewPanel({
                 const Icon = presentation.icon;
                 const expanded = expandedMemberId === member.id;
                 const storyId = "crew-member-story-" + member.id;
+                const progression = researchCrew.find((item) => item.id === member.id) ?? null;
+                const currentLevelNodes = progression?.nodes.filter((node) => node.rank === member.level) ?? [];
+                const promotionCost = progression?.promotion_cost_credits ?? 0;
+                const personalBalance = progression?.personal_credits ?? 0;
+                const researchComplete = currentLevelNodes.length > 0
+                  && currentLevelNodes.every((node) => node.status === "unlocked");
+                const moneyComplete = Boolean(progression && personalBalance >= promotionCost && promotionCost > 0);
+                const canPromote = member.status === "onboard"
+                  && Boolean(progression?.is_active)
+                  && member.level < 6
+                  && researchComplete
+                  && moneyComplete;
                 return (
                   <article
                     className={
@@ -972,22 +1074,68 @@ export function CrewPanel({
                           classCode={member.class_code}
                           personalName={member.personal_name}
                         />
-                        <div className="crew-hologram__footer">
-                          <div className="crew-hologram__salary">
-                            <span>Salario</span>
-                            <strong>
-                              {member.status === "onboard" ? (
-                                <>
-                                  <CreditAmount value={member.salary_per_hour_credits} iconSize={9} />
+                        {member.status === "onboard" && member.level < 6 ? (
+                          <section className="crew-promotion">
+                            <header className="crew-promotion__heading">
+                              <strong>Requisitos para subir de nivel</strong>
+                              <span>{rankRoman[member.level - 1]} → {rankRoman[member.level]}</span>
+                            </header>
+                            <ul className="crew-promotion__requirements">
+                              {progression ? currentLevelNodes.map((node) => {
+                                const complete = node.status === "unlocked";
+                                return (
+                                  <li className={complete ? "is-complete" : ""} key={node.node_code}>
+                                    {complete ? <CheckCircle2 size={12} /> : <Circle size={12} />}
+                                    <span>{node.display_name || "Nodo " + node.node_index}</span>
+                                  </li>
+                                );
+                              }) : (
+                                <li><Circle size={12} /><span>Consultando investigación…</span></li>
+                              )}
+                              <li className={moneyComplete ? "is-complete" : ""}>
+                                {moneyComplete ? <CheckCircle2 size={12} /> : <Circle size={12} />}
+                                <span>Dinero para el ascenso</span>
+                                <strong>
+                                  <CreditAmount value={personalBalance} iconSize={8} />
+                                  {" / "}
+                                  <CreditAmount value={promotionCost} iconSize={8} />
+                                </strong>
+                              </li>
+                            </ul>
+                          </section>
+                        ) : null}
+                        {member.status === "onboard" ? (
+                          <div className="crew-promotion__footer">
+                            <div className="crew-promotion__finances">
+                              <div>
+                                <span>Salario</span>
+                                <strong>
+                                  <CreditAmount value={progression?.salary_per_hour_credits ?? 0} iconSize={9} />
                                   {" / h de vuelo"}
-                                </>
-                              ) : "En reserva"}
-                            </strong>
-                            <span className="crew-hologram__salary-note">
-                              Saldo: <CreditAmount value={member.personal_credits} iconSize={8} />
-                            </span>
+                                </strong>
+                              </div>
+                              <div>
+                                <span>Saldo</span>
+                                <strong><CreditAmount value={personalBalance} iconSize={9} /></strong>
+                              </div>
+                            </div>
+                            {member.level < 6 ? (
+                              <button
+                                type="button"
+                                className="crew-candidate__hire crew-promotion__button"
+                                onClick={() => void handleCrewPromotion(member)}
+                                disabled={!canPromote || busyPromotionId !== null}
+                                title={!researchComplete ? "Faltan nodos de investigación" : !moneyComplete ? "Saldo personal insuficiente" : "Subir de nivel"}
+                              >
+                                {busyPromotionId === member.id ? "Subiendo…" : "Subir de nivel"}
+                              </button>
+                            ) : (
+                              <span className="crew-promotion__max">NIVEL MÁXIMO</span>
+                            )}
                           </div>
-                          {agency.is_at_port ? (
+                        ) : null}
+                        {agency.is_at_port ? (
+                          <div className="crew-hologram__footer crew-hologram__footer--assignment">
                             <button
                               type="button"
                               className="crew-candidate__hire"
@@ -1003,8 +1151,8 @@ export function CrewPanel({
                                   ? hasFreeBerth ? "Embarcar" : "Sin literas"
                                   : "Enviar a reserva"}
                             </button>
-                          ) : null}
-                        </div>
+                          </div>
+                        ) : null}
                       </div>
                     ) : null}
                   </article>
