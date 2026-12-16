@@ -1463,6 +1463,17 @@ export function DashboardPage() {
         ) : null}
       </header>
 
+      <InFlightSupplyAlerts
+        ship={ship}
+        displayedShip={displayShip}
+        activeTripId={activeFuelTrip?.id ?? null}
+        carrierStatus={carrierReservation?.status ?? null}
+        expandSignal={supplyAlertExpandSignal}
+        now={now}
+        onNotificationChange={handleSupplyNotificationChange}
+        onShipUpdated={refresh}
+      />
+
       <div className="port-workspace">
         <aside className="port-sidebar" aria-label="Secciones del juego">
           <nav className="port-sidebar__navigation" aria-label="Navegación principal">
@@ -1693,16 +1704,6 @@ export function DashboardPage() {
               <p className="port-ship-profile__class">{shipClassLabel}</p>
             </header>
             <ShipResourceGrid ship={displayShip} />
-            <InFlightSupplyAlerts
-              ship={ship}
-              displayedShip={displayShip}
-              activeTripId={activeFuelTrip?.id ?? null}
-              carrierStatus={carrierReservation?.status ?? null}
-              expandSignal={supplyAlertExpandSignal}
-              now={now}
-              onNotificationChange={handleSupplyNotificationChange}
-              onShipUpdated={refresh}
-            />
             {activeSection === "ship" ? (
               <ShipLoadoutPanel
                 canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
