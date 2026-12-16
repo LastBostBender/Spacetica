@@ -8556,7 +8556,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 @media(max-width:520px){
   .crew-research{gap:7px;padding-right:0}
   .crew-research__heading{min-height:27px}
-  .crew-research__heading h1{font-size:18px}
   .crew-research__layout{grid-template-columns:43px minmax(0,1fr);gap:6px}
   .crew-research__rank{min-height:42px}
   .crew-research__node{padding:6px 6px 5px}
