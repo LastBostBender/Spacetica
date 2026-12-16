@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Asterisk,
   BookOpen,
-  CheckCircle2,
-  Circle,
+  ChevronDown,
   Clock3,
   Crosshair,
   FlaskConical,
   Leaf,
-  LockKeyhole,
+  Plus,
   Shield,
   Wrench,
 } from "lucide-react";
@@ -17,15 +17,6 @@ import { useAuth } from "../../hooks/useAuth";
 import { ModuleHeader } from "../ModuleHeader";
 
 type CrewClass = "agriculture" | "engineering" | "science" | "warfare" | "defense";
-
-type K = {
-  knowledge_type: string;
-  knowledge_code: string;
-  knowledge_definition: Record<string, unknown>;
-  source_rank: number;
-  source_node_index: number;
-  learned_at: string;
-};
 
 type N = {
   rank: number;
@@ -43,6 +34,7 @@ type N = {
   goods_requirements_configured: boolean;
   work_products: { good_code: string; work_units_per_item: number }[];
   goods_requirements: { good_code: string; quantity: number }[];
+  reward_definition: Record<string, unknown>;
 };
 
 type R = {
@@ -63,7 +55,6 @@ type M = {
   personal_credits: number;
   promotion_cost_credits: number | null;
   is_active: boolean;
-  knowledge: K[];
   ranks: R[];
   nodes: N[];
 };
@@ -81,41 +72,31 @@ const branchPresentation: Record<CrewClass, { label: string; icon: LucideIcon }>
   defense: { label: "Defensa", icon: Shield },
 };
 
-const statusLabel: Record<string, string> = {
-  unlocked: "Aprendido",
-  learning: "Investigando",
-  available: "Disponible",
-  locked: "Bloqueado",
-};
-
-function knowledgeLabel(item: K): string {
-  const definition = item.knowledge_definition ?? {};
-  if (item.knowledge_type === "blueprint") {
-    return "Plano · " + item.knowledge_code.replaceAll("_", " ");
-  }
-  if (item.knowledge_type === "submodule_family") {
-    return "Submódulos · " + item.knowledge_code.replaceAll("_", " ");
-  }
-  if (item.knowledge_type === "passive") {
-    const effect = String(definition.effect ?? item.knowledge_code.split(":")[0] ?? "efecto");
-    const target = String(definition.target ?? item.knowledge_code.split(":")[1] ?? "");
-    const effectLabels: Record<string, string> = {
-      resource_discovery: "Descubrimiento",
-      damage_bonus: "Daño",
-      hull_integrity_bonus: "Integridad del casco",
-    };
-    return (effectLabels[effect] ?? effect.replaceAll("_", " "))
-      + (target ? " · " + target.replaceAll("_", " ") : "");
-  }
-  return item.knowledge_type.replaceAll("_", " ") + " · " + item.knowledge_code.replaceAll("_", " ");
-}
-
 function remainingLearning(now: number, finishesAt: string): string {
   const remainingMinutes = Math.max(0, Math.ceil((Date.parse(finishesAt) - now) / 60_000));
   if (remainingMinutes >= 60) {
     return Math.floor(remainingMinutes / 60) + " h " + (remainingMinutes % 60) + " min";
   }
   return remainingMinutes + " min";
+}
+
+function formatResearchQuantity(value: number): string {
+  return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 }).format(value);
+}
+
+function hasRewardEntries(value: unknown): boolean {
+  if (Array.isArray(value)) return value.length > 0;
+  return value !== null && value !== undefined && value !== false && value !== "";
+}
+
+function nodeAddsKnowledge(reward: Record<string, unknown>): boolean {
+  return ["functions", "blueprints", "recipes", "submodule_families"].some((key) => (
+    hasRewardEntries(reward[key])
+  )) || hasRewardEntries(reward.passive);
+}
+
+function nodeUpdatesKnowledge(reward: Record<string, unknown>): boolean {
+  return ["updates", "upgrades"].some((key) => hasRewardEntries(reward[key]));
 }
 
 export function ResearchPanel({ now }: { now: number }) {
@@ -125,6 +106,7 @@ export function ResearchPanel({ now }: { now: number }) {
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyNode, setBusyNode] = useState<string | null>(null);
+  const [expandedNodeCode, setExpandedNodeCode] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     if (!user?.id) {
@@ -170,8 +152,19 @@ export function ResearchPanel({ now }: { now: number }) {
   useEffect(() => {
     if (member && selectedMemberId !== member.id) {
       setSelectedMemberId(member.id);
+      setExpandedNodeCode(null);
     }
   }, [member, selectedMemberId]);
+
+  const hasExpiredLearning = onboardCrew.some((crewMember) => crewMember.nodes.some((node) => (
+    node.status === "learning"
+    && Boolean(node.learning_finishes_at)
+    && Date.parse(node.learning_finishes_at as string) <= now
+  )));
+
+  useEffect(() => {
+    if (hasExpiredLearning) void reload();
+  }, [hasExpiredLearning, reload]);
 
   async function learn(node: N) {
     if (!member?.is_active || busyNode) return;
@@ -223,6 +216,7 @@ export function ResearchPanel({ now }: { now: number }) {
                         const first = onboardCrew.find((item) => item.class_code === classCode);
                         setSelectedBranch(classCode);
                         setSelectedMemberId(first?.id ?? null);
+                        setExpandedNodeCode(null);
                       }}
                     >
                       <Icon size={17} strokeWidth={1.7} />
@@ -242,6 +236,7 @@ export function ResearchPanel({ now }: { now: number }) {
                     aria-pressed={member?.id === item.id}
                     onClick={() => {
                       setSelectedMemberId(item.id);
+                      setExpandedNodeCode(null);
                     }}
                   >
                     <span>{item.personal_name}</span>
@@ -274,89 +269,139 @@ export function ResearchPanel({ now }: { now: number }) {
                   >
                     <div className={"crew-research__rank crew-research__rank--" + rankItem.rank}>
                       <strong>{rankRoman[rankItem.rank - 1]}</strong>
-                      <small>{unlockedCount}/{rankItem.node_count}</small>
                     </div>
                     <div className="crew-research__rank-content">
-                      <header className="crew-research__nodes-heading">
-                        <strong>{rankNodes.length} nodos</strong>
-                        {rankItem.status === "mastered" ? <small>DOMINADO</small> : null}
-                      </header>
                       <div className={"crew-research__nodes crew-research__nodes--rank-" + rankItem.rank}>
                         {rankNodes.map((node) => {
-                          const nodeKnowledge = member.knowledge.filter((item) => (
-                            item.source_rank === node.rank && item.source_node_index === node.node_index
-                          ));
+                          const isUnlocked = node.status === "unlocked";
                           const isLearning = node.status === "learning";
-                          const canLearn = member.is_active
-                            && node.status === "available"
-                            && node.content_configured
+                          const expanded = expandedNodeCode === node.node_code;
+                          const reward = node.reward_definition ?? {};
+                          const addsKnowledge = nodeAddsKnowledge(reward);
+                          const updatesKnowledge = nodeUpdatesKnowledge(reward);
+                          const workProduct = node.work_products[0] ?? null;
+                          const workUnitsPerItem = Math.max(1, workProduct?.work_units_per_item ?? 1);
+                          const quantityRequired = workProduct
+                            ? Math.ceil(node.work_units_required / workUnitsPerItem)
+                            : 0;
+                          const quantityCompleted = workProduct
+                            ? Math.min(quantityRequired, Math.floor(node.work_units_completed / workUnitsPerItem))
+                            : 0;
+                          const progress = node.work_units_required > 0
+                            ? Math.max(0, Math.min(100, (node.work_units_completed / node.work_units_required) * 100))
+                            : 0;
+                          const taskConfigured = Boolean(
+                            node.content_configured
                             && node.task_requirements_configured
                             && node.goods_requirements_configured
+                            && workProduct
+                            && node.work_units_required > 0
+                          );
+                          const canUnlock = member.is_active
+                            && node.status === "available"
+                            && taskConfigured
                             && node.work_units_completed >= node.work_units_required;
-                          const StatusIcon = node.status === "unlocked"
-                            ? CheckCircle2
-                            : isLearning
-                              ? Clock3
-                              : node.status === "available"
-                                ? Circle
-                                : LockKeyhole;
+                          const productName = workProduct?.good_code === "cobrelite_bar"
+                            ? "Barra de cobrelita"
+                            : (workProduct?.good_code ?? "").replaceAll("_", " ");
+
                           return (
                             <article
-                              className={"crew-research__node crew-research__node--" + node.status}
+                              className={
+                                "crew-research__node crew-research__node--" + node.status
+                                + (isUnlocked ? " is-unlocked" : " is-task-locked")
+                                + (expanded ? " is-expanded" : "")
+                              }
                               key={node.node_code}
                             >
-                              <div className="crew-research__node-main">
-                                <span className="crew-research__node-number">{node.node_index}</span>
-                                <div className="crew-research__node-copy">
-                                  <strong>{node.display_name}</strong>
-                                  <p>{node.summary}</p>
-                                </div>
-                                <span className={"crew-research__node-status crew-research__node-status--" + node.status}>
-                                  <StatusIcon size={12} />
-                                  <small>{statusLabel[node.status] ?? node.status}</small>
-                                </span>
-                              </div>
-                              <div className="crew-research__node-details">
-                                <span>Aprendizaje · {node.learning_seconds >= 3600
-                                  ? Math.floor(node.learning_seconds / 3600) + " h"
-                                  : Math.ceil(node.learning_seconds / 60) + " min"}</span>
-                                {node.work_units_required > 0 ? (
-                                  <span>Trabajo · {node.work_units_completed}/{node.work_units_required} UT</span>
-                                ) : null}
-                                {node.work_products.map((product) => (
-                                  <span key={product.good_code}>
-                                    {product.good_code} · {product.work_units_per_item} UT/pieza
-                                  </span>
-                                ))}
-                                {node.goods_requirements.map((good) => (
-                                  <span key={good.good_code}>{good.good_code} × {good.quantity}</span>
-                                ))}
-                                {nodeKnowledge.map((item) => (
-                                  <span className="is-earned" key={item.knowledge_type + ":" + item.knowledge_code}>
-                                    {knowledgeLabel(item)}
-                                  </span>
-                                ))}
-                                {isLearning && node.learning_finishes_at ? (
-                                  <span>Termina en {remainingLearning(now, node.learning_finishes_at)}</span>
-                                ) : null}
-                              </div>
-                              {canLearn ? (
-                                <button
-                                  type="button"
-                                  className="crew-research__learn"
-                                  onClick={() => { void learn(node); }}
-                                  disabled={busyNode !== null}
-                                >
-                                  {busyNode === node.node_code ? "Iniciando…" : "Iniciar aprendizaje"}
-                                </button>
-                              ) : null}
-                              {!node.content_configured
-                                || !node.task_requirements_configured
-                                || !node.goods_requirements_configured ? (
-                                <small className="crew-research__pending">
-                                  Requisitos de este nodo pendientes de configurar.
-                                </small>
-                              ) : null}
+                              {isUnlocked ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="crew-research__node-trigger"
+                                    onClick={() => setExpandedNodeCode((current) => (
+                                      current === node.node_code ? null : node.node_code
+                                    ))}
+                                    aria-expanded={expanded}
+                                  >
+                                    <strong>{node.display_name}</strong>
+                                    <ChevronDown
+                                      className={"crew-research__node-chevron" + (expanded ? " is-expanded" : "")}
+                                      size={14}
+                                      aria-hidden="true"
+                                    />
+                                  </button>
+                                  {expanded ? (
+                                    <div className="crew-hologram crew-research__node-expanded">
+                                      <p>{node.summary}</p>
+                                      <div className="crew-research__node-rule" aria-hidden="true" />
+                                      <div className="crew-research__reward-icons">
+                                        {addsKnowledge ? (
+                                          <span title="Añade conocimiento" aria-label="Añade conocimiento">
+                                            <Plus size={13} strokeWidth={2.2} />
+                                          </span>
+                                        ) : null}
+                                        {updatesKnowledge ? (
+                                          <span title="Actualiza conocimiento" aria-label="Actualiza conocimiento">
+                                            <Asterisk size={14} strokeWidth={2} />
+                                          </span>
+                                        ) : null}
+                                      </div>
+                                    </div>
+                                  ) : null}
+                                </>
+                              ) : (
+                                <>
+                                  <div className="crew-research__node-task-title">
+                                    <strong>{node.display_name}</strong>
+                                  </div>
+                                  <div className="crew-research__task-overlay">
+                                    {isLearning && node.learning_finishes_at ? (
+                                      <div className="crew-research__learning-time">
+                                        <Clock3 size={12} aria-hidden="true" />
+                                        <span>Tiempo restante</span>
+                                        <strong>{remainingLearning(now, node.learning_finishes_at)}</strong>
+                                      </div>
+                                    ) : taskConfigured && workProduct ? (
+                                      <>
+                                        <div className="crew-research__task-row">
+                                          <span>Bien · {productName}</span>
+                                          <strong>
+                                            {formatResearchQuantity(quantityRequired)}
+                                            {" / "}
+                                            {formatResearchQuantity(quantityCompleted)}
+                                          </strong>
+                                        </div>
+                                        {canUnlock ? (
+                                          <button
+                                            type="button"
+                                            className="crew-research__unlock"
+                                            onClick={() => { void learn(node); }}
+                                            disabled={busyNode !== null}
+                                          >
+                                            {busyNode === node.node_code ? "Iniciando…" : "Desbloquear nodo"}
+                                          </button>
+                                        ) : (
+                                          <div
+                                            className="crew-research__progress"
+                                            role="progressbar"
+                                            aria-label={"Progreso de " + node.display_name}
+                                            aria-valuemin={0}
+                                            aria-valuemax={100}
+                                            aria-valuenow={Math.round(progress)}
+                                          >
+                                            <span style={{ width: progress + "%" }} />
+                                          </div>
+                                        )}
+                                      </>
+                                    ) : (
+                                      <span className="crew-research__task-pending">
+                                        Tarea de investigación pendiente de configurar.
+                                      </span>
+                                    )}
+                                  </div>
+                                </>
+                              )}
                             </article>
                           );
                         })}
