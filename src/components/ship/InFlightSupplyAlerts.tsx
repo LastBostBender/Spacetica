@@ -69,16 +69,21 @@ function transferCandidate(
     let compatible = false;
 
     if (resource === "fuel") {
-      compatible = item.functional_type === "fuel"
+      compatible = loadout.modules.some((module) => module.family === "engine")
+        && item.functional_type === "fuel"
         && item.fuel_type !== null
         && acceptedFuelTypes.includes(item.fuel_type)
         && item.fuel_units_per_item !== null;
       unitsPerPackage = Number(item.fuel_units_per_item);
     } else if (resource === "food") {
-      compatible = item.category === "food" && item.food_units_per_item !== null;
+      compatible = loadout.modules.some((module) => module.family === "vending")
+        && item.category === "food"
+        && item.food_units_per_item !== null;
       unitsPerPackage = Number(item.food_units_per_item);
     } else {
-      compatible = item.functional_type === "water" && item.water_units_per_item !== null;
+      compatible = loadout.modules.some((module) => module.family === "water_tank")
+        && item.functional_type === "water"
+        && item.water_units_per_item !== null;
       unitsPerPackage = Number(item.water_units_per_item);
     }
 
@@ -209,7 +214,6 @@ export function InFlightSupplyAlerts({
 
     if (
       !isLocalFlight
-      || !candidate
       || maximum <= 0
       || current > maximum * 0.1
       || dismissedAlerts.includes(alertKey)
@@ -231,6 +235,37 @@ export function InFlightSupplyAlerts({
       return next;
     });
   }, []);
+
+  useEffect(() => {
+    if (!isLocalFlight) {
+      setDismissedAlerts([]);
+      return;
+    }
+
+    // A dismissed warning becomes eligible again after replenishment takes
+    // that resource above 10%, allowing another warning later in the same trip.
+    setDismissedAlerts((current) => {
+      const next = current.filter((key) => {
+        const [tripId, resource] = key.split(":");
+        if (tripId !== String(activeTripId)) return false;
+        const value = Number(displayedShip[resource as SupplyResource]);
+        const maximum = Number(displayedShip[
+          resource === "fuel" ? "max_fuel" : resource === "food" ? "max_food" : "max_water"
+        ]);
+        return maximum > 0 && value <= maximum * 0.1;
+      });
+      return next.length === current.length ? current : next;
+    });
+  }, [
+    activeTripId,
+    isLocalFlight,
+    displayedShip.fuel,
+    displayedShip.food,
+    displayedShip.water,
+    displayedShip.max_fuel,
+    displayedShip.max_food,
+    displayedShip.max_water,
+  ]);
 
   useEffect(() => {
     const nextKeys = alerts.map((alert) => alert.alertKey);
@@ -323,19 +358,26 @@ export function InFlightSupplyAlerts({
             <div className="supply-alert__body">
               <strong>Reserva de {resourceLabels[resource]} al {percentage} %</strong>
               <span>
-                {candidate.item.name} · hasta {candidate.packages} {candidate.packages === 1 ? "paquete" : "paquetes"} disponibles.
+                {candidate
+                  ? candidate.item.name + " · hasta " + candidate.packages
+                    + (candidate.packages === 1 ? " paquete disponible." : " paquetes disponibles.")
+                  : loadout
+                    ? "No hay suministro compatible que pueda transferirse desde la bodega."
+                    : "No se pudo consultar la bodega para ofrecer una recarga."}
               </span>
               {errors[resource] ? <p className="supply-alert__error">{errors[resource]}</p> : null}
               <div className="supply-alert__actions">
-                <button
-                  type="button"
-                  className="supply-alert__refill"
-                  disabled={busyResource !== null}
-                  onClick={() => void refill(resource, candidate, alertKey)}
-                >
-                  {busy ? <LoaderCircle size={13} className="supply-alert__spinner" /> : null}
-                  {busy ? "Transfiriendo…" : "Recargar"}
-                </button>
+                {candidate ? (
+                  <button
+                    type="button"
+                    className="supply-alert__refill"
+                    disabled={busyResource !== null}
+                    onClick={() => void refill(resource, candidate, alertKey)}
+                  >
+                    {busy ? <LoaderCircle size={13} className="supply-alert__spinner" /> : null}
+                    {busy ? "Transfiriendo…" : "Recargar"}
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   className="supply-alert__cancel"
