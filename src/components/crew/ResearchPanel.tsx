@@ -118,7 +118,7 @@ function remainingLearning(now: number, finishesAt: string): string {
   return remainingMinutes + " min";
 }
 
-export function ResearchPanel({ now, planetName, systemCoordinate }: { now: number; planetName: string; systemCoordinate: string }) {
+export function ResearchPanel({ now }: { now: number }) {
   const { user } = useAuth();
   const [data, setData] = useState<D | null>(null);
   const [selectedBranch, setSelectedBranch] = useState<CrewClass | null>(null);
@@ -197,8 +197,7 @@ export function ResearchPanel({ now, planetName, systemCoordinate }: { now: numb
       <ModuleHeader
         title="Investigación"
         titleIcon={BookOpen}
-        planetName={planetName}
-        systemCoordinate={systemCoordinate}
+        showContext={false}
       />
 
       {error ? <p className="crew-research__error" role="alert">{error}</p> : null}
