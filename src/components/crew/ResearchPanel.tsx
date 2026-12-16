@@ -239,7 +239,7 @@ export function ResearchPanel({ now }: { now: number }) {
           ) : null}
 
           {branchMembers.length > 1 ? (
-            <nav className="crew-research__members" aria-label={"Especialistas de " + branchPresentation[activeBranch].label}>
+            <nav className="crew-hologram crew-research__members" aria-label={"Especialistas de " + branchPresentation[activeBranch].label}>
               {branchMembers.map((item) => (
                 <button
                   key={item.id}
