@@ -194,14 +194,64 @@ export function ResearchPanel({ now }: { now: number }) {
 
   return (
     <section className="crew-research">
-      <ModuleHeader
-        title="Investigación"
-        titleIcon={BookOpen}
-        showContext={false}
-      />
+      <div className="crew-research__sticky-controls">
+        <ModuleHeader
+          title="Investigación"
+          titleIcon={BookOpen}
+          showContext={false}
+        />
 
-      {error ? <p className="crew-research__error" role="alert">{error}</p> : null}
-      {!data ? <p className="crew-research__loading">Sincronizando investigación…</p> : null}
+        {error ? <p className="crew-research__error" role="alert">{error}</p> : null}
+        {!data ? <p className="crew-research__loading">Sincronizando investigación…</p> : null}
+
+        {data && onboardCrew.length > 0 && activeBranch ? (
+          <>
+            {branches.length > 1 ? (
+              <nav className="crew-research__branches" aria-label="Ramas de investigación">
+                {branches.map((classCode) => {
+                  const presentation = branchPresentation[classCode];
+                  const Icon = presentation.icon;
+                  return (
+                    <button
+                      key={classCode}
+                      type="button"
+                      className={activeBranch === classCode ? "is-selected" : ""}
+                      aria-label={presentation.label}
+                      aria-pressed={activeBranch === classCode}
+                      title={presentation.label}
+                      onClick={() => {
+                        const first = onboardCrew.find((item) => item.class_code === classCode);
+                        setSelectedBranch(classCode);
+                        setSelectedMemberId(first?.id ?? null);
+                      }}
+                    >
+                      <Icon size={17} strokeWidth={1.7} />
+                    </button>
+                  );
+                })}
+              </nav>
+            ) : null}
+
+            {branchMembers.length > 1 ? (
+              <nav className="crew-hologram crew-research__members" aria-label={"Especialistas de " + branchPresentation[activeBranch].label}>
+                {branchMembers.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={member?.id === item.id ? "is-selected" : ""}
+                    aria-pressed={member?.id === item.id}
+                    onClick={() => {
+                      setSelectedMemberId(item.id);
+                    }}
+                  >
+                    <span>{item.personal_name}</span>
+                  </button>
+                ))}
+              </nav>
+            ) : null}
+          </>
+        ) : null}
+      </div>
 
       {data && onboardCrew.length === 0 ? (
         <div className="crew-research__empty">
@@ -211,50 +261,6 @@ export function ResearchPanel({ now }: { now: number }) {
 
       {data && onboardCrew.length > 0 && activeBranch ? (
         <>
-          {branches.length > 1 ? (
-            <nav className="crew-research__branches" aria-label="Ramas de investigación">
-              {branches.map((classCode) => {
-                const presentation = branchPresentation[classCode];
-                const Icon = presentation.icon;
-                return (
-                  <button
-                    key={classCode}
-                    type="button"
-                    className={activeBranch === classCode ? "is-selected" : ""}
-                    aria-label={presentation.label}
-                    aria-pressed={activeBranch === classCode}
-                    title={presentation.label}
-                    onClick={() => {
-                      const first = onboardCrew.find((item) => item.class_code === classCode);
-                      setSelectedBranch(classCode);
-                      setSelectedMemberId(first?.id ?? null);
-                    }}
-                  >
-                    <Icon size={17} strokeWidth={1.7} />
-                  </button>
-                );
-              })}
-            </nav>
-          ) : null}
-
-          {branchMembers.length > 1 ? (
-            <nav className="crew-hologram crew-research__members" aria-label={"Especialistas de " + branchPresentation[activeBranch].label}>
-              {branchMembers.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={member?.id === item.id ? "is-selected" : ""}
-                  aria-pressed={member?.id === item.id}
-                  onClick={() => {
-                    setSelectedMemberId(item.id);
-                  }}
-                >
-                  <span>{item.personal_name}</span>
-                </button>
-              ))}
-            </nav>
-          ) : null}
-
           {member ? (
             <div className="crew-research__layout">
               {member.ranks.map((rankItem) => {
