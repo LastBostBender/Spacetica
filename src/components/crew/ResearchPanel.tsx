@@ -122,7 +122,6 @@ export function ResearchPanel({ now }: { now: number }) {
   const [data, setData] = useState<D | null>(null);
   const [selectedBranch, setSelectedBranch] = useState<CrewClass | null>(null);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
-  const [rank, setRank] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [busyNode, setBusyNode] = useState<string | null>(null);
 
@@ -167,13 +166,9 @@ export function ResearchPanel({ now }: { now: number }) {
     ?? branchMembers[0]
     ?? null;
 
-  const nodes = member?.nodes.filter((node) => node.rank === rank) ?? [];
-  const selectedRank = member?.ranks.find((item) => item.rank === rank);
-
   useEffect(() => {
     if (member && selectedMemberId !== member.id) {
       setSelectedMemberId(member.id);
-      setRank(member.level);
     }
   }, [member, selectedMemberId]);
 
@@ -234,7 +229,6 @@ export function ResearchPanel({ now }: { now: number }) {
                       const first = onboardCrew.find((item) => item.class_code === classCode);
                       setSelectedBranch(classCode);
                       setSelectedMemberId(first?.id ?? null);
-                      setRank(first?.level ?? 1);
                     }}
                   >
                     <Icon size={17} strokeWidth={1.7} />
@@ -254,7 +248,6 @@ export function ResearchPanel({ now }: { now: number }) {
                   aria-pressed={member?.id === item.id}
                   onClick={() => {
                     setSelectedMemberId(item.id);
-                    setRank(item.level);
                   }}
                 >
                   <span>{item.personal_name}</span>
@@ -264,131 +257,114 @@ export function ResearchPanel({ now }: { now: number }) {
           ) : null}
 
           {member ? (
-            <>
-              <div className="crew-research__layout">
-                <nav className="crew-research__ranks" aria-label="Rangos de investigación">
-                  {member.ranks.map((item) => {
-                    const unlockedCount = member.nodes.filter((node) => (
-                      node.rank === item.rank && node.status === "unlocked"
-                    )).length;
-                    return (
-                      <button
-                        key={item.rank}
-                        type="button"
-                        className={"crew-research__rank crew-research__rank--" + item.rank
-                          + (rank === item.rank ? " is-selected" : "")}
-                        aria-pressed={rank === item.rank}
-                        onClick={() => setRank(item.rank)}
-                      >
-                        <strong>{rankRoman[item.rank - 1]}</strong>
-                        <small>{unlockedCount}/{item.node_count}</small>
-                      </button>
-                    );
-                  })}
-                </nav>
-
-                <section
-                  className={"crew-research__nodes crew-research__nodes--rank-" + rank}
-                  aria-label={"Nodos del rango " + rankRoman[rank - 1]}
-                >
-                  <header className="crew-research__nodes-heading">
-                    <strong>Rango {rankRoman[rank - 1]}</strong>
-                    <span>{nodes.length} nodos</span>
-                    {selectedRank?.status === "mastered" ? <small>DOMINADO</small> : null}
-                  </header>
-
-                  {nodes.map((node) => {
-                    const nodeKnowledge = member.knowledge.filter((item) => (
-                      item.source_rank === node.rank && item.source_node_index === node.node_index
-                    ));
-                    const isLearning = node.status === "learning";
-                    const canLearn = member.is_active
-                      && node.status === "available"
-                      && node.content_configured
-                      && node.task_requirements_configured
-                      && node.goods_requirements_configured
-                      && node.work_units_completed >= node.work_units_required;
-                    const StatusIcon = node.status === "unlocked"
-                      ? CheckCircle2
-                      : isLearning
-                        ? Clock3
-                        : node.status === "available"
-                          ? Circle
-                          : LockKeyhole;
-
-                    return (
-                      <article
-                        className={"crew-research__node crew-research__node--" + node.status}
-                        key={node.node_code}
-                      >
-                        <div className="crew-research__node-main">
-                          <span className="crew-research__node-number">{node.node_index}</span>
-                          <div className="crew-research__node-copy">
-                            <strong>{node.display_name}</strong>
-                            <p>{node.summary}</p>
-                          </div>
-                          <span className={"crew-research__node-status crew-research__node-status--" + node.status}>
-                            <StatusIcon size={12} />
-                            <small>{statusLabel[node.status] ?? node.status}</small>
-                          </span>
-                        </div>
-
-                        <div className="crew-research__node-details">
-                          <span>Aprendizaje · {node.learning_seconds >= 3600
-                            ? Math.floor(node.learning_seconds / 3600) + " h"
-                            : Math.ceil(node.learning_seconds / 60) + " min"}</span>
-                          {node.work_units_required > 0 ? (
-                            <span>Trabajo · {node.work_units_completed}/{node.work_units_required} UT</span>
-                          ) : null}
-                          {node.work_products.map((product) => (
-                            <span key={product.good_code}>
-                              {product.good_code} · {product.work_units_per_item} UT/pieza
-                            </span>
-                          ))}
-                          {node.goods_requirements.map((good) => (
-                            <span key={good.good_code}>{good.good_code} × {good.quantity}</span>
-                          ))}
-                          {nodeKnowledge.map((item) => (
-                            <span className="is-earned" key={item.knowledge_type + ":" + item.knowledge_code}>
-                              {knowledgeLabel(item)}
-                            </span>
-                          ))}
-                          {isLearning && node.learning_finishes_at ? (
-                            <span>Termina en {remainingLearning(now, node.learning_finishes_at)}</span>
-                          ) : null}
-                        </div>
-
-                        {canLearn ? (
-                          <button
-                            type="button"
-                            className="crew-research__learn"
-                            onClick={() => { void learn(node); }}
-                            disabled={busyNode !== null}
-                          >
-                            {busyNode === node.node_code ? "Iniciando…" : "Iniciar aprendizaje"}
-                          </button>
+            <div className="crew-research__layout">
+              {member.ranks.map((rankItem) => {
+                const rankNodes = member.nodes.filter((node) => node.rank === rankItem.rank);
+                const unlockedCount = rankNodes.filter((node) => node.status === "unlocked").length;
+                return (
+                  <section
+                    className={"crew-research__rank-group crew-research__nodes--rank-" + rankItem.rank}
+                    key={rankItem.rank}
+                    aria-label={"Rango " + rankRoman[rankItem.rank - 1]}
+                  >
+                    <div className={"crew-research__rank crew-research__rank--" + rankItem.rank}>
+                      <strong>{rankRoman[rankItem.rank - 1]}</strong>
+                      <small>{unlockedCount}/{rankItem.node_count}</small>
+                    </div>
+                    <div className="crew-research__rank-content">
+                      <header className="crew-research__nodes-heading">
+                        <strong>{rankNodes.length} nodos</strong>
+                        {rankItem.status === "mastered" ? <small>DOMINADO</small> : null}
+                      </header>
+                      <div className="crew-research__nodes">
+                        {rankNodes.map((node) => {
+                          const nodeKnowledge = member.knowledge.filter((item) => (
+                            item.source_rank === node.rank && item.source_node_index === node.node_index
+                          ));
+                          const isLearning = node.status === "learning";
+                          const canLearn = member.is_active
+                            && node.status === "available"
+                            && node.content_configured
+                            && node.task_requirements_configured
+                            && node.goods_requirements_configured
+                            && node.work_units_completed >= node.work_units_required;
+                          const StatusIcon = node.status === "unlocked"
+                            ? CheckCircle2
+                            : isLearning
+                              ? Clock3
+                              : node.status === "available"
+                                ? Circle
+                                : LockKeyhole;
+                          return (
+                            <article
+                              className={"crew-research__node crew-research__node--" + node.status}
+                              key={node.node_code}
+                            >
+                              <div className="crew-research__node-main">
+                                <span className="crew-research__node-number">{node.node_index}</span>
+                                <div className="crew-research__node-copy">
+                                  <strong>{node.display_name}</strong>
+                                  <p>{node.summary}</p>
+                                </div>
+                                <span className={"crew-research__node-status crew-research__node-status--" + node.status}>
+                                  <StatusIcon size={12} />
+                                  <small>{statusLabel[node.status] ?? node.status}</small>
+                                </span>
+                              </div>
+                              <div className="crew-research__node-details">
+                                <span>Aprendizaje · {node.learning_seconds >= 3600
+                                  ? Math.floor(node.learning_seconds / 3600) + " h"
+                                  : Math.ceil(node.learning_seconds / 60) + " min"}</span>
+                                {node.work_units_required > 0 ? (
+                                  <span>Trabajo · {node.work_units_completed}/{node.work_units_required} UT</span>
+                                ) : null}
+                                {node.work_products.map((product) => (
+                                  <span key={product.good_code}>
+                                    {product.good_code} · {product.work_units_per_item} UT/pieza
+                                  </span>
+                                ))}
+                                {node.goods_requirements.map((good) => (
+                                  <span key={good.good_code}>{good.good_code} × {good.quantity}</span>
+                                ))}
+                                {nodeKnowledge.map((item) => (
+                                  <span className="is-earned" key={item.knowledge_type + ":" + item.knowledge_code}>
+                                    {knowledgeLabel(item)}
+                                  </span>
+                                ))}
+                                {isLearning && node.learning_finishes_at ? (
+                                  <span>Termina en {remainingLearning(now, node.learning_finishes_at)}</span>
+                                ) : null}
+                              </div>
+                              {canLearn ? (
+                                <button
+                                  type="button"
+                                  className="crew-research__learn"
+                                  onClick={() => { void learn(node); }}
+                                  disabled={busyNode !== null}
+                                >
+                                  {busyNode === node.node_code ? "Iniciando…" : "Iniciar aprendizaje"}
+                                </button>
+                              ) : null}
+                              {!node.content_configured
+                                || !node.task_requirements_configured
+                                || !node.goods_requirements_configured ? (
+                                <small className="crew-research__pending">
+                                  Requisitos de este nodo pendientes de configurar.
+                                </small>
+                              ) : null}
+                            </article>
+                          );
+                        })}
+                        {rankNodes.length === 0 ? (
+                          <p className="crew-research__empty">No hay nodos registrados en este rango.</p>
                         ) : null}
-
-                        {!node.content_configured
-                          || !node.task_requirements_configured
-                          || !node.goods_requirements_configured ? (
-                          <small className="crew-research__pending">
-                            Requisitos de este nodo pendientes de configurar.
-                          </small>
-                        ) : null}
-                      </article>
-                    );
-                  })}
-
-                  {nodes.length === 0 ? (
-                    <p className="crew-research__empty">No hay nodos registrados en este rango.</p>
-                  ) : null}
-                </section>
-              </div>
-            </>
+                      </div>
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
           ) : null}
-        </>
-      ) : null}
     </section>
   );
 }
