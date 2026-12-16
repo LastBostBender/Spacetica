@@ -198,11 +198,11 @@ export function InFlightSupplyAlerts({
   const candidates = useMemo(() => {
     if (!loadout || !isLocalFlight) return {} as Partial<Record<SupplyResource, Candidate>>;
     return {
-      fuel: transferCandidate("fuel", loadout, ship),
-      food: transferCandidate("food", loadout, ship),
-      water: transferCandidate("water", loadout, ship),
+      fuel: transferCandidate("fuel", loadout, displayedShip),
+      food: transferCandidate("food", loadout, displayedShip),
+      water: transferCandidate("water", loadout, displayedShip),
     };
-  }, [loadout, isLocalFlight, ship]);
+  }, [loadout, isLocalFlight, displayedShip]);
 
   const alerts = (["fuel", "food", "water"] as const).flatMap((resource) => {
     const current = Number(displayedShip[resource]);
