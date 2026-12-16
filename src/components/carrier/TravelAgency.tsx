@@ -175,7 +175,9 @@ function RouteTicket({
         : Date.parse(route.phase_started_at)
           + (route.phase === "last_call" ? 15 : 120) * 60 * 1000
     )
-    : Date.parse(route.next_departure_at) - 2 * 60 * 60 * 1000;
+    : route.phase === "in_transit"
+      ? Date.parse(route.phase_started_at) + 6 * 60 * 60 * 1000
+      : Date.parse(route.next_departure_at) - 2 * 60 * 60 * 1000;
   const timerSeconds = Number.isFinite(timerDeadlineMs)
     ? Math.max(0, (timerDeadlineMs - now) / 1000)
     : 0;
