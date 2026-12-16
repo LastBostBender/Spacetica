@@ -28,7 +28,7 @@ type CargoItem = {
 };
 
 type Loadout = {
-  modules: Array<{ family: string; accepted_fuel_types: string[] }>;
+  modules: Array<{ module_code: string; family: string; accepted_fuel_types: string[] }>;
   cargo: { items: CargoItem[] };
 };
 
@@ -60,18 +60,22 @@ function transferCandidate(
   const free = Math.max(0, maximum - current);
   if (free <= 0) return null;
 
-  const acceptedFuelTypes = loadout.modules
-    .filter((module) => module.family === "engine")
-    .flatMap((module) => module.accepted_fuel_types ?? []);
-
   const candidates = loadout.cargo.items.flatMap((item) => {
     let unitsPerPackage = 0;
     let compatible = false;
 
     if (resource === "fuel") {
+      const fuelType = item.fuel_type ?? "";
+      const hasCompatibleEngine = loadout.modules.some((module) =>
+        module.family === "engine"
+        && (
+          (module.accepted_fuel_types ?? []).includes(fuelType)
+          || (module.module_code === "engine_basic" && item.good_code === "petreoro")
+        )
+      );
       compatible = item.functional_type === "fuel"
         && item.fuel_type !== null
-        && acceptedFuelTypes.includes(item.fuel_type)
+        && hasCompatibleEngine
         && item.fuel_units_per_item !== null;
       unitsPerPackage = Number(item.fuel_units_per_item);
     } else if (resource === "food") {
@@ -197,11 +201,11 @@ export function InFlightSupplyAlerts({
   const candidates = useMemo(() => {
     if (!loadout || !isLocalFlight) return {} as Partial<Record<SupplyResource, Candidate>>;
     return {
-      fuel: transferCandidate("fuel", loadout, ship),
-      food: transferCandidate("food", loadout, ship),
-      water: transferCandidate("water", loadout, ship),
+      fuel: transferCandidate("fuel", loadout, displayedShip),
+      food: transferCandidate("food", loadout, displayedShip),
+      water: transferCandidate("water", loadout, displayedShip),
     };
-  }, [loadout, isLocalFlight, ship]);
+  }, [loadout, isLocalFlight, displayedShip]);
 
   const alerts = (["fuel", "food", "water"] as const).flatMap((resource) => {
     const current = Number(displayedShip[resource]);
