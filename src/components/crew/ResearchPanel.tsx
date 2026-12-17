@@ -43,6 +43,7 @@ type R = {
   status: string;
   qualifying_work_units_completed: number;
   qualification_work_units_required: number | null;
+  qualification_configured?: boolean;
 };
 
 type M = {
@@ -260,6 +261,20 @@ export function ResearchPanel({ now }: { now: number }) {
             <div className="crew-research__layout">
               {member.ranks.map((rankItem) => {
                 const rankNodes = member.nodes.filter((node) => node.rank === rankItem.rank);
+                const rankIsUnlocked = rankItem.status === "active" || rankItem.status === "mastered";
+                const rankIsQualifying = rankItem.status === "qualifying";
+                const rankTaskRequired = rankItem.qualification_work_units_required ?? 0;
+                const rankTaskCompleted = Math.min(
+                  rankTaskRequired,
+                  rankItem.qualifying_work_units_completed ?? 0,
+                );
+                const rankTaskConfigured = Boolean(rankItem.qualification_configured && rankTaskRequired > 0);
+                const showRankTask = !rankIsUnlocked && (
+                  rankIsQualifying || rankTaskConfigured
+                );
+                const rankTaskProgress = rankTaskRequired > 0
+                  ? Math.max(0, Math.min(100, (rankTaskCompleted / rankTaskRequired) * 100))
+                  : 0;
                 return (
                   <section
                     className={"crew-research__rank-group crew-research__nodes--rank-" + rankItem.rank}
@@ -267,10 +282,12 @@ export function ResearchPanel({ now }: { now: number }) {
                     aria-label={"Rango " + rankRoman[rankItem.rank - 1]}
                   >
                     <div className={"crew-research__rank crew-research__rank--" + rankItem.rank}>
+                      <span>RANGO</span>
                       <strong>{rankRoman[rankItem.rank - 1]}</strong>
                     </div>
                     <div className="crew-research__rank-content">
-                      <div className={"crew-research__nodes crew-research__nodes--rank-" + rankItem.rank}>
+                      {rankIsUnlocked ? (
+                        <div className={"crew-research__nodes crew-research__nodes--rank-" + rankItem.rank}>
                         {rankNodes.map((node) => {
                           const isUnlocked = node.status === "unlocked";
                           const isLearning = node.status === "learning";
@@ -414,7 +431,39 @@ export function ResearchPanel({ now }: { now: number }) {
                         {rankNodes.length === 0 ? (
                           <p className="crew-research__empty">No hay nodos registrados en este rango.</p>
                         ) : null}
-                      </div>
+                        </div>
+                      ) : showRankTask ? (
+                        <div className="crew-research__rank-task">
+                          <div className="crew-research__rank-task-heading">
+                            <strong>Acreditación del rango</strong>
+                            <span>{rankIsQualifying ? "En curso" : "Requisito"}</span>
+                          </div>
+                          {rankTaskConfigured ? (
+                            <>
+                              <div className="crew-research__rank-task-progress">
+                                <span>Trabajo registrado</span>
+                                <strong>
+                                  {formatResearchQuantity(rankTaskCompleted)}
+                                  {" / "}
+                                  {formatResearchQuantity(rankTaskRequired)}
+                                </strong>
+                              </div>
+                              <div
+                                className="crew-research__progress"
+                                role="progressbar"
+                                aria-label={"Progreso de acreditación del rango " + rankRoman[rankItem.rank - 1]}
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                aria-valuenow={Math.round(rankTaskProgress)}
+                              >
+                                <span style={{ width: rankTaskProgress + "%" }} />
+                              </div>
+                            </>
+                          ) : (
+                            <p>La tarea de acreditación de este rango aún no está configurada.</p>
+                          )}
+                        </div>
+                      ) : null}
                     </div>
                   </section>
                 );
