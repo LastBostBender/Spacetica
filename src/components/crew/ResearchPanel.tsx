@@ -149,6 +149,14 @@ export function ResearchPanel({ now }: { now: number }) {
   const member = branchMembers.find((item) => item.id === selectedMemberId)
     ?? branchMembers[0]
     ?? null;
+  const nextRank = member?.ranks.find((rankItem) => (
+    rankItem.status !== "active" && rankItem.status !== "mastered"
+  ))?.rank ?? null;
+  const visibleRanks = member?.ranks.filter((rankItem) => (
+    rankItem.status === "active"
+    || rankItem.status === "mastered"
+    || rankItem.rank === nextRank
+  )) ?? [];
 
   useEffect(() => {
     if (member && selectedMemberId !== member.id) {
@@ -259,7 +267,7 @@ export function ResearchPanel({ now }: { now: number }) {
         <>
           {member ? (
             <div className="crew-research__layout">
-              {member.ranks.map((rankItem) => {
+              {visibleRanks.map((rankItem) => {
                 const rankNodes = member.nodes.filter((node) => node.rank === rankItem.rank);
                 const rankIsUnlocked = rankItem.status === "active" || rankItem.status === "mastered";
                 const rankIsQualifying = rankItem.status === "qualifying";
@@ -270,7 +278,7 @@ export function ResearchPanel({ now }: { now: number }) {
                 );
                 const rankTaskConfigured = Boolean(rankItem.qualification_configured && rankTaskRequired > 0);
                 const showRankTask = !rankIsUnlocked && (
-                  rankIsQualifying || rankTaskConfigured
+                  rankIsQualifying || rankTaskConfigured || rankItem.rank === nextRank
                 );
                 const rankTaskProgress = rankTaskRequired > 0
                   ? Math.max(0, Math.min(100, (rankTaskCompleted / rankTaskRequired) * 100))
