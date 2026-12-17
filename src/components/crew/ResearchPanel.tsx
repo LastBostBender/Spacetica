@@ -161,7 +161,9 @@ export function ResearchPanel({ now }: { now: number }) {
   useEffect(() => {
     if (member && selectedMemberId !== member.id) {
       setSelectedMemberId(member.id);
-      setExpandedNodeCode(null);
+      setExpandedNodeCode(
+        member.nodes.find((node) => node.status === "unlocked")?.node_code ?? null,
+      );
     }
   }, [member, selectedMemberId]);
 
@@ -225,7 +227,9 @@ export function ResearchPanel({ now }: { now: number }) {
                         const first = onboardCrew.find((item) => item.class_code === classCode);
                         setSelectedBranch(classCode);
                         setSelectedMemberId(first?.id ?? null);
-                        setExpandedNodeCode(null);
+                        setExpandedNodeCode(
+                          first?.nodes.find((node) => node.status === "unlocked")?.node_code ?? null,
+                        );
                       }}
                     >
                       <Icon size={17} strokeWidth={1.7} />
@@ -245,7 +249,9 @@ export function ResearchPanel({ now }: { now: number }) {
                     aria-pressed={member?.id === item.id}
                     onClick={() => {
                       setSelectedMemberId(item.id);
-                      setExpandedNodeCode(null);
+                      setExpandedNodeCode(
+                        item.nodes.find((node) => node.status === "unlocked")?.node_code ?? null,
+                      );
                     }}
                   >
                     <span>{item.personal_name}</span>
