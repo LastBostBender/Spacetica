@@ -864,6 +864,35 @@ export function CrewPanel({
     : planetName;
   const HeaderIdentityIcon = showAgencyView ? FolderUsers : UserRoundGroup;
   const SwitchViewIcon = showAgencyView ? UserRoundGroup : FolderUsers;
+  const firstAgencyCandidateId = classOrder
+    .map((classCode) => slotsByClass.get(classCode))
+    .find((slot) => Boolean(
+      slot?.candidate_id && slot.professional_title && slot.personal_name
+    ))?.candidate_id ?? null;
+  const agencyCandidateIds = classOrder
+    .map((classCode) => slotsByClass.get(classCode)?.candidate_id ?? "")
+    .filter(Boolean)
+    .join("|");
+  const firstOwnedMemberId = ownedCrew[0]?.id ?? null;
+  const ownedMemberIds = ownedCrew.map((member) => member.id).join("|");
+
+  useEffect(() => {
+    if (!firstAgencyCandidateId) return;
+    setExpandedCandidateId((current) => (
+      current && agencyCandidateIds.split("|").includes(current)
+        ? current
+        : firstAgencyCandidateId
+    ));
+  }, [agencyCandidateIds, firstAgencyCandidateId]);
+
+  useEffect(() => {
+    if (!firstOwnedMemberId) return;
+    setExpandedMemberId((current) => (
+      current && ownedMemberIds.split("|").includes(current)
+        ? current
+        : firstOwnedMemberId
+    ));
+  }, [firstOwnedMemberId, ownedMemberIds]);
 
   return (
     <section className="crew-panel">
