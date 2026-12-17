@@ -9064,3 +9064,77 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .crew-research__rank{min-height:14px}
   .crew-research__rank-task{padding:4px 7px}
 }
+
+
+/* A research node is one card: remove the article wrapper and join its detail strip directly below. */
+.crew-research__nodes article.crew-research__node.is-unlocked{
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:0;
+  overflow:visible;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-trigger{
+  min-height:57px;
+  margin:0;
+  padding:6px 10px;
+  border:1px solid color-mix(in srgb,var(--research-rank-color) 42%,rgba(114,157,205,.2));
+  border-radius:0;
+  background:
+    linear-gradient(105deg,
+      color-mix(in srgb,var(--research-rank-color) 14%,rgba(18,33,59,.96)) 0%,
+      rgba(14,26,47,.97) 72%,
+      rgba(10,20,39,.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(225,239,255,.07),
+    inset 0 -12px 25px -24px color-mix(in srgb,var(--research-rank-color) 85%,transparent),
+    0 0 10px color-mix(in srgb,var(--research-rank-color) 8%,transparent);
+}
+.crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-trigger::before{
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--research-rank-color) 86%,transparent),transparent);
+  box-shadow:0 0 8px color-mix(in srgb,var(--research-rank-color) 48%,transparent);
+}
+.crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-trigger:hover{
+  border-color:color-mix(in srgb,var(--research-rank-color) 62%,rgba(114,157,205,.18));
+  background:
+    linear-gradient(105deg,
+      color-mix(in srgb,var(--research-rank-color) 19%,rgba(18,33,59,.96)) 0%,
+      rgba(14,26,47,.97) 72%,
+      rgba(10,20,39,.98) 100%);
+}
+.crew-research__nodes article.crew-research__node.is-unlocked.is-expanded > .crew-research__node-trigger{
+  border-bottom:0;
+}
+.crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-expanded{
+  display:flex;
+  min-width:0;
+  gap:7px;
+  margin:0;
+  padding:9px 12px 8px;
+  border:1px solid color-mix(in srgb,var(--research-rank-color) 42%,rgba(114,157,205,.2));
+  border-top:1px solid color-mix(in srgb,var(--research-rank-color) 28%,rgba(114,157,205,.16));
+  border-radius:0;
+  background:
+    linear-gradient(105deg,
+      color-mix(in srgb,var(--research-rank-color) 9%,rgba(17,27,53,.98)) 0%,
+      rgba(16,26,48,.98) 72%,
+      rgba(10,19,38,.99) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(225,239,255,.025),
+    inset 0 -12px 22px -22px color-mix(in srgb,var(--research-rank-color) 70%,transparent);
+}
+@media(max-width:520px){
+  .crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-trigger{
+    min-height:53px;
+    padding:5px 8px;
+  }
+  .crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-expanded{
+    padding:8px 9px 7px;
+  }
+}
