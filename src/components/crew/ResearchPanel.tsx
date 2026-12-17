@@ -414,7 +414,7 @@ export function ResearchPanel({ now }: { now: number }) {
                                     ) : taskConfigured && workProduct ? (
                                       <>
                                         <div className="crew-research__task-row">
-                                          <span>Bien · {productName}</span>
+                                          <span>{productName}</span>
                                           <strong>
                                             {formatResearchQuantity(quantityRequired)}
                                             {" / "}
