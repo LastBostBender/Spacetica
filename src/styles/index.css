@@ -8810,3 +8810,120 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .crew-research__task-row{font-size:7px}
   .crew-research__task-row > strong{font-size:8px}
 }
+
+
+/* Unlocked research nodes use the same holographic card language as the crew roster. */
+.crew-research__node.is-unlocked{
+  gap:0;
+  overflow:visible;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.crew-research__node--agriculture.is-unlocked{--crew-accent:#8FD7B0;--crew-glow:rgba(143,215,176,.13)}
+.crew-research__node--engineering.is-unlocked{--crew-accent:#F0B66A;--crew-glow:rgba(240,182,106,.13)}
+.crew-research__node--science.is-unlocked{--crew-accent:#B59CFF;--crew-glow:rgba(181,156,255,.14)}
+.crew-research__node--warfare.is-unlocked{--crew-accent:#FF91B0;--crew-glow:rgba(255,145,176,.13)}
+.crew-research__node--defense.is-unlocked{--crew-accent:#75D5F1;--crew-glow:rgba(117,213,241,.14)}
+.crew-research__node.is-unlocked .crew-research__node-trigger{
+  position:relative;
+  display:flex;
+  width:100%;
+  min-width:0;
+  min-height:57px;
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  border:1px solid rgba(114,157,205,.27);
+  border-radius:0;
+  background:
+    linear-gradient(90deg,var(--crew-glow,rgba(86,155,201,.06)),transparent 58%),
+    linear-gradient(90deg,rgba(18,33,59,.96),rgba(10,20,39,.97));
+  padding:6px 10px;
+  color:inherit;
+  text-align:left;
+  cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(207,234,255,.035);
+}
+.crew-research__node.is-unlocked .crew-research__node-trigger::before{
+  position:absolute;
+  top:-1px;
+  right:8%;
+  left:8%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--crew-accent,#B59CFF) 72%,transparent),transparent);
+  content:"";
+  pointer-events:none;
+}
+.crew-research__node.is-unlocked .crew-research__node-trigger:hover{
+  border-color:color-mix(in srgb,var(--crew-accent,#B59CFF) 48%,rgba(114,157,205,.27));
+}
+.crew-research__node.is-unlocked .crew-research__node-icon{
+  display:grid;
+  width:39px;
+  height:39px;
+  flex:0 0 39px;
+  place-items:center;
+  border:1px solid color-mix(in srgb,var(--crew-accent,#8FC5E4) 42%,transparent);
+  border-radius:50%;
+  background:var(--crew-glow,rgba(94,139,192,.1));
+  color:var(--crew-accent,#8FC5E4);
+  filter:drop-shadow(0 0 5px var(--crew-glow,rgba(94,139,192,.1)));
+}
+.crew-research__node.is-unlocked .crew-research__node-identity{
+  display:flex;
+  min-width:0;
+  flex:1;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+}
+.crew-research__node.is-unlocked .crew-research__node-trigger strong{
+  min-width:0;
+  color:#EAF1FF;
+  font-size:13px;
+  font-weight:690;
+  line-height:1.15;
+  overflow-wrap:anywhere;
+}
+.crew-research__node.is-unlocked .crew-research__node-chevron{
+  flex:0 0 auto;
+  margin-left:auto;
+  color:var(--crew-accent,#9CB8D9);
+  transition:transform 180ms ease;
+}
+.crew-research__node.is-unlocked .crew-research__node-expanded{
+  gap:7px;
+  margin:0;
+  padding:9px 12px 8px;
+  border-top:1px solid rgba(181,156,255,.62);
+  border-bottom:1px solid rgba(104,214,206,.5);
+  border-radius:0;
+  background:
+    linear-gradient(90deg,
+      rgba(16,25,49,.05) 0%,
+      rgba(22,31,62,.76) 10%,
+      rgba(27,37,72,.84) 50%,
+      rgba(22,31,62,.76) 90%,
+      rgba(16,25,49,.05) 100%);
+  box-shadow:
+    0 -1px 13px rgba(181,156,255,.18),
+    0 1px 15px rgba(104,214,206,.14),
+    inset 0 10px 20px -20px rgba(203,193,255,.8),
+    inset 0 -10px 20px -20px rgba(104,214,206,.85);
+}
+.crew-research__node.is-unlocked .crew-research__node-expanded > p{
+  margin:0;
+  color:#BFC5E8;
+  font-size:9px;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+@media(max-width:520px){
+  .crew-research__node.is-unlocked .crew-research__node-trigger{min-height:53px;gap:7px;padding:5px 8px}
+  .crew-research__node.is-unlocked .crew-research__node-icon{width:35px;height:35px;flex-basis:35px}
+  .crew-research__node.is-unlocked .crew-research__node-trigger strong{font-size:12px}
+  .crew-research__node.is-unlocked .crew-research__node-expanded{padding:8px 9px 7px}
+}

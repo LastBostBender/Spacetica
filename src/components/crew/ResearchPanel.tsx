@@ -276,6 +276,7 @@ export function ResearchPanel({ now }: { now: number }) {
                           const isLearning = node.status === "learning";
                           const expanded = expandedNodeCode === node.node_code;
                           const reward = node.reward_definition ?? {};
+                          const BranchIcon = branchPresentation[member.class_code].icon;
                           const addsKnowledge = nodeAddsKnowledge(reward);
                           const updatesKnowledge = nodeUpdatesKnowledge(reward);
                           const workProduct = node.work_products[0] ?? null;
@@ -308,7 +309,7 @@ export function ResearchPanel({ now }: { now: number }) {
                             <article
                               className={
                                 "crew-research__node crew-research__node--" + node.status
-                                + (isUnlocked ? " is-unlocked" : " is-task-locked")
+                                + (isUnlocked ? " is-unlocked crew-research__node--" + member.class_code : " is-task-locked")
                                 + (expanded ? " is-expanded" : "")
                               }
                               key={node.node_code}
@@ -322,16 +323,22 @@ export function ResearchPanel({ now }: { now: number }) {
                                       current === node.node_code ? null : node.node_code
                                     ))}
                                     aria-expanded={expanded}
+                                    aria-controls={"research-node-detail-" + node.node_code}
                                   >
-                                    <strong>{node.display_name}</strong>
+                                    <span className={"crew-research__node-icon crew-research__node-icon--" + member.class_code}>
+                                      <BranchIcon size={19} strokeWidth={1.6} aria-hidden="true" />
+                                    </span>
+                                    <span className="crew-research__node-identity">
+                                      <strong>{node.display_name}</strong>
+                                    </span>
                                     <ChevronDown
                                       className={"crew-research__node-chevron" + (expanded ? " is-expanded" : "")}
-                                      size={14}
+                                      size={16}
                                       aria-hidden="true"
                                     />
                                   </button>
                                   {expanded ? (
-                                    <div className="crew-hologram crew-research__node-expanded">
+                                    <div id={"research-node-detail-" + node.node_code} className="crew-hologram crew-research__node-expanded">
                                       <p>{node.summary}</p>
                                       <div className="crew-research__node-rule" aria-hidden="true" />
                                       <div className="crew-research__reward-icons">
