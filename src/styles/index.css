@@ -9245,6 +9245,18 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   -webkit-backdrop-filter:blur(9px);
   backdrop-filter:blur(9px);
 }
+.crew-research__prerequisite{
+  display:flex;
+  min-width:0;
+  align-items:center;
+  padding:0 0 5px;
+  border-bottom:1px solid color-mix(in srgb,var(--research-rank-color) 30%,transparent);
+  color:color-mix(in srgb,var(--research-rank-color) 78%,#E8F1FF);
+  font-size:8px;
+  font-weight:750;
+  letter-spacing:.025em;
+  line-height:1.2;
+}
 .crew-research__node.is-task-locked .crew-research__task-row{
   font-size:9px;
 }

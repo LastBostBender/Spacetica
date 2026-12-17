@@ -400,6 +400,11 @@ export function ResearchPanel({ now }: { now: number }) {
                                     <ChevronDown size={16} />
                                   </div>
                                   <div className="crew-research__task-overlay">
+                                    {node.status === "locked" ? (
+                                      <div className="crew-research__prerequisite">
+                                        Desbloquear nodo anterior
+                                      </div>
+                                    ) : null}
                                     {isLearning && node.learning_finishes_at ? (
                                       <div className="crew-research__learning-time">
                                         <Clock3 size={13} aria-hidden="true" />
