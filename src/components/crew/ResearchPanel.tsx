@@ -334,7 +334,8 @@ export function ResearchPanel({ now }: { now: number }) {
                             <article
                               className={
                                 "crew-research__node crew-research__node--" + node.status
-                                + (isUnlocked ? " is-unlocked crew-research__node--" + member.class_code : " is-task-locked")
+                                + (isUnlocked ? " is-unlocked" : " is-task-locked")
+                                + " crew-research__node--" + member.class_code
                                 + (expanded ? " is-expanded" : "")
                               }
                               key={node.node_code}
@@ -383,14 +384,20 @@ export function ResearchPanel({ now }: { now: number }) {
                                 </>
                               ) : (
                                 <>
-                                  <div className="crew-research__node-task-title">
-                                    <strong>{node.display_name}</strong>
+                                  <div className="crew-research__locked-veil" aria-hidden="true">
+                                    <span className="crew-research__node-icon">
+                                      <BranchIcon size={19} strokeWidth={1.6} />
+                                    </span>
+                                    <span className="crew-research__node-identity">
+                                      <strong>{node.display_name}</strong>
+                                    </span>
+                                    <ChevronDown size={16} />
                                   </div>
                                   <div className="crew-research__task-overlay">
                                     {isLearning && node.learning_finishes_at ? (
                                       <div className="crew-research__learning-time">
-                                        <Clock3 size={12} aria-hidden="true" />
-                                        <span>Tiempo restante</span>
+                                        <Clock3 size={13} aria-hidden="true" />
+                                        <span>Aprendizaje en curso</span>
                                         <strong>{remainingLearning(now, node.learning_finishes_at)}</strong>
                                       </div>
                                     ) : taskConfigured && workProduct ? (
@@ -403,6 +410,16 @@ export function ResearchPanel({ now }: { now: number }) {
                                             {formatResearchQuantity(quantityCompleted)}
                                           </strong>
                                         </div>
+                                        <div
+                                          className="crew-research__progress"
+                                          role="progressbar"
+                                          aria-label={"Progreso de la tarea de investigación"}
+                                          aria-valuemin={0}
+                                          aria-valuemax={100}
+                                          aria-valuenow={Math.round(progress)}
+                                        >
+                                          <span style={{ width: progress + "%" }} />
+                                        </div>
                                         {canUnlock ? (
                                           <button
                                             type="button"
@@ -410,20 +427,9 @@ export function ResearchPanel({ now }: { now: number }) {
                                             onClick={() => { void learn(node); }}
                                             disabled={busyNode !== null}
                                           >
-                                            {busyNode === node.node_code ? "Iniciando…" : "Desbloquear nodo"}
+                                            {busyNode === node.node_code ? "Iniciando…" : "Iniciar aprendizaje"}
                                           </button>
-                                        ) : (
-                                          <div
-                                            className="crew-research__progress"
-                                            role="progressbar"
-                                            aria-label={"Progreso de " + node.display_name}
-                                            aria-valuemin={0}
-                                            aria-valuemax={100}
-                                            aria-valuenow={Math.round(progress)}
-                                          >
-                                            <span style={{ width: progress + "%" }} />
-                                          </div>
-                                        )}
+                                        ) : null}
                                       </>
                                     ) : (
                                       <span className="crew-research__task-pending">

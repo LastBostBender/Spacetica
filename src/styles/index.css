@@ -9138,3 +9138,160 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     padding:8px 9px 7px;
   }
 }
+
+
+/* Unlocked hologram strip mirrors crew details: open sides, only top and bottom light lines. */
+.crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-expanded{
+  border:0;
+  border-top:1px solid color-mix(in srgb,var(--research-rank-color) 58%,transparent);
+  border-bottom:1px solid color-mix(in srgb,var(--research-rank-color) 48%,rgba(104,214,206,.28));
+  border-left:0;
+  border-right:0;
+  background:
+    linear-gradient(90deg,
+      rgba(16,25,49,.05) 0%,
+      color-mix(in srgb,var(--research-rank-tint) 74%,rgba(22,31,62,.76)) 12%,
+      rgba(27,37,72,.84) 50%,
+      color-mix(in srgb,var(--research-rank-tint) 74%,rgba(22,31,62,.76)) 88%,
+      rgba(16,25,49,.05) 100%);
+  box-shadow:
+    0 -1px 13px color-mix(in srgb,var(--research-rank-color) 16%,transparent),
+    0 1px 15px color-mix(in srgb,var(--research-rank-color) 12%,rgba(104,214,206,.1)),
+    inset 0 10px 20px -20px rgba(203,193,255,.55),
+    inset 0 -10px 20px -20px rgba(104,214,206,.55);
+}
+
+/* Locked nodes retain the card silhouette underneath a blurred veil; only the task stays legible. */
+.crew-research__nodes article.crew-research__node.is-task-locked{
+  position:relative;
+  display:flex;
+  min-width:0;
+  min-height:57px;
+  flex-direction:column;
+  justify-content:center;
+  gap:0;
+  overflow:hidden;
+  margin:0;
+  padding:0;
+  border:1px solid color-mix(in srgb,var(--research-rank-color) 42%,rgba(114,157,205,.2));
+  border-radius:0;
+  background:
+    linear-gradient(105deg,
+      color-mix(in srgb,var(--research-rank-color) 13%,rgba(18,33,59,.96)) 0%,
+      rgba(14,26,47,.97) 72%,
+      rgba(10,20,39,.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(225,239,255,.06),
+    0 0 10px color-mix(in srgb,var(--research-rank-color) 8%,transparent);
+  isolation:isolate;
+}
+.crew-research__node.is-task-locked .crew-research__locked-veil{
+  position:absolute;
+  z-index:0;
+  inset:-4px;
+  display:flex;
+  min-width:0;
+  align-items:center;
+  gap:9px;
+  padding:6px 10px;
+  opacity:.66;
+  filter:blur(8px) saturate(.65);
+  transform:scale(1.035);
+  pointer-events:none;
+  user-select:none;
+}
+.crew-research__node.is-task-locked .crew-research__locked-veil .crew-research__node-icon{
+  display:grid;
+  width:39px;
+  height:39px;
+  flex:0 0 39px;
+  place-items:center;
+  border:1px solid color-mix(in srgb,var(--research-rank-color) 48%,transparent);
+  border-radius:50%;
+  background:color-mix(in srgb,var(--research-rank-tint) 88%,transparent);
+  color:var(--research-rank-color);
+}
+.crew-research__node.is-task-locked .crew-research__locked-veil .crew-research__node-identity{
+  display:flex;
+  min-width:0;
+  flex:1;
+  flex-direction:column;
+  gap:2px;
+}
+.crew-research__node.is-task-locked .crew-research__locked-veil strong{
+  color:#EAF1FF;
+  font-size:13px;
+  font-weight:690;
+  line-height:1.15;
+}
+.crew-research__node.is-task-locked .crew-research__task-overlay{
+  position:relative;
+  z-index:1;
+  display:flex;
+  width:100%;
+  min-width:0;
+  min-height:57px;
+  flex-direction:column;
+  justify-content:center;
+  gap:7px;
+  margin:0;
+  padding:8px 10px;
+  border:0;
+  background:
+    linear-gradient(105deg,
+      color-mix(in srgb,var(--research-rank-color) 10%,rgba(12,23,42,.78)) 0%,
+      rgba(7,15,30,.76) 76%,
+      rgba(7,15,30,.8) 100%);
+  -webkit-backdrop-filter:blur(9px);
+  backdrop-filter:blur(9px);
+}
+.crew-research__node.is-task-locked .crew-research__task-row{
+  font-size:9px;
+}
+.crew-research__node.is-task-locked .crew-research__task-row > strong{
+  font-size:9px;
+}
+.crew-research__node.is-task-locked .crew-research__progress{
+  height:5px;
+  margin:0;
+}
+.crew-research__node.is-task-locked .crew-research__learning-time{
+  min-height:22px;
+  gap:7px;
+  color:color-mix(in srgb,var(--research-rank-color) 75%,#E8EDF7);
+}
+.crew-research__node.is-task-locked .crew-research__learning-time > span{
+  color:#B8C7DD;
+}
+.crew-research__node.is-task-locked .crew-research__unlock{
+  min-height:29px;
+  margin-top:1px;
+}
+.crew-research__node.is-task-locked .crew-research__task-pending{
+  color:#B8C7DD;
+  font-size:8px;
+  line-height:1.35;
+}
+@media(max-width:520px){
+  .crew-research__node.is-task-locked{min-height:53px}
+  .crew-research__node.is-task-locked .crew-research__locked-veil{
+    gap:7px;
+    padding:5px 8px;
+  }
+  .crew-research__node.is-task-locked .crew-research__locked-veil .crew-research__node-icon{
+    width:35px;
+    height:35px;
+    flex-basis:35px;
+  }
+  .crew-research__node.is-task-locked .crew-research__task-overlay{
+    min-height:53px;
+    padding:7px 8px;
+  }
+}
+@media(prefers-reduced-transparency:reduce){
+  .crew-research__node.is-task-locked .crew-research__task-overlay{
+    background:rgba(7,15,30,.94);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+}
