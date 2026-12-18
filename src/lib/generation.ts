@@ -9,10 +9,6 @@ export function generationRoman(generation: number): string {
   return generationRomanNumerals[normalized - 1] ?? String(normalized);
 }
 
-export function generationLabel(generation: number): string {
-  return "Gen " + generationRoman(generation);
-}
-
 export function generationClassName(generation: number): string {
   return "market-good--generation-" + normalizeGeneration(generation);
 }

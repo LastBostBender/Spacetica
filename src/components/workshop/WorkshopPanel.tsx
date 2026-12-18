@@ -5,7 +5,7 @@ import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
 import { CreditAmount } from "../CreditAmount";
 import { CargoCapacityIndicator } from "../CargoCapacityIndicator";
-import { generationClassName, generationLabel } from "../../lib/generation";
+import { generationClassName } from "../../lib/generation";
 
 type TradeSide = "buy" | "sell";
 type WorkshopView = "shipyard" | "production";
@@ -374,10 +374,7 @@ export function WorkshopPanel({
             return (
               <article className={"market-good market-good--buy market-module-good " + generationClassName(module.generation)} key={"module:" + module.module_code}>
                 <div className="market-good__heading">
-                  <div className="market-good__identity">
-                    <h2 className="market-good__name">{module.name}</h2>
-                    <span className="market-good__generation">{generationLabel(module.generation)}</span>
-                  </div>
+<h2 className="market-good__name">{module.name}</h2>
                   <button
                     type="button"
                     className="market-good__button market-good__button--buy"
@@ -424,10 +421,7 @@ export function WorkshopPanel({
           return (
             <article className={"market-good market-good--" + side + " " + generationClassName(good.generation)} key={"good:" + good.code}>
               <div className="market-good__heading">
-                <div className="market-good__identity">
-                  <h2 className="market-good__name">{good.name}</h2>
-                  <span className="market-good__generation">{generationLabel(good.generation)}</span>
-                </div>
+<h2 className="market-good__name">{good.name}</h2>
                 <button
                   type="button"
                   className={"market-good__button market-good__button--" + side}

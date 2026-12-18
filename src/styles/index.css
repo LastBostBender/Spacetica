@@ -9521,23 +9521,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 
 /* Catalogue generation palette mirrors the six research generations. */
-.market-good__identity {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 3px 6px;
-}
-.market-good__generation {
-  flex: 0 0 auto;
-  color: var(--generation-color, #E8EDF7);
-  font-size: 7px;
-  font-weight: 750;
-  letter-spacing: .06em;
-  line-height: 1.2;
-  white-space: nowrap;
-  text-shadow: 0 0 7px color-mix(in srgb, var(--generation-color, #E8EDF7) 28%, transparent);
-}
 .market-good--generation-1 { --generation-color: #E8EDF7; --generation-tint: rgba(232,237,247,.08); }
 .market-good--generation-2 { --generation-color: #72D69A; --generation-tint: rgba(74,183,114,.10); }
 .market-good--generation-3 { --generation-color: #62B8FF; --generation-tint: rgba(68,139,214,.12); }
