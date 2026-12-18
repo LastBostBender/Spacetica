@@ -4154,66 +4154,72 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   cursor: pointer;
 }
 .market-panel__view-toggle:disabled { opacity: 0.45; cursor: wait; }
-.market-panel__cargo-meter {
+.cargo-capacity-meter {
   display: flex;
+  width: 100%;
   min-width: 0;
-  min-height: 24px;
-  flex: 0 0 24px;
+  min-height: 18px;
+  height: 18px;
+  flex: 0 0 18px;
   align-items: center;
-  justify-content: center;
-  gap: 11px;
-  padding: 1px 8px;
+  justify-content: space-between;
+  gap: 0;
+  padding: 0 2px;
   color: #778398;
 }
-.market-panel__cargo-box {
-  flex: 0 0 auto;
+.cargo-capacity-meter__box {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
   color: #778398;
   transition: color 180ms ease, filter 180ms ease;
 }
-.market-panel__cargo-box.is-active {
-  color: #55FF9A;
-  filter: drop-shadow(0 0 3px rgba(85, 255, 154, 0.95))
-    drop-shadow(0 0 8px rgba(42, 255, 139, 0.58));
+.cargo-capacity-meter__box.is-active {
+  color: #55E994;
+  filter: drop-shadow(0 0 2px rgba(85, 233, 148, 0.72));
 }
-.market-panel__cargo-dots {
+.cargo-capacity-meter__dots {
   display: inline-flex;
   min-width: 0;
+  flex: 1 1 auto;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0 9px;
 }
-.market-panel__cargo-dot {
+.cargo-capacity-meter__dot {
   display: block;
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
+  width: 4px;
+  height: 4px;
+  flex: 0 0 4px;
   border-radius: 50%;
-  background: #667187;
-  opacity: 0.58;
+  background: #748098;
+  opacity: 0.48;
   transition: background 180ms ease, opacity 180ms ease, box-shadow 180ms ease;
 }
-.market-panel__cargo-dot.is-filled {
-  background: #55FF9A;
-  opacity: 1;
-  box-shadow: 0 0 4px 1px rgba(85, 255, 154, 0.86),
-    0 0 9px rgba(42, 255, 139, 0.55);
+.cargo-capacity-meter__dot.is-filled {
+  background: #55E994;
+  opacity: 0.92;
+  box-shadow: 0 0 3px rgba(85, 233, 148, 0.72);
 }
-.market-panel__cargo-capacity {
-  flex: 0 0 auto;
+.cargo-capacity-meter__boxes {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
   color: #778398;
   transition: color 180ms ease, filter 180ms ease;
 }
-.market-panel__cargo-capacity.is-full {
+.cargo-capacity-meter__boxes.is-full {
   color: #FF536E;
-  filter: drop-shadow(0 0 3px rgba(255, 55, 91, 0.75));
-  animation: market-cargo-capacity-alert 1.15s steps(2, end) infinite;
+  filter: drop-shadow(0 0 2px rgba(255, 55, 91, 0.72));
+  animation: cargo-capacity-alert 1.15s steps(2, end) infinite;
 }
-@keyframes market-cargo-capacity-alert {
+@keyframes cargo-capacity-alert {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.28; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .market-panel__cargo-capacity { animation: none; opacity: 1; }
+  .cargo-capacity-meter__boxes { animation: none; opacity: 1; }
 }
 .market-panel__filters {
   position: relative;

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { Coins, Package, Wrench } from "lucide-react";
+import { Wrench } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
+import { CargoCapacityIndicator } from "../CargoCapacityIndicator";
 
 type WorkshopGood = {
   code: string;
@@ -170,16 +171,10 @@ export function WorkshopPanel({
         systemCoordinate={systemCoordinate}
       />
 
-      <div className="market-panel__fixed-stats">
-        <div className="market-panel__fixed-stat">
-          <Coins size={14} />
-          <strong>{format(workshop.credits)} cr.</strong>
-        </div>
-        <div className="market-panel__fixed-stat">
-          <Package size={14} />
-          <strong>{format(workshop.used_cargo_m3)} / {format(workshop.cargo_capacity_m3)} m³</strong>
-        </div>
-      </div>
+      <CargoCapacityIndicator
+        usedM3={workshop.used_cargo_m3}
+        capacityM3={workshop.cargo_capacity_m3}
+      />
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
 
