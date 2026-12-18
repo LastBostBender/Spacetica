@@ -9307,3 +9307,67 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     backdrop-filter:none;
   }
 }
+
+
+/* Holographic workshop header and profile dialog layer. */
+.market-panel--locked,
+.market-panel--loading {
+  justify-content: flex-start;
+}
+.market-panel--loading {
+  align-items: stretch;
+}
+.market-panel--loading > .loading-label {
+  align-self: center;
+  margin: auto 0;
+}
+
+/* The edit dialog must sit above sticky aside headers (z-index: 30). */
+.profile-dialog__backdrop {
+  z-index: 100;
+}
+
+/* Hologram panel: luminous horizontal edges, transparent lateral edges. */
+.profile-dialog {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-top: 1px solid rgba(181, 156, 255, 0.62);
+  border-bottom: 1px solid rgba(104, 214, 206, 0.5);
+  background:
+    linear-gradient(90deg,
+      rgba(16, 25, 49, 0.05) 0%,
+      rgba(22, 31, 62, 0.92) 11%,
+      rgba(27, 37, 72, 0.96) 50%,
+      rgba(22, 31, 62, 0.92) 89%,
+      rgba(16, 25, 49, 0.05) 100%);
+  box-shadow:
+    0 -1px 13px rgba(181, 156, 255, 0.18),
+    0 1px 15px rgba(104, 214, 206, 0.14),
+    inset 0 10px 20px -20px rgba(203, 193, 255, 0.8),
+    inset 0 -10px 20px -20px rgba(104, 214, 206, 0.85);
+}
+.profile-dialog::before,
+.profile-dialog::after {
+  position: absolute;
+  right: 8%;
+  left: 8%;
+  height: 1px;
+  content: "";
+  pointer-events: none;
+  z-index: 0;
+}
+.profile-dialog::before {
+  top: -1px;
+  background: linear-gradient(90deg, transparent, rgba(214, 202, 255, 0.95), transparent);
+  box-shadow: 0 0 8px rgba(181, 156, 255, 0.7);
+}
+.profile-dialog::after {
+  bottom: -1px;
+  background: linear-gradient(90deg, transparent, rgba(134, 230, 222, 0.85), transparent);
+  box-shadow: 0 0 8px rgba(104, 214, 206, 0.6);
+}
+.profile-dialog > * {
+  position: relative;
+  z-index: 1;
+}
