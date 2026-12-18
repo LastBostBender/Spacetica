@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { Anvil, TagPlus, TagX, Wrench } from "lucide-react";
+import { Anvil, Crosshair, Fuel, Layers, TagPlus, TagX, Wrench } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
@@ -8,6 +8,7 @@ import { CargoCapacityIndicator } from "../CargoCapacityIndicator";
 
 type TradeSide = "buy" | "sell";
 type WorkshopView = "shipyard" | "production";
+type WorkshopCategory = "all" | "fuel" | "ammunition" | "modules";
 
 type WorkshopGood = {
   code: string;
@@ -25,10 +26,29 @@ type SellGood = {
   code: string;
   name: string;
   branch: string;
+  functional_type: string;
   cargo_volume_m3: number;
   buy_price_credits: number;
   sell_price_credits: number;
   inventory_quantity: number;
+};
+
+type WorkshopModule = {
+  module_code: string;
+  family: string;
+  name: string;
+  description: string;
+  tier: string;
+  physical_volume_m3: number;
+  cargo_capacity_m3: number;
+  fuel_capacity: number;
+  food_capacity: number;
+  water_capacity: number;
+  crew_capacity: number;
+  accepted_fuel_types: string[];
+  reference_price_credits: number;
+  buy_price_credits: number;
+  installed_quantity: number;
 };
 
 type WorkshopState = {
@@ -37,13 +57,27 @@ type WorkshopState = {
   used_cargo_m3: number;
   free_cargo_m3: number;
   market_treasury_credits: number;
+  hull_volume_m3: number;
+  occupied_module_volume_m3: number;
+  free_module_volume_m3: number;
   planet: { name: string };
   goods?: WorkshopGood[];
   sell_goods?: SellGood[];
+  modules: WorkshopModule[];
 };
 
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const format = (value: number) => numberFormat.format(value);
+
+function moduleCapacitySummary(module: WorkshopModule): string[] {
+  const details = [format(module.physical_volume_m3) + " m³ físicos"];
+  if (module.cargo_capacity_m3 > 0) details.push(format(module.cargo_capacity_m3) + " m³ de bodega");
+  if (module.fuel_capacity > 0) details.push(format(module.fuel_capacity) + " UN de combustible");
+  if (module.food_capacity > 0) details.push(format(module.food_capacity) + " UN de alimentos");
+  if (module.water_capacity > 0) details.push(format(module.water_capacity) + " UN de agua");
+  if (module.crew_capacity > 0) details.push(module.crew_capacity + " plazas");
+  return details;
+}
 
 function maxPurchaseQuantity(good: WorkshopGood, workshop: WorkshopState): number {
   if (good.cargo_volume_m3 <= 0 || good.buy_price_credits <= 0) return 0;
@@ -70,6 +104,8 @@ function workshopErrorMessage(error: unknown): string {
   if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "La nave debe estar acoplada a un planeta para utilizar el Astillero.";
   if (message.includes("INSUFFICIENT_CREDITS")) return "No tienes créditos suficientes.";
   if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "La bodega no dispone de espacio suficiente.";
+  if (message.includes("INSUFFICIENT_HULL_VOLUME")) return "El casco no dispone de volumen físico suficiente para instalar este módulo.";
+  if (message.includes("MODULE_NOT_AVAILABLE_AT_ASTILLERO")) return "Este módulo no está disponible en el Astillero.";
   if (message.includes("INSUFFICIENT_INVENTORY")) return "No tienes suficientes unidades en la bodega.";
   if (message.includes("INVALID_QUANTITY")) return "Introduce una cantidad válida.";
   if (message.includes("GOOD_NOT_AVAILABLE_AT_WORKSHOP") || message.includes("GOOD_NOT_AVAILABLE_AT_ASTILLERO")) return "Este artículo no se comercializa en el Astillero.";
@@ -105,6 +141,7 @@ export function WorkshopPanel({
 }) {
   const [view, setView] = useState<WorkshopView>("shipyard");
   const [side, setSide] = useState<TradeSide>("buy");
+  const [categoryFilter, setCategoryFilter] = useState<WorkshopCategory>("all");
   const [workshop, setWorkshop] = useState<WorkshopState | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
