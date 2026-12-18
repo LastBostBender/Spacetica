@@ -53,7 +53,7 @@ type Loadout = {
   modules: ShipModule[];
   packaged_modules: ShipModule[];
   cargo: { capacity_m3: number; used_m3: number; free_m3: number; items: CargoItem[] };
-  fuel: { current: number; maximum: number };
+  fuel: { current: number; maximum: number; fuel_type: string | null };
   food: { current: number; maximum: number };
   water: { current: number; maximum: number };
 };
@@ -92,7 +92,13 @@ const familyIcons: Record<string, LucideIcon> = {
 };
 
 function moduleCapacity(module: ShipModule): string | null {
-  if (module.family === "engine") return "Depósito " + format(module.fuel_capacity) + " UN";
+  if (module.family === "engine") {
+    const compatibleFuels = module.accepted_fuel_types
+      .map((fuelType) => fuelType === "petreoro" ? "Petreoro" : fuelType)
+      .join(", ");
+    return "Depósito " + format(module.fuel_capacity) + " UN"
+      + (compatibleFuels ? " · " + compatibleFuels : "");
+  }
   if (module.family === "cargo_bay") return format(module.cargo_capacity_m3) + " m³ de carga";
   if (module.family === "room") return module.crew_capacity + " tripulantes";
   if (module.family === "vending") return module.food_capacity + " unidades de alimento";
@@ -108,6 +114,8 @@ function moduleOperationErrorMessage(message: string): string {
   if (message.includes("MODULE_FAMILY_REQUIRED")) return "Debe permanecer al menos un módulo de este tipo instalado.";
   if (message.includes("ENGINE_ALREADY_INSTALLED")) return "Ya hay un motor instalado; utiliza la opción de reemplazo.";
   if (message.includes("INSUFFICIENT_ENGINE_FUEL_CAPACITY")) return "El nuevo motor no admite la reserva actual de combustible.";
+  if (message.includes("FUEL_NOT_COMPATIBLE_WITH_ENGINE")) return "El nuevo motor no admite el combustible actual. Consume la reserva antes de reemplazarlo.";
+  if (message.includes("SHIP_FUEL_TYPE_UNKNOWN")) return "No se puede determinar el tipo de combustible de la reserva actual.";
   if (message.includes("CARGO_BAY_RECOVERY_MODULE_AVAILABLE")) return "Instala primero la bodega de recuperación que ya está embalada.";
   if (message.includes("PACKAGED_MODULE_NOT_FOUND")) return "El módulo embalado ya no está en la bodega.";
   if (message.includes("INSTALLED_MODULE_NOT_FOUND")) return "El módulo ya no está instalado en la nave.";
@@ -119,6 +127,8 @@ function unpackErrorMessage(message: string): string {
   if (message.includes("SHIP_NOT_IN_ACTIVE_LOCAL_FLIGHT")) return "El viaje ha terminado. Solo puedes transferir suministros durante un vuelo activo.";
   if (message.includes("SHIP_ON_INTERSTELLAR_CARRIER")) return "No se pueden transferir suministros durante un salto intersistémico.";
   if (message.includes("FUEL_NOT_COMPATIBLE_WITH_ENGINE")) return "El motor instalado no admite este combustible.";
+  if (message.includes("FUEL_TYPE_MISMATCH")) return "No puedes mezclar tipos de combustible en el mismo depósito.";
+  if (message.includes("SHIP_FUEL_TYPE_UNKNOWN")) return "No se puede determinar el tipo de combustible actual.";
   if (message.includes("INSUFFICIENT_ENGINE_FUEL_CAPACITY")) return "La cantidad supera el espacio libre del depósito.";
   if (message.includes("INSUFFICIENT_GOOD_INVENTORY")) return "No tienes suficientes paquetes en la bodega.";
   if (message.includes("GOOD_IS_NOT_A_FUEL")) return "Este bien no está clasificado como combustible.";
@@ -487,15 +497,21 @@ export function ShipLoadoutPanel({
                 const hasCargoSpace = usedAfterInstall <= cargoCapacityAfterInstall + 0.000001;
                 const hasFuelCapacity = module.family !== "engine"
                   || loadout.fuel.current <= module.fuel_capacity + 0.000001;
+                const hasFuelCompatibility = module.family !== "engine"
+                  || loadout.fuel.current <= 0
+                  || (loadout.fuel.fuel_type !== null
+                    && module.accepted_fuel_types.includes(loadout.fuel.fuel_type));
                 const installBlocker = !canManageModules
                   ? "Disponible al acoplarse a un planeta."
                   : !hasHullSpace
                     ? "Volumen físico insuficiente en el casco."
                     : !hasCargoSpace
                       ? "La bodega no tendría espacio para embalar el módulo sustituido."
-                      : !hasFuelCapacity
-                        ? "El nuevo motor no admite la reserva actual de combustible."
-                        : null;
+                      : !hasFuelCompatibility
+                        ? "El motor no admite el combustible actual. Consume la reserva antes de reemplazarlo."
+                        : !hasFuelCapacity
+                          ? "La reserva supera la capacidad del nuevo motor."
+                          : null;
                 return (
                   <article className="ship-module ship-module--packaged" key={module.id}>
                     <Icon size={16} strokeWidth={1.7} />
