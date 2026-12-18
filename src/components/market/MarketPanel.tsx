@@ -126,6 +126,7 @@ export function MarketPanel({
       setBusy(null);
       return;
     }
+    setQuantities((current) => ({ ...current, [good.code]: 1 }));
     await loadMarket();
     onTransactionComplete();
     setBusy(null);

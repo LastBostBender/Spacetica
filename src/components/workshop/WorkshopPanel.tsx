@@ -109,6 +109,7 @@ export function WorkshopPanel({
       return;
     }
 
+    setQuantities((current) => ({ ...current, [good.code]: 1 }));
     await loadWorkshop();
     onTransactionComplete();
     setBusy(null);
