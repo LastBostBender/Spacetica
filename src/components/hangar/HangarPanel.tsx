@@ -19,6 +19,7 @@ type HangarPanelProps = {
   system: System;
   planets: Planet[];
   travelConfig: TravelConfig | null;
+  activeCrewCount: number | null;
   activeTravel: PlanetaryTravel | null;
   interplanetaryTravel: InterplanetaryTravel | null;
   now: number;
@@ -48,13 +49,11 @@ function localTravelSecondsPerDistance(config: TravelConfig | null): number | nu
     : null;
 }
 
-function estimateFoodConsumption(durationSeconds: number): number {
-  const activeCrewCount = 1;
+function estimateFoodConsumption(durationSeconds: number, activeCrewCount: number): number {
   return 2 * (durationSeconds / 60) * activeCrewCount + 1;
 }
 
-function estimateWaterConsumption(durationSeconds: number): number {
-  const activeCrewCount = 1;
+function estimateWaterConsumption(durationSeconds: number, activeCrewCount: number): number {
   const waterConsumptionMultiplier = 0.75;
   return 2 * (durationSeconds / 60) * activeCrewCount * waterConsumptionMultiplier
     + waterConsumptionMultiplier;
@@ -458,8 +457,12 @@ function PlanetaryTravelView({
   const requiredFuel = distance !== null && fuelRateReady && fuelRate
     ? Math.round(distance * fuelRate * 100_000_000) / 100_000_000
     : null;
-  const requiredFood = durationSeconds !== null ? estimateFoodConsumption(durationSeconds) : null;
-  const requiredWater = durationSeconds !== null ? estimateWaterConsumption(durationSeconds) : null;
+  const requiredFood = durationSeconds !== null && activeCrewCount !== null
+    ? estimateFoodConsumption(durationSeconds, activeCrewCount)
+    : null;
+  const requiredWater = durationSeconds !== null && activeCrewCount !== null
+    ? estimateWaterConsumption(durationSeconds, activeCrewCount)
+    : null;
   const hasFoodToDepart = ship.food > 0;
   const hasWaterToDepart = ship.water > 0;
   const hasFuelToNavigate = Number(ship.fuel) > 0;
@@ -855,6 +858,7 @@ function InterplanetaryZonesView({
   system,
   planets,
   travelConfig,
+  activeCrewCount,
   interplanetaryTravel,
   now,
   driftStartedAt,
@@ -869,6 +873,7 @@ function InterplanetaryZonesView({
   system: System;
   planets: Planet[];
   travelConfig: TravelConfig | null;
+  activeCrewCount: number | null;
   interplanetaryTravel: InterplanetaryTravel | null;
   now: number;
   driftStartedAt: string | null;
@@ -978,11 +983,11 @@ function InterplanetaryZonesView({
   const previewFuel = previewDistance !== null && fuelRate !== null && fuelRate > 0
     ? previewDistance * fuelRate
     : null;
-  const previewFood = previewDurationSeconds !== null
-    ? estimateFoodConsumption(previewDurationSeconds)
+  const previewFood = previewDurationSeconds !== null && activeCrewCount !== null
+    ? estimateFoodConsumption(previewDurationSeconds, activeCrewCount)
     : null;
-  const previewWater = previewDurationSeconds !== null
-    ? estimateWaterConsumption(previewDurationSeconds)
+  const previewWater = previewDurationSeconds !== null && activeCrewCount !== null
+    ? estimateWaterConsumption(previewDurationSeconds, activeCrewCount)
     : null;
 
   const returnTier = currentPoint
@@ -1004,11 +1009,11 @@ function InterplanetaryZonesView({
   const returnFuel = returnDistance !== null && fuelRate !== null && fuelRate > 0
     ? returnDistance * fuelRate
     : null;
-  const returnFood = returnDurationSeconds !== null
-    ? estimateFoodConsumption(returnDurationSeconds)
+  const returnFood = returnDurationSeconds !== null && activeCrewCount !== null
+    ? estimateFoodConsumption(returnDurationSeconds, activeCrewCount)
     : null;
-  const returnWater = returnDurationSeconds !== null
-    ? estimateWaterConsumption(returnDurationSeconds)
+  const returnWater = returnDurationSeconds !== null && activeCrewCount !== null
+    ? estimateWaterConsumption(returnDurationSeconds, activeCrewCount)
     : null;
 
   const activeTripRemaining = activeTrip
@@ -1250,6 +1255,7 @@ export function HangarPanel(props: HangarPanelProps) {
           system={props.system}
           planets={props.planets}
           travelConfig={props.travelConfig}
+          activeCrewCount={props.activeCrewCount}
           interplanetaryTravel={props.interplanetaryTravel}
           now={props.now}
           driftStartedAt={driftStartedAt}

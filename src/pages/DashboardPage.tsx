@@ -271,6 +271,7 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<SectionId | null>("hangar");
   const [hasOwnedCrew, setHasOwnedCrew] = useState(false);
+  const [activeCrewCount, setActiveCrewCount] = useState<number | null>(null);
   const [hangarView, setHangarView] = useState<HangarView>("planetary");
   const [planets, setPlanets] = useState<Planet[]>([]);
   const [travelConfig, setTravelConfig] = useState<TravelConfig | null>(null);
@@ -367,6 +368,34 @@ export function DashboardPage() {
       active = false;
     };
   }, [user?.id]);
+
+  const refreshActiveCrewCount = useCallback(async () => {
+    if (!ship?.id) {
+      setActiveCrewCount(null);
+      return;
+    }
+
+    try {
+      const { count, error: crewCountError } = await supabase
+        .from("crew_members")
+        .select("id", { count: "exact", head: true })
+        .eq("assigned_ship_id", ship.id)
+        .eq("status", "onboard");
+
+      if (!crewCountError) setActiveCrewCount(1 + (count ?? 0));
+    } catch {
+      // Preserve the last valid count if a transient read fails.
+    }
+  }, [ship?.id]);
+
+  useEffect(() => {
+    void refreshActiveCrewCount();
+  }, [refreshActiveCrewCount]);
+
+  const handleCrewTransactionComplete = useCallback(() => {
+    refresh();
+    void refreshActiveCrewCount();
+  }, [refresh, refreshActiveCrewCount]);
 
   useEffect(() => {
     if (activeSection === "crew" && !crewAccessAtJumpPort && !hasOwnedCrew) {
@@ -1602,6 +1631,7 @@ export function DashboardPage() {
                   system={system}
                   planets={planets}
                   travelConfig={travelConfig}
+                  activeCrewCount={activeCrewCount}
                   activeTravel={displayActiveTravel}
                   interplanetaryTravel={displayInterplanetaryTravel}
                   now={now}
@@ -1677,7 +1707,7 @@ export function DashboardPage() {
               now={now}
               serverClockReady={serverClockReady}
               onCrewAvailabilityChange={setHasOwnedCrew}
-              onTransactionComplete={refresh}
+              onTransactionComplete={handleCrewTransactionComplete}
             />
           ) : null}
 
