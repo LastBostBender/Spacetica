@@ -86,6 +86,11 @@ function moduleCapacitySummary(module: WorkshopModule): string[] {
   if (module.fuel_capacity > 0) details.push(format(module.fuel_capacity) + " UN de combustible");
   if (module.food_capacity > 0) details.push(format(module.food_capacity) + " UN de alimentos");
   if (module.water_capacity > 0) details.push(format(module.water_capacity) + " UN de agua");
+  if (module.accepted_fuel_types.length > 0) {
+    details.push("Combustible: " + module.accepted_fuel_types
+      .map((fuelType) => fuelType === "petreoro" ? "Petreoro" : fuelType)
+      .join(", "));
+  }
   if (module.crew_capacity > 0) details.push(module.crew_capacity + " plazas");
   return details;
 }
