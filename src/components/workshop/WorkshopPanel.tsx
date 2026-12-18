@@ -90,6 +90,37 @@ function moduleCapacitySummary(module: WorkshopModule): string[] {
   return details;
 }
 
+function modulePurchaseSpace(
+  module: WorkshopModule,
+  workshop: WorkshopState,
+): { available: boolean; reason: string | null } {
+  const installedCargoBays = workshop.modules
+    .filter((item) => item.family === "cargo_bay")
+    .reduce((total, item) => total + item.installed_quantity, 0);
+  const packagedCargoBays = workshop.modules
+    .filter((item) => item.family === "cargo_bay")
+    .reduce((total, item) => total + item.packaged_quantity, 0);
+
+  if (module.family === "cargo_bay" && installedCargoBays === 0) {
+    if (packagedCargoBays > 0) {
+      return { available: false, reason: "Instala primero la bodega de recuperación que ya está embalada." };
+    }
+    if (workshop.free_module_volume_m3 + 0.000001 < module.physical_volume_m3) {
+      return { available: false, reason: "Volumen físico insuficiente en el casco." };
+    }
+    if (workshop.used_cargo_m3 > module.cargo_capacity_m3 + 0.000001) {
+      return { available: false, reason: "La nueva bodega no tendría capacidad suficiente para la carga actual." };
+    }
+    return { available: true, reason: null };
+  }
+
+  if (workshop.free_cargo_m3 + 0.000001 < module.packaged_volume_m3) {
+    return { available: false, reason: "Espacio insuficiente en la bodega." };
+  }
+
+  return { available: true, reason: null };
+}
+
 function maxPurchaseQuantity(good: WorkshopGood, workshop: WorkshopState): number {
   if (good.cargo_volume_m3 <= 0 || good.buy_price_credits <= 0) return 0;
   const byCredits = Math.floor(workshop.credits / good.buy_price_credits);
@@ -218,9 +249,10 @@ export function WorkshopPanel({
 
   async function buyModule(module: WorkshopModule) {
     const canAfford = workshop !== null && workshop.credits >= module.buy_price_credits;
-    const hasSpace = workshop !== null
-      && workshop.free_cargo_m3 + 0.000001 >= module.packaged_volume_m3;
-    if (!canAfford || !hasSpace || busy !== null) return;
+    const moduleSpace = workshop === null
+      ? { available: false, reason: null }
+      : modulePurchaseSpace(module, workshop);
+    if (!canAfford || !moduleSpace.available || busy !== null) return;
 
     setBusy(module.module_code);
     setError(null);
@@ -373,8 +405,8 @@ export function WorkshopPanel({
           if (item.kind === "module") {
             const module = item.module;
             const canAfford = workshop.credits >= module.buy_price_credits;
-            const hasSpace = workshop.free_cargo_m3 + 0.000001 >= module.packaged_volume_m3;
-            const canBuy = canAfford && hasSpace && busy === null;
+            const moduleSpace = modulePurchaseSpace(module, workshop);
+            const canBuy = canAfford && moduleSpace.available && busy === null;
             const moduleDetails = moduleCapacitySummary(module);
             return (
               <article className={"market-good market-good--buy market-module-good " + generationClassName(module.generation)} key={"module:" + module.module_code}>
@@ -400,8 +432,8 @@ export function WorkshopPanel({
                   <span>{module.tier === "basic" ? "Básico" : module.tier}</span>
                   <span>Instalados: {module.installed_quantity} · En bodega: {module.packaged_quantity}</span>
                 </div>
-                {!hasSpace ? (
-                  <span className="market-module-good__availability">Espacio insuficiente en la bodega.</span>
+                {moduleSpace.reason ? (
+                  <span className="market-module-good__availability">{moduleSpace.reason}</span>
                 ) : !canAfford ? (
                   <span className="market-module-good__availability">Créditos insuficientes.</span>
                 ) : null}
