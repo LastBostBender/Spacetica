@@ -291,6 +291,21 @@ export function WorkshopPanel({
   const goods: Array<WorkshopGood | SellGood> = side === "buy"
     ? workshop.goods ?? []
     : workshop.sell_goods ?? [];
+  const categories: Array<{ id: WorkshopCategory; label: string; icon: typeof Layers }> = [
+    { id: "all", label: "Todos los artículos", icon: Layers },
+    { id: "fuel", label: "Combustibles", icon: Fuel },
+    { id: "ammunition", label: "Munición", icon: Crosshair },
+    ...(side === "buy" ? [{ id: "modules" as const, label: "Módulos de nave", icon: Wrench }] : []),
+  ];
+  const visibleGoods = goods.filter((good) => {
+    if (categoryFilter === "all") return true;
+    if (categoryFilter === "modules") return false;
+    if (categoryFilter === "fuel") return good.functional_type === "fuel";
+    return good.branch === "warfare";
+  });
+  const visibleModules = side === "buy" && (categoryFilter === "all" || categoryFilter === "modules")
+    ? workshop.modules
+    : [];
 
   return (
     <section className="market-panel market-panel--workshop">
@@ -301,10 +316,29 @@ export function WorkshopPanel({
         capacityM3={workshop.cargo_capacity_m3}
       />
 
+      <div className="market-panel__filters" role="group" aria-label="Filtrar categorías del Astillero">
+        {categories.map((category) => {
+          const Icon = category.icon;
+          return (
+            <button
+              type="button"
+              key={category.id}
+              className={"market-panel__filter" + (categoryFilter === category.id ? " is-active" : "")}
+              aria-label={category.label}
+              aria-pressed={categoryFilter === category.id}
+              title={category.label}
+              onClick={() => setCategoryFilter(category.id)}
+            >
+              <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          );
+        })}
+      </div>
+
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
 
       <div className="market-panel__goods">
-        {goods.map((good) => {
+        {visibleGoods.map((good) => {
           const maximum = side === "buy"
             ? maxPurchaseQuantity(good as WorkshopGood, workshop)
             : maxSaleQuantity(good as SellGood, workshop);
