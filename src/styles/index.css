@@ -4271,6 +4271,40 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     drop-shadow(0 0 8px rgba(168, 139, 244, 0.56));
   transform: scale(1.12);
 }
+.market-module-good__description {
+  margin: -2px 0 0;
+  color: #A8B6D0;
+  font-size: calc(9px * var(--spacetica-font-scale, 1));
+  line-height: 1.4;
+}
+.market-module-good__details {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: #B8C8E5;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  line-height: 1.35;
+}
+.market-module-good__details span::before {
+  content: "· ";
+  color: #83CFE0;
+}
+.market-module-good__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #8799BA;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.market-module-good__availability {
+  color: #D8B78C;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+}
+
 .market-panel__error,
 .market-panel__notice {
   flex: 0 0 auto;
