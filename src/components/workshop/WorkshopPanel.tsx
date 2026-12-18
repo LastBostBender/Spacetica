@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { Wrench } from "lucide-react";
+import { Anvil, TagPlus, TagX, Wrench } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
+import { CreditAmount } from "../CreditAmount";
 import { CargoCapacityIndicator } from "../CargoCapacityIndicator";
+
+type TradeSide = "buy" | "sell";
+type WorkshopView = "shipyard" | "production";
 
 type WorkshopGood = {
   code: string;
@@ -17,13 +21,25 @@ type WorkshopGood = {
   inventory_quantity: number;
 };
 
+type SellGood = {
+  code: string;
+  name: string;
+  branch: string;
+  cargo_volume_m3: number;
+  buy_price_credits: number;
+  sell_price_credits: number;
+  inventory_quantity: number;
+};
+
 type WorkshopState = {
   credits: number;
   cargo_capacity_m3: number;
   used_cargo_m3: number;
   free_cargo_m3: number;
+  market_treasury_credits?: number;
   planet: { name: string };
-  goods: WorkshopGood[];
+  goods?: WorkshopGood[];
+  sell_goods?: SellGood[];
 };
 
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
@@ -36,18 +52,44 @@ function maxPurchaseQuantity(good: WorkshopGood, workshop: WorkshopState): numbe
   return Math.max(0, Math.min(10_000_000, byCredits, byCargo));
 }
 
+function maxSaleQuantity(good: SellGood, workshop: WorkshopState): number {
+  if (good.sell_price_credits <= 0) return 0;
+  const byInventory = Math.max(0, Math.floor(good.inventory_quantity));
+  const byTreasury = Math.max(
+    0,
+    Math.floor((workshop.market_treasury_credits ?? 0) / good.sell_price_credits),
+  );
+  return Math.min(10_000_000, byInventory, byTreasury);
+}
+
 function workshopErrorMessage(error: unknown): string {
   const message = error && typeof error === "object" && "message" in error
     ? String((error as { message?: unknown }).message ?? "")
     : typeof error === "string" ? error : "";
 
-  if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "La nave debe estar acoplada a un planeta para utilizar el taller.";
+  if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "La nave debe estar acoplada a un planeta para utilizar el Astillero.";
   if (message.includes("INSUFFICIENT_CREDITS")) return "No tienes créditos suficientes.";
   if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "La bodega no dispone de espacio suficiente.";
+  if (message.includes("INSUFFICIENT_INVENTORY")) return "No tienes suficientes unidades en la bodega.";
   if (message.includes("INVALID_QUANTITY")) return "Introduce una cantidad válida.";
-  if (message.includes("GOOD_NOT_AVAILABLE_AT_WORKSHOP")) return "Este artículo no se comercializa en el taller.";
+  if (message.includes("GOOD_NOT_AVAILABLE_AT_WORKSHOP")) return "Este artículo no se comercializa en el Astillero.";
   if (message.includes("BANK_TREASURY_NOT_FOUND")) return "No se encontró la tesorería del sistema.";
-  return backendErrorMessage(error, "No se pudo completar la compra. Vuelve a intentarlo.");
+  if (message.includes("INSUFFICIENT_MARKET_TREASURY")) return "La tesorería no dispone de créditos suficientes para esta venta.";
+  return backendErrorMessage(error, "No se pudo completar la operación. Vuelve a intentarlo.");
+}
+
+function ProductionWorkshopContent() {
+  return (
+    <section className="ship-loadout__section ship-loadout__crafting">
+      <div className="ship-loadout__section-head">
+        <div>
+          <p className="ship-loadout__eyebrow">Fabricación</p>
+          <h3>Mesa de creación</h3>
+        </div>
+        <Anvil size={19} strokeWidth={1.7} aria-hidden="true" />
+      </div>
+    </section>
+  );
 }
 
 export function WorkshopPanel({
@@ -61,14 +103,18 @@ export function WorkshopPanel({
   systemCoordinate: string;
   onTransactionComplete: () => void;
 }) {
+  const [view, setView] = useState<WorkshopView>("shipyard");
+  const [side, setSide] = useState<TradeSide>("buy");
   const [workshop, setWorkshop] = useState<WorkshopState | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const currentView: WorkshopView = canTrade ? view : "production";
+
   const loadWorkshop = useCallback(async () => {
-    if (!canTrade) {
+    if (!canTrade || currentView !== "shipyard") {
       setWorkshop(null);
       setLoading(false);
       setError(null);
@@ -77,7 +123,9 @@ export function WorkshopPanel({
 
     setLoading(true);
     setError(null);
-    const { data, error: loadError } = await supabase.rpc("get_planet_workshop");
+    const { data, error: loadError } = side === "buy"
+      ? await supabase.rpc("get_planet_workshop")
+      : await supabase.rpc("get_planet_market");
 
     if (loadError) {
       setWorkshop(null);
@@ -87,25 +135,31 @@ export function WorkshopPanel({
     }
 
     setLoading(false);
-  }, [canTrade]);
+  }, [canTrade, currentView, side]);
 
   useEffect(() => {
     void loadWorkshop();
   }, [loadWorkshop]);
 
-  async function buy(good: WorkshopGood, quantity: number) {
+  async function trade(good: WorkshopGood | SellGood, quantity: number) {
     if (!Number.isSafeInteger(quantity) || quantity <= 0 || busy !== null) return;
 
     setBusy(good.code);
     setError(null);
 
-    const { error: purchaseError } = await supabase.rpc("buy_workshop_good", {
-      p_good_code: good.code,
-      p_quantity: quantity,
-    });
+    const request = side === "buy"
+      ? supabase.rpc("buy_workshop_good", {
+          p_good_code: good.code,
+          p_quantity: quantity,
+        })
+      : supabase.rpc("sell_market_good", {
+          p_good_code: good.code,
+          p_quantity: quantity,
+        });
+    const { error: tradeError } = await request;
 
-    if (purchaseError) {
-      setError(workshopErrorMessage(purchaseError));
+    if (tradeError) {
+      setError(workshopErrorMessage(tradeError));
       setBusy(null);
       return;
     }
@@ -116,17 +170,40 @@ export function WorkshopPanel({
     setBusy(null);
   }
 
-  if (!canTrade) {
+  const header = (
+    <ModuleHeader
+      title={currentView === "shipyard"
+        ? "Astillero · " + (side === "buy" ? "Comprar" : "Vender")
+        : "Taller de producción"}
+      titleIcon={currentView === "shipyard" ? Wrench : Anvil}
+      planetName={workshop?.planet.name || planetName}
+      systemCoordinate={systemCoordinate}
+      actionIcon={currentView === "shipyard" ? (side === "buy" ? TagX : TagPlus) : undefined}
+      actionLabel={side === "buy" ? "Cambiar a vender" : "Cambiar a comprar"}
+      actionTitle={side === "buy" ? "Vender bienes de la bodega" : "Comprar bienes del Astillero"}
+      actionDisabled={busy !== null}
+      actionPressed={side === "sell"}
+      onAction={currentView === "shipyard" ? () => {
+        setSide((current) => current === "buy" ? "sell" : "buy");
+        setError(null);
+      } : undefined}
+      secondaryActionIcon={canTrade ? (currentView === "shipyard" ? Anvil : Wrench) : undefined}
+      secondaryActionLabel={currentView === "shipyard" ? "Cambiar al Taller de producción" : "Cambiar al Astillero"}
+      secondaryActionTitle={currentView === "shipyard" ? "Taller de producción" : "Astillero"}
+      secondaryActionDisabled={busy !== null}
+      secondaryActionPressed={currentView === "production"}
+      onSecondaryAction={canTrade ? () => {
+        setView((current) => current === "shipyard" ? "production" : "shipyard");
+        setError(null);
+      } : undefined}
+    />
+  );
+
+  if (currentView === "production") {
     return (
-      <section className="market-panel market-panel--locked">
-        <ModuleHeader
-          title="Taller"
-          titleIcon={Wrench}
-          planetName={planetName}
-          systemCoordinate={systemCoordinate}
-        />
-        <div className="market-panel__locked-mark"><Wrench size={21} /></div>
-        <p>Disponible cuando la nave está acoplada a un planeta y no tiene un embarque activo.</p>
+      <section className="market-panel market-panel--production">
+        {header}
+        <ProductionWorkshopContent />
       </section>
     );
   }
@@ -134,13 +211,8 @@ export function WorkshopPanel({
   if (loading && !workshop) {
     return (
       <section className="market-panel market-panel--loading">
-        <ModuleHeader
-          title="Taller"
-          titleIcon={Wrench}
-          planetName={planetName}
-          systemCoordinate={systemCoordinate}
-        />
-        <span className="loading-label">Consultando taller…</span>
+        {header}
+        <span className="loading-label">Consultando Astillero…</span>
       </section>
     );
   }
@@ -148,13 +220,8 @@ export function WorkshopPanel({
   if (!workshop) {
     return (
       <section className="market-panel market-panel--locked">
-        <ModuleHeader
-          title="Taller"
-          titleIcon={Wrench}
-          planetName={planetName}
-          systemCoordinate={systemCoordinate}
-        />
-        <p className="market-panel__error" role="alert">{error ?? "No se pudo cargar el taller."}</p>
+        {header}
+        <p className="market-panel__error" role="alert">{error ?? "No se pudo cargar el Astillero."}</p>
         <button type="button" className="market-panel__secondary-button" onClick={() => void loadWorkshop()}>
           Reintentar
         </button>
@@ -162,14 +229,13 @@ export function WorkshopPanel({
     );
   }
 
+  const goods: Array<WorkshopGood | SellGood> = side === "buy"
+    ? workshop.goods ?? []
+    : workshop.sell_goods ?? [];
+
   return (
     <section className="market-panel market-panel--workshop">
-      <ModuleHeader
-        title="Taller"
-        titleIcon={Wrench}
-        planetName={workshop.planet.name || planetName}
-        systemCoordinate={systemCoordinate}
-      />
+      {header}
 
       <CargoCapacityIndicator
         usedM3={workshop.used_cargo_m3}
@@ -179,58 +245,67 @@ export function WorkshopPanel({
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
 
       <div className="market-panel__goods">
-        {workshop.goods.map((good) => {
-          const maximum = maxPurchaseQuantity(good, workshop);
+        {goods.map((good) => {
+          const maximum = side === "buy"
+            ? maxPurchaseQuantity(good as WorkshopGood, workshop)
+            : maxSaleQuantity(good as SellGood, workshop);
           const quantity = maximum > 0
             ? Math.min(maximum, Math.max(1, quantities[good.code] ?? 1))
             : 0;
-          const totalPrice = good.buy_price_credits * quantity;
+          const unitPrice = side === "buy"
+            ? good.buy_price_credits
+            : (good as SellGood).sell_price_credits;
+          const totalPrice = unitPrice * quantity;
           const rangeProgress = maximum > 1 ? ((quantity - 1) / (maximum - 1)) * 100 : 0;
           const rangeStyle = { "--market-range-progress": rangeProgress + "%" } as CSSProperties;
 
           return (
-            <article className="market-good market-good--buy" key={good.code}>
+            <article className={"market-good market-good--" + side} key={good.code}>
               <div className="market-good__heading">
                 <h2 className="market-good__name">{good.name}</h2>
                 <button
                   type="button"
-                  className="market-good__button market-good__button--buy"
+                  className={"market-good__button market-good__button--" + side}
                   disabled={maximum === 0 || busy !== null || quantity <= 0}
-                  aria-label={"Comprar por " + totalPrice + " créditos"}
-                  onClick={() => void buy(good, quantity)}
+                  aria-label={(side === "buy" ? "Comprar por " : "Vender por ") + totalPrice + " créditos"}
+                  onClick={() => void trade(good, quantity)}
                 >
                   {busy === good.code
-                    ? "Comprando…"
-                    : <>Comprar · {format(totalPrice)} cr.</>}
+                    ? (side === "buy" ? "Comprando…" : "Vendiendo…")
+                    : <>{side === "buy" ? "Comprar" : "Vender"} · <CreditAmount value={totalPrice} iconSize={11} /></>}
                 </button>
               </div>
               <label className="market-good__slider">
-                  <span>
-                    <span>Cantidad</span>
-                    <strong>{quantity} / {maximum}</strong>
-                  </span>
-                  <input
-                    type="range"
-                    min={maximum > 0 ? 1 : 0}
-                    max={Math.max(1, maximum)}
-                    step="1"
-                    value={quantity}
-                    aria-valuetext={quantity + " de " + maximum + " unidades"}
-                    disabled={maximum === 0 || busy !== null}
-                    aria-label={"Cantidad a comprar: " + good.name}
-                    style={rangeStyle}
-                    onChange={(event) => setQuantities((current) => ({
-                      ...current,
-                      [good.code]: Number(event.target.value),
-                    }))}
-                  />
+                <span>
+                  <span>Cantidad</span>
+                  <strong>{quantity} / {maximum}</strong>
+                </span>
+                <input
+                  type="range"
+                  min={maximum > 0 ? 1 : 0}
+                  max={Math.max(1, maximum)}
+                  step="1"
+                  value={quantity}
+                  aria-valuetext={quantity + " de " + maximum + " unidades"}
+                  disabled={maximum === 0 || busy !== null}
+                  aria-label={(side === "buy" ? "Cantidad a comprar: " : "Cantidad a vender: ") + good.name}
+                  style={rangeStyle}
+                  onChange={(event) => setQuantities((current) => ({
+                    ...current,
+                    [good.code]: Number(event.target.value),
+                  }))}
+                />
               </label>
             </article>
           );
         })}
 
-        {workshop.goods.length === 0 ? (
-          <p className="market-panel__empty">No hay artículos disponibles en este taller.</p>
+        {goods.length === 0 ? (
+          <p className="market-panel__empty">
+            {side === "buy"
+              ? "No hay artículos disponibles en este Astillero."
+              : "No tienes bienes disponibles para vender."}
+          </p>
         ) : null}
       </div>
     </section>

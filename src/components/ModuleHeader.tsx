@@ -13,6 +13,12 @@ type ModuleHeaderProps = {
   actionDisabled?: boolean;
   actionPressed?: boolean;
   onAction?: () => void;
+  secondaryActionIcon?: LucideIcon;
+  secondaryActionLabel?: string;
+  secondaryActionTitle?: string;
+  secondaryActionDisabled?: boolean;
+  secondaryActionPressed?: boolean;
+  onSecondaryAction?: () => void;
 };
 
 export function ModuleHeader({
@@ -27,9 +33,19 @@ export function ModuleHeader({
   actionDisabled = false,
   actionPressed,
   onAction,
+  secondaryActionIcon: SecondaryActionIcon,
+  secondaryActionLabel,
+  secondaryActionTitle,
+  secondaryActionDisabled = false,
+  secondaryActionPressed,
+  onSecondaryAction,
 }: ModuleHeaderProps) {
+  const hasActions = Boolean(
+    (ActionIcon && onAction) || (SecondaryActionIcon && onSecondaryAction),
+  );
+
   return (
-    <header className={`module-header${showContext ? "" : " module-header--single-line"}`}>
+    <header className={"module-header" + (showContext ? "" : " module-header--single-line")}>
       <div className="module-header__copy">
         <div className="module-header__title">
           <TitleIcon size={16} strokeWidth={1.8} aria-hidden="true" />
@@ -49,18 +65,35 @@ export function ModuleHeader({
           </div>
         ) : null}
       </div>
-      {ActionIcon && onAction ? (
-        <button
-          type="button"
-          className="hangar-header__toggle"
-          aria-label={actionLabel ?? "Cambiar vista"}
-          title={actionTitle ?? actionLabel ?? "Cambiar vista"}
-          aria-pressed={actionPressed}
-          disabled={actionDisabled}
-          onClick={onAction}
-        >
-          <ActionIcon size={16} strokeWidth={1.8} aria-hidden="true" />
-        </button>
+      {hasActions ? (
+        <div className="module-header__actions">
+          {ActionIcon && onAction ? (
+            <button
+              type="button"
+              className="hangar-header__toggle"
+              aria-label={actionLabel ?? "Cambiar vista"}
+              title={actionTitle ?? actionLabel ?? "Cambiar vista"}
+              aria-pressed={actionPressed}
+              disabled={actionDisabled}
+              onClick={onAction}
+            >
+              <ActionIcon size={16} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          ) : null}
+          {SecondaryActionIcon && onSecondaryAction ? (
+            <button
+              type="button"
+              className="hangar-header__toggle"
+              aria-label={secondaryActionLabel ?? "Cambiar módulo"}
+              title={secondaryActionTitle ?? secondaryActionLabel ?? "Cambiar módulo"}
+              aria-pressed={secondaryActionPressed}
+              disabled={secondaryActionDisabled}
+              onClick={onSecondaryAction}
+            >
+              <SecondaryActionIcon size={16} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </header>
   );
