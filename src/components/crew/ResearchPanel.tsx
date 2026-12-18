@@ -476,7 +476,7 @@ export function ResearchPanel({ now }: { now: number }) {
                               <div
                                 className="crew-research__progress"
                                 role="progressbar"
-                                aria-label={"Progreso de acreditación de la generación " + rankRoman[rankItem.rank - 1]}
+                                aria-label={"Progreso de acreditación de la generación " + generationRoman(rankItem.rank)}
                                 aria-valuemin={0}
                                 aria-valuemax={100}
                                 aria-valuenow={Math.round(rankTaskProgress)}
