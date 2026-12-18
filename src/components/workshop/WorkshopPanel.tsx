@@ -205,6 +205,29 @@ export function WorkshopPanel({
     setBusy(null);
   }
 
+  async function buyModule(module: WorkshopModule) {
+    const canAfford = workshop !== null && workshop.credits >= module.buy_price_credits;
+    const hasSpace = workshop !== null
+      && workshop.free_module_volume_m3 + 0.000001 >= module.physical_volume_m3;
+    if (!canAfford || !hasSpace || busy !== null) return;
+
+    setBusy(module.module_code);
+    setError(null);
+    const { error: purchaseError } = await supabase.rpc("buy_ship_module", {
+      p_module_code: module.module_code,
+    });
+
+    if (purchaseError) {
+      setError(workshopErrorMessage(purchaseError));
+      setBusy(null);
+      return;
+    }
+
+    await loadWorkshop();
+    onTransactionComplete();
+    setBusy(null);
+  }
+
   const header = (
     <ModuleHeader
       title={currentView === "shipyard"
@@ -220,6 +243,7 @@ export function WorkshopPanel({
       actionPressed={side === "sell"}
       onAction={currentView === "shipyard" ? () => {
         setSide((current) => current === "buy" ? "sell" : "buy");
+        setCategoryFilter("all");
         setError(null);
       } : undefined}
       secondaryActionIcon={canTrade ? (currentView === "shipyard" ? Anvil : Wrench) : undefined}
