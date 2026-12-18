@@ -55,7 +55,6 @@ VALUES
   ('bathroom_basic', 'bathroom', 'Baño', 'Módulo sanitario básico.', 'basic', 1, 0, 0, 0, 0, '{}', '{}'),
   ('cleaning_basic', 'cleaning', 'Limpieza', 'Sistema básico de higiene y mantenimiento interior.', 'basic', 1, 0, 0, 0, 0, '{}', '{}'),
   ('vending_basic', 'vending', 'Expendedora', 'Almacena y distribuye alimentos para la tripulación.', 'basic', 2, 0, 0, 100, 0, '{}', '{}'),
-  ('seats_basic', 'seats', 'Asientos', 'Asientos interiores para la tripulación.', 'basic', 2, 0, 0, 0, 0, '{}', '{}'),
   ('cargo_bay_basic', 'cargo_bay', 'Bodega básica', 'Almacenamiento de mercancías con ratio de 3:1.', 'basic', 5, 15, 0, 0, 0, '{}', '{"cargo_ratio":3}'::jsonb);
 
 CREATE TABLE public.ship_modules (
@@ -155,7 +154,6 @@ BEGIN
     (NEW.id, 'bathroom_basic'),
     (NEW.id, 'cleaning_basic'),
     (NEW.id, 'vending_basic'),
-    (NEW.id, 'seats_basic'),
     (NEW.id, 'cargo_bay_basic');
 
   RETURN NEW;
@@ -180,7 +178,6 @@ CROSS JOIN (
     ('bathroom_basic'),
     ('cleaning_basic'),
     ('vending_basic'),
-    ('seats_basic'),
     ('cargo_bay_basic')
 ) AS modules(module_code);
 

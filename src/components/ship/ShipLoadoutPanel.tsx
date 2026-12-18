@@ -88,7 +88,6 @@ const familyIcons: Record<string, LucideIcon> = {
   cleaning: Sparkles,
   vending: Utensils,
   water_tank: Droplets,
-  seats: Users,
   cargo_bay: Warehouse,
 };
 

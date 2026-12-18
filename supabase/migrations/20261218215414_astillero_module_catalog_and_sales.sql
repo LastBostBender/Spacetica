@@ -10,7 +10,6 @@ SET reference_price_credits = CASE module_code
   WHEN 'bathroom_basic' THEN 1500
   WHEN 'cleaning_basic' THEN 1500
   WHEN 'vending_basic' THEN 3500
-  WHEN 'seats_basic' THEN 2000
   WHEN 'cargo_bay_basic' THEN 5000
   WHEN 'water_tank_basic' THEN 3500
   ELSE reference_price_credits
