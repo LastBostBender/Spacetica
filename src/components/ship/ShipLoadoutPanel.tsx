@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  Anvil,
   Droplets,
   Fuel,
   HandTruck,
@@ -24,6 +23,8 @@ type ShipModule = {
   name: string;
   tier: string;
   physical_volume_m3: number;
+  packaged_volume_m3: number;
+  generation: number;
   cargo_capacity_m3: number;
   fuel_capacity: number;
   food_capacity: number;
@@ -50,6 +51,7 @@ type CargoItem = {
 type Loadout = {
   physical: { hull_volume_m3: number; occupied_volume_m3: number; free_volume_m3: number };
   modules: ShipModule[];
+  packaged_modules: ShipModule[];
   cargo: { capacity_m3: number; used_m3: number; free_m3: number; items: CargoItem[] };
   fuel: { current: number; maximum: number };
   food: { current: number; maximum: number };
@@ -99,6 +101,16 @@ function moduleCapacity(module: ShipModule): string | null {
   return null;
 }
 
+function moduleOperationErrorMessage(message: string): string {
+  if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "Acopla la nave a un planeta para gestionar módulos.";
+  if (message.includes("INSUFFICIENT_HULL_VOLUME")) return "El casco no dispone de volumen físico suficiente.";
+  if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "La bodega no tiene espacio suficiente para embalar el módulo.";
+  if (message.includes("MODULE_RESOURCE_CAPACITY_IN_USE")) return "Reduce el contenido de los depósitos antes de retirar este módulo.";
+  if (message.includes("PACKAGED_MODULE_NOT_FOUND")) return "El módulo embalado ya no está en la bodega.";
+  if (message.includes("INSTALLED_MODULE_NOT_FOUND")) return "El módulo ya no está instalado en la nave.";
+  return "No se pudo completar la operación del módulo.";
+}
+
 function unpackErrorMessage(message: string): string {
   if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "Solo puedes transferir suministros estando acoplado a un planeta o durante un vuelo local activo.";
   if (message.includes("SHIP_NOT_IN_ACTIVE_LOCAL_FLIGHT")) return "El viaje ha terminado. Solo puedes transferir suministros durante un vuelo activo.";
@@ -118,19 +130,22 @@ function unpackErrorMessage(message: string): string {
 
 export function ShipLoadoutPanel({
   canUnpack,
+  canManageModules,
   onShipUpdated,
 }: {
   canUnpack: boolean;
+  canManageModules: boolean;
   onShipUpdated: () => void;
 }) {
   const [loadout, setLoadout] = useState<Loadout | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyGood, setBusyGood] = useState<string | null>(null);
+  const [busyModule, setBusyModule] = useState<string | null>(null);
+  const [busyModuleAction, setBusyModuleAction] = useState<"install" | "remove" | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<"modules" | "storage" | "crafting">("modules");
-  const sectionViewportRef = useRef<HTMLDivElement>(null);
+  const [activeSection, setActiveSection] = useState<"modules" | "storage">("modules");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -148,6 +163,50 @@ export function ShipLoadoutPanel({
   useEffect(() => {
     void load();
   }, [load]);
+
+  async function installModule(module: ShipModule) {
+    if (!canManageModules || busyModule !== null) return;
+    setBusyModule(module.id);
+    setBusyModuleAction("install");
+    setError(null);
+    setNotice(null);
+    const { error: operationError } = await supabase.rpc("install_ship_module", {
+      p_module_id: module.id,
+    });
+    if (operationError) {
+      setError(backendErrorMessage(operationError, moduleOperationErrorMessage(operationError.message)));
+      setBusyModule(null);
+      setBusyModuleAction(null);
+      return;
+    }
+    setNotice(module.name + " instalado.");
+    await load();
+    onShipUpdated();
+    setBusyModule(null);
+    setBusyModuleAction(null);
+  }
+
+  async function removeModule(module: ShipModule) {
+    if (!canManageModules || busyModule !== null) return;
+    setBusyModule(module.id);
+    setBusyModuleAction("remove");
+    setError(null);
+    setNotice(null);
+    const { error: operationError } = await supabase.rpc("remove_ship_module", {
+      p_module_id: module.id,
+    });
+    if (operationError) {
+      setError(backendErrorMessage(operationError, moduleOperationErrorMessage(operationError.message)));
+      setBusyModule(null);
+      setBusyModuleAction(null);
+      return;
+    }
+    setNotice(module.name + " retirado y embalado en la bodega.");
+    await load();
+    onShipUpdated();
+    setBusyModule(null);
+    setBusyModuleAction(null);
+  }
 
   async function unpack(item: CargoItem, quantity: number) {
     if (quantity <= 0 || busyGood) return;
@@ -262,60 +321,27 @@ export function ShipLoadoutPanel({
 
   return (
     <div className="ship-loadout">
-      <div
-        ref={sectionViewportRef}
-        className="ship-loadout__tabs"
-        role="group"
-        aria-label="Secciones del perfil de nave. Desliza horizontalmente para cambiar."
-        onScroll={(event) => {
-          const container = event.currentTarget;
-          const center = container.scrollLeft + container.clientWidth / 2;
-          const items = Array.from(container.querySelectorAll<HTMLElement>("[data-ship-section]"));
-          let nearestSection: "modules" | "storage" | "crafting" = activeSection;
-          let nearestDistance = Number.POSITIVE_INFINITY;
-
-          for (const item of items) {
-            const itemCenter = item.offsetLeft + item.offsetWidth / 2;
-            const distance = Math.abs(itemCenter - center);
-            if (distance < nearestDistance) {
-              nearestDistance = distance;
-              const value = item.dataset.shipSection;
-              if (value === "modules" || value === "storage" || value === "crafting") {
-                nearestSection = value;
-              }
-            }
-          }
-
-          setActiveSection((current) => current === nearestSection ? current : nearestSection);
-        }}
-      >
-        <span
-          className={"ship-loadout__tab" + (activeSection === "modules" ? " is-active" : "")}
-          data-ship-section="modules"
-          role="img"
+      <div className="market-panel__filters" role="group" aria-label="Secciones del perfil de nave">
+        <button
+          type="button"
+          className={"market-panel__filter" + (activeSection === "modules" ? " is-active" : "")}
           aria-label="Módulos de la nave"
-          aria-current={activeSection === "modules" ? "true" : undefined}
+          aria-pressed={activeSection === "modules"}
+          title="Módulos de la nave"
+          onClick={() => setActiveSection("modules")}
         >
-          <Rocket size={19} strokeWidth={1.8} />
-        </span>
-        <span
-          className={"ship-loadout__tab" + (activeSection === "storage" ? " is-active" : "")}
-          data-ship-section="storage"
-          role="img"
+          <Rocket size={19} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={"market-panel__filter" + (activeSection === "storage" ? " is-active" : "")}
           aria-label="Almacenamiento"
-          aria-current={activeSection === "storage" ? "true" : undefined}
+          aria-pressed={activeSection === "storage"}
+          title="Almacenamiento"
+          onClick={() => setActiveSection("storage")}
         >
-          <HandTruck size={19} strokeWidth={1.8} />
-        </span>
-        <span
-          className={"ship-loadout__tab" + (activeSection === "crafting" ? " is-active" : "")}
-          data-ship-section="crafting"
-          role="img"
-          aria-label="Mesa de creación"
-          aria-current={activeSection === "crafting" ? "true" : undefined}
-        >
-          <Anvil size={19} strokeWidth={1.8} />
-        </span>
+          <HandTruck size={19} strokeWidth={1.8} aria-hidden="true" />
+        </button>
       </div>
 
       {activeSection === "modules" ? (
@@ -335,15 +361,42 @@ export function ShipLoadoutPanel({
           {loadout.modules.map((module) => {
             const Icon = familyIcons[module.family] ?? Package;
             const capacity = moduleCapacity(module);
+            const usedAfterRemoval = loadout.cargo.used_m3 + module.packaged_volume_m3;
+            const cargoCapacityAfterRemoval = Math.max(0, loadout.cargo.capacity_m3 - module.cargo_capacity_m3);
+            const fuelCapacityAfterRemoval = Math.max(1, loadout.fuel.maximum - module.fuel_capacity);
+            const foodCapacityAfterRemoval = Math.max(1, loadout.food.maximum - module.food_capacity);
+            const waterCapacityAfterRemoval = Math.max(1, loadout.water.maximum - module.water_capacity);
+            const removalBlocker = !canManageModules
+              ? "Disponible al acoplarse a un planeta."
+              : usedAfterRemoval > cargoCapacityAfterRemoval + 0.000001
+                ? "La bodega no conservaría espacio suficiente."
+                : loadout.fuel.current > fuelCapacityAfterRemoval
+                  ? "Reduce el combustible antes de retirar este módulo."
+                  : loadout.food.current > foodCapacityAfterRemoval
+                    ? "Reduce los alimentos antes de retirar este módulo."
+                    : loadout.water.current > waterCapacityAfterRemoval
+                      ? "Reduce el agua antes de retirar este módulo."
+                      : null;
             return (
               <article className="ship-module" key={module.id}>
                 <Icon size={16} strokeWidth={1.7} />
                 <div>
                   <strong>{module.name}</strong>
                   <span>
-                    {format(module.physical_volume_m3)} m³ físicos
+                    {format(module.physical_volume_m3)} m³ instalados
                     {capacity ? " · " + capacity : ""}
                   </span>
+                </div>
+                <div className="ship-module__actions">
+                  <button
+                    type="button"
+                    className="ship-loadout__secondary"
+                    disabled={Boolean(removalBlocker) || busyModule !== null}
+                    onClick={() => void removeModule(module)}
+                  >
+                    {busyModule === module.id && busyModuleAction === "remove" ? "Retirando…" : "Retirar"}
+                  </button>
+                  {removalBlocker ? <span className="ship-loadout__muted">{removalBlocker}</span> : null}
                 </div>
               </article>
             );
@@ -391,7 +444,47 @@ export function ShipLoadoutPanel({
         <div className="ship-loadout__cargo-meter" aria-label="Capacidad de carga ocupada">
           <span style={{ width: (loadout.cargo.capacity_m3 > 0 ? Math.min(100, loadout.cargo.used_m3 / loadout.cargo.capacity_m3 * 100) : 0) + "%" }} />
         </div>
-        {loadout.cargo.items.length === 0 ? (
+        {loadout.packaged_modules.length > 0 ? (
+          <section className="ship-loadout__packaged-modules">
+            <div className="ship-loadout__section-head">
+              <div>
+                <p className="ship-loadout__eyebrow">Módulos sin ensamblar</p>
+                <h3>Embalados en bodega</h3>
+              </div>
+              <strong>{loadout.packaged_modules.length}</strong>
+            </div>
+            <div className="ship-loadout__modules">
+              {loadout.packaged_modules.map((module) => {
+                const Icon = familyIcons[module.family] ?? Package;
+                const hasHullSpace = loadout.physical.free_volume_m3 + 0.000001 >= module.physical_volume_m3;
+                return (
+                  <article className="ship-module ship-module--packaged" key={module.id}>
+                    <Icon size={16} strokeWidth={1.7} />
+                    <div>
+                      <strong>{module.name}</strong>
+                      <span>
+                        {format(module.packaged_volume_m3)} m³ embalados · {format(module.physical_volume_m3)} m³ instalados
+                      </span>
+                    </div>
+                    <div className="ship-module__actions">
+                      <button
+                        type="button"
+                        className="ship-loadout__secondary"
+                        disabled={!canManageModules || !hasHullSpace || busyModule !== null}
+                        onClick={() => void installModule(module)}
+                      >
+                        {busyModule === module.id && busyModuleAction === "install" ? "Instalando…" : "Instalar"}
+                      </button>
+                      {!canManageModules ? <span className="ship-loadout__muted">Disponible al acoplarse a un planeta.</span> : null}
+                      {canManageModules && !hasHullSpace ? <span className="ship-loadout__muted">Volumen físico insuficiente en el casco.</span> : null}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
+        {loadout.cargo.items.length === 0 && loadout.packaged_modules.length === 0 ? (
           <p className="ship-loadout__empty">La bodega está vacía.</p>
         ) : (
           <div className="ship-loadout__items">
@@ -560,18 +653,6 @@ export function ShipLoadoutPanel({
         )}
       </section>
         </>
-      ) : null}
-
-      {activeSection === "crafting" ? (
-        <section className="ship-loadout__section ship-loadout__crafting">
-          <div className="ship-loadout__section-head">
-            <div>
-              <p className="ship-loadout__eyebrow">Fabricación</p>
-              <h3>Mesa de creación</h3>
-            </div>
-            <Anvil size={19} strokeWidth={1.7} aria-hidden="true" />
-          </div>
-        </section>
       ) : null}
 
       {error ? <p className="ship-loadout__error" role="alert">{error}</p> : null}

@@ -1171,6 +1171,7 @@ export type Database = {
           module_code: string
           name: string
           physical_volume_m3: number
+          packaged_volume_m3: number
           properties: NonNullable<Json>
           reference_price_credits: number
           tier: string
@@ -1190,6 +1191,7 @@ export type Database = {
           module_code: string
           name: string
           physical_volume_m3: number
+          packaged_volume_m3: number
           properties?: NonNullable<Json>
           reference_price_credits?: number
           tier?: string
@@ -1208,11 +1210,48 @@ export type Database = {
           module_code?: string
           name?: string
           physical_volume_m3?: number
+          packaged_volume_m3?: number
           properties?: NonNullable<Json>
           tier?: string
           water_capacity?: number
         }
         Relationships: []
+      }
+      ship_module_inventory: {
+        Row: {
+          id: string
+          module_code: string
+          packaged_at: string
+          ship_id: string
+        }
+        Insert: {
+          id?: string
+          module_code: string
+          packaged_at?: string
+          ship_id: string
+        }
+        Update: {
+          id?: string
+          module_code?: string
+          packaged_at?: string
+          ship_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_module_inventory_module_code_fkey"
+            columns: ["module_code"]
+            isOneToOne: false
+            referencedRelation: "ship_module_catalog"
+            referencedColumns: ["module_code"]
+          },
+          {
+            foreignKeyName: "ship_module_inventory_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ship_modules: {
         Row: {
@@ -1819,6 +1858,14 @@ export type Database = {
       }
       buy_ship_module: {
         Args: { p_module_code: string }
+        Returns: Json
+      }
+      install_ship_module: {
+        Args: { p_module_id: string }
+        Returns: Json
+      }
+      remove_ship_module: {
+        Args: { p_module_id: string }
         Returns: Json
       }
       cancel_interstellar_carrier_reservation: {

@@ -46,6 +46,7 @@ type WorkshopModule = {
   description: string;
   tier: string;
   physical_volume_m3: number;
+  packaged_volume_m3: number;
   cargo_capacity_m3: number;
   fuel_capacity: number;
   food_capacity: number;
@@ -55,6 +56,7 @@ type WorkshopModule = {
   reference_price_credits: number;
   buy_price_credits: number;
   installed_quantity: number;
+  packaged_quantity: number;
 };
 
 type WorkshopState = {
@@ -76,7 +78,10 @@ const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }
 const format = (value: number) => numberFormat.format(value);
 
 function moduleCapacitySummary(module: WorkshopModule): string[] {
-  const details = [format(module.physical_volume_m3) + " m³ físicos"];
+  const details = [
+    format(module.physical_volume_m3) + " m³ instalados",
+    format(module.packaged_volume_m3) + " m³ embalados",
+  ];
   if (module.cargo_capacity_m3 > 0) details.push(format(module.cargo_capacity_m3) + " m³ de bodega");
   if (module.fuel_capacity > 0) details.push(format(module.fuel_capacity) + " UN de combustible");
   if (module.food_capacity > 0) details.push(format(module.food_capacity) + " UN de alimentos");
@@ -214,7 +219,7 @@ export function WorkshopPanel({
   async function buyModule(module: WorkshopModule) {
     const canAfford = workshop !== null && workshop.credits >= module.buy_price_credits;
     const hasSpace = workshop !== null
-      && workshop.free_module_volume_m3 + 0.000001 >= module.physical_volume_m3;
+      && workshop.free_cargo_m3 + 0.000001 >= module.packaged_volume_m3;
     if (!canAfford || !hasSpace || busy !== null) return;
 
     setBusy(module.module_code);
@@ -368,8 +373,8 @@ export function WorkshopPanel({
           if (item.kind === "module") {
             const module = item.module;
             const canAfford = workshop.credits >= module.buy_price_credits;
-            const hasSpace = workshop.free_module_volume_m3 + 0.000001 >= module.physical_volume_m3;
-            const canInstall = canAfford && hasSpace && busy === null;
+            const hasSpace = workshop.free_cargo_m3 + 0.000001 >= module.packaged_volume_m3;
+            const canBuy = canAfford && hasSpace && busy === null;
             const moduleDetails = moduleCapacitySummary(module);
             return (
               <article className={"market-good market-good--buy market-module-good " + generationClassName(module.generation)} key={"module:" + module.module_code}>
@@ -378,12 +383,12 @@ export function WorkshopPanel({
                   <button
                     type="button"
                     className="market-good__button market-good__button--buy"
-                    disabled={!canInstall}
-                    aria-label={"Comprar e instalar " + module.name + " por " + module.buy_price_credits + " créditos"}
+                    disabled={!canBuy}
+                    aria-label={"Comprar " + module.name + " por " + module.buy_price_credits + " créditos"}
                     onClick={() => void buyModule(module)}
                   >
                     {busy === module.module_code
-                      ? "Instalando…"
+                      ? "Comprando…"
                       : <>Comprar · <CreditAmount value={module.buy_price_credits} iconSize={11} /></>}
                   </button>
                 </div>
@@ -393,10 +398,10 @@ export function WorkshopPanel({
                 </div>
                 <div className="market-module-good__footer">
                   <span>{module.tier === "basic" ? "Básico" : module.tier}</span>
-                  <span>Instalados: {module.installed_quantity}</span>
+                  <span>Instalados: {module.installed_quantity} · En bodega: {module.packaged_quantity}</span>
                 </div>
                 {!hasSpace ? (
-                  <span className="market-module-good__availability">Volumen físico insuficiente en el casco.</span>
+                  <span className="market-module-good__availability">Espacio insuficiente en la bodega.</span>
                 ) : !canAfford ? (
                   <span className="market-module-good__availability">Créditos insuficientes.</span>
                 ) : null}

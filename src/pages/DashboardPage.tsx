@@ -1741,6 +1741,7 @@ export function DashboardPage() {
             {activeSection === "ship" ? (
               <ShipLoadoutPanel
                 canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
+                canManageModules={isDockedAtPlanet}
                 onShipUpdated={refresh}
               />
             ) : null}
