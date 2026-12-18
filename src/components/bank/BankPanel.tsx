@@ -162,7 +162,7 @@ function RateCard({
 
 function TransactionList({ items }: { items: Transaction[] }) {
   if (!items.length) {
-    return <p className="finance-empty">Todavía no hay movimientos bancarios registrados.</p>;
+    return <p className="finance-empty">Todavía no hay movimientos financieros registrados.</p>;
   }
 
   return (
@@ -488,9 +488,7 @@ export function BankPanel({
     ? displayedDepositAmount / bank.ship_credits * 100
     : 0;
   const loanProgress = maximumLoan > 0 ? displayedLoanAmount / maximumLoan * 100 : 0;
-  const history = finance.transactions
-    .filter((transaction) => !transaction.event_type.startsWith("market_"))
-    .slice(0, 50);
+  const history = finance.transactions.slice(0, 50);
 
   return (
     <section className="finance-panel">

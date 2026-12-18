@@ -178,14 +178,13 @@ export function MarketPanel({
     (side === "buy" || good.inventory_quantity > 0) &&
     (categoryFilter === "all" || good.branch === categoryFilter),
   );
-  const TitleIcon = side === "buy" ? TagPlus : TagX;
   const ActionIcon = side === "buy" ? TagX : TagPlus;
 
   return (
     <section className="market-panel">
       <ModuleHeader
-        title={side === "buy" ? "Comprar" : "Vender"}
-        titleIcon={TitleIcon}
+        title={side === "buy" ? "Mercado · Comprar" : "Mercado · Vender"}
+        titleIcon={Store}
         planetName={market.planet.name || planetName}
         systemCoordinate={systemCoordinate}
         actionIcon={ActionIcon}
