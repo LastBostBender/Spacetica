@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { Coins, Crosshair, Fuel, Package, ShoppingCart, Wrench } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
+import { ModuleHeader } from "../ModuleHeader";
 
 type WorkshopGood = {
   code: string;
@@ -54,9 +55,13 @@ function workshopErrorMessage(error: unknown): string {
 
 export function WorkshopPanel({
   canTrade,
+  planetName,
+  systemCoordinate,
   onTransactionComplete,
 }: {
   canTrade: boolean;
+  planetName: string;
+  systemCoordinate: string;
   onTransactionComplete: () => void;
 }) {
   const [workshop, setWorkshop] = useState<WorkshopState | null>(null);
@@ -123,8 +128,13 @@ export function WorkshopPanel({
   if (!canTrade) {
     return (
       <section className="market-panel market-panel--locked">
+        <ModuleHeader
+          title="Taller"
+          titleIcon={Wrench}
+          planetName={planetName}
+          systemCoordinate={systemCoordinate}
+        />
         <div className="market-panel__locked-mark"><Wrench size={21} /></div>
-        <h1>Taller</h1>
         <p>Disponible cuando la nave está acoplada a un planeta y no tiene un embarque activo.</p>
       </section>
     );
@@ -133,6 +143,12 @@ export function WorkshopPanel({
   if (loading && !workshop) {
     return (
       <section className="market-panel market-panel--loading">
+        <ModuleHeader
+          title="Taller"
+          titleIcon={Wrench}
+          planetName={planetName}
+          systemCoordinate={systemCoordinate}
+        />
         <span className="loading-label">Consultando taller…</span>
       </section>
     );
@@ -141,8 +157,12 @@ export function WorkshopPanel({
   if (!workshop) {
     return (
       <section className="market-panel market-panel--locked">
-        <Wrench size={22} />
-        <h1>Taller</h1>
+        <ModuleHeader
+          title="Taller"
+          titleIcon={Wrench}
+          planetName={planetName}
+          systemCoordinate={systemCoordinate}
+        />
         <p className="market-panel__error" role="alert">{error ?? "No se pudo cargar el taller."}</p>
         <button type="button" className="market-panel__secondary-button" onClick={() => void loadWorkshop()}>
           Reintentar
@@ -153,13 +173,12 @@ export function WorkshopPanel({
 
   return (
     <section className="market-panel market-panel--workshop">
-      <header className="market-panel__top">
-        <div className="market-panel__title">
-          <Wrench size={16} />
-          <strong>Taller</strong>
-          <span title={workshop.planet.name}>{workshop.planet.name}</span>
-        </div>
-      </header>
+      <ModuleHeader
+        title="Taller"
+        titleIcon={Wrench}
+        planetName={workshop.planet.name || planetName}
+        systemCoordinate={systemCoordinate}
+      />
 
       <div className="market-panel__fixed-stats">
         <div className="market-panel__fixed-stat">
