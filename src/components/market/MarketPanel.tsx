@@ -34,8 +34,6 @@ type MarketState = {
   goods: MarketGood[];
   sell_goods: MarketGood[];
 };
-type TradeResult = { total_credits: number };
-
 const volumeFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const volume = (value: number) => volumeFormat.format(value);
 
@@ -92,7 +90,6 @@ export function MarketPanel({
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ message: string; totalCredits: number } | null>(null);
   const filterViewportRef = useRef<HTMLDivElement>(null);
 
   const loadMarket = useCallback(async () => {
@@ -120,21 +117,15 @@ export function MarketPanel({
     if (!Number.isSafeInteger(quantity) || quantity <= 0) return;
     setBusy(good.code);
     setError(null);
-    setNotice(null);
     const request = side === "buy"
       ? supabase.rpc("buy_market_good", { p_good_code: good.code, p_quantity: quantity })
       : supabase.rpc("sell_market_good", { p_good_code: good.code, p_quantity: quantity });
-    const { data, error: tradeError } = await request;
+    const { error: tradeError } = await request;
     if (tradeError) {
       setError(marketErrorMessage(tradeError));
       setBusy(null);
       return;
     }
-    const result = data as unknown as TradeResult;
-    setNotice({
-      message: (side === "buy" ? "Compra" : "Venta") + " registrada · " + quantity + " " + good.name,
-      totalCredits: result.total_credits,
-    });
     await loadMarket();
     onTransactionComplete();
     setBusy(null);
@@ -209,7 +200,6 @@ export function MarketPanel({
           setCategoryFilter("all");
           filterViewportRef.current?.scrollTo({ left: 0 });
           setError(null);
-          setNotice(null);
         }}
       />
 
@@ -268,7 +258,6 @@ export function MarketPanel({
       </div>
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
-      {notice ? <p className="market-panel__notice" role="status">{notice.message} · <CreditAmount value={notice.totalCredits} iconSize={10} /></p> : null}
 
       <div className="market-panel__goods">
         {visibleGoods.map((good) => {

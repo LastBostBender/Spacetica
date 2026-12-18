@@ -25,10 +25,6 @@ type WorkshopState = {
   goods: WorkshopGood[];
 };
 
-type PurchaseResult = {
-  total_credits: number;
-};
-
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const format = (value: number) => numberFormat.format(value);
 
@@ -69,7 +65,6 @@ export function WorkshopPanel({
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const loadWorkshop = useCallback(async () => {
     if (!canTrade) {
@@ -102,9 +97,8 @@ export function WorkshopPanel({
 
     setBusy(good.code);
     setError(null);
-    setNotice(null);
 
-    const { data, error: purchaseError } = await supabase.rpc("buy_workshop_good", {
+    const { error: purchaseError } = await supabase.rpc("buy_workshop_good", {
       p_good_code: good.code,
       p_quantity: quantity,
     });
@@ -115,11 +109,6 @@ export function WorkshopPanel({
       return;
     }
 
-    const result = data as unknown as PurchaseResult;
-    setNotice(
-      "Compra registrada · " + quantity + " " + good.name
-      + " · " + format(result.total_credits) + " cr.",
-    );
     await loadWorkshop();
     onTransactionComplete();
     setBusy(null);
@@ -192,7 +181,6 @@ export function WorkshopPanel({
       </div>
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
-      {notice ? <p className="market-panel__notice" role="status">{notice}</p> : null}
 
       <div className="market-panel__goods">
         {workshop.goods.map((good) => {
