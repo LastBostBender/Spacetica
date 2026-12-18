@@ -2084,6 +2084,10 @@ export type Database = {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
       }
+      sell_workshop_good: {
+        Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
+      }
       settle_crew_member_salary: {
         Args: { p_crew_member_id: string }
         Returns: Json

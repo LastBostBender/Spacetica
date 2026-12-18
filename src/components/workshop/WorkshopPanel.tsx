@@ -36,7 +36,7 @@ type WorkshopState = {
   cargo_capacity_m3: number;
   used_cargo_m3: number;
   free_cargo_m3: number;
-  market_treasury_credits?: number;
+  market_treasury_credits: number;
   planet: { name: string };
   goods?: WorkshopGood[];
   sell_goods?: SellGood[];
@@ -72,7 +72,7 @@ function workshopErrorMessage(error: unknown): string {
   if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "La bodega no dispone de espacio suficiente.";
   if (message.includes("INSUFFICIENT_INVENTORY")) return "No tienes suficientes unidades en la bodega.";
   if (message.includes("INVALID_QUANTITY")) return "Introduce una cantidad válida.";
-  if (message.includes("GOOD_NOT_AVAILABLE_AT_WORKSHOP")) return "Este artículo no se comercializa en el Astillero.";
+  if (message.includes("GOOD_NOT_AVAILABLE_AT_WORKSHOP") || message.includes("GOOD_NOT_AVAILABLE_AT_ASTILLERO")) return "Este artículo no se comercializa en el Astillero.";
   if (message.includes("BANK_TREASURY_NOT_FOUND")) return "No se encontró la tesorería del sistema.";
   if (message.includes("INSUFFICIENT_MARKET_TREASURY")) return "La tesorería no dispone de créditos suficientes para esta venta.";
   return backendErrorMessage(error, "No se pudo completar la operación. Vuelve a intentarlo.");
@@ -123,9 +123,7 @@ export function WorkshopPanel({
 
     setLoading(true);
     setError(null);
-    const { data, error: loadError } = side === "buy"
-      ? await supabase.rpc("get_planet_workshop")
-      : await supabase.rpc("get_planet_market");
+    const { data, error: loadError } = await supabase.rpc("get_planet_workshop");
 
     if (loadError) {
       setWorkshop(null);
@@ -135,7 +133,7 @@ export function WorkshopPanel({
     }
 
     setLoading(false);
-  }, [canTrade, currentView, side]);
+  }, [canTrade, currentView]);
 
   useEffect(() => {
     void loadWorkshop();
@@ -152,7 +150,7 @@ export function WorkshopPanel({
           p_good_code: good.code,
           p_quantity: quantity,
         })
-      : supabase.rpc("sell_market_good", {
+      : supabase.rpc("sell_workshop_good", {
           p_good_code: good.code,
           p_quantity: quantity,
         });
@@ -255,7 +253,7 @@ export function WorkshopPanel({
           const unitPrice = side === "buy"
             ? good.buy_price_credits
             : (good as SellGood).sell_price_credits;
-          const totalPrice = unitPrice * quantity;
+          const totalPrice = unitPrice * Math.max(1, quantity);
           const rangeProgress = maximum > 1 ? ((quantity - 1) / (maximum - 1)) * 100 : 0;
           const rangeStyle = { "--market-range-progress": rangeProgress + "%" } as CSSProperties;
 
