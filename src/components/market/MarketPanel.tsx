@@ -222,15 +222,15 @@ export function MarketPanel({
           aria-hidden="true"
         />
         <span className="market-panel__cargo-dots" aria-hidden="true">
-          {Array.from({ length: 10 }, (_, index) => (
+          {Array.from({ length: 8 }, (_, index) => (
             <span
-              className={"market-panel__cargo-dot" + (index < occupiedSegments ? " is-filled" : "")}
+              className={"market-panel__cargo-dot" + (index < occupiedSegments - 1 ? " is-filled" : "")}
               key={index}
             />
           ))}
         </span>
         <Boxes
-          className="market-panel__cargo-capacity"
+          className={"market-panel__cargo-capacity" + (occupiedSegments === 10 ? " is-full" : "")}
           size={18}
           strokeWidth={1.9}
           aria-hidden="true"
