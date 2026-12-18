@@ -1168,6 +1168,7 @@ export type Database = {
           name: string
           physical_volume_m3: number
           properties: NonNullable<Json>
+          reference_price_credits: number
           tier: string
           water_capacity: number
         }
@@ -1185,6 +1186,7 @@ export type Database = {
           name: string
           physical_volume_m3: number
           properties?: NonNullable<Json>
+          reference_price_credits?: number
           tier?: string
           water_capacity?: number
         }
@@ -1807,6 +1809,10 @@ export type Database = {
       }
       buy_workshop_good: {
         Args: { p_good_code: string; p_quantity: number }
+        Returns: Json
+      }
+      buy_ship_module: {
+        Args: { p_module_code: string }
         Returns: Json
       }
       cancel_interstellar_carrier_reservation: {
