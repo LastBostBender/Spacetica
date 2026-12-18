@@ -1689,6 +1689,8 @@ export function DashboardPage() {
                 isDockedAtPlanet
                 && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
               }
+              planetName={currentPlanetName}
+              systemCoordinate={coordinate}
               onTransactionComplete={refresh}
             />
           ) : null}
