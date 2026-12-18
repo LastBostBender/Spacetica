@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import {
   Cog,
   FlaskConical,
@@ -88,7 +88,6 @@ export function MarketPanel({
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const filterViewportRef = useRef<HTMLDivElement>(null);
 
   const loadMarket = useCallback(async () => {
     if (!canTrade) {
@@ -197,7 +196,6 @@ export function MarketPanel({
         onAction={() => {
           setSide((current) => current === "buy" ? "sell" : "buy");
           setCategoryFilter("all");
-          filterViewportRef.current?.scrollTo({ left: 0 });
           setError(null);
         }}
       />
@@ -208,51 +206,32 @@ export function MarketPanel({
       </div>
 
       <div
-        ref={filterViewportRef}
         className="market-panel__filters"
         role="group"
-        aria-label={`Categoría seleccionada: ${categoryFilter === "all" ? "Todos los bienes" : branchLabels[categoryFilter] ?? categoryFilter}. Desliza horizontalmente para cambiar.`}
-        onScroll={(event) => {
-          const container = event.currentTarget;
-          const center = container.scrollLeft + container.clientWidth / 2;
-          const items = Array.from(
-            container.querySelectorAll<HTMLElement>("[data-market-category]"),
-          );
-          let nearestCategory = categoryFilter;
-          let nearestDistance = Number.POSITIVE_INFINITY;
-
-          for (const item of items) {
-            const itemCenter = item.offsetLeft + item.offsetWidth / 2;
-            const distance = Math.abs(itemCenter - center);
-            if (distance < nearestDistance) {
-              nearestDistance = distance;
-              nearestCategory = item.dataset.marketCategory ?? categoryFilter;
-            }
-          }
-
-          setCategoryFilter((current) => current === nearestCategory ? current : nearestCategory);
-        }}
+        aria-label="Filtrar bienes por rama"
       >
-        <span
+        <button
+          type="button"
           className={"market-panel__filter" + (categoryFilter === "all" ? " is-active" : "")}
-          data-market-category="all"
-          role="img"
           aria-label="Todos los bienes"
-          aria-current={categoryFilter === "all" ? "true" : undefined}
+          aria-pressed={categoryFilter === "all"}
+          title="Todos los bienes"
+          onClick={() => setCategoryFilter("all")}
         >
-          <Layers size={19} strokeWidth={1.8} />
-        </span>
+          <Layers size={19} strokeWidth={1.8} aria-hidden="true" />
+        </button>
         {availableBranches.map((branch) => (
-          <span
+          <button
+            type="button"
             className={"market-panel__filter" + (categoryFilter === branch ? " is-active" : "")}
             key={branch}
-            data-market-category={branch}
-            role="img"
             aria-label={branchLabels[branch] ?? branch}
-            aria-current={categoryFilter === branch ? "true" : undefined}
+            aria-pressed={categoryFilter === branch}
+            title={branchLabels[branch] ?? branch}
+            onClick={() => setCategoryFilter(branch)}
           >
             <MarketBranchIcon branch={branch} size={19} />
-          </span>
+          </button>
         ))}
       </div>
 
@@ -267,7 +246,8 @@ export function MarketPanel({
           const quantity = maximum === 0
             ? 0
             : Math.min(maximum, Math.max(1, quantities[good.code] ?? 1));
-          const totalPrice = unitPrice * quantity;
+          const displayedPriceQuantity = Math.max(1, quantity);
+          const totalPrice = unitPrice * displayedPriceQuantity;
           const rangeProgress = maximum > 1 ? ((quantity - 1) / (maximum - 1)) * 100 : 0;
           const rangeStyle = { "--market-range-progress": `${rangeProgress}%` } as CSSProperties;
           const busyThisGood = busy === good.code;

@@ -4200,19 +4200,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   height: 40px;
   flex: 0 0 40px;
   align-items: center;
+  justify-content: center;
   gap: 20px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 0 calc(50% - 13px);
-  overscroll-behavior-x: contain;
-  scroll-padding-inline: 50%;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x;
+  overflow: visible;
+  padding: 0 8px;
   user-select: none;
 }
-.market-panel__filters::-webkit-scrollbar { display: none; }
 .market-panel__filter {
   display: inline-flex;
   width: 26px;
@@ -4220,12 +4213,19 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 0 26px;
   align-items: center;
   justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: #91A1C1;
   opacity: 0.32;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
+  cursor: pointer;
+  appearance: none;
   transition: color 160ms ease, opacity 160ms ease, filter 160ms ease, transform 160ms ease;
-  pointer-events: none;
+}
+.market-panel__filter:focus-visible {
+  outline: 1px solid rgba(134, 230, 222, 0.72);
+  outline-offset: 3px;
 }
 .market-panel__filter.is-active {
   color: #E0D7FF;
