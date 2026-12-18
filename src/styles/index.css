@@ -9420,3 +9420,31 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-weight: 700;
   white-space: nowrap;
 }
+
+
+/* Keep the item name and live-price action side by side; quantity spans below. */
+.market-good__heading {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.market-good__heading .market-good__name {
+  min-width: 0;
+}
+.market-good__heading .market-good__button {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px 7px;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  white-space: nowrap;
+}
+.market-good__heading .market-good__button .finance-credit-amount {
+  gap: 3px;
+}
+.market-good__slider {
+  width: 100%;
+}

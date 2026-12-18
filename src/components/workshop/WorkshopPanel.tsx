@@ -206,9 +206,21 @@ export function WorkshopPanel({
 
           return (
             <article className="market-good market-good--buy" key={good.code}>
-              <h2 className="market-good__name">{good.name}</h2>
-              <div className="market-good__trade">
-                <label className="market-good__slider">
+              <div className="market-good__heading">
+                <h2 className="market-good__name">{good.name}</h2>
+                <button
+                  type="button"
+                  className="market-good__button market-good__button--buy"
+                  disabled={maximum === 0 || busy !== null || quantity <= 0}
+                  aria-label={"Comprar por " + totalPrice + " créditos"}
+                  onClick={() => void buy(good, quantity)}
+                >
+                  {busy === good.code
+                    ? "Comprando…"
+                    : <>Comprar · {format(totalPrice)} cr.</>}
+                </button>
+              </div>
+              <label className="market-good__slider">
                   <span>
                     <span>Cantidad</span>
                     <strong>{quantity} / {maximum}</strong>
@@ -228,19 +240,7 @@ export function WorkshopPanel({
                       [good.code]: Number(event.target.value),
                     }))}
                   />
-                </label>
-                <button
-                  type="button"
-                  className="market-good__button market-good__button--buy"
-                  disabled={maximum === 0 || busy !== null || quantity <= 0}
-                  aria-label={"Comprar por " + totalPrice + " créditos"}
-                  onClick={() => void buy(good, quantity)}
-                >
-                  {busy === good.code
-                    ? "Comprando…"
-                    : <>Comprar · {format(totalPrice)} cr.</>}
-                </button>
-              </div>
+              </label>
             </article>
           );
         })}

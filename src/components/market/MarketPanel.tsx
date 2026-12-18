@@ -286,9 +286,21 @@ export function MarketPanel({
 
           return (
             <article className={"market-good market-good--" + side} key={good.code}>
-              <h2 className="market-good__name">{good.name}</h2>
-              <div className="market-good__trade">
-                <label className="market-good__slider">
+              <div className="market-good__heading">
+                <h2 className="market-good__name">{good.name}</h2>
+                <button
+                  type="button"
+                  className={"market-good__button market-good__button--" + side}
+                  disabled={maximum === 0 || busy !== null || quantity <= 0}
+                  aria-label={(side === "buy" ? "Comprar por " : "Vender por ") + totalPrice + " créditos"}
+                  onClick={() => void handleTrade(good, quantity)}
+                >
+                  {busyThisGood
+                    ? (side === "buy" ? "Comprando…" : "Vendiendo…")
+                    : <>{side === "buy" ? "Comprar" : "Vender"} · <CreditAmount value={totalPrice} iconSize={11} /></>}
+                </button>
+              </div>
+              <label className="market-good__slider">
                   <span>
                     <span>Cantidad</span>
                     <strong>{quantity} / {maximum}</strong>
@@ -308,19 +320,7 @@ export function MarketPanel({
                       [good.code]: Number(event.target.value),
                     }))}
                   />
-                </label>
-                <button
-                  type="button"
-                  className={"market-good__button market-good__button--" + side}
-                  disabled={maximum === 0 || busy !== null || quantity <= 0}
-                  aria-label={(side === "buy" ? "Comprar por " : "Vender por ") + totalPrice + " créditos"}
-                  onClick={() => void handleTrade(good, quantity)}
-                >
-                  {busyThisGood
-                    ? (side === "buy" ? "Comprando…" : "Vendiendo…")
-                    : <>{side === "buy" ? "Comprar" : "Vender"} · <CreditAmount value={totalPrice} iconSize={11} /></>}
-                </button>
-              </div>
+              </label>
             </article>
           );
         })}
