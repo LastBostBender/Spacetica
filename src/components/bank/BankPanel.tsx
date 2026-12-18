@@ -139,14 +139,19 @@ function RateCard({
   label,
   value,
   direction,
+  favorableDirection,
 }: {
   label: string;
   value: number;
   direction: "up" | "down" | "stable";
+  favorableDirection: "up" | "down";
 }) {
   const TrendIcon = direction === "stable" ? Minus : Triangle;
+  const colorTrend = direction === "stable"
+    ? "stable"
+    : direction === favorableDirection ? "favorable" : "unfavorable";
   return (
-    <div className={"finance-rate finance-rate--" + direction}>
+    <div className={"finance-rate finance-rate--" + direction + " finance-rate--" + colorTrend}>
       <strong className="finance-rate__value">
         <TrendIcon
           className={direction === "down" ? "finance-rate__triangle-down" : undefined}
@@ -536,11 +541,13 @@ export function BankPanel({
                   label="Interés de depósito"
                   value={current.deposit_interest_rate_percent}
                   direction={current.deposit_rate_direction}
+                  favorableDirection="up"
                 />
                 <RateCard
                   label="Interés de préstamo"
                   value={current.loan_interest_rate_percent}
                   direction={current.loan_rate_direction}
+                  favorableDirection="down"
                 />
               </div>
             </div>

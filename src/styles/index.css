@@ -5161,8 +5161,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.finance-rate--up .finance-rate__value { color: #83D7A8; }
-.finance-rate--down .finance-rate__value { color: #F08B8B; }
+.finance-rate--favorable .finance-rate__value { color: #83D7A8; }
+.finance-rate--unfavorable .finance-rate__value { color: #F08B8B; }
 .finance-rate--stable .finance-rate__value { color: #A8B6D0; }
 .finance-rate__triangle-down { transform: rotate(180deg); }
 
