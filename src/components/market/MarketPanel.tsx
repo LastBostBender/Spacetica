@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import {
+  Box,
+  Boxes,
   Cog,
   FlaskConical,
   Leaf,
@@ -35,9 +37,6 @@ type MarketState = {
   goods: MarketGood[];
   sell_goods: MarketGood[];
 };
-const volumeFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
-const volume = (value: number) => volumeFormat.format(value);
-
 const branchLabels: Record<string, string> = {
   agriculture: "Agricultura",
   mining: "Minería",
@@ -172,6 +171,13 @@ export function MarketPanel({
     );
   }
 
+  const cargoCapacity = Math.max(0, market.cargo_capacity_m3);
+  const cargoUsed = Math.max(0, market.used_cargo_m3);
+  const cargoOccupancyPercent = cargoCapacity > 0
+    ? Math.min(100, (cargoUsed / cargoCapacity) * 100)
+    : 0;
+  const occupiedSegments = Math.min(10, Math.floor((cargoOccupancyPercent + 0.000001) / 10));
+
   const marketGoods = side === "buy" ? market.goods : market.sell_goods;
   const availableBranches = Array.from(new Set(marketGoods.map((good) => good.branch)));
   const visibleGoods = marketGoods.filter((good) =>
@@ -199,9 +205,36 @@ export function MarketPanel({
         }}
       />
 
-      <div className="market-panel__fixed-stats">
-        <div className="market-panel__fixed-stat"><strong><CreditAmount value={market.credits} iconSize={14} /></strong></div>
-        <div className="market-panel__fixed-stat"><Package size={14} /><strong>{volume(market.used_cargo_m3)} / {volume(market.cargo_capacity_m3)} m³</strong></div>
+      <div
+        className="market-panel__cargo-meter"
+        role="progressbar"
+        aria-label="Ocupación de la bodega"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(cargoOccupancyPercent)}
+        aria-valuetext={Math.round(cargoOccupancyPercent) + "% de la bodega ocupada"}
+        title={Math.round(cargoOccupancyPercent) + "% de la bodega ocupada"}
+      >
+        <Box
+          className={"market-panel__cargo-box" + (occupiedSegments > 0 ? " is-active" : "")}
+          size={17}
+          strokeWidth={1.9}
+          aria-hidden="true"
+        />
+        <span className="market-panel__cargo-dots" aria-hidden="true">
+          {Array.from({ length: 10 }, (_, index) => (
+            <span
+              className={"market-panel__cargo-dot" + (index < occupiedSegments ? " is-filled" : "")}
+              key={index}
+            />
+          ))}
+        </span>
+        <Boxes
+          className="market-panel__cargo-capacity"
+          size={18}
+          strokeWidth={1.9}
+          aria-hidden="true"
+        />
       </div>
 
       <div

@@ -4162,35 +4162,62 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   cursor: pointer;
 }
 .market-panel__view-toggle:disabled { opacity: 0.45; cursor: wait; }
-.market-panel__fixed-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-  flex: 0 0 auto;
-}
-.market-panel__fixed-stat {
+.market-panel__cargo-meter {
   display: flex;
   min-width: 0;
-  min-height: 36px;
+  min-height: 24px;
+  flex: 0 0 24px;
   align-items: center;
-  gap: 7px;
-  border: 1px solid rgba(95, 116, 157, 0.55);
-  background: rgba(38, 54, 88, 0.48);
-  padding: 7px 8px;
-  color: #BFAEFF;
+  justify-content: center;
+  gap: 11px;
+  padding: 1px 8px;
+  color: #778398;
 }
-.market-panel__fixed-stat strong {
+.market-panel__cargo-box {
+  flex: 0 0 auto;
+  color: #778398;
+  transition: color 180ms ease, filter 180ms ease;
+}
+.market-panel__cargo-box.is-active {
+  color: #55FF9A;
+  filter: drop-shadow(0 0 3px rgba(85, 255, 154, 0.95))
+    drop-shadow(0 0 8px rgba(42, 255, 139, 0.58));
+}
+.market-panel__cargo-dots {
+  display: inline-flex;
   min-width: 0;
-  color: #E8EDF8;
-  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: calc(11px * var(--spacetica-font-scale, 1));
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 }
-.market-panel__fixed-stat .finance-credit-amount {
-  overflow-wrap: anywhere;
-  white-space: normal;
+.market-panel__cargo-dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #667187;
+  opacity: 0.58;
+  transition: background 180ms ease, opacity 180ms ease, box-shadow 180ms ease;
+}
+.market-panel__cargo-dot.is-filled {
+  background: #55FF9A;
+  opacity: 1;
+  box-shadow: 0 0 4px 1px rgba(85, 255, 154, 0.86),
+    0 0 9px rgba(42, 255, 139, 0.55);
+}
+.market-panel__cargo-capacity {
+  flex: 0 0 auto;
+  color: #FF536E;
+  filter: drop-shadow(0 0 3px rgba(255, 55, 91, 0.75));
+  animation: market-cargo-capacity-alert 1.15s steps(2, end) infinite;
+}
+@keyframes market-cargo-capacity-alert {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.28; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .market-panel__cargo-capacity { animation: none; opacity: 1; }
 }
 .market-panel__filters {
   position: relative;
