@@ -404,6 +404,7 @@ function PlanetaryTravelView({
   system,
   planets,
   travelConfig,
+  activeCrewCount,
   activeTravel,
   now,
   driftStartedAt,
