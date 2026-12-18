@@ -5,6 +5,7 @@ import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
 import { CreditAmount } from "../CreditAmount";
 import { CargoCapacityIndicator } from "../CargoCapacityIndicator";
+import { generationClassName, generationLabel } from "../../lib/generation";
 
 type TradeSide = "buy" | "sell";
 type WorkshopView = "shipyard" | "production";
@@ -14,6 +15,8 @@ type WorkshopGood = {
   code: string;
   name: string;
   branch: string;
+  category: string;
+  generation: number;
   functional_type: string;
   fuel_type: string | null;
   fuel_units_per_item: number | null;
@@ -26,6 +29,8 @@ type SellGood = {
   code: string;
   name: string;
   branch: string;
+  category: string;
+  generation: number;
   functional_type: string;
   cargo_volume_m3: number;
   buy_price_credits: number;
@@ -36,6 +41,7 @@ type SellGood = {
 type WorkshopModule = {
   module_code: string;
   family: string;
+  generation: number;
   name: string;
   description: string;
   tier: string;
@@ -306,6 +312,26 @@ export function WorkshopPanel({
   const visibleModules = side === "buy" && (categoryFilter === "all" || categoryFilter === "modules")
     ? workshop.modules
     : [];
+  const visibleItems = [
+    ...visibleGoods.map((good) => ({
+      kind: "good" as const,
+      good,
+      generation: good.generation,
+      category: good.category,
+      name: good.name,
+    })),
+    ...visibleModules.map((module) => ({
+      kind: "module" as const,
+      module,
+      generation: module.generation,
+      category: module.family,
+      name: module.name,
+    })),
+  ].sort((a, b) =>
+    a.generation - b.generation
+    || a.category.localeCompare(b.category, "es")
+    || a.name.localeCompare(b.name, "es"),
+  );
 
   return (
     <section className="market-panel market-panel--workshop">
@@ -338,7 +364,50 @@ export function WorkshopPanel({
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
 
       <div className="market-panel__goods">
-        {visibleGoods.map((good) => {
+        {visibleItems.map((item) => {
+          if (item.kind === "module") {
+            const module = item.module;
+            const canAfford = workshop.credits >= module.buy_price_credits;
+            const hasSpace = workshop.free_module_volume_m3 + 0.000001 >= module.physical_volume_m3;
+            const canInstall = canAfford && hasSpace && busy === null;
+            const moduleDetails = moduleCapacitySummary(module);
+            return (
+              <article className={"market-good market-good--buy market-module-good " + generationClassName(module.generation)} key={"module:" + module.module_code}>
+                <div className="market-good__heading">
+                  <div className="market-good__identity">
+                    <h2 className="market-good__name">{module.name}</h2>
+                    <span className="market-good__generation">{generationLabel(module.generation)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="market-good__button market-good__button--buy"
+                    disabled={!canInstall}
+                    aria-label={"Comprar e instalar " + module.name + " por " + module.buy_price_credits + " créditos"}
+                    onClick={() => void buyModule(module)}
+                  >
+                    {busy === module.module_code
+                      ? "Instalando…"
+                      : <>Comprar · <CreditAmount value={module.buy_price_credits} iconSize={11} /></>}
+                  </button>
+                </div>
+                <p className="market-module-good__description">{module.description}</p>
+                <div className="market-module-good__details">
+                  {moduleDetails.map((detail) => <span key={detail}>{detail}</span>)}
+                </div>
+                <div className="market-module-good__footer">
+                  <span>{module.tier === "basic" ? "Básico" : module.tier}</span>
+                  <span>Instalados: {module.installed_quantity}</span>
+                </div>
+                {!hasSpace ? (
+                  <span className="market-module-good__availability">Volumen físico insuficiente en el casco.</span>
+                ) : !canAfford ? (
+                  <span className="market-module-good__availability">Créditos insuficientes.</span>
+                ) : null}
+              </article>
+            );
+          }
+
+          const good = item.good;
           const maximum = side === "buy"
             ? maxPurchaseQuantity(good as WorkshopGood, workshop)
             : maxSaleQuantity(good as SellGood, workshop);
@@ -353,9 +422,12 @@ export function WorkshopPanel({
           const rangeStyle = { "--market-range-progress": rangeProgress + "%" } as CSSProperties;
 
           return (
-            <article className={"market-good market-good--" + side} key={good.code}>
+            <article className={"market-good market-good--" + side + " " + generationClassName(good.generation)} key={"good:" + good.code}>
               <div className="market-good__heading">
-                <h2 className="market-good__name">{good.name}</h2>
+                <div className="market-good__identity">
+                  <h2 className="market-good__name">{good.name}</h2>
+                  <span className="market-good__generation">{generationLabel(good.generation)}</span>
+                </div>
                 <button
                   type="button"
                   className={"market-good__button market-good__button--" + side}
@@ -392,46 +464,7 @@ export function WorkshopPanel({
             </article>
           );
         })}
-
-        {visibleModules.map((module) => {
-          const canAfford = workshop.credits >= module.buy_price_credits;
-          const hasSpace = workshop.free_module_volume_m3 + 0.000001 >= module.physical_volume_m3;
-          const canInstall = canAfford && hasSpace && busy === null;
-          const moduleDetails = moduleCapacitySummary(module);
-          return (
-            <article className="market-good market-good--buy market-module-good" key={module.module_code}>
-              <div className="market-good__heading">
-                <h2 className="market-good__name">{module.name}</h2>
-                <button
-                  type="button"
-                  className="market-good__button market-good__button--buy"
-                  disabled={!canInstall}
-                  aria-label={"Comprar e instalar " + module.name + " por " + module.buy_price_credits + " créditos"}
-                  onClick={() => void buyModule(module)}
-                >
-                  {busy === module.module_code
-                    ? "Instalando…"
-                    : <>Comprar · <CreditAmount value={module.buy_price_credits} iconSize={11} /></>}
-                </button>
-              </div>
-              <p className="market-module-good__description">{module.description}</p>
-              <div className="market-module-good__details">
-                {moduleDetails.map((detail) => <span key={detail}>{detail}</span>)}
-              </div>
-              <div className="market-module-good__footer">
-                <span>{module.tier === "basic" ? "Básico" : module.tier}</span>
-                <span>Instalados: {module.installed_quantity}</span>
-              </div>
-              {!hasSpace ? (
-                <span className="market-module-good__availability">Volumen físico insuficiente en el casco.</span>
-              ) : !canAfford ? (
-                <span className="market-module-good__availability">Créditos insuficientes.</span>
-              ) : null}
-            </article>
-          );
-        })}
-
-        {visibleGoods.length === 0 && visibleModules.length === 0 ? (
+        {visibleItems.length === 0 ? (
           <p className="market-panel__empty">
             {categoryFilter === "modules"
               ? "No hay módulos disponibles en este Astillero."

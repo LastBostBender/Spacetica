@@ -9518,3 +9518,40 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .market-good__slider {
   width: 100%;
 }
+
+
+/* Catalogue generation palette mirrors the six research generations. */
+.market-good__identity {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 6px;
+}
+.market-good__generation {
+  flex: 0 0 auto;
+  color: var(--generation-color, #E8EDF7);
+  font-size: 7px;
+  font-weight: 750;
+  letter-spacing: .06em;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 0 7px color-mix(in srgb, var(--generation-color, #E8EDF7) 28%, transparent);
+}
+.market-good--generation-1 { --generation-color: #E8EDF7; --generation-tint: rgba(232,237,247,.08); }
+.market-good--generation-2 { --generation-color: #72D69A; --generation-tint: rgba(74,183,114,.10); }
+.market-good--generation-3 { --generation-color: #62B8FF; --generation-tint: rgba(68,139,214,.12); }
+.market-good--generation-4 { --generation-color: #B69AFF; --generation-tint: rgba(142,103,213,.14); }
+.market-good--generation-5 { --generation-color: #FF777F; --generation-tint: rgba(208,70,84,.12); }
+.market-good--generation-6 { --generation-color: #FFAE61; --generation-tint: rgba(218,132,52,.13); }
+.market-good[class*="market-good--generation-"] {
+  border-top-color: color-mix(in srgb, var(--generation-color) 48%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--generation-color) 34%, transparent);
+  background:
+    linear-gradient(90deg,
+      rgba(16,25,49,.04) 0%,
+      color-mix(in srgb, var(--generation-tint) 92%, rgba(22,31,62,.34)) 12%,
+      color-mix(in srgb, var(--generation-tint) 76%, rgba(27,37,72,.48)) 50%,
+      color-mix(in srgb, var(--generation-tint) 92%, rgba(22,31,62,.34)) 88%,
+      rgba(16,25,49,.04) 100%);
+}

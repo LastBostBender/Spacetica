@@ -383,6 +383,7 @@ export type Database = {
           branch: string
           cargo_volume_m3: number
           category: string
+          generation: number
           code: string
           food_units_per_item: number | null
           fuel_type: string | null
@@ -398,6 +399,7 @@ export type Database = {
           branch: string
           cargo_volume_m3: number
           category?: string
+          generation?: number
           code: string
           food_units_per_item?: number | null
           fuel_type?: string | null
@@ -412,6 +414,7 @@ export type Database = {
           branch?: string
           cargo_volume_m3?: number
           category?: string
+          generation?: number
           code?: string
           food_units_per_item?: number | null
           fuel_type?: string | null
@@ -1162,6 +1165,7 @@ export type Database = {
           crew_capacity: number
           description: string
           family: string
+          generation: number
           food_capacity: number
           fuel_capacity: number
           module_code: string
@@ -1180,6 +1184,7 @@ export type Database = {
           crew_capacity?: number
           description?: string
           family: string
+          generation?: number
           food_capacity?: number
           fuel_capacity?: number
           module_code: string
@@ -1197,6 +1202,7 @@ export type Database = {
           crew_capacity?: number
           description?: string
           family?: string
+          generation?: number
           food_capacity?: number
           fuel_capacity?: number
           module_code?: string

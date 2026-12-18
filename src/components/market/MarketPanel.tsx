@@ -15,12 +15,15 @@ import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
 import { CreditAmount } from "../CreditAmount";
 import { CargoCapacityIndicator } from "../CargoCapacityIndicator";
+import { generationClassName, generationLabel } from "../../lib/generation";
 
 type TradeSide = "buy" | "sell";
 type MarketGood = {
   code: string;
   name: string;
   branch: string;
+  category: string;
+  generation: number;
   cargo_volume_m3: number;
   buy_price_credits: number;
   sell_price_credits: number;
@@ -172,10 +175,16 @@ export function MarketPanel({
 
   const marketGoods = side === "buy" ? market.goods : market.sell_goods;
   const availableBranches = Array.from(new Set(marketGoods.map((good) => good.branch)));
-  const visibleGoods = marketGoods.filter((good) =>
-    (side === "buy" || good.inventory_quantity > 0) &&
-    (categoryFilter === "all" || good.branch === categoryFilter),
-  );
+  const visibleGoods = marketGoods
+    .filter((good) =>
+      (side === "buy" || good.inventory_quantity > 0) &&
+      (categoryFilter === "all" || good.branch === categoryFilter),
+    )
+    .sort((a, b) =>
+      a.generation - b.generation
+      || a.category.localeCompare(b.category, "es")
+      || a.name.localeCompare(b.name, "es"),
+    );
   const ActionIcon = side === "buy" ? TagX : TagPlus;
 
   return (
@@ -250,9 +259,12 @@ export function MarketPanel({
           const busyThisGood = busy === good.code;
 
           return (
-            <article className={"market-good market-good--" + side} key={good.code}>
+            <article className={"market-good market-good--" + side + " " + generationClassName(good.generation)} key={good.code}>
               <div className="market-good__heading">
-                <h2 className="market-good__name">{good.name}</h2>
+                <div className="market-good__identity">
+                  <h2 className="market-good__name">{good.name}</h2>
+                  <span className="market-good__generation">{generationLabel(good.generation)}</span>
+                </div>
                 <button
                   type="button"
                   className={"market-good__button market-good__button--" + side}

@@ -15,6 +15,7 @@ import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { ModuleHeader } from "../ModuleHeader";
+import { generationRoman } from "../../lib/generation";
 
 type CrewClass = "agriculture" | "engineering" | "science" | "warfare" | "defense";
 
@@ -62,7 +63,6 @@ type M = {
 
 type D = { server_now: string; crew_members: M[] };
 
-const rankRoman = ["I", "II", "III", "IV", "V", "VI"];
 const classOrder: CrewClass[] = ["agriculture", "engineering", "science", "warfare", "defense"];
 
 const branchPresentation: Record<CrewClass, { label: string; icon: LucideIcon }> = {
@@ -293,11 +293,11 @@ export function ResearchPanel({ now }: { now: number }) {
                   <section
                     className={"crew-research__rank-group crew-research__nodes--rank-" + rankItem.rank}
                     key={rankItem.rank}
-                    aria-label={"Rango " + rankRoman[rankItem.rank - 1]}
+                    aria-label={"Generación " + generationRoman(rankItem.rank)}
                   >
                     <div className={"crew-research__rank crew-research__rank--" + rankItem.rank}>
-                      <span>RANGO</span>
-                      <strong>{rankRoman[rankItem.rank - 1]}</strong>
+                      <span>GENERACIÓN</span>
+                      <strong>{generationRoman(rankItem.rank)}</strong>
                     </div>
                     <div className="crew-research__rank-content">
                       {rankIsUnlocked ? (
@@ -454,13 +454,13 @@ export function ResearchPanel({ now }: { now: number }) {
                           );
                         })}
                         {rankNodes.length === 0 ? (
-                          <p className="crew-research__empty">No hay nodos registrados en este rango.</p>
+                          <p className="crew-research__empty">No hay nodos registrados en esta generación.</p>
                         ) : null}
                         </div>
                       ) : showRankTask ? (
                         <div className="crew-research__rank-task">
                           <div className="crew-research__rank-task-heading">
-                            <strong>Acreditación del rango</strong>
+                            <strong>Acreditación de la generación</strong>
                             <span>{rankIsQualifying ? "En curso" : "Requisito"}</span>
                           </div>
                           {rankTaskConfigured ? (
@@ -476,7 +476,7 @@ export function ResearchPanel({ now }: { now: number }) {
                               <div
                                 className="crew-research__progress"
                                 role="progressbar"
-                                aria-label={"Progreso de acreditación del rango " + rankRoman[rankItem.rank - 1]}
+                                aria-label={"Progreso de acreditación de la generación " + rankRoman[rankItem.rank - 1]}
                                 aria-valuemin={0}
                                 aria-valuemax={100}
                                 aria-valuenow={Math.round(rankTaskProgress)}
@@ -485,7 +485,7 @@ export function ResearchPanel({ now }: { now: number }) {
                               </div>
                             </>
                           ) : (
-                            <p>La tarea de acreditación de este rango aún no está configurada.</p>
+                            <p>La tarea de acreditación de esta generación aún no está configurada.</p>
                           )}
                         </div>
                       ) : null}
