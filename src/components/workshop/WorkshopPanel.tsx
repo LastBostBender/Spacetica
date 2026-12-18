@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { Coins, Crosshair, Fuel, Package, ShoppingCart, Wrench } from "lucide-react";
+import { Coins, Package, Wrench } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
@@ -196,46 +196,17 @@ export function WorkshopPanel({
 
       <div className="market-panel__goods">
         {workshop.goods.map((good) => {
-          const isFuel = good.functional_type === "fuel";
-          const Icon = isFuel ? Fuel : Crosshair;
           const maximum = maxPurchaseQuantity(good, workshop);
           const quantity = maximum > 0
             ? Math.min(maximum, Math.max(1, quantities[good.code] ?? 1))
             : 0;
           const totalPrice = good.buy_price_credits * quantity;
-          const totalVolume = good.cargo_volume_m3 * quantity;
           const rangeProgress = maximum > 1 ? ((quantity - 1) / (maximum - 1)) * 100 : 0;
           const rangeStyle = { "--market-range-progress": rangeProgress + "%" } as CSSProperties;
-          const tag = isFuel ? "Combustible" : good.branch === "warfare" ? "Munición" : "Equipo";
 
           return (
             <article className="market-good market-good--buy" key={good.code}>
-              <div className="market-good__watermark-layer" aria-hidden="true">
-                <Icon className="market-good__watermark" size={54} strokeWidth={1.4} />
-              </div>
               <h2 className="market-good__name">{good.name}</h2>
-              <div className="market-good__details">
-                <div>
-                  <span>Precio unitario / total</span>
-                  <strong>{format(good.buy_price_credits)} / {format(totalPrice)} cr.</strong>
-                </div>
-                <div>
-                  <span>Volumen unitario / total</span>
-                  <strong>{format(good.cargo_volume_m3)} / {format(totalVolume)} m³</strong>
-                </div>
-              </div>
-              <div className="market-good__details">
-                <div>
-                  <span>Tipo</span>
-                  <strong>{tag}</strong>
-                </div>
-                {isFuel && good.fuel_units_per_item !== null ? (
-                  <div>
-                    <span>Rendimiento</span>
-                    <strong>{format(good.fuel_units_per_item)} UN / paquete</strong>
-                  </div>
-                ) : null}
-              </div>
               <div className="market-good__trade">
                 <label className="market-good__slider">
                   <span>
@@ -262,10 +233,12 @@ export function WorkshopPanel({
                   type="button"
                   className="market-good__button market-good__button--buy"
                   disabled={maximum === 0 || busy !== null || quantity <= 0}
+                  aria-label={"Comprar por " + totalPrice + " créditos"}
                   onClick={() => void buy(good, quantity)}
                 >
-                  <ShoppingCart size={13} />
-                  {busy === good.code ? "Comprando…" : "Comprar"}
+                  {busy === good.code
+                    ? "Comprando…"
+                    : <>Comprar · {format(totalPrice)} cr.</>}
                 </button>
               </div>
             </article>

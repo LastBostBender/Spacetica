@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
-  ArrowDownToLine,
-  ArrowUpFromLine,
   Cog,
   FlaskConical,
   Leaf,
@@ -274,11 +272,6 @@ export function MarketPanel({
 
       <div className="market-panel__goods">
         {visibleGoods.map((good) => {
-          const WatermarkIcon =
-            good.branch === "agriculture" ? Leaf
-              : good.branch === "mining" ? Mountain
-                : good.branch === "engineering" ? Cog
-                  : FlaskConical;
           const unitPrice = side === "buy" ? good.buy_price_credits : good.sell_price_credits;
           const maximum = side === "buy"
             ? maxBuyQuantity(good, market)
@@ -287,27 +280,13 @@ export function MarketPanel({
             ? 0
             : Math.min(maximum, Math.max(1, quantities[good.code] ?? 1));
           const totalPrice = unitPrice * quantity;
-          const totalVolume = good.cargo_volume_m3 * quantity;
           const rangeProgress = maximum > 1 ? ((quantity - 1) / (maximum - 1)) * 100 : 0;
           const rangeStyle = { "--market-range-progress": `${rangeProgress}%` } as CSSProperties;
           const busyThisGood = busy === good.code;
 
           return (
             <article className={"market-good market-good--" + side} key={good.code}>
-              <div className="market-good__watermark-layer" aria-hidden="true">
-                <WatermarkIcon className="market-good__watermark" size={54} strokeWidth={1.4} />
-              </div>
               <h2 className="market-good__name">{good.name}</h2>
-              <div className="market-good__details">
-                <div>
-                  <span>Precio unitario / total</span>
-                  <strong><CreditAmount value={unitPrice} iconSize={9} /> / <CreditAmount value={totalPrice} iconSize={9} /></strong>
-                </div>
-                <div>
-                  <span>Volumen unitario / total</span>
-                  <strong>{volume(good.cargo_volume_m3)} / {volume(totalVolume)} m³</strong>
-                </div>
-              </div>
               <div className="market-good__trade">
                 <label className="market-good__slider">
                   <span>
@@ -334,10 +313,12 @@ export function MarketPanel({
                   type="button"
                   className={"market-good__button market-good__button--" + side}
                   disabled={maximum === 0 || busy !== null || quantity <= 0}
+                  aria-label={(side === "buy" ? "Comprar por " : "Vender por ") + totalPrice + " créditos"}
                   onClick={() => void handleTrade(good, quantity)}
                 >
-                  {side === "buy" ? <ArrowDownToLine size={14} /> : <ArrowUpFromLine size={14} />}
-                  {busyThisGood ? (side === "buy" ? "Comprando…" : "Vendiendo…") : (side === "buy" ? "Comprar" : "Vender")}
+                  {busyThisGood
+                    ? (side === "buy" ? "Comprando…" : "Vendiendo…")
+                    : <>{side === "buy" ? "Comprar" : "Vender"} · <CreditAmount value={totalPrice} iconSize={11} /></>}
                 </button>
               </div>
             </article>

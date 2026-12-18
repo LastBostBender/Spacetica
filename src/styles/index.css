@@ -9371,3 +9371,52 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   position: relative;
   z-index: 1;
 }
+
+
+/* Simplified purchase/sale cards: name, quantity slider and live total. */
+.market-good {
+  gap: 7px;
+  border: 0;
+  border-top: 1px solid rgba(181, 156, 255, 0.34);
+  border-bottom: 1px solid rgba(104, 214, 206, 0.26);
+  background:
+    linear-gradient(90deg,
+      rgba(16, 25, 49, 0.04) 0%,
+      rgba(22, 31, 62, 0.34) 12%,
+      rgba(27, 37, 72, 0.48) 50%,
+      rgba(22, 31, 62, 0.34) 88%,
+      rgba(16, 25, 49, 0.04) 100%);
+  padding: 8px 5px;
+}
+.market-good__trade {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+}
+.market-good__slider { gap: 4px; }
+.market-good__button {
+  width: 100%;
+  min-height: 32px;
+  height: auto;
+  gap: 7px;
+  border-color: rgba(155, 135, 239, 0.62);
+  background: rgba(111, 91, 190, 0.25);
+  padding: 6px 9px;
+  font-size: calc(10px * var(--spacetica-font-scale, 1));
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.market-good--sell .market-good__button {
+  border-color: rgba(104, 180, 174, 0.52);
+  background: rgba(53, 113, 117, 0.22);
+}
+.market-good__button .finance-credit-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}
