@@ -1334,12 +1334,6 @@ export function DashboardPage() {
     && ship.local_zone_coordinate === null;
   const isAtJumpPort = isDockedAtPlanet && ship.planet_number === system.jump_port_planet;
 
-  useEffect(() => {
-    if (!isDockedAtPlanet && activeSection === "market") {
-      setActiveSection("hangar");
-    }
-  }, [activeSection, isDockedAtPlanet]);
-
   const referencePlanetNumber = rescuedShipPosition?.reference_planet_number ?? ship.planet_number;
   const currentPlanetName = planets.find((planet) => planet.planet_number === referencePlanetNumber)?.name
     ?? "Nombre desconocido";
