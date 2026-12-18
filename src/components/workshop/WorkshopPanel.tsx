@@ -393,11 +393,51 @@ export function WorkshopPanel({
           );
         })}
 
-        {goods.length === 0 ? (
+        {visibleModules.map((module) => {
+          const canAfford = workshop.credits >= module.buy_price_credits;
+          const hasSpace = workshop.free_module_volume_m3 + 0.000001 >= module.physical_volume_m3;
+          const canInstall = canAfford && hasSpace && busy === null;
+          const moduleDetails = moduleCapacitySummary(module);
+          return (
+            <article className="market-good market-good--buy market-module-good" key={module.module_code}>
+              <div className="market-good__heading">
+                <h2 className="market-good__name">{module.name}</h2>
+                <button
+                  type="button"
+                  className="market-good__button market-good__button--buy"
+                  disabled={!canInstall}
+                  aria-label={"Comprar e instalar " + module.name + " por " + module.buy_price_credits + " créditos"}
+                  onClick={() => void buyModule(module)}
+                >
+                  {busy === module.module_code
+                    ? "Instalando…"
+                    : <>Comprar · <CreditAmount value={module.buy_price_credits} iconSize={11} /></>}
+                </button>
+              </div>
+              <p className="market-module-good__description">{module.description}</p>
+              <div className="market-module-good__details">
+                {moduleDetails.map((detail) => <span key={detail}>{detail}</span>)}
+              </div>
+              <div className="market-module-good__footer">
+                <span>{module.tier === "basic" ? "Básico" : module.tier}</span>
+                <span>Instalados: {module.installed_quantity}</span>
+              </div>
+              {!hasSpace ? (
+                <span className="market-module-good__availability">Volumen físico insuficiente en el casco.</span>
+              ) : !canAfford ? (
+                <span className="market-module-good__availability">Créditos insuficientes.</span>
+              ) : null}
+            </article>
+          );
+        })}
+
+        {visibleGoods.length === 0 && visibleModules.length === 0 ? (
           <p className="market-panel__empty">
-            {side === "buy"
-              ? "No hay artículos disponibles en este Astillero."
-              : "No tienes bienes disponibles para vender."}
+            {categoryFilter === "modules"
+              ? "No hay módulos disponibles en este Astillero."
+              : side === "buy"
+                ? categoryFilter === "fuel" ? "No hay combustibles disponibles." : "No hay munición disponible."
+                : "No tienes bienes disponibles para vender en esta categoría."}
           </p>
         ) : null}
       </div>
