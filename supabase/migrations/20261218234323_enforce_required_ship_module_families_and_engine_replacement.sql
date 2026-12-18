@@ -41,7 +41,7 @@ AS $function$
           )
         )
     ), 0);
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.enforce_single_installed_engine()
@@ -82,7 +82,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.buy_ship_module(p_module_code text)
@@ -276,7 +276,7 @@ BEGIN
     'free_cargo_m3', new_cargo_capacity - used_cargo
   );
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.install_ship_module(p_module_id uuid)
@@ -464,7 +464,7 @@ BEGIN
     'free_module_volume_m3', s.hull_volume_m3 - occupied
   );
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.remove_ship_module(p_module_id uuid)
@@ -611,7 +611,7 @@ BEGIN
     'recovery_cargo_bay', is_last_cargo_bay
   );
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.get_ship_loadout()
@@ -757,7 +757,7 @@ BEGIN
     )
   );
 END;
-$function$
+$function$;
 
 
 REVOKE ALL ON FUNCTION private.enforce_single_installed_engine() FROM PUBLIC, anon, authenticated;
