@@ -1333,6 +1333,13 @@ export function DashboardPage() {
     && ship.local_zone_side === null
     && ship.local_zone_coordinate === null;
   const isAtJumpPort = isDockedAtPlanet && ship.planet_number === system.jump_port_planet;
+
+  useEffect(() => {
+    if (!isDockedAtPlanet && activeSection === "market") {
+      setActiveSection("hangar");
+    }
+  }, [activeSection, isDockedAtPlanet]);
+
   const referencePlanetNumber = rescuedShipPosition?.reference_planet_number ?? ship.planet_number;
   const currentPlanetName = planets.find((planet) => planet.planet_number === referencePlanetNumber)?.name
     ?? "Nombre desconocido";
@@ -1510,7 +1517,10 @@ export function DashboardPage() {
             {navigationGroups.map((group) => (
               <div className="port-sidebar__group" key={group.label} role="group" aria-label={group.label}>
                 {group.items.map((item) => {
-                  if (item.id === "crew" && !isAtJumpPort && !hasOwnedCrew) return null;
+                  if (
+                    (item.id === "crew" && !isAtJumpPort && !hasOwnedCrew)
+                    || (item.id === "market" && !isDockedAtPlanet)
+                  ) return null;
                   const visibleItemLabel = item.id === "crew" && isAtJumpPort
                     ? "Agencia de contratación"
                     : item.label;

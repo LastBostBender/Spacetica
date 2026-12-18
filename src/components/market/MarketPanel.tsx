@@ -30,6 +30,7 @@ type MarketState = {
   cargo_capacity_m3: number;
   used_cargo_m3: number;
   free_cargo_m3: number;
+  market_treasury_credits: number;
   planet: { name: string };
   goods: MarketGood[];
   sell_goods: MarketGood[];
@@ -53,16 +54,6 @@ function MarketBranchIcon({ branch, size = 14 }: { branch: string; size?: number
 }
 
 function marketErrorMessage(error: unknown): string {
-  const message = error && typeof error === "object" && "message" in error
-    ? String((error as { message?: unknown }).message ?? "")
-    : typeof error === "string" ? error : "";
-  if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "La nave debe estar acoplada a un planeta para comerciar.";
-  if (message.includes("INSUFFICIENT_CREDITS")) return "No tienes créditos suficientes.";
-  if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "La bodega no dispone de espacio suficiente.";
-  if (message.includes("INSUFFICIENT_GOOD_INVENTORY")) return "No tienes esa cantidad disponible en la bodega.";
-  if (message.includes("INVALID_QUANTITY")) return "Introduce una cantidad válida.";
-  if (message.includes("GOOD_SOLD_AT_WORKSHOP")) return "Este artículo se comercializa en el taller.";
-  if (message.includes("SHIP_NOT_FOUND")) return "No se encontró una nave asociada a esta cuenta.";
   return backendErrorMessage(error, "No se pudo completar la operación. Vuelve a intentarlo.");
 }
 
@@ -70,6 +61,13 @@ function maxBuyQuantity(good: MarketGood, market: MarketState): number {
   const byCredits = Math.floor(market.credits / good.buy_price_credits);
   const byCargo = Math.floor((market.free_cargo_m3 + 0.000001) / good.cargo_volume_m3);
   return Math.max(0, Math.min(10_000_000, byCredits, byCargo));
+}
+
+function maxSellQuantity(good: MarketGood, market: MarketState): number {
+  if (good.sell_price_credits <= 0) return 0;
+  const byInventory = Math.max(0, Math.floor(good.inventory_quantity));
+  const byTreasury = Math.max(0, Math.floor(market.market_treasury_credits / good.sell_price_credits));
+  return Math.min(10_000_000, byInventory, byTreasury);
 }
 
 export function MarketPanel({
@@ -265,7 +263,7 @@ export function MarketPanel({
           const unitPrice = side === "buy" ? good.buy_price_credits : good.sell_price_credits;
           const maximum = side === "buy"
             ? maxBuyQuantity(good, market)
-            : Math.max(0, good.inventory_quantity);
+            : maxSellQuantity(good, market);
           const quantity = maximum === 0
             ? 0
             : Math.min(maximum, Math.max(1, quantities[good.code] ?? 1));
