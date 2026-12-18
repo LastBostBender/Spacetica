@@ -105,6 +105,10 @@ function moduleOperationErrorMessage(message: string): string {
   if (message.includes("INSUFFICIENT_HULL_VOLUME")) return "El casco no dispone de volumen físico suficiente.";
   if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "La bodega no tiene espacio suficiente para embalar el módulo.";
   if (message.includes("MODULE_RESOURCE_CAPACITY_IN_USE")) return "Reduce el contenido de los depósitos antes de retirar este módulo.";
+  if (message.includes("MODULE_FAMILY_REQUIRED")) return "Debe permanecer al menos un módulo de este tipo instalado.";
+  if (message.includes("ENGINE_ALREADY_INSTALLED")) return "Ya hay un motor instalado; utiliza la opción de reemplazo.";
+  if (message.includes("INSUFFICIENT_ENGINE_FUEL_CAPACITY")) return "El nuevo motor no admite la reserva actual de combustible.";
+  if (message.includes("CARGO_BAY_RECOVERY_MODULE_AVAILABLE")) return "Instala primero la bodega de recuperación que ya está embalada.";
   if (message.includes("PACKAGED_MODULE_NOT_FOUND")) return "El módulo embalado ya no está en la bodega.";
   if (message.includes("INSTALLED_MODULE_NOT_FOUND")) return "El módulo ya no está instalado en la nave.";
   return "No se pudo completar la operación del módulo.";
@@ -311,6 +315,12 @@ export function ShipLoadoutPanel({
   const engineFuelTypes = loadout.modules
     .filter((module) => module.family === "engine")
     .flatMap((module) => module.accepted_fuel_types);
+  const installedFamilyCounts = loadout.modules.reduce<Record<string, number>>((counts, module) => {
+    counts[module.family] = (counts[module.family] ?? 0) + 1;
+    return counts;
+  }, {});
+  const installedEngines = loadout.modules.filter((module) => module.family === "engine");
+  const installedCargoBayCount = installedFamilyCounts.cargo_bay ?? 0;
   const foodPercent = loadout.food.maximum > 0
     ? Math.min(100, loadout.food.current / loadout.food.maximum * 100)
     : 0;
@@ -360,7 +370,12 @@ export function ShipLoadoutPanel({
           {loadout.modules.map((module) => {
             const Icon = familyIcons[module.family] ?? Package;
             const capacity = moduleCapacity(module);
-            const usedAfterRemoval = loadout.cargo.used_m3 + module.packaged_volume_m3;
+            const familyCount = installedFamilyCounts[module.family] ?? 0;
+            const canRemoveFamily = module.family === "cargo_bay" || familyCount > 1;
+            const isLastCargoBay = module.family === "cargo_bay" && familyCount === 1;
+            const usedAfterRemoval = isLastCargoBay
+              ? loadout.cargo.used_m3
+              : loadout.cargo.used_m3 + module.packaged_volume_m3;
             const cargoCapacityAfterRemoval = Math.max(0, loadout.cargo.capacity_m3 - module.cargo_capacity_m3);
             const fuelCapacityAfterRemoval = Math.max(1, loadout.fuel.maximum - module.fuel_capacity);
             const foodCapacityAfterRemoval = Math.max(1, loadout.food.maximum - module.food_capacity);
@@ -386,17 +401,19 @@ export function ShipLoadoutPanel({
                     {capacity ? " · " + capacity : ""}
                   </span>
                 </div>
-                <div className="ship-module__actions">
-                  <button
-                    type="button"
-                    className="ship-loadout__secondary"
-                    disabled={Boolean(removalBlocker) || busyModule !== null}
-                    onClick={() => void removeModule(module)}
-                  >
-                    {busyModule === module.id && busyModuleAction === "remove" ? "Retirando…" : "Retirar"}
-                  </button>
-                  {removalBlocker ? <span className="ship-loadout__muted">{removalBlocker}</span> : null}
-                </div>
+                {canRemoveFamily ? (
+                  <div className="ship-module__actions">
+                    <button
+                      type="button"
+                      className="ship-loadout__secondary"
+                      disabled={Boolean(removalBlocker) || busyModule !== null}
+                      onClick={() => void removeModule(module)}
+                    >
+                      {busyModule === module.id && busyModuleAction === "remove" ? "Retirando…" : "Retirar"}
+                    </button>
+                    {removalBlocker ? <span className="ship-loadout__muted">{removalBlocker}</span> : null}
+                  </div>
+                ) : null}
               </article>
             );
           })}
@@ -455,27 +472,54 @@ export function ShipLoadoutPanel({
             <div className="ship-loadout__modules">
               {loadout.packaged_modules.map((module) => {
                 const Icon = familyIcons[module.family] ?? Package;
-                const hasHullSpace = loadout.physical.free_volume_m3 + 0.000001 >= module.physical_volume_m3;
+                const replacingEngine = module.family === "engine" && installedEngines.length > 0;
+                const oldEnginePhysical = installedEngines.reduce((total, engine) => total + engine.physical_volume_m3, 0);
+                const oldEnginePackaged = installedEngines.reduce((total, engine) => total + engine.packaged_volume_m3, 0);
+                const isRecoveryBay = module.family === "cargo_bay" && installedCargoBayCount === 0;
+                const hasHullSpace = loadout.physical.free_volume_m3
+                  + (replacingEngine ? oldEnginePhysical : 0)
+                  + 0.000001 >= module.physical_volume_m3;
+                const usedAfterInstall = isRecoveryBay
+                  ? loadout.cargo.used_m3
+                  : loadout.cargo.used_m3 - module.packaged_volume_m3
+                    + (replacingEngine ? oldEnginePackaged : 0);
+                const cargoCapacityAfterInstall = loadout.cargo.capacity_m3 + module.cargo_capacity_m3;
+                const hasCargoSpace = usedAfterInstall <= cargoCapacityAfterInstall + 0.000001;
+                const hasFuelCapacity = module.family !== "engine"
+                  || loadout.fuel.current <= module.fuel_capacity + 0.000001;
+                const installBlocker = !canManageModules
+                  ? "Disponible al acoplarse a un planeta."
+                  : !hasHullSpace
+                    ? "Volumen físico insuficiente en el casco."
+                    : !hasCargoSpace
+                      ? "La bodega no tendría espacio para embalar el módulo sustituido."
+                      : !hasFuelCapacity
+                        ? "El nuevo motor no admite la reserva actual de combustible."
+                        : null;
                 return (
                   <article className="ship-module ship-module--packaged" key={module.id}>
                     <Icon size={16} strokeWidth={1.7} />
                     <div>
                       <strong>{module.name}</strong>
                       <span>
-                        {format(module.packaged_volume_m3)} m³ embalados · {format(module.physical_volume_m3)} m³ instalados
+                        {isRecoveryBay
+                          ? "Bodega de recuperación · "
+                          : format(module.packaged_volume_m3) + " m³ embalados · "}
+                        {format(module.physical_volume_m3)} m³ instalados
                       </span>
                     </div>
                     <div className="ship-module__actions">
                       <button
                         type="button"
                         className="ship-loadout__secondary"
-                        disabled={!canManageModules || !hasHullSpace || busyModule !== null}
+                        disabled={!canManageModules || Boolean(installBlocker) || busyModule !== null}
                         onClick={() => void installModule(module)}
                       >
-                        {busyModule === module.id && busyModuleAction === "install" ? "Instalando…" : "Instalar"}
+                        {busyModule === module.id && busyModuleAction === "install"
+                          ? "Instalando…"
+                          : replacingEngine ? "Reemplazar" : "Instalar"}
                       </button>
-                      {!canManageModules ? <span className="ship-loadout__muted">Disponible al acoplarse a un planeta.</span> : null}
-                      {canManageModules && !hasHullSpace ? <span className="ship-loadout__muted">Volumen físico insuficiente en el casco.</span> : null}
+                      {installBlocker ? <span className="ship-loadout__muted">{installBlocker}</span> : null}
                     </div>
                   </article>
                 );
