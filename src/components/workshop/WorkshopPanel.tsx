@@ -91,6 +91,21 @@ function formatGoodQuantity(good: WorkshopGood | SellGood, quantity: number): st
   return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit);
 }
 
+const fuelEnergyDensityFormat = new Intl.NumberFormat("es-ES", {
+  maximumFractionDigits: 2,
+});
+
+function fuelEnergyDensityLabel(good: WorkshopGood): string | null {
+  if (
+    good.functional_type !== "fuel"
+    || good.fuel_units_per_unit === null
+    || !Number.isFinite(good.fuel_units_per_unit)
+    || good.fuel_units_per_unit <= 0
+  ) return null;
+  return fuelEnergyDensityFormat.format(good.fuel_units_per_unit)
+    + " UF/" + quantityUnitLabel(good.quantity_unit);
+}
+
 function moduleCapacitySummary(module: WorkshopModule): string[] {
   const details = [
     format(module.physical_volume_m3) + " m³ instalados",
@@ -491,6 +506,14 @@ export function WorkshopPanel({
                     : <>{side === "buy" ? "Comprar" : "Vender"} · <CreditAmount value={totalPrice} iconSize={11} /></>}
                 </button>
               </div>
+              {good.functional_type === "fuel" && fuelEnergyDensityLabel(good as WorkshopGood) ? (
+                <p
+                  className="market-good__fuel-efficiency"
+                  title="Energía entregada por cada unidad física. Un valor mayor significa que el motor necesita menos cantidad."
+                >
+                  Rendimiento energético · {fuelEnergyDensityLabel(good as WorkshopGood)}
+                </p>
+              ) : null}
               <label className="market-good__slider">
                 <span>
                   <span>Cantidad</span>
