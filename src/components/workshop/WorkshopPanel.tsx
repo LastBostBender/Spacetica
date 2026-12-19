@@ -53,6 +53,7 @@ type WorkshopModule = {
   fuel_capacity: number;
   food_capacity: number;
   water_capacity: number;
+  liquid_capacity_l: number;
   crew_capacity: number;
   accepted_fuel_types: string[];
   reference_price_credits: number;
@@ -99,6 +100,7 @@ function moduleCapacitySummary(module: WorkshopModule): string[] {
   if (module.fuel_capacity > 0) details.push(format(module.fuel_capacity) + " L de combustible");
   if (module.food_capacity > 0) details.push(format(module.food_capacity) + " UN de alimentos");
   if (module.water_capacity > 0) details.push(format(module.water_capacity) + " L de agua");
+  if (module.liquid_capacity_l > 0) details.push(format(module.liquid_capacity_l) + " L de reserva · un solo líquido");
   if (module.accepted_fuel_types.length > 0) {
     details.push("Combustible: " + module.accepted_fuel_types
       .map((fuelType) => fuelType === "petreoro" ? "Petreoro" : fuelType)
