@@ -1496,7 +1496,7 @@ export function DashboardPage() {
           <span className="port-head__captain" title={`Cptn. ${captainName}`}>Cptn. {captainName}</span>
         </button>
         <div className="port-head__resources" aria-label="Estado de recursos">
-          <ResourceIndicator icon={Fuel} label="Combustible" current={displayShip.fuel} maximum={displayShip.max_fuel} detail={formatFuelQuantity(displayShip.fuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit) + " / " + formatFuelQuantity(displayShip.max_fuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit)} />
+          <ResourceIndicator icon={Fuel} label="Combustible" current={displayShip.fuel} maximum={displayShip.max_fuel} detail={formatFuelQuantity(displayShip.fuel) + " / " + formatFuelQuantity(displayShip.max_fuel)} />
           <ResourceIndicator icon={Utensils} label="Alimento" current={displayShip.food} maximum={displayShip.max_food} />
           <ResourceIndicator icon={Droplets} label="Agua" current={displayShip.water} maximum={displayShip.max_water} />
           <ResourceIndicator icon={Shield} label="Integridad del casco" current={displayShip.hull_integrity} maximum={displayShip.max_hull} />
