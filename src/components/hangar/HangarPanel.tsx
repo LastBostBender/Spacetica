@@ -62,12 +62,16 @@ function estimateWaterConsumption(durationSeconds: number, activeCrewCount: numb
 
 type ResourceUnit = "L" | "U";
 
+const hangarQuantityFormat = new Intl.NumberFormat("es-ES", {
+  maximumFractionDigits: 1,
+});
+
 function formatResourceAmount(amount: number, unit: ResourceUnit): string {
-  return amount.toFixed(2) + " " + unit;
+  return hangarQuantityFormat.format(amount) + " " + unit;
 }
 
 function formatOrbitalDistance(distance: number): string {
-  return distance.toFixed(2) + " u.o.";
+  return hangarQuantityFormat.format(distance) + " u.o.";
 }
 
 function formatDuration(seconds: number): string {
