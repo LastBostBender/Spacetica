@@ -18,8 +18,8 @@ export function ShipCard({ ship }: { ship: Ship }) {
       label: "Combustible",
       value: ship.fuel,
       max: ship.max_fuel,
-      display: formatFuelQuantity(ship.fuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit)
-        + " / " + formatFuelQuantity(ship.max_fuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit),
+      display: formatFuelQuantity(ship.fuel)
+        + " / " + formatFuelQuantity(ship.max_fuel),
       icon: Fuel,
     },
   ];
