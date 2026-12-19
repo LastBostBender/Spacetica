@@ -2320,6 +2320,18 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      store_ship_liquid_tank: {
+        Args: { p_good_code: string; p_module_id: string; p_quantity: number }
+        Returns: Json
+      }
+      transfer_liquid_tank_to_engine: {
+        Args: { p_module_id: string; p_quantity: number }
+        Returns: Json
+      }
+      transfer_liquid_tank_to_water: {
+        Args: { p_module_id: string; p_quantity: number }
+        Returns: Json
+      }
       unpack_ship_food: {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
