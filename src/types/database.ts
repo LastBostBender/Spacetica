@@ -1003,6 +1003,10 @@ export type Database = {
           food_consumption_multiplier: number
           food_crew_count: number
           fuel_accounted_until: string
+          fuel_paused_seconds: number
+          fuel_warning_at: string | null
+          refueling_started_at: string | null
+          refueling_until: string | null
           fuel_consumed: number
           fuel_cost: number
           fuel_per_distance: number
@@ -1024,7 +1028,6 @@ export type Database = {
           water_consumed: number
           water_consumption_multiplier: number
         }
-        ComputedFields: never
         Insert: {
           arrives_at: string
           completed_at?: string | null
@@ -1037,6 +1040,10 @@ export type Database = {
           food_consumption_multiplier?: number
           food_crew_count?: number
           fuel_accounted_until: string
+          fuel_paused_seconds?: number
+          fuel_warning_at?: string | null
+          refueling_started_at?: string | null
+          refueling_until?: string | null
           fuel_consumed?: number
           fuel_cost: number
           fuel_per_distance: number
@@ -1070,6 +1077,10 @@ export type Database = {
           food_consumption_multiplier?: number
           food_crew_count?: number
           fuel_accounted_until?: string
+          fuel_paused_seconds?: number
+          fuel_warning_at?: string | null
+          refueling_started_at?: string | null
+          refueling_until?: string | null
           fuel_consumed?: number
           fuel_cost?: number
           fuel_per_distance?: number
@@ -1302,6 +1313,10 @@ export type Database = {
           food_consumption_multiplier: number
           food_crew_count: number
           fuel_accounted_until: string
+          fuel_paused_seconds: number
+          fuel_warning_at: string | null
+          refueling_started_at: string | null
+          refueling_until: string | null
           fuel_consumed: number
           fuel_cost: number
           fuel_per_distance: number
@@ -1324,7 +1339,6 @@ export type Database = {
           water_consumed: number
           water_consumption_multiplier: number
         }
-        ComputedFields: never
         Insert: {
           arrives_at: string
           completed_at?: string | null
@@ -1336,6 +1350,10 @@ export type Database = {
           food_consumption_multiplier?: number
           food_crew_count?: number
           fuel_accounted_until: string
+          fuel_paused_seconds?: number
+          fuel_warning_at?: string | null
+          refueling_started_at?: string | null
+          refueling_until?: string | null
           fuel_consumed?: number
           fuel_cost: number
           fuel_per_distance?: number
@@ -1369,6 +1387,10 @@ export type Database = {
           food_consumption_multiplier?: number
           food_crew_count?: number
           fuel_accounted_until?: string
+          fuel_paused_seconds?: number
+          fuel_warning_at?: string | null
+          refueling_started_at?: string | null
+          refueling_until?: string | null
           fuel_consumed?: number
           fuel_cost?: number
           fuel_per_distance?: number
@@ -2174,6 +2196,10 @@ export type Database = {
           food_consumption_multiplier: number
           food_crew_count: number
           fuel_accounted_until: string
+          fuel_paused_seconds: number
+          fuel_warning_at: string | null
+          refueling_started_at: string | null
+          refueling_until: string | null
           fuel_consumed: number
           fuel_cost: number
           fuel_per_distance: number
@@ -2216,6 +2242,10 @@ export type Database = {
           food_consumption_multiplier: number
           food_crew_count: number
           fuel_accounted_until: string
+          fuel_paused_seconds: number
+          fuel_warning_at: string | null
+          refueling_started_at: string | null
+          refueling_until: string | null
           fuel_consumed: number
           fuel_cost: number
           fuel_per_distance: number
@@ -2257,6 +2287,10 @@ export type Database = {
           food_consumption_multiplier: number
           food_crew_count: number
           fuel_accounted_until: string
+          fuel_paused_seconds: number
+          fuel_warning_at: string | null
+          refueling_started_at: string | null
+          refueling_until: string | null
           fuel_consumed: number
           fuel_cost: number
           fuel_per_distance: number
@@ -2299,6 +2333,10 @@ export type Database = {
           food_consumption_multiplier: number
           food_crew_count: number
           fuel_accounted_until: string
+          fuel_paused_seconds: number
+          fuel_warning_at: string | null
+          refueling_started_at: string | null
+          refueling_until: string | null
           fuel_consumed: number
           fuel_cost: number
           fuel_per_distance: number
