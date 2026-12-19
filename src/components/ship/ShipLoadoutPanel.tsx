@@ -91,8 +91,8 @@ const formatInventoryQuantity = (value: number) => volumeNumberFormat.format(val
 function quantityUnitLabel(unit: string, quantity: number): string {
   if (unit === "kg") return "kg";
   if (unit === "L") return "L";
-  if (unit === "package") return quantity === 1 ? "paquete" : "paquetes";
-  return quantity === 1 ? "unidad" : "unidades";
+  if (unit === "package") return "paq.";
+  return "U";
 }
 
 const familyIcons: Record<string, LucideIcon> = {
@@ -655,7 +655,7 @@ export function ShipLoadoutPanel({
                       ) : (
                         <div className="ship-cargo-item__controls">
                           <label>
-                            <span>Unidades</span>
+                            <span>U</span>
                             <input
                               type="number"
                               min={1}
