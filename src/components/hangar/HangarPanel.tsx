@@ -862,7 +862,7 @@ function GlobalZoneGrid({
                 aria-label={coordinate + (hasDeployedProbe ? ", sonda desplegada" : "") + (isStranded ? ", coordenada de varada" : isCurrent ? ", ubicación actual" : "")}
                 aria-pressed={isSelected}
                 title={hasDeployedProbe ? `Sonda desplegada en ${coordinate}` : isStranded ? `Varada en ${coordinate}` : coordinate}
-                disabled={disabled || isCurrent}
+                disabled={disabled}
                 onClick={() =>
                   onSelectCell({
                     coordinate,
