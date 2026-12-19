@@ -240,6 +240,12 @@ export function WorkshopPanel({
     void loadWorkshop();
   }, [loadWorkshop]);
 
+  useEffect(() => {
+    if (workshop && !workshop.planet.is_galactic_port && categoryFilter === "modules") {
+      setCategoryFilter("all");
+    }
+  }, [workshop, categoryFilter]);
+
   async function trade(good: WorkshopGood | SellGood, quantity: number) {
     if (!Number.isSafeInteger(quantity) || quantity <= 0 || busy !== null) return;
 
@@ -360,7 +366,9 @@ export function WorkshopPanel({
     { id: "all", label: "Todos los artículos", icon: Layers },
     { id: "fuel", label: "Combustibles", icon: Fuel },
     { id: "ammunition", label: "Munición", icon: Crosshair },
-    ...(side === "buy" ? [{ id: "modules" as const, label: "Módulos de nave", icon: Wrench }] : []),
+    ...(side === "buy" && workshop.planet.is_galactic_port
+      ? [{ id: "modules" as const, label: "Módulos de nave", icon: Wrench }]
+      : []),
   ];
   const visibleGoods = goods.filter((good) => {
     if (categoryFilter === "all") return true;
@@ -519,12 +527,10 @@ export function WorkshopPanel({
             </article>
           );
         })}
-        {visibleItems.length === 0 ? (
+        {visibleItems.length === 0 && (categoryFilter !== "modules" || workshop.planet.is_galactic_port) ? (
           <p className="market-panel__empty">
             {categoryFilter === "modules"
-              ? workshop.planet.is_galactic_port
-                ? "No hay módulos disponibles en este Astillero."
-                : "Los módulos de nave solo se pueden comprar en el planeta del puerto galáctico."
+              ? "No hay módulos disponibles en este Astillero."
               : side === "buy"
                 ? categoryFilter === "fuel" ? "No hay combustibles disponibles." : "No hay munición disponible."
                 : "No tienes bienes disponibles para vender en esta categoría."}
