@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, ClockFading, Droplets, Earth, Fuel, LandPlot, Orbit, Rocket, RouteArrowRight, Sparkles, Sun, Utensils } from "lucide-react";
+import { AlertTriangle, ClockFading, Droplets, Earth, Fuel, LandPlot, Orbit, Rocket, RouteArrowRight, Satellite, Sparkles, Sun, Utensils } from "lucide-react";
 import type { LucideIcon, LucideProps } from "lucide-react";
 import { ModuleHeader } from "../ModuleHeader";
 import {
@@ -29,6 +29,7 @@ type HangarPanelProps = {
   driftCoordinate: string | null;
   driftReferencePlanetNumber: number | null;
   systemCoordinate: string;
+  deployedProbeCoordinates: string[];
   onToggleView: () => void;
   starting: boolean;
   stopping: boolean;
@@ -803,6 +804,7 @@ function ZoneEndpoint({
 function GlobalZoneGrid({
   selection,
   currentCoordinate,
+  deployedProbeCoordinates,
   stranded,
   currentPoint,
   currentPlanetName,
@@ -813,6 +815,7 @@ function GlobalZoneGrid({
 }: {
   selection: ZoneCellSelection | null;
   currentCoordinate: string | null;
+  deployedProbeCoordinates: string[];
   stranded: boolean;
   currentPoint: ZonePoint | null;
   currentPlanetName: string;
@@ -838,6 +841,7 @@ function GlobalZoneGrid({
             const isSelected = selection?.coordinate === coordinate;
             const isCurrent = currentCoordinate === coordinate;
             const isStranded = stranded && isCurrent;
+            const hasDeployedProbe = deployedProbeCoordinates.includes(coordinate);
 
             return (
               <button
@@ -847,6 +851,7 @@ function GlobalZoneGrid({
                   + (isSelected ? " is-selected" : "")
                   + (isCurrent ? " is-current" : "")
                   + (isStranded ? " is-stranded" : "")
+                  + (hasDeployedProbe ? " is-probed" : "")
                 }
                 key={coordinate}
                 style={{
@@ -854,9 +859,9 @@ function GlobalZoneGrid({
                   gridRow: row <= 6 ? row : row + 1,
                 }}
                 data-cost-tier={tier.percentage}
-                aria-label={coordinate + (isStranded ? ", coordenada de varada" : isCurrent ? ", ubicación actual" : "")}
+                aria-label={coordinate + (hasDeployedProbe ? ", sonda desplegada" : "") + (isStranded ? ", coordenada de varada" : isCurrent ? ", ubicación actual" : "")}
                 aria-pressed={isSelected}
-                title={isStranded ? `Varada en ${coordinate}` : coordinate}
+                title={hasDeployedProbe ? `Sonda desplegada en ${coordinate}` : isStranded ? `Varada en ${coordinate}` : coordinate}
                 disabled={disabled || isCurrent}
                 onClick={() =>
                   onSelectCell({
@@ -874,6 +879,9 @@ function GlobalZoneGrid({
                     <span>{coordinate}</span>
                   </span>
                 ) : coordinate}
+                {hasDeployedProbe ? (
+                  <Satellite className="hangar-zone-cell__satellite" size={10} strokeWidth={1.9} aria-label="Sonda desplegada" />
+                ) : null}
               </button>
             );
           });
@@ -893,6 +901,7 @@ function GlobalZoneGrid({
 function InterplanetaryZonesView({
   ship,
   system,
+  deployedProbeCoordinates,
   planets,
   travelConfig,
   activeCrewCount,
@@ -908,6 +917,7 @@ function InterplanetaryZonesView({
 }: {
   ship: Ship;
   system: System;
+  deployedProbeCoordinates: string[];
   planets: Planet[];
   travelConfig: TravelConfig | null;
   activeCrewCount: number | null;
@@ -1108,6 +1118,7 @@ function InterplanetaryZonesView({
         <GlobalZoneGrid
           selection={selection}
           currentCoordinate={currentCoordinate}
+          deployedProbeCoordinates={deployedProbeCoordinates}
           stranded={isStranded && Boolean(currentCoordinate)}
           currentPoint={currentPoint}
           currentPlanetName={currentPlanet?.name ?? "Planeta"}
@@ -1290,6 +1301,7 @@ export function HangarPanel(props: HangarPanelProps) {
         <InterplanetaryZonesView
           ship={props.ship}
           system={props.system}
+          deployedProbeCoordinates={props.deployedProbeCoordinates}
           planets={props.planets}
           travelConfig={props.travelConfig}
           activeCrewCount={props.activeCrewCount}
