@@ -55,7 +55,7 @@ function MarketBranchIcon({ branch, size = 14 }: { branch: string; size?: number
   return <Package size={size} />;
 }
 
-function quantityUnitLabel(unit: string, quantity: number): string {
+function quantityUnitLabel(unit: string): string {
   if (unit === "kg") return "kg";
   if (unit === "L") return "L";
   if (unit === "package") return "paq.";
@@ -63,7 +63,7 @@ function quantityUnitLabel(unit: string, quantity: number): string {
 }
 
 function formatGoodQuantity(good: MarketGood, quantity: number): string {
-  return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit, quantity);
+  return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit);
 }
 
 function marketErrorMessage(error: unknown): string {
