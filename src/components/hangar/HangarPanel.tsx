@@ -696,13 +696,15 @@ function TransitView({
                 <button
                   type="button"
                   className="hangar-stop-button hangar-stop-button--confirm"
-                  disabled={stopping}
+                  disabled={stopping || activeTravel.status === "refueling"}
                   onClick={() => {
                     setConfirmingStop(false);
                     onStopTravel();
                   }}
                 >
-                  {stopping ? "Deteniendo…" : "Confirmar detención"}
+                  {activeTravel.status === "refueling"
+                    ? "Repostando…"
+                    : stopping ? "Deteniendo…" : "Confirmar detención"}
                 </button>
                 <button
                   type="button"
@@ -717,10 +719,10 @@ function TransitView({
               <button
                 type="button"
                 className="hangar-stop-button"
-                disabled={stopping}
+                disabled={stopping || activeTravel.status === "refueling"}
                 onClick={() => setConfirmingStop(true)}
               >
-                Detener nave
+                {activeTravel.status === "refueling" ? "Repostando…" : "Detener nave"}
               </button>
             )}
           </div>
