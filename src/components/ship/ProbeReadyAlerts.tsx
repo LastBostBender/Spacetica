@@ -21,6 +21,11 @@ export type DeployedProbeStatus = {
   used_capacity_m3: number;
 };
 
+function formatAxisCoordinate(value: number): string {
+  if (value === 0) return "A";
+  return `${value < 0 ? "-" : ""}${String.fromCharCode(65 + Math.abs(value))}`;
+}
+
 type ProbeReadyAlertsProps = {
   shipId: string | null;
   onProbeStatusChange: (probes: DeployedProbeStatus[]) => void;
@@ -81,7 +86,7 @@ export function ProbeReadyAlerts({
             <div className="probe-ready-alert__location">
               <span>
                 <Orbit size={10} strokeWidth={1.8} aria-hidden="true" />
-                ({probe.deployed_system_x}, {probe.deployed_system_y}, {probe.deployed_system_z})
+                [{formatAxisCoordinate(probe.deployed_system_x)}, {formatAxisCoordinate(probe.deployed_system_y)}, {formatAxisCoordinate(probe.deployed_system_z)}]
               </span>
               <span aria-hidden="true">|</span>
               <span>
