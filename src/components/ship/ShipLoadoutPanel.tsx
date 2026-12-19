@@ -68,11 +68,16 @@ type ProbeInstanceSummary = {
   capacity_m3: number;
   used_capacity_m3: number;
   free_capacity_m3: number;
-  stop_reason: "capacity_full" | "life_exhausted" | null;
+  stop_reason: "capacity_full" | "life_exhausted" | "planned_cycles_complete" | null;
   deployed_ring_index: number | null;
   deployed_system_x: number | null;
   deployed_system_y: number | null;
   deployed_system_z: number | null;
+  deployed_planet_number: number | null;
+  deployed_planet_name: string | null;
+  deployed_coordinate: string | null;
+  deployment_cycles_planned: number | null;
+  deployment_cycles_completed: number;
   deployed_at: string | null;
   next_cycle_at: string | null;
   contents: ProbePayloadItem[];
@@ -251,6 +256,9 @@ function probeErrorMessage(message: string): string {
   if (message.includes("PROBE_LIFE_EXHAUSTED")) return "La vida útil de esta sonda se ha agotado.";
   if (message.includes("PROBE_MUST_BE_UNLOADED_BEFORE_DEPLOYMENT")) return "Descarga los recursos antes de volver a desplegar la sonda.";
   if (message.includes("NO_DISCOVERABLE_RESOURCES_AT_COORDINATE")) return "No hay recursos configurados para el anillo de esta coordenada.";
+  if (message.includes("PROBE_DEPLOYMENT_REQUIRES_INTERPLANETARY_COORDINATE")) return "La sonda solo puede lanzarse desde una coordenada interplanetaria estable.";
+  if (message.includes("INVALID_PROBE_CYCLE_COUNT")) return "Selecciona una cantidad de ciclos válida.";
+  if (message.includes("PROBE_MUST_BE_RECOVERED_AT_DEPLOYMENT_COORDINATE")) return "Debes regresar a la coordenada de despliegue para recuperar la sonda.";
   if (message.includes("PROBE_NOT_DEPLOYED")) return "La sonda no está desplegada.";
   if (message.includes("PROBE_MUST_BE_RECOVERED_BEFORE_UNLOADING")) return "Recupera la sonda antes de descargar sus recursos.";
   if (message.includes("PROBE_DEPLOYED_CANNOT_REMOVE_MDAS")) return "Recupera las sondas desplegadas antes de retirar el MDAS.";
@@ -269,10 +277,19 @@ function rpcErrorMessage(data: unknown): string | null {
 export function ShipLoadoutPanel({
   canUnpack,
   canManageModules,
+  currentProbeLocation,
   onShipUpdated,
 }: {
   canUnpack: boolean;
   canManageModules: boolean;
+  currentProbeLocation: {
+    system_x: number;
+    system_y: number;
+    system_z: number;
+    planet_number: number;
+    planet_name: string;
+    coordinate: string;
+  } | null;
   onShipUpdated: () => void;
 }) {
   const [loadout, setLoadout] = useState<Loadout | null>(null);
@@ -281,6 +298,7 @@ export function ShipLoadoutPanel({
   const [busyModule, setBusyModule] = useState<string | null>(null);
   const [busyModuleAction, setBusyModuleAction] = useState<"install" | "remove" | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [probeCycleSelections, setProbeCycleSelections] = useState<Record<string, number>>({});
   const [tankSelections, setTankSelections] = useState<Record<string, string>>({});
   const [tankTransferQuantities, setTankTransferQuantities] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
@@ -412,17 +430,21 @@ export function ShipLoadoutPanel({
   async function runProbeOperation(
     probe: ProbeInstanceSummary,
     operation: "deploy" | "retrieve" | "unload",
+    cycles?: number,
   ) {
     if (busyGood !== null) return;
     setBusyGood("probe:" + probe.id);
     setError(null);
     setNotice(null);
-    const rpcName = operation === "deploy"
-      ? "deploy_probe"
-      : operation === "retrieve" ? "retrieve_probe" : "unload_probe";
-    const { data, error: operationError } = await supabase.rpc(rpcName, {
-      p_probe_instance_id: probe.id,
-    });
+    const response = operation === "deploy"
+      ? await supabase.rpc("deploy_probe", {
+          p_probe_instance_id: probe.id,
+          p_cycles: cycles ?? 1,
+        })
+      : operation === "retrieve"
+        ? await supabase.rpc("retrieve_probe", { p_probe_instance_id: probe.id })
+        : await supabase.rpc("unload_probe", { p_probe_instance_id: probe.id });
+    const { data, error: operationError } = response;
     if (operationError) {
       setError(backendErrorMessage(operationError, probeErrorMessage(operationError.message)));
     } else {
@@ -700,7 +722,11 @@ export function ShipLoadoutPanel({
                               <span>{slotNumber}</span>
                               <strong>{probe?.probe_name ?? "Libre"}</strong>
                               {probe ? (
-                                <small>{probe.instance.status === "deployed" ? "Operativa" : "Integrada"}</small>
+                                <small>
+                                  {probe.instance.status === "deployed"
+                                    ? probe.instance.stop_reason ? "Lista" : "Operativa"
+                                    : "Integrada"}
+                                </small>
                               ) : null}
                             </div>
                           );
@@ -717,11 +743,24 @@ export function ShipLoadoutPanel({
                             const busyKey = "probe:" + probe.id;
                             const stateLabel = deployed
                               ? probe.stop_reason === "capacity_full"
-                                ? "Carga completa · recuperar"
+                                ? "Carga completa · lista"
                                 : probe.stop_reason === "life_exhausted"
-                                  ? "Vida agotada · recuperar"
-                                  : "En operación"
-                              : "Integrada";
+                                  ? "Vida agotada · lista"
+                                  : probe.stop_reason === "planned_cycles_complete"
+                                    ? "Lista para recoger"
+                                    : "En operación";
+                            const canRecoverHere = Boolean(
+                              currentProbeLocation
+                              && currentProbeLocation.system_x === probe.deployed_system_x
+                              && currentProbeLocation.system_y === probe.deployed_system_y
+                              && currentProbeLocation.system_z === probe.deployed_system_z
+                              && currentProbeLocation.planet_number === probe.deployed_planet_number
+                              && currentProbeLocation.coordinate === probe.deployed_coordinate
+                            );
+                            const selectedCycles = Math.min(
+                              probe.remaining_life_cycles,
+                              Math.max(1, Math.floor(probeCycleSelections[probe.id] ?? probe.remaining_life_cycles)),
+                            );
                             return (
                               <article className="ship-loadout__probe-instance" key={probe.id}>
                                 <div className="ship-loadout__probe-instance-head">
@@ -742,6 +781,13 @@ export function ShipLoadoutPanel({
                                 {probe.deployed_ring_index !== null ? (
                                   <p className="ship-loadout__probe-location">
                                     Anillo {probe.deployed_ring_index} · ({probe.deployed_system_x}, {probe.deployed_system_y}, {probe.deployed_system_z})
+                                    {" "}· {probe.deployed_planet_name ?? `Planeta ${probe.deployed_planet_number}`}
+                                    {" "}· {probe.deployed_coordinate}
+                                  </p>
+                                ) : null}
+                                {deployed && probe.deployment_cycles_planned !== null ? (
+                                  <p className="ship-loadout__probe-location">
+                                    Ciclos · {probe.deployment_cycles_completed}/{probe.deployment_cycles_planned}
                                   </p>
                                 ) : null}
                                 {probe.contents.length > 0 ? (
@@ -756,14 +802,20 @@ export function ShipLoadoutPanel({
                                 ) : null}
                                 <div className="ship-loadout__probe-actions">
                                   {deployed ? (
-                                    <button
-                                      type="button"
-                                      className="ship-loadout__secondary"
-                                      disabled={busyGood !== null}
-                                      onClick={() => void runProbeOperation(probe, "retrieve")}
-                                    >
-                                      {busyGood === busyKey ? "Recuperando…" : "Recoger"}
-                                    </button>
+                                    canRecoverHere ? (
+                                      <button
+                                        type="button"
+                                        className="ship-loadout__secondary"
+                                        disabled={busyGood !== null}
+                                        onClick={() => void runProbeOperation(probe, "retrieve")}
+                                      >
+                                        {busyGood === busyKey ? "Recuperando…" : "Recoger"}
+                                      </button>
+                                    ) : (
+                                      <span className="ship-loadout__muted">
+                                        Regresa a {probe.deployed_planet_name ?? "la ubicación de despliegue"} · {probe.deployed_coordinate} para recogerla.
+                                      </span>
+                                    )
                                   ) : (
                                     <>
                                       {probe.contents.length > 0 ? (
@@ -776,15 +828,37 @@ export function ShipLoadoutPanel({
                                           {busyGood === busyKey ? "Descargando…" : "Descargar recursos"}
                                         </button>
                                       ) : null}
-                                      {probe.remaining_life_cycles > 0 && probe.contents.length === 0 ? (
-                                        <button
-                                          type="button"
-                                          className="ship-loadout__secondary"
-                                          disabled={busyGood !== null}
-                                          onClick={() => void runProbeOperation(probe, "deploy")}
-                                        >
-                                          {busyGood === busyKey ? "Desplegando…" : "Lanzar sonda"}
-                                        </button>
+                                      {probe.remaining_life_cycles > 0 && probe.contents.length === 0 && currentProbeLocation ? (
+                                        <div className="ship-loadout__probe-deploy-controls">
+                                          <label>
+                                            <span>Ciclos</span>
+                                            <select
+                                              value={selectedCycles}
+                                              disabled={busyGood !== null}
+                                              onChange={(event) => setProbeCycleSelections((current) => ({
+                                                ...current,
+                                                [probe.id]: Number(event.target.value),
+                                              }))}
+                                            >
+                                              {Array.from({ length: probe.remaining_life_cycles }, (_, index) => index + 1).map((cycles) => (
+                                                <option key={cycles} value={cycles}>{cycles}</option>
+                                              ))}
+                                            </select>
+                                          </label>
+                                          <button
+                                            type="button"
+                                            className="ship-loadout__secondary"
+                                            disabled={busyGood !== null}
+                                            onClick={() => void runProbeOperation(probe, "deploy", selectedCycles)}
+                                          >
+                                            {busyGood === busyKey ? "Desplegando…" : "Lanzar sonda"}
+                                          </button>
+                                        </div>
+                                      ) : null}
+                                      {probe.remaining_life_cycles > 0 && probe.contents.length === 0 && !currentProbeLocation ? (
+                                        <span className="ship-loadout__muted">
+                                          Disponible desde una coordenada interplanetaria.
+                                        </span>
                                       ) : null}
                                     </>
                                   )}
