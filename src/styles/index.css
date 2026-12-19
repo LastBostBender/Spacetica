@@ -9527,6 +9527,19 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .market-good__heading .market-good__button .finance-credit-amount {
   gap: 3px;
 }
+
+.market-good__probe-tag {
+  display: inline-flex;
+  width: fit-content;
+  margin: 4px 0 0;
+  border-left: 2px solid rgba(88, 215, 190, 0.58);
+  padding: 2px 6px;
+  color: #8CE2D1;
+  background: rgba(30, 106, 98, 0.10);
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .market-good__slider {
   width: 100%;
 }
