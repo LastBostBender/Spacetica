@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { Anvil, Crosshair, Fuel, Layers, TagPlus, TagX, Wrench } from "lucide-react";
+import { Anvil, Crosshair, Fuel, Layers, Radar, TagPlus, TagX, Wrench } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
@@ -55,6 +55,8 @@ type WorkshopModule = {
   food_capacity: number;
   water_capacity: number;
   liquid_capacity_l: number;
+  probe_capacity: number;
+  supported_probe_types: string[];
   crew_capacity: number;
   accepted_fuel_types: string[];
   reference_price_credits: number;
@@ -101,6 +103,12 @@ function moduleCapacitySummary(module: WorkshopModule): string[] {
   if (module.food_capacity > 0) details.push(format(module.food_capacity) + " UN de alimentos");
   if (module.water_capacity > 0) details.push(format(module.water_capacity) + " L de agua");
   if (module.liquid_capacity_l > 0) details.push(format(module.liquid_capacity_l) + " L de reserva · un solo líquido");
+  if (module.probe_capacity > 0) {
+    const probeTypes = module.supported_probe_types
+      .map((type) => type === "analysis" ? "análisis" : type.replaceAll("_", " "))
+      .join(", ");
+    details.push(module.probe_capacity + " sondas" + (probeTypes ? " · " + probeTypes : ""));
+  }
   if (module.accepted_fuel_types.length > 0) {
     details.push("Combustible: " + module.accepted_fuel_types
       .map((fuelType) => fuelType === "petreoro" ? "Petreoro" : fuelType)
@@ -443,7 +451,8 @@ export function WorkshopPanel({
             return (
               <article className={"market-good market-good--buy market-module-good " + generationClassName(module.generation)} key={"module:" + module.module_code}>
                 <div className="market-good__heading">
-<h2 className="market-good__name">{module.name}</h2>
+                  {module.family === "mdas" ? <Radar size={16} strokeWidth={1.8} aria-hidden="true" /> : null}
+                  <h2 className="market-good__name">{module.name}</h2>
                   <button
                     type="button"
                     className="market-good__button market-good__button--buy"
