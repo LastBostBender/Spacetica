@@ -10,6 +10,7 @@ type Mission = {
   mission_name: string;
   description: string;
   good_name: string;
+  quantity_unit: string;
   quantity: number;
   delivered_quantity: number;
   reward_credits: number;
@@ -57,6 +58,13 @@ type DemandBoard = Omit<Board, "available_rescue_missions" | "active_rescue_miss
 function axis(value: number): string {
   if (value === 0) return "A";
   return (value < 0 ? "-" : "") + String.fromCharCode(65 + Math.abs(value));
+}
+
+function missionQuantityUnit(unit: string, quantity: number): string {
+  if (unit === "kg") return "kg";
+  if (unit === "L") return "L";
+  if (unit === "package") return quantity === 1 ? "paquete" : "paquetes";
+  return quantity === 1 ? "unidad" : "unidades";
 }
 
 function coordinate(x: number, y: number, z: number): string {
@@ -363,7 +371,7 @@ export function MissionsPanel({
                   <div className="mission-card__heading">
                     <div className="mission-card__identity">
                       <h3>{mission.mission_name}</h3>
-                      <span>{mission.good_name} · {mission.delivered_quantity.toLocaleString("es-ES")} / {mission.quantity.toLocaleString("es-ES")}</span>
+                      <span>{mission.good_name} · {mission.delivered_quantity.toLocaleString("es-ES")} / {mission.quantity.toLocaleString("es-ES")} {missionQuantityUnit(mission.quantity_unit, mission.quantity)}</span>
                     </div>
                     <strong className="mission-card__reward"><CreditAmount value={mission.reward_credits} iconSize={9} /></strong>
                   </div>
@@ -420,7 +428,7 @@ export function MissionsPanel({
               <div className="mission-card__heading">
                 <div className="mission-card__identity">
                   <h3>{mission.mission_name}</h3>
-                  <span><Package size={12} /> {mission.quantity.toLocaleString("es-ES")} × {mission.good_name}</span>
+                  <span><Package size={12} /> {mission.quantity.toLocaleString("es-ES")} {missionQuantityUnit(mission.quantity_unit, mission.quantity)} × {mission.good_name}</span>
                 </div>
                 <strong className="mission-card__reward"><CreditAmount value={mission.reward_credits} iconSize={9} /></strong>
               </div>
