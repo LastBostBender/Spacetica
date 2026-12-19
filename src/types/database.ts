@@ -381,15 +381,20 @@ export type Database = {
       goods: {
         Row: {
           branch: string
+          bulk_density_kg_m3: number | null
           cargo_volume_m3: number
           category: string
+          discovery_class: string | null
           generation: number
           code: string
           food_units_per_item: number | null
           fuel_type: string | null
           functional_type: string
+          market_buyable: boolean
           name: string
+          physical_state: string
           probe_type: string | null
+          quantity_unit: string
           reference_price_credits: number
           sales_channel: string
           water_units_per_item: number | null
@@ -397,30 +402,40 @@ export type Database = {
         ComputedFields: never
         Insert: {
           branch: string
+          bulk_density_kg_m3?: number | null
           cargo_volume_m3: number
           category?: string
+          discovery_class?: string | null
           generation?: number
           code: string
           food_units_per_item?: number | null
           fuel_type?: string | null
           functional_type?: string
+          market_buyable?: boolean
           name: string
+          physical_state: string
           probe_type?: string | null
+          quantity_unit: string
           reference_price_credits: number
           sales_channel?: string
           water_units_per_item?: number | null
         }
         Update: {
           branch?: string
+          bulk_density_kg_m3?: number | null
           cargo_volume_m3?: number
           category?: string
+          discovery_class?: string | null
           generation?: number
           code?: string
           food_units_per_item?: number | null
           fuel_type?: string | null
           functional_type?: string
+          market_buyable?: boolean
           name?: string
+          physical_state?: string
           probe_type?: string | null
+          quantity_unit?: string
           reference_price_credits?: number
           sales_channel?: string
           water_units_per_item?: number | null
