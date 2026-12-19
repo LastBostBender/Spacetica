@@ -58,8 +58,8 @@ function MarketBranchIcon({ branch, size = 14 }: { branch: string; size?: number
 function quantityUnitLabel(unit: string, quantity: number): string {
   if (unit === "kg") return "kg";
   if (unit === "L") return "L";
-  if (unit === "package") return quantity === 1 ? "paquete" : "paquetes";
-  return quantity === 1 ? "unidad" : "unidades";
+  if (unit === "package") return "paq.";
+  return "U";
 }
 
 function formatGoodQuantity(good: MarketGood, quantity: number): string {
@@ -288,7 +288,7 @@ export function MarketPanel({
               </div>
               <label className="market-good__slider">
                   <span>
-                    <span>Cantidad ({good.quantity_unit === "unit" ? "u." : good.quantity_unit === "package" ? "paq." : good.quantity_unit})</span>
+                    <span>Cantidad</span>
                     <strong>{formatGoodQuantity(good, quantity)} / {formatGoodQuantity(good, maximum)}</strong>
                   </span>
                   <input
