@@ -9801,10 +9801,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
-/* Ship notifications float above the workspace, just below the fixed-height port header. */
+/* Notifications stay above sticky module headers without changing the port header layout. */
 .port-notifications {
   position: absolute;
-  z-index: 20;
+  z-index: 60;
   top: 46px;
   right: 0;
   left: 0;

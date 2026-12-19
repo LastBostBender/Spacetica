@@ -1399,29 +1399,29 @@ export function DashboardPage() {
     : isInPlanetarySpace
       ? isOutOfFuel ? "Espacio orbital · a la deriva" : "Espacio orbital"
       : isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria";
-  const travelDepartureMs = activeTravel ? Date.parse(activeTravel.departed_at) : 0;
-  const travelArrivalMs = activeTravel ? Date.parse(activeTravel.arrives_at) : 0;
   const activeFuelTrip = activeTravel
     ?? (interplanetaryTravel?.completed_at === null ? interplanetaryTravel : null);
-  const planetaryPausedMs = activeTravel
-    ? Math.max(0, Number(activeTravel.fuel_paused_seconds ?? 0) * 1000)
+  const progressDepartureMs = activeFuelTrip ? Date.parse(activeFuelTrip.departed_at) : 0;
+  const progressArrivalMs = activeFuelTrip ? Date.parse(activeFuelTrip.arrives_at) : 0;
+  const progressPausedMs = activeFuelTrip
+    ? Math.max(0, Number(activeFuelTrip.fuel_paused_seconds ?? 0) * 1000)
     : 0;
-  const planetaryCurrentStopStartMs = activeTravel?.status === "refueling"
-    && activeTravel.refueling_started_at
-    ? Date.parse(activeTravel.refueling_started_at)
+  const progressCurrentStopStartMs = activeFuelTrip?.status === "refueling"
+    && activeFuelTrip.refueling_started_at
+    ? Date.parse(activeFuelTrip.refueling_started_at)
     : null;
-  const planetaryCompletedPauseMs = planetaryCurrentStopStartMs !== null
-    ? Math.max(0, planetaryPausedMs - 60_000)
-    : planetaryPausedMs;
-  const planetaryMovementDurationMs = Math.max(
+  const progressCompletedPauseMs = progressCurrentStopStartMs !== null
+    ? Math.max(0, progressPausedMs - 60_000)
+    : progressPausedMs;
+  const progressMovementDurationMs = Math.max(
     0,
-    travelArrivalMs - travelDepartureMs - planetaryPausedMs,
+    progressArrivalMs - progressDepartureMs - progressPausedMs,
   );
-  const planetaryMovementElapsedMs = planetaryCurrentStopStartMs !== null
-    ? planetaryCurrentStopStartMs - travelDepartureMs - planetaryCompletedPauseMs
-    : now - travelDepartureMs - planetaryPausedMs;
-  const travelProgress = activeTravel && planetaryMovementDurationMs > 0
-    ? Math.max(0, Math.min(1, planetaryMovementElapsedMs / planetaryMovementDurationMs))
+  const progressMovementElapsedMs = progressCurrentStopStartMs !== null
+    ? progressCurrentStopStartMs - progressDepartureMs - progressCompletedPauseMs
+    : now - progressDepartureMs - progressPausedMs;
+  const travelProgress = activeFuelTrip && progressMovementDurationMs > 0
+    ? Math.max(0, Math.min(1, progressMovementElapsedMs / progressMovementDurationMs))
     : null;
   const fuelTripDurationSeconds = activeFuelTrip
     ? Math.max(
@@ -1544,7 +1544,7 @@ export function DashboardPage() {
           <div
             className="port-head__travel-progress"
             role="progressbar"
-            aria-label="Progreso del viaje interplanetario"
+            aria-label="Progreso del viaje"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(travelProgress * 100)}
