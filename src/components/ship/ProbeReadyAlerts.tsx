@@ -105,19 +105,19 @@ export function ProbeReadyAlerts({
                 <LandPlot size={10} strokeWidth={1.8} aria-hidden="true" />
                 {probe.deployed_coordinate}
               </span>
-              <button
-                type="button"
-                className="probe-ready-alert__confirm"
-                aria-label={`Confirmar y cerrar aviso de ${probe.probe_name}`}
-                title="Confirmar y cerrar aviso"
-                onClick={() => {
-                  setDismissedProbeIds((current) => new Set(current).add(probe.id));
-                }}
-              >
-                <Check size={12} strokeWidth={2.1} aria-hidden="true" />
-                Confirmar
-              </button>
             </div>
+            <button
+              type="button"
+              className="probe-ready-alert__confirm"
+              aria-label={`Confirmar y cerrar aviso de ${probe.probe_name}`}
+              title="Confirmar y cerrar aviso"
+              onClick={() => {
+                setDismissedProbeIds((current) => new Set(current).add(probe.id));
+              }}
+            >
+              <Check size={12} strokeWidth={2.1} aria-hidden="true" />
+              Confirmar
+            </button>
           </div>
         </article>
       ))}
