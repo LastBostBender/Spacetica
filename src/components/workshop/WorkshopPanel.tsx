@@ -17,6 +17,7 @@ type WorkshopGood = {
   branch: string;
   category: string;
   generation: number;
+  quantity_unit: string;
   functional_type: string;
   fuel_type: string | null;
   fuel_units_per_item: number | null;
@@ -31,6 +32,7 @@ type SellGood = {
   branch: string;
   category: string;
   generation: number;
+  quantity_unit: string;
   functional_type: string;
   cargo_volume_m3: number;
   buy_price_credits: number;
@@ -77,15 +79,26 @@ type WorkshopState = {
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const format = (value: number) => numberFormat.format(value);
 
+function quantityUnitLabel(unit: string, quantity: number): string {
+  if (unit === "kg") return "kg";
+  if (unit === "L") return "L";
+  if (unit === "package") return quantity === 1 ? "paquete" : "paquetes";
+  return quantity === 1 ? "unidad" : "unidades";
+}
+
+function formatGoodQuantity(good: WorkshopGood | SellGood, quantity: number): string {
+  return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit, quantity);
+}
+
 function moduleCapacitySummary(module: WorkshopModule): string[] {
   const details = [
     format(module.physical_volume_m3) + " m³ instalados",
     format(module.packaged_volume_m3) + " m³ embalados",
   ];
   if (module.cargo_capacity_m3 > 0) details.push(format(module.cargo_capacity_m3) + " m³ de bodega");
-  if (module.fuel_capacity > 0) details.push(format(module.fuel_capacity) + " UN de combustible");
+  if (module.fuel_capacity > 0) details.push(format(module.fuel_capacity) + " L de combustible");
   if (module.food_capacity > 0) details.push(format(module.food_capacity) + " UN de alimentos");
-  if (module.water_capacity > 0) details.push(format(module.water_capacity) + " UN de agua");
+  if (module.water_capacity > 0) details.push(format(module.water_capacity) + " L de agua");
   if (module.accepted_fuel_types.length > 0) {
     details.push("Combustible: " + module.accepted_fuel_types
       .map((fuelType) => fuelType === "petreoro" ? "Petreoro" : fuelType)
@@ -478,8 +491,8 @@ export function WorkshopPanel({
               </div>
               <label className="market-good__slider">
                 <span>
-                  <span>Cantidad</span>
-                  <strong>{quantity} / {maximum}</strong>
+                  <span>Cantidad ({good.quantity_unit === "unit" ? "u." : good.quantity_unit === "package" ? "paq." : good.quantity_unit})</span>
+                  <strong>{formatGoodQuantity(good, quantity)} / {formatGoodQuantity(good, maximum)}</strong>
                 </span>
                 <input
                   type="range"
@@ -487,7 +500,7 @@ export function WorkshopPanel({
                   max={Math.max(1, maximum)}
                   step="1"
                   value={quantity}
-                  aria-valuetext={quantity + " de " + maximum + " unidades"}
+                  aria-valuetext={formatGoodQuantity(good, quantity) + " de " + formatGoodQuantity(good, maximum)}
                   disabled={maximum === 0 || busy !== null}
                   aria-label={(side === "buy" ? "Cantidad a comprar: " : "Cantidad a vender: ") + good.name}
                   style={rangeStyle}
