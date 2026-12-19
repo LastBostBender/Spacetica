@@ -171,6 +171,12 @@ function unpackErrorMessage(message: string): string {
   return "No se pudo transferir el recurso.";
 }
 
+function rpcErrorMessage(data: unknown): string | null {
+  if (data === null || typeof data !== "object" || Array.isArray(data)) return null;
+  const error = (data as { error?: unknown }).error;
+  return typeof error === "string" ? error : null;
+}
+
 export function ShipLoadoutPanel({
   canUnpack,
   canManageModules,
@@ -295,12 +301,15 @@ export function ShipLoadoutPanel({
 
     if (operationError) {
       setError(backendErrorMessage(operationError, unpackErrorMessage(operationError.message)));
-    } else if ((data as { error?: string } | null)?.error) {
-      setError(unpackErrorMessage((data as { error: string }).error));
     } else {
-      setNotice(formatLitres(quantity) + " L de " + item.name + " almacenados.");
-      await load();
-      onShipUpdated();
+      const resultError = rpcErrorMessage(data);
+      if (resultError) {
+        setError(unpackErrorMessage(resultError));
+      } else {
+        setNotice(formatLitres(quantity) + " L de " + item.name + " almacenados.");
+        await load();
+        onShipUpdated();
+      }
     }
     setBusyGood(null);
   }
@@ -325,13 +334,16 @@ export function ShipLoadoutPanel({
 
     if (operationError) {
       setError(backendErrorMessage(operationError, unpackErrorMessage(operationError.message)));
-    } else if ((data as { error?: string } | null)?.error) {
-      setError(unpackErrorMessage((data as { error: string }).error));
     } else {
-      const targetLabel = target === "engine" ? "motor" : "depósito de agua";
-      setNotice(formatLitres(quantity) + " L transferidos del tanque al " + targetLabel + ".");
-      await load();
-      onShipUpdated();
+      const resultError = rpcErrorMessage(data);
+      if (resultError) {
+        setError(unpackErrorMessage(resultError));
+      } else {
+        const targetLabel = target === "engine" ? "motor" : "depósito de agua";
+        setNotice(formatLitres(quantity) + " L transferidos del tanque al " + targetLabel + ".");
+        await load();
+        onShipUpdated();
+      }
     }
     setBusyGood(null);
   }
