@@ -6,7 +6,7 @@ import { Panel } from "../ui";
 export function ShipCard({ ship }: { ship: Ship }) {
   const stats = [
     { label: "Integridad del casco", value: ship.hull_integrity, max: ship.max_hull, icon: Shield, unit: "IC" },
-    { label: "Combustible", value: ship.fuel, max: ship.max_fuel, icon: Fuel, unit: "UN" },
+    { label: "Combustible", value: ship.fuel, max: ship.max_fuel, icon: Fuel, unit: "L" },
   ];
 
   return (
