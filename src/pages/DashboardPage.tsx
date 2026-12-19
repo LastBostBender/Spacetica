@@ -1558,21 +1558,23 @@ export function DashboardPage() {
         ) : null}
       </header>
 
-      <InFlightSupplyAlerts
-        ship={ship}
-        displayedShip={displayShip}
-        activeTripId={activeFuelTrip?.id ?? null}
-        refueling={activeFuelTrip?.status === "refueling"}
-        carrierStatus={carrierReservation?.status ?? null}
-        expandSignal={supplyAlertExpandSignal}
-        now={now}
-        onNotificationChange={handleSupplyNotificationChange}
-        onShipUpdated={refresh}
-      />
-      <ProbeReadyAlerts
-        shipId={ship.id}
-        onProbeStatusChange={handleProbeStatusChange}
-      />
+      <div className="port-notifications">
+        <InFlightSupplyAlerts
+          ship={ship}
+          displayedShip={displayShip}
+          activeTripId={activeFuelTrip?.id ?? null}
+          refueling={activeFuelTrip?.status === "refueling"}
+          carrierStatus={carrierReservation?.status ?? null}
+          expandSignal={supplyAlertExpandSignal}
+          now={now}
+          onNotificationChange={handleSupplyNotificationChange}
+          onShipUpdated={refresh}
+        />
+        <ProbeReadyAlerts
+          shipId={ship.id}
+          onProbeStatusChange={handleProbeStatusChange}
+        />
+      </div>
 
       {activeFuelTrip?.status === "refueling" && activeFuelTrip.refueling_until ? (
         <EngineRefuelingOverlay refuelingUntil={activeFuelTrip.refueling_until} now={now} />
