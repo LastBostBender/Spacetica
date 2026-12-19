@@ -72,7 +72,7 @@ type WorkshopState = {
   hull_volume_m3: number;
   occupied_module_volume_m3: number;
   free_module_volume_m3: number;
-  planet: { name: string };
+  planet: { name: string; is_galactic_port: boolean };
   goods?: WorkshopGood[];
   sell_goods?: SellGood[];
   modules: WorkshopModule[];
@@ -168,6 +168,7 @@ function workshopErrorMessage(error: unknown): string {
   if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "La bodega no dispone de espacio suficiente.";
   if (message.includes("INSUFFICIENT_LIQUID_STORAGE_CAPACITY")) return "No hay capacidad libre en el motor ni en depósitos compatibles.";
   if (message.includes("INSUFFICIENT_HULL_VOLUME")) return "El casco no dispone de volumen físico suficiente para instalar este módulo.";
+  if (message.includes("MODULE_PURCHASE_REQUIRES_GALACTIC_PORT")) return "Los módulos de nave solo se pueden comprar en el planeta del puerto galáctico.";
   if (message.includes("MODULE_NOT_AVAILABLE_AT_ASTILLERO")) return "Este módulo no está disponible en el Astillero.";
   if (message.includes("INSUFFICIENT_INVENTORY")) return "No tienes suficientes unidades en la bodega.";
   if (message.includes("INVALID_QUANTITY")) return "Introduce una cantidad válida.";
@@ -367,7 +368,9 @@ export function WorkshopPanel({
     if (categoryFilter === "fuel") return good.functional_type === "fuel";
     return good.branch === "warfare";
   });
-  const visibleModules = side === "buy" && (categoryFilter === "all" || categoryFilter === "modules")
+  const visibleModules = side === "buy"
+    && workshop.planet.is_galactic_port
+    && (categoryFilter === "all" || categoryFilter === "modules")
     ? workshop.modules
     : [];
   const visibleItems = [
@@ -519,7 +522,9 @@ export function WorkshopPanel({
         {visibleItems.length === 0 ? (
           <p className="market-panel__empty">
             {categoryFilter === "modules"
-              ? "No hay módulos disponibles en este Astillero."
+              ? workshop.planet.is_galactic_port
+                ? "No hay módulos disponibles en este Astillero."
+                : "Los módulos de nave solo se pueden comprar en el planeta del puerto galáctico."
               : side === "buy"
                 ? categoryFilter === "fuel" ? "No hay combustibles disponibles." : "No hay munición disponible."
                 : "No tienes bienes disponibles para vender en esta categoría."}
