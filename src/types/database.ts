@@ -2192,6 +2192,10 @@ export type Database = {
         Args: { p_probe_code: string; p_quantity: number }
         Returns: Json
       }
+      integrate_stored_probe_to_mdas: {
+        Args: { p_probe_instance_id: string }
+        Returns: Json
+      }
       deploy_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
       retrieve_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
       unload_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
