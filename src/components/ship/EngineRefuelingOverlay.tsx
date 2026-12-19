@@ -19,7 +19,8 @@ export function EngineRefuelingOverlay({
   now,
 }: EngineRefuelingOverlayProps) {
   const untilMs = Date.parse(refuelingUntil);
-  const remainingSeconds = Number.isFinite(untilMs)
+  const clockReady = now > 0;
+  const remainingSeconds = clockReady && Number.isFinite(untilMs)
     ? Math.max(0, (untilMs - now) / 1000)
     : 60;
 
@@ -47,8 +48,12 @@ export function EngineRefuelingOverlay({
         </p>
         <p className="data-hole-overlay__instruction engine-refueling-overlay__status">
           <Clock3 size={13} strokeWidth={1.8} aria-hidden="true" />
-          <span>{remainingSeconds > 0 ? "REANUDACIÓN EN" : "SINCRONIZANDO REANUDACIÓN"}</span>
-          {remainingSeconds > 0 ? <strong>{formatCountdown(remainingSeconds)}</strong> : null}
+          <span>
+            {!clockReady
+              ? "SINCRONIZANDO RELOJ"
+              : remainingSeconds > 0 ? "REANUDACIÓN EN" : "SINCRONIZANDO REANUDACIÓN"}
+          </span>
+          {clockReady && remainingSeconds > 0 ? <strong>{formatCountdown(remainingSeconds)}</strong> : null}
         </p>
         <p className="data-hole-overlay__instruction engine-refueling-overlay__clarification">
           Nave segura y detenida para repostar. No es una situación de naufragio.
