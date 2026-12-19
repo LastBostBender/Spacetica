@@ -29,6 +29,7 @@ type ShipModule = {
   fuel_capacity: number;
   food_capacity: number;
   water_capacity: number;
+  liquid_capacity_l: number;
   crew_capacity: number;
   accepted_fuel_types: string[];
 };
@@ -51,33 +52,35 @@ type CargoItem = {
   total_volume_m3: number;
 };
 
+type LiquidTank = {
+  id: string;
+  module_code: string;
+  name: string;
+  capacity_l: number;
+  good_code: string | null;
+  good_name: string | null;
+  functional_type: string | null;
+  fuel_type: string | null;
+  quantity_l: number;
+  free_l: number;
+};
+
 type Loadout = {
   physical: { hull_volume_m3: number; occupied_volume_m3: number; free_volume_m3: number };
   modules: ShipModule[];
   packaged_modules: ShipModule[];
+  liquid_tanks: LiquidTank[];
   cargo: { capacity_m3: number; used_m3: number; free_m3: number; items: CargoItem[] };
   fuel: { current: number; maximum: number; fuel_type: string | null };
   food: { current: number; maximum: number };
   water: { current: number; maximum: number };
 };
 
-type UnpackFuelResult = {
-  quantity_consumed: number;
-  fuel_added: number;
-  fuel: number;
-  max_fuel: number;
-};
 type UnpackFoodResult = {
   quantity_consumed: number;
   food_added: number;
   food: number;
   max_food: number;
-};
-type UnpackWaterResult = {
-  quantity_consumed: number;
-  water_added: number;
-  water: number;
-  max_water: number;
 };
 
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
@@ -103,6 +106,7 @@ const familyIcons: Record<string, LucideIcon> = {
   cleaning: Sparkles,
   vending: Utensils,
   water_tank: Droplets,
+  liquid_tank: Droplets,
   cargo_bay: Warehouse,
 };
 
@@ -118,6 +122,7 @@ function moduleCapacity(module: ShipModule): string | null {
   if (module.family === "room") return module.crew_capacity + " tripulantes";
   if (module.family === "vending") return module.food_capacity + " unidades de alimento";
   if (module.family === "water_tank") return module.water_capacity + " L de agua";
+  if (module.family === "liquid_tank") return format(module.liquid_capacity_l) + " L · un solo líquido";
   return null;
 }
 
@@ -153,6 +158,14 @@ function unpackErrorMessage(message: string): string {
   if (message.includes("GOOD_IS_NOT_WATER")) return "Este artículo no está clasificado como agua.";
   if (message.includes("WATER_TANK_NOT_INSTALLED")) return "No hay un depósito de agua instalado.";
   if (message.includes("INSUFFICIENT_WATER_TANK_CAPACITY")) return "La cantidad supera el espacio libre del depósito de agua.";
+  if (message.includes("LIQUID_TANK_NOT_INSTALLED")) return "El tanque ya no está instalado.";
+  if (message.includes("GOOD_IS_NOT_A_LIQUID")) return "El tanque solo admite bienes líquidos.";
+  if (message.includes("TANK_CONTAINS_DIFFERENT_LIQUID")) return "Vacía el tanque antes de introducir otro líquido.";
+  if (message.includes("INSUFFICIENT_LIQUID_TANK_CAPACITY")) return "La cantidad supera la capacidad libre del tanque.";
+  if (message.includes("INSUFFICIENT_TANK_LIQUID")) return "El tanque no contiene esa cantidad.";
+  if (message.includes("TANK_CONTENT_IS_NOT_FUEL")) return "El contenido del tanque no es un combustible.";
+  if (message.includes("TANK_CONTENT_IS_NOT_WATER")) return "El contenido del tanque no es agua.";
+  if (message.includes("INVALID_LIQUID_QUANTITY")) return "Introduce una cantidad válida en litros.";
   return "No se pudo transferir el recurso.";
 }
 
@@ -171,6 +184,8 @@ export function ShipLoadoutPanel({
   const [busyModule, setBusyModule] = useState<string | null>(null);
   const [busyModuleAction, setBusyModuleAction] = useState<"install" | "remove" | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [tankSelections, setTankSelections] = useState<Record<string, string>>({});
+  const [tankTransferQuantities, setTankTransferQuantities] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<"modules" | "storage">("modules");
@@ -236,34 +251,6 @@ export function ShipLoadoutPanel({
     setBusyModuleAction(null);
   }
 
-  async function unpack(item: CargoItem, quantity: number) {
-    if (quantity <= 0 || busyGood) return;
-    setBusyGood(item.good_code);
-    setError(null);
-    setNotice(null);
-    const { data, error: unpackError } = await supabase.rpc("unpack_ship_fuel", {
-      p_good_code: item.good_code,
-      p_quantity: quantity,
-    });
-
-    if (unpackError) {
-      setError(backendErrorMessage(unpackError, unpackErrorMessage(unpackError.message)));
-    } else {
-      const result = data as unknown as UnpackFuelResult & { error?: string };
-      if (result.error) {
-        setError(unpackErrorMessage(result.error));
-        setBusyGood(null);
-        return;
-      }
-      setNotice(
-        format(result.quantity_consumed) + " L de " + item.name + " transferidos · +" + format(result.fuel_added) + " L",
-      );
-      await load();
-      onShipUpdated();
-    }
-    setBusyGood(null);
-  }
-
   async function unpackFood(item: CargoItem, quantity: number) {
     if (quantity <= 0 || busyGood) return;
     setBusyGood(item.good_code);
@@ -293,28 +280,54 @@ export function ShipLoadoutPanel({
   }
 
 
-  async function unpackWater(item: CargoItem, quantity: number) {
-    if (quantity <= 0 || busyGood) return;
+  async function storeLiquid(item: CargoItem, tank: LiquidTank, quantity: number) {
+    if (quantity <= 0 || busyGood || !canUnpack) return;
     setBusyGood(item.good_code);
     setError(null);
     setNotice(null);
-    const { data, error: unpackError } = await supabase.rpc("unpack_ship_water", {
+    const { data, error: operationError } = await supabase.rpc("store_ship_liquid_tank", {
+      p_module_id: tank.id,
       p_good_code: item.good_code,
       p_quantity: quantity,
     });
 
-    if (unpackError) {
-      setError(backendErrorMessage(unpackError, unpackErrorMessage(unpackError.message)));
+    if (operationError) {
+      setError(backendErrorMessage(operationError, unpackErrorMessage(operationError.message)));
+    } else if ((data as { error?: string } | null)?.error) {
+      setError(unpackErrorMessage((data as { error: string }).error));
     } else {
-      const result = data as unknown as UnpackWaterResult & { error?: string };
-      if (result.error) {
-        setError(unpackErrorMessage(result.error));
-        setBusyGood(null);
-        return;
-      }
-      setNotice(
-        format(result.quantity_consumed) + " L de " + item.name + " transferidos · +" + format(result.water_added) + " L",
-      );
+      setNotice(format(quantity) + " L de " + item.name + " almacenados.");
+      await load();
+      onShipUpdated();
+    }
+    setBusyGood(null);
+  }
+
+  async function transferTank(tank: LiquidTank, quantity: number) {
+    if (quantity <= 0 || busyGood || !canUnpack) return;
+    const target = tank.functional_type === "fuel"
+      ? "engine"
+      : tank.functional_type === "water" ? "water" : null;
+    if (!target) return;
+
+    setBusyGood(tank.id);
+    setError(null);
+    setNotice(null);
+    const rpcName = target === "engine"
+      ? "transfer_liquid_tank_to_engine"
+      : "transfer_liquid_tank_to_water";
+    const { data, error: operationError } = await supabase.rpc(rpcName, {
+      p_module_id: tank.id,
+      p_quantity: quantity,
+    });
+
+    if (operationError) {
+      setError(backendErrorMessage(operationError, unpackErrorMessage(operationError.message)));
+    } else if ((data as { error?: string } | null)?.error) {
+      setError(unpackErrorMessage((data as { error: string }).error));
+    } else {
+      const targetLabel = target === "engine" ? "motor" : "depósito de agua";
+      setNotice(format(quantity) + " L transferidos del tanque al " + targetLabel + ".");
       await load();
       onShipUpdated();
     }
@@ -396,7 +409,7 @@ export function ShipLoadoutPanel({
             const Icon = familyIcons[module.family] ?? Package;
             const capacity = moduleCapacity(module);
             const familyCount = installedFamilyCounts[module.family] ?? 0;
-            const canRemoveFamily = module.family === "cargo_bay" || familyCount > 1;
+            const canRemoveFamily = module.family === "cargo_bay" || module.family === "liquid_tank" || familyCount > 1;
             const isLastCargoBay = module.family === "cargo_bay" && familyCount === 1;
             const usedAfterRemoval = isLastCargoBay
               ? loadout.cargo.used_m3
@@ -405,9 +418,14 @@ export function ShipLoadoutPanel({
             const fuelCapacityAfterRemoval = Math.max(1, loadout.fuel.maximum - module.fuel_capacity);
             const foodCapacityAfterRemoval = Math.max(1, loadout.food.maximum - module.food_capacity);
             const waterCapacityAfterRemoval = Math.max(1, loadout.water.maximum - module.water_capacity);
+            const liquidTank = module.family === "liquid_tank"
+              ? loadout.liquid_tanks.find((tank) => tank.id === module.id)
+              : null;
             const removalBlocker = !canManageModules
               ? "Disponible al acoplarse a un planeta."
-              : usedAfterRemoval > cargoCapacityAfterRemoval + 0.000001
+              : (liquidTank?.quantity_l ?? 0) > 0
+                ? "Vacía el tanque antes de retirarlo."
+                : usedAfterRemoval > cargoCapacityAfterRemoval + 0.000001
                 ? "La bodega no conservaría espacio suficiente."
                 : loadout.fuel.current > fuelCapacityAfterRemoval
                   ? "Reduce el combustible antes de retirar este módulo."
@@ -448,6 +466,88 @@ export function ShipLoadoutPanel({
 
       {activeSection === "storage" ? (
         <>
+          {loadout.liquid_tanks.length > 0 ? (
+            <section className="ship-loadout__section">
+              <div className="ship-loadout__section-head">
+                <div>
+                  <p className="ship-loadout__eyebrow">Módulos de reserva</p>
+                  <h3>Tanques de líquidos</h3>
+                </div>
+                <strong>{loadout.liquid_tanks.length}</strong>
+              </div>
+              <div className="ship-loadout__items">
+                {loadout.liquid_tanks.map((tank) => {
+                  const isFuelTank = tank.functional_type === "fuel" && tank.fuel_type !== null;
+                  const isWaterTank = tank.functional_type === "water";
+                  const transferMaximum = isFuelTank
+                    ? Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current))
+                    : isWaterTank
+                      ? Math.min(tank.quantity_l, Math.max(0, loadout.water.maximum - loadout.water.current))
+                      : 0;
+                  const selectedTransfer = transferMaximum > 0
+                    ? Math.min(transferMaximum, Math.max(0.001, tankTransferQuantities[tank.id] ?? Math.min(1, transferMaximum)))
+                    : 0;
+                  const percent = tank.capacity_l > 0
+                    ? Math.min(100, tank.quantity_l / tank.capacity_l * 100)
+                    : 0;
+                  return (
+                    <article className="ship-cargo-item" key={tank.id}>
+                      <div className="ship-cargo-item__main">
+                        <div>
+                          <strong>{tank.name}</strong>
+                          <span>{tank.good_name ?? "Vacío"} · {format(tank.quantity_l)} / {format(tank.capacity_l)} L</span>
+                        </div>
+                        <span className="ship-cargo-item__tag ship-cargo-item__tag--water">Reserva</span>
+                      </div>
+                      <div className="ship-loadout__cargo-meter" aria-label={"Ocupación de " + tank.name}>
+                        <span style={{ width: percent + "%" }} />
+                      </div>
+                      {isFuelTank || isWaterTank ? (
+                        transferMaximum > 0 ? (
+                          <div className="ship-cargo-item__transfer">
+                            <div className="ship-cargo-item__controls">
+                              <label>
+                                <span>Litros</span>
+                                <input
+                                  type="number"
+                                  min={0.001}
+                                  max={transferMaximum}
+                                  step={0.001}
+                                  value={selectedTransfer}
+                                  disabled={!canUnpack || busyGood !== null}
+                                  onChange={(event) => setTankTransferQuantities((current) => ({
+                                    ...current,
+                                    [tank.id]: Math.max(0, Number(event.target.value) || 0),
+                                  }))}
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                disabled={!canUnpack || busyGood !== null || selectedTransfer <= 0}
+                                onClick={() => void transferTank(tank, selectedTransfer)}
+                              >
+                                {busyGood === tank.id
+                                  ? "Transfiriendo…"
+                                  : isFuelTank ? "Pasar al motor" : "Pasar al depósito"}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="ship-loadout__muted">
+                            {tank.quantity_l <= 0
+                              ? "Sin líquido almacenado."
+                              : isFuelTank ? "Motor lleno." : "Depósito de agua lleno."}
+                          </span>
+                        )
+                      ) : tank.quantity_l > 0 ? (
+                        <span className="ship-loadout__muted">No hay un módulo consumidor compatible.</span>
+                      ) : null}
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
           <section className="ship-loadout__section ship-loadout__food-section">
         <div className="ship-loadout__section-head">
           <div>
@@ -605,45 +705,80 @@ export function ShipLoadoutPanel({
                     {isFoodIngredient ? <span className="ship-cargo-item__tag ship-cargo-item__tag--food">Ingrediente</span> : null}
                     {isWater ? <span className="ship-cargo-item__tag ship-cargo-item__tag--water">Agua</span> : null}
                   </div>
-                  {isFuel ? (
-                    <div className="ship-cargo-item__transfer">
-                      <div className="ship-cargo-item__fuel-value">
-                        <Fuel size={14} />
-                        <span>Transferencia directa en litros</span>
-                      </div>
-                      {!compatible ? (
-                        <span className="ship-loadout__muted">No compatible con el motor instalado.</span>
-                      ) : maxFuelTransfer <= 0 ? (
-                        <span className="ship-loadout__muted">Depósito lleno.</span>
-                      ) : (
-                        <div className="ship-cargo-item__controls">
-                          <label>
-                            <span>Litros</span>
-                            <input
-                              type="number"
-                              min={0.001}
-                              max={maxFuelTransfer}
-                              step={0.001}
-                              value={selectedFuelQuantity}
-                              disabled={!canUnpack || busyGood !== null}
-                              onChange={(event) => setQuantities((current) => ({
-                                ...current,
-                                [item.good_code]: Math.max(0, Number(event.target.value) || 0),
-                              }))}
-                            />
-                          </label>
-                          <button
-                            type="button"
-                            disabled={!canUnpack || busyGood !== null || selectedFuelQuantity <= 0}
-                            onClick={() => void unpack(item, selectedFuelQuantity)}
-                          >
-                            {busyGood === item.good_code ? "Transfiriendo…" : "Transferir"}
-                          </button>
+                  {isFuel ? (() => {
+                    const compatibleTanks = loadout.liquid_tanks.filter((tank) => (
+                      tank.good_code === null || tank.good_code === item.good_code
+                    ));
+                    const selectedTank = compatibleTanks.find((tank) => tank.id === tankSelections[item.good_code])
+                      ?? compatibleTanks[0]
+                      ?? null;
+                    const maximumToStore = Math.min(item.quantity, selectedTank?.free_l ?? 0);
+                    const selectedQuantity = maximumToStore > 0
+                      ? Math.min(maximumToStore, Math.max(0.001, quantities[item.good_code] ?? Math.min(1, maximumToStore)))
+                      : 0;
+                    return (
+                      <div className="ship-cargo-item__transfer">
+                        <div className="ship-cargo-item__fuel-value">
+                          <Fuel size={14} />
+                          <span>Combustible · {format(item.quantity)} L</span>
                         </div>
-                      )}
-                      {!canUnpack ? <span className="ship-loadout__muted">Disponible al acoplarse a un planeta.</span> : null}
-                    </div>
-                  ) : null}
+                        {!compatible ? (
+                          <span className="ship-loadout__muted">No compatible con el motor instalado.</span>
+                        ) : loadout.liquid_tanks.length === 0 ? (
+                          <span className="ship-loadout__muted">Instala un tanque de reserva para cargar Petreoro.</span>
+                        ) : compatibleTanks.length === 0 ? (
+                          <span className="ship-loadout__muted">No hay un tanque vacío o compatible.</span>
+                        ) : maximumToStore <= 0 ? (
+                          <span className="ship-loadout__muted">Los tanques compatibles están llenos.</span>
+                        ) : (
+                          <div className="ship-cargo-item__controls">
+                            {compatibleTanks.length > 1 ? (
+                              <label>
+                                <span>Tanque</span>
+                                <select
+                                  value={selectedTank?.id ?? ""}
+                                  disabled={!canUnpack || busyGood !== null}
+                                  onChange={(event) => setTankSelections((current) => ({
+                                    ...current,
+                                    [item.good_code]: event.target.value,
+                                  }))}
+                                >
+                                  {compatibleTanks.map((tank) => (
+                                    <option key={tank.id} value={tank.id}>
+                                      {tank.name} · {format(tank.free_l)} L libres
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            ) : null}
+                            <label>
+                              <span>Litros</span>
+                              <input
+                                type="number"
+                                min={0.001}
+                                max={maximumToStore}
+                                step={0.001}
+                                value={selectedQuantity}
+                                disabled={!canUnpack || busyGood !== null}
+                                onChange={(event) => setQuantities((current) => ({
+                                  ...current,
+                                  [item.good_code]: Math.max(0, Number(event.target.value) || 0),
+                                }))}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              disabled={!canUnpack || busyGood !== null || !selectedTank || selectedQuantity <= 0}
+                              onClick={() => selectedTank && void storeLiquid(item, selectedTank, selectedQuantity)}
+                            >
+                              {busyGood === item.good_code ? "Almacenando…" : "Almacenar"}
+                            </button>
+                          </div>
+                        )}
+                        {!canUnpack ? <span className="ship-loadout__muted">Disponible al acoplarse a un planeta o durante un vuelo local activo.</span> : null}
+                      </div>
+                    );
+                  })() : null}
                   {isFood ? (
                     <div className="ship-cargo-item__transfer">
                       <div className="ship-cargo-item__food-value">
@@ -683,43 +818,78 @@ export function ShipLoadoutPanel({
                   ) : null}
                   {isFoodIngredient ? <p className="ship-loadout__muted">Ingrediente para elaboración en taller.</p> : null}
 
-                  {isWater ? (
-                    <div className="ship-cargo-item__transfer">
-                      <div className="ship-cargo-item__water-value">
-                        <Droplets size={14} />
-                        <span>Transferencia directa en litros</span>
-                      </div>
-                      {maxWaterTransfer <= 0 ? (
-                        <span className="ship-loadout__muted">Capacidad insuficiente en el depósito.</span>
-                      ) : (
-                        <div className="ship-cargo-item__controls">
-                          <label>
-                            <span>Litros</span>
-                            <input
-                              type="number"
-                              min={0.001}
-                              max={maxWaterTransfer}
-                              step={0.001}
-                              value={selectedWaterQuantity}
-                              disabled={!canUnpack || busyGood !== null}
-                              onChange={(event) => setQuantities((current) => ({
-                                ...current,
-                                [item.good_code]: Math.max(0, Number(event.target.value) || 0),
-                              }))}
-                            />
-                          </label>
-                          <button
-                            type="button"
-                            disabled={!canUnpack || busyGood !== null || selectedWaterQuantity <= 0}
-                            onClick={() => void unpackWater(item, selectedWaterQuantity)}
-                          >
-                            {busyGood === item.good_code ? "Transfiriendo…" : "Transferir"}
-                          </button>
+                  {isWater ? (() => {
+                    const compatibleTanks = loadout.liquid_tanks.filter((tank) => (
+                      tank.good_code === null || tank.good_code === item.good_code
+                    ));
+                    const selectedTank = compatibleTanks.find((tank) => tank.id === tankSelections[item.good_code])
+                      ?? compatibleTanks[0]
+                      ?? null;
+                    const maximumToStore = Math.min(item.quantity, selectedTank?.free_l ?? 0);
+                    const selectedQuantity = maximumToStore > 0
+                      ? Math.min(maximumToStore, Math.max(0.001, quantities[item.good_code] ?? Math.min(1, maximumToStore)))
+                      : 0;
+                    return (
+                      <div className="ship-cargo-item__transfer">
+                        <div className="ship-cargo-item__water-value">
+                          <Droplets size={14} />
+                          <span>Agua · {format(item.quantity)} L</span>
                         </div>
-                      )}
-                      {!canUnpack ? <span className="ship-loadout__muted">Disponible al acoplarse a un planeta.</span> : null}
-                    </div>
-                  ) : null}
+                        {loadout.liquid_tanks.length === 0 ? (
+                          <span className="ship-loadout__muted">Instala un tanque de reserva para almacenar agua.</span>
+                        ) : compatibleTanks.length === 0 ? (
+                          <span className="ship-loadout__muted">No hay un tanque vacío o compatible.</span>
+                        ) : maximumToStore <= 0 ? (
+                          <span className="ship-loadout__muted">Los tanques compatibles están llenos.</span>
+                        ) : (
+                          <div className="ship-cargo-item__controls">
+                            {compatibleTanks.length > 1 ? (
+                              <label>
+                                <span>Tanque</span>
+                                <select
+                                  value={selectedTank?.id ?? ""}
+                                  disabled={!canUnpack || busyGood !== null}
+                                  onChange={(event) => setTankSelections((current) => ({
+                                    ...current,
+                                    [item.good_code]: event.target.value,
+                                  }))}
+                                >
+                                  {compatibleTanks.map((tank) => (
+                                    <option key={tank.id} value={tank.id}>
+                                      {tank.name} · {format(tank.free_l)} L libres
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            ) : null}
+                            <label>
+                              <span>Litros</span>
+                              <input
+                                type="number"
+                                min={0.001}
+                                max={maximumToStore}
+                                step={0.001}
+                                value={selectedQuantity}
+                                disabled={!canUnpack || busyGood !== null}
+                                onChange={(event) => setQuantities((current) => ({
+                                  ...current,
+                                  [item.good_code]: Math.max(0, Number(event.target.value) || 0),
+                                }))}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              disabled={!canUnpack || busyGood !== null || !selectedTank || selectedQuantity <= 0}
+                              onClick={() => selectedTank && void storeLiquid(item, selectedTank, selectedQuantity)}
+                            >
+                              {busyGood === item.good_code ? "Almacenando…" : "Almacenar"}
+                            </button>
+                          </div>
+                        )}
+                        {!canUnpack ? <span className="ship-loadout__muted">Disponible al acoplarse a un planeta o durante un vuelo local activo.</span> : null}
+                      </div>
+                    );
+                  })() : null}
                 </article>
               );
             })}
