@@ -33,7 +33,7 @@ export function fuelQuantityUnitLabel(unit: string | null | undefined): string {
 }
 
 const nativeFuelNumberFormat = new Intl.NumberFormat("es-ES", {
-  maximumFractionDigits: 3,
+  maximumFractionDigits: 1,
 });
 
 export function formatFuelQuantity(
