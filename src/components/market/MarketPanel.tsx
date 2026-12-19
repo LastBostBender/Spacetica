@@ -23,6 +23,7 @@ type MarketGood = {
   name: string;
   branch: string;
   category: string;
+  quantity_unit: string;
   generation: number;
   cargo_volume_m3: number;
   buy_price_credits: number;
@@ -52,6 +53,17 @@ function MarketBranchIcon({ branch, size = 14 }: { branch: string; size?: number
   if (branch === "engineering") return <Cog size={size} />;
   if (branch === "science") return <FlaskConical size={size} />;
   return <Package size={size} />;
+}
+
+function quantityUnitLabel(unit: string, quantity: number): string {
+  if (unit === "kg") return "kg";
+  if (unit === "L") return "L";
+  if (unit === "package") return quantity === 1 ? "paquete" : "paquetes";
+  return quantity === 1 ? "unidad" : "unidades";
+}
+
+function formatGoodQuantity(good: MarketGood, quantity: number): string {
+  return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit, quantity);
 }
 
 function marketErrorMessage(error: unknown): string {
@@ -276,8 +288,8 @@ export function MarketPanel({
               </div>
               <label className="market-good__slider">
                   <span>
-                    <span>Cantidad</span>
-                    <strong>{quantity} / {maximum}</strong>
+                    <span>Cantidad ({good.quantity_unit === "unit" ? "u." : good.quantity_unit === "package" ? "paq." : good.quantity_unit})</span>
+                    <strong>{formatGoodQuantity(good, quantity)} / {formatGoodQuantity(good, maximum)}</strong>
                   </span>
                   <input
                     type="range"
@@ -285,7 +297,7 @@ export function MarketPanel({
                     max={Math.max(1, maximum)}
                     step="1"
                     value={quantity}
-                    aria-valuetext={quantity + " de " + maximum + " unidades"}
+                    aria-valuetext={formatGoodQuantity(good, quantity) + " de " + formatGoodQuantity(good, maximum)}
                     disabled={maximum === 0 || busy !== null}
                     aria-label={(side === "buy" ? "Cantidad a comprar: " : "Cantidad a vender: ") + good.name}
                     style={rangeStyle}
