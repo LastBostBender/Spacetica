@@ -59,8 +59,14 @@ function estimateWaterConsumption(durationSeconds: number, activeCrewCount: numb
     + waterConsumptionMultiplier;
 }
 
-function formatResourceAmount(amount: number): string {
-  return amount.toFixed(2) + " u";
+type ResourceUnit = "L" | "U";
+
+function formatResourceAmount(amount: number, unit: ResourceUnit): string {
+  return amount.toFixed(2) + " " + unit;
+}
+
+function formatOrbitalDistance(distance: number): string {
+  return distance.toFixed(2) + " u.o.";
 }
 
 function formatDuration(seconds: number): string {
@@ -528,7 +534,7 @@ function PlanetaryTravelView({
                 <div className="hangar-travel-metrics">
                   <div className="hangar-travel-metric">
                     <RouteArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
-                    <span>{distance !== null ? distance.toFixed(2) + " u" : "—"}</span>
+                    <span>{distance !== null ? formatOrbitalDistance(distance) : "—"}</span>
                   </div>
                   <div className="hangar-travel-metric hangar-travel-metric--right">
                     <ClockFading size={14} strokeWidth={1.8} aria-hidden="true" />
@@ -540,17 +546,17 @@ function PlanetaryTravelView({
                   <ResourceValue
                     icon={Fuel}
                     label="Combustible previsto"
-                    value={requiredFuel !== null ? formatResourceAmount(requiredFuel) : "—"}
+                    value={requiredFuel !== null ? formatResourceAmount(requiredFuel, "L") : "—"}
                   />
                   <ResourceValue
                     icon={Utensils}
                     label="Alimentos previstos"
-                    value={requiredFood !== null ? formatResourceAmount(requiredFood) : "—"}
+                    value={requiredFood !== null ? formatResourceAmount(requiredFood, "U") : "—"}
                   />
                   <ResourceValue
                     icon={Droplets}
                     label="Agua prevista"
-                    value={requiredWater !== null ? formatResourceAmount(requiredWater) : "—"}
+                    value={requiredWater !== null ? formatResourceAmount(requiredWater, "L") : "—"}
                   />
                 </div>
 
@@ -641,17 +647,17 @@ function TransitView({
               <ResourceValue
                 icon={Fuel}
                 label="Combustible a bordo"
-                value={formatResourceAmount(Number(ship.fuel))}
+                value={formatResourceAmount(Number(ship.fuel), "L")}
               />
               <ResourceValue
                 icon={Utensils}
                 label="Alimentos a bordo"
-                value={formatResourceAmount(Number(ship.food))}
+                value={formatResourceAmount(Number(ship.food), "U")}
               />
               <ResourceValue
                 icon={Droplets}
                 label="Agua a bordo"
-                value={formatResourceAmount(Number(ship.water))}
+                value={formatResourceAmount(Number(ship.water), "L")}
               />
             </div>
             {confirmingStop ? (
@@ -1125,17 +1131,17 @@ function InterplanetaryZonesView({
                   <ResourceValue
                     icon={Fuel}
                     label="Combustible a bordo"
-                    value={formatResourceAmount(Number(ship.fuel))}
+                    value={formatResourceAmount(Number(ship.fuel), "L")}
                   />
                   <ResourceValue
                     icon={Utensils}
                     label="Alimentos a bordo"
-                    value={formatResourceAmount(Number(ship.food))}
+                    value={formatResourceAmount(Number(ship.food), "U")}
                   />
                   <ResourceValue
                     icon={Droplets}
                     label="Agua a bordo"
-                    value={formatResourceAmount(Number(ship.water))}
+                    value={formatResourceAmount(Number(ship.water), "L")}
                   />
                 </div>
               ) : (
@@ -1144,7 +1150,7 @@ function InterplanetaryZonesView({
                     <div className="hangar-travel-metric">
                       <RouteArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
                       <span>{displayDistance !== null && displayDistance !== undefined
-                        ? Number(displayDistance).toFixed(2) + " u"
+                        ? formatOrbitalDistance(Number(displayDistance))
                         : "—"}</span>
                     </div>
                     <div className="hangar-travel-metric hangar-travel-metric--right">
