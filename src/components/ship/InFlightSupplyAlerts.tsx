@@ -9,6 +9,7 @@ type ShipSupply = {
   id: string;
   fuel: number;
   max_fuel: number;
+  fuel_type: string | null;
   food: number;
   max_food: number;
   water: number;
@@ -83,6 +84,7 @@ function transferCandidate(
       if (
         tank.functional_type !== "fuel"
         || !tank.fuel_type
+        || tank.fuel_type !== ship.fuel_type
         || !acceptedFuelTypes.includes(tank.fuel_type)
         || !Number.isFinite(conversion)
         || conversion <= 0
@@ -165,6 +167,7 @@ export function InFlightSupplyAlerts({
   ship,
   displayedShip,
   activeTripId,
+  refueling,
   carrierStatus,
   expandSignal,
   now,
@@ -174,6 +177,7 @@ export function InFlightSupplyAlerts({
   ship: ShipSupply;
   displayedShip: ShipSupply;
   activeTripId: string | null;
+  refueling: boolean;
   carrierStatus: string | null;
   expandSignal: number;
   now: number;
@@ -301,7 +305,7 @@ export function InFlightSupplyAlerts({
   }, [alertKeySignature, onNotificationChange]);
 
   async function refill(resource: SupplyResource, candidate: Candidate, alertKey: string) {
-    if (busyResource) return;
+    if (busyResource || resource === "fuel") return;
 
     setBusyResource(resource);
     setErrors((current) => ({ ...current, [resource]: undefined }));
@@ -309,15 +313,10 @@ export function InFlightSupplyAlerts({
     const rpcName = resource === "food" ? "unpack_ship_food" : "unpack_ship_water";
 
     try {
-      const { data, error } = resource === "fuel"
-        ? await supabase.rpc("transfer_liquid_tank_to_engine", {
-            p_module_id: candidate.tankId!,
-            p_quantity: candidate.packages,
-          })
-        : await supabase.rpc(rpcName, {
-            p_good_code: candidate.item.good_code,
-            p_quantity: candidate.packages,
-          });
+      const { data, error } = await supabase.rpc(rpcName, {
+        p_good_code: candidate.item.good_code,
+        p_quantity: candidate.packages,
+      });
 
       if (error) {
         setErrors((current) => ({ ...current, [resource]: refillErrorMessage(error) }));
@@ -365,15 +364,19 @@ export function InFlightSupplyAlerts({
             <div className="supply-alert__body">
               <strong>Reserva de {resourceLabels[resource]} al {percentage} %</strong>
               <span>
-                {candidate
-                  ? candidate.item.name + " · hasta " + candidate.packages.toLocaleString("es-ES", { maximumFractionDigits: 3 }) + " " + quantityUnitLabel(candidate.item.quantity_unit) + " disponibles."
-                  : resource === "fuel"
-                    ? "No hay combustible compatible en los tanques de reserva. El aviso se mantiene activo."
+                {resource === "fuel"
+                  ? refueling
+                    ? "Parada técnica activa. El combustible reservado está pasando al motor; el universo continúa su curso."
+                    : candidate
+                      ? candidate.item.name + " · " + candidate.packages.toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " " + quantityUnitLabel(candidate.item.quantity_unit) + " disponibles para el repostaje técnico."
+                      : "No hay combustible del mismo tipo en los tanques de reserva. El aviso permanece activo."
+                  : candidate
+                    ? candidate.item.name + " · hasta " + candidate.packages.toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " " + quantityUnitLabel(candidate.item.quantity_unit) + " disponibles."
                     : "No hay suministros compatibles de " + resourceLabels[resource] + " en la bodega. El aviso se mantiene activo."}
               </span>
               {errors[resource] ? <p className="supply-alert__error">{errors[resource]}</p> : null}
               <div className="supply-alert__actions">
-                {candidate ? (
+                {candidate && resource !== "fuel" ? (
                   <button
                     type="button"
                     className="supply-alert__refill"
