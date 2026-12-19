@@ -284,8 +284,28 @@ function PlanetaryMap({
         ? 1
         : Math.max(0, Math.min(1, movementElapsed / duration));
 
+      const anchorProgress = transit.refueling_progress;
+      const hasInertialAnchor = anchorProgress !== null
+        && anchorProgress !== undefined
+        && transit.refueling_position_x !== null
+        && transit.refueling_position_x !== undefined
+        && transit.refueling_position_y !== null
+        && transit.refueling_position_y !== undefined
+        && progress >= anchorProgress;
+      const routeSegmentProgress = hasInertialAnchor
+        ? anchorProgress >= 1
+          ? 1
+          : Math.max(0, Math.min(1, (progress - anchorProgress) / (1 - anchorProgress)))
+        : progress;
+      const segmentStartPhase = hasInertialAnchor
+        ? phaseFromCoordinates(
+            Number(transit.refueling_position_x),
+            Number(transit.refueling_position_y),
+          )
+        : startPhase;
+
       transitPosition = {
-        phase: startPhase + (endPhase - startPhase) * progress,
+        phase: segmentStartPhase + (endPhase - segmentStartPhase) * routeSegmentProgress,
         row: ((originIndex + (destinationIndex - originIndex) * progress + 0.5)
           / Math.max(orderedPlanets.length, 1)) * 100,
       };
