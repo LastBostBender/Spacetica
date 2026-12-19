@@ -1,0 +1,551 @@
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { Anvil, Crosshair, Fuel, Layers, Radar, TagPlus, TagX, Wrench } from "lucide-react";
+import { supabase } from "../../lib/supabase";
+import { backendErrorMessage } from "../../lib/backendErrors";
+import { ModuleHeader } from "../ModuleHeader";
+import { CreditAmount } from "../CreditAmount";
+import { CargoCapacityIndicator } from "../CargoCapacityIndicator";
+import { generationClassName } from "../../lib/generation";
+import { formatDisplayNumber } from "../../lib/numberFormat";
+
+type TradeSide = "buy" | "sell";
+type WorkshopView = "shipyard" | "production";
+type WorkshopCategory = "all" | "fuel" | "ammunition" | "modules";
+
+type WorkshopGood = {
+  code: string;
+  name: string;
+  branch: string;
+  category: string;
+  generation: number;
+  quantity_unit: string;
+  functional_type: string;
+  fuel_type: string | null;
+  cargo_volume_m3: number;
+  purchase_capacity_quantity: number;
+  buy_price_credits: number;
+  inventory_quantity: number;
+};
+
+type SellGood = {
+  code: string;
+  name: string;
+  branch: string;
+  category: string;
+  generation: number;
+  quantity_unit: string;
+  functional_type: string;
+  cargo_volume_m3: number;
+  buy_price_credits: number;
+  sell_price_credits: number;
+  inventory_quantity: number;
+};
+
+type WorkshopModule = {
+  module_code: string;
+  family: string;
+  generation: number;
+  name: string;
+  description: string;
+  tier: string;
+  physical_volume_m3: number;
+  packaged_volume_m3: number;
+  cargo_capacity_m3: number;
+  fuel_capacity: number;
+  food_capacity: number;
+  water_capacity: number;
+  liquid_capacity_l: number;
+  probe_capacity: number;
+  supported_probe_types: string[];
+  crew_capacity: number;
+  accepted_fuel_types: string[];
+  reference_price_credits: number;
+  buy_price_credits: number;
+  installed_quantity: number;
+  packaged_quantity: number;
+};
+
+type WorkshopState = {
+  credits: number;
+  cargo_capacity_m3: number;
+  used_cargo_m3: number;
+  free_cargo_m3: number;
+  market_treasury_credits: number;
+  hull_volume_m3: number;
+  occupied_module_volume_m3: number;
+  free_module_volume_m3: number;
+  planet: { name: string; is_galactic_port: boolean };
+  goods?: WorkshopGood[];
+  sell_goods?: SellGood[];
+  modules: WorkshopModule[];
+};
+
+const format = formatDisplayNumber;
+
+function quantityUnitLabel(unit: string): string {
+  if (unit === "kg") return "kg";
+  if (unit === "L") return "L";
+  if (unit === "package") return "paq.";
+  return "U";
+}
+
+function formatGoodQuantity(good: WorkshopGood | SellGood, quantity: number): string {
+  return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit);
+}
+
+function moduleCapacitySummary(module: WorkshopModule): string[] {
+  const details = [
+    format(module.physical_volume_m3) + " m³ instalados",
+    format(module.packaged_volume_m3) + " m³ embalados",
+  ];
+  if (module.cargo_capacity_m3 > 0) details.push(format(module.cargo_capacity_m3) + " m³ de bodega");
+  if (module.fuel_capacity > 0) details.push(format(module.fuel_capacity) + " L de combustible");
+  if (module.food_capacity > 0) details.push(format(module.food_capacity) + " UN de alimentos");
+  if (module.water_capacity > 0) details.push(format(module.water_capacity) + " L de agua");
+  if (module.liquid_capacity_l > 0) details.push(format(module.liquid_capacity_l) + " L de reserva · un solo líquido");
+  if (module.probe_capacity > 0) {
+    const probeTypes = module.supported_probe_types
+      .map((type) => type === "analysis" ? "análisis" : type.replaceAll("_", " "))
+      .join(", ");
+    details.push(module.probe_capacity + " sondas" + (probeTypes ? " · " + probeTypes : ""));
+  }
+  if (module.accepted_fuel_types.length > 0) {
+    details.push("Combustible: " + module.accepted_fuel_types
+      .map((fuelType) => fuelType === "petreoro" ? "Petreoro" : fuelType)
+      .join(", "));
+  }
+  if (module.crew_capacity > 0) details.push(module.crew_capacity + " plazas");
+  return details;
+}
+
+function modulePurchaseSpace(
+  module: WorkshopModule,
+  workshop: WorkshopState,
+): { available: boolean; reason: string | null } {
+  const installedCargoBays = workshop.modules
+    .filter((item) => item.family === "cargo_bay")
+    .reduce((total, item) => total + item.installed_quantity, 0);
+  const packagedCargoBays = workshop.modules
+    .filter((item) => item.family === "cargo_bay")
+    .reduce((total, item) => total + item.packaged_quantity, 0);
+
+  if (module.family === "cargo_bay" && installedCargoBays === 0) {
+    if (packagedCargoBays > 0) {
+      return { available: false, reason: "Instala primero la bodega de recuperación que ya está embalada." };
+    }
+    if (workshop.free_module_volume_m3 + 0.000001 < module.physical_volume_m3) {
+      return { available: false, reason: "Volumen físico insuficiente en el casco." };
+    }
+    if (workshop.used_cargo_m3 > module.cargo_capacity_m3 + 0.000001) {
+      return { available: false, reason: "La nueva bodega no tendría capacidad suficiente para la carga actual." };
+    }
+    return { available: true, reason: null };
+  }
+
+  if (workshop.free_cargo_m3 + 0.000001 < module.packaged_volume_m3) {
+    return { available: false, reason: "Espacio insuficiente en la bodega." };
+  }
+
+  return { available: true, reason: null };
+}
+
+function maxPurchaseQuantity(good: WorkshopGood, workshop: WorkshopState): number {
+  if (good.buy_price_credits <= 0) return 0;
+  const byCredits = Math.floor(workshop.credits / good.buy_price_credits);
+  const byStorage = Math.floor(Math.max(0, good.purchase_capacity_quantity));
+  return Math.max(0, Math.min(10_000_000, byCredits, byStorage));
+}
+
+function maxSaleQuantity(good: SellGood, workshop: WorkshopState): number {
+  if (good.sell_price_credits <= 0) return 0;
+  const byInventory = Math.max(0, Math.floor(good.inventory_quantity));
+  const byTreasury = Math.max(
+    0,
+    Math.floor((workshop.market_treasury_credits ?? 0) / good.sell_price_credits),
+  );
+  return Math.min(10_000_000, byInventory, byTreasury);
+}
+
+function workshopErrorMessage(error: unknown): string {
+  const message = error && typeof error === "object" && "message" in error
+    ? String((error as { message?: unknown }).message ?? "")
+    : typeof error === "string" ? error : "";
+
+  if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "La nave debe estar acoplada a un planeta para utilizar el Astillero.";
+  if (message.includes("INSUFFICIENT_CREDITS")) return "No tienes créditos suficientes.";
+  if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "La bodega no dispone de espacio suficiente.";
+  if (message.includes("INSUFFICIENT_LIQUID_STORAGE_CAPACITY")) return "No hay capacidad libre en el motor ni en depósitos compatibles.";
+  if (message.includes("INSUFFICIENT_HULL_VOLUME")) return "El casco no dispone de volumen físico suficiente para instalar este módulo.";
+  if (message.includes("MODULE_PURCHASE_REQUIRES_GALACTIC_PORT")) return "Los módulos de nave solo se pueden comprar en el planeta del puerto galáctico.";
+  if (message.includes("MODULE_NOT_AVAILABLE_AT_ASTILLERO")) return "Este módulo no está disponible en el Astillero.";
+  if (message.includes("INSUFFICIENT_INVENTORY")) return "No tienes suficientes unidades en la bodega.";
+  if (message.includes("INVALID_QUANTITY")) return "Introduce una cantidad válida.";
+  if (message.includes("GOOD_NOT_AVAILABLE_AT_WORKSHOP") || message.includes("GOOD_NOT_AVAILABLE_AT_ASTILLERO")) return "Este artículo no se comercializa en el Astillero.";
+  if (message.includes("BANK_TREASURY_NOT_FOUND")) return "No se encontró la tesorería del sistema.";
+  if (message.includes("INSUFFICIENT_MARKET_TREASURY")) return "La tesorería no dispone de créditos suficientes para esta venta.";
+  return backendErrorMessage(error, "No se pudo completar la operación. Vuelve a intentarlo.");
+}
+
+function ProductionWorkshopContent() {
+  return (
+    <section className="ship-loadout__section ship-loadout__crafting">
+      <div className="ship-loadout__section-head">
+        <div>
+          <p className="ship-loadout__eyebrow">Fabricación</p>
+          <h3>Mesa de creación</h3>
+        </div>
+        <Anvil size={19} strokeWidth={1.7} aria-hidden="true" />
+      </div>
+    </section>
+  );
+}
+
+export function WorkshopPanel({
+  canTrade,
+  planetName,
+  systemCoordinate,
+  onTransactionComplete,
+}: {
+  canTrade: boolean;
+  planetName: string;
+  systemCoordinate: string;
+  onTransactionComplete: () => void;
+}) {
+  const [view, setView] = useState<WorkshopView>("shipyard");
+  const [side, setSide] = useState<TradeSide>("buy");
+  const [categoryFilter, setCategoryFilter] = useState<WorkshopCategory>("all");
+  const [workshop, setWorkshop] = useState<WorkshopState | null>(null);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const currentView: WorkshopView = canTrade ? view : "production";
+
+  const loadWorkshop = useCallback(async () => {
+    if (!canTrade || currentView !== "shipyard") {
+      setWorkshop(null);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    const { data, error: loadError } = await supabase.rpc("get_planet_workshop");
+
+    if (loadError) {
+      setWorkshop(null);
+      setError(workshopErrorMessage(loadError));
+    } else {
+      setWorkshop(data as unknown as WorkshopState);
+    }
+
+    setLoading(false);
+  }, [canTrade, currentView]);
+
+  useEffect(() => {
+    void loadWorkshop();
+  }, [loadWorkshop]);
+
+  useEffect(() => {
+    if (workshop && !workshop.planet.is_galactic_port && categoryFilter === "modules") {
+      setCategoryFilter("all");
+    }
+  }, [workshop, categoryFilter]);
+
+  async function trade(good: WorkshopGood | SellGood, quantity: number) {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0 || busy !== null) return;
+
+    setBusy(good.code);
+    setError(null);
+
+    const request = side === "buy"
+      ? supabase.rpc("buy_workshop_good", {
+          p_good_code: good.code,
+          p_quantity: quantity,
+        })
+      : supabase.rpc("sell_workshop_good", {
+          p_good_code: good.code,
+          p_quantity: quantity,
+        });
+    const { error: tradeError } = await request;
+
+    if (tradeError) {
+      setError(workshopErrorMessage(tradeError));
+      setBusy(null);
+      return;
+    }
+
+    setQuantities((current) => ({ ...current, [good.code]: 1 }));
+    await loadWorkshop();
+    onTransactionComplete();
+    setBusy(null);
+  }
+
+  async function buyModule(module: WorkshopModule) {
+    const canAfford = workshop !== null && workshop.credits >= module.buy_price_credits;
+    const moduleSpace = workshop === null
+      ? { available: false, reason: null }
+      : modulePurchaseSpace(module, workshop);
+    if (!canAfford || !moduleSpace.available || busy !== null) return;
+
+    setBusy(module.module_code);
+    setError(null);
+    const { error: purchaseError } = await supabase.rpc("buy_ship_module", {
+      p_module_code: module.module_code,
+    });
+
+    if (purchaseError) {
+      setError(workshopErrorMessage(purchaseError));
+      setBusy(null);
+      return;
+    }
+
+    await loadWorkshop();
+    onTransactionComplete();
+    setBusy(null);
+  }
+
+  const header = (
+    <ModuleHeader
+      title={currentView === "shipyard"
+        ? "Astillero · " + (side === "buy" ? "Comprar" : "Vender")
+        : "Taller de producción"}
+      titleIcon={currentView === "shipyard" ? Wrench : Anvil}
+      planetName={workshop?.planet.name || planetName}
+      systemCoordinate={systemCoordinate}
+      actionIcon={currentView === "shipyard" ? (side === "buy" ? TagX : TagPlus) : undefined}
+      actionLabel={side === "buy" ? "Cambiar a vender" : "Cambiar a comprar"}
+      actionTitle={side === "buy" ? "Vender bienes de la bodega" : "Comprar bienes del Astillero"}
+      actionDisabled={busy !== null}
+      actionPressed={side === "sell"}
+      onAction={currentView === "shipyard" ? () => {
+        setSide((current) => current === "buy" ? "sell" : "buy");
+        setCategoryFilter("all");
+        setError(null);
+      } : undefined}
+      secondaryActionIcon={canTrade ? (currentView === "shipyard" ? Anvil : Wrench) : undefined}
+      secondaryActionLabel={currentView === "shipyard" ? "Cambiar al Taller de producción" : "Cambiar al Astillero"}
+      secondaryActionTitle={currentView === "shipyard" ? "Taller de producción" : "Astillero"}
+      secondaryActionDisabled={busy !== null}
+      secondaryActionPressed={currentView === "production"}
+      onSecondaryAction={canTrade ? () => {
+        setView((current) => current === "shipyard" ? "production" : "shipyard");
+        setError(null);
+      } : undefined}
+    />
+  );
+
+  if (currentView === "production") {
+    return (
+      <section className="market-panel market-panel--production">
+        {header}
+        <ProductionWorkshopContent />
+      </section>
+    );
+  }
+
+  if (loading && !workshop) {
+    return (
+      <section className="market-panel market-panel--loading">
+        {header}
+        <span className="loading-label">Consultando Astillero…</span>
+      </section>
+    );
+  }
+
+  if (!workshop) {
+    return (
+      <section className="market-panel market-panel--locked">
+        {header}
+        <p className="market-panel__error" role="alert">{error ?? "No se pudo cargar el Astillero."}</p>
+        <button type="button" className="market-panel__secondary-button" onClick={() => void loadWorkshop()}>
+          Reintentar
+        </button>
+      </section>
+    );
+  }
+
+  const goods: Array<WorkshopGood | SellGood> = side === "buy"
+    ? workshop.goods ?? []
+    : workshop.sell_goods ?? [];
+  const categories: Array<{ id: WorkshopCategory; label: string; icon: typeof Layers }> = [
+    { id: "all", label: "Todos los artículos", icon: Layers },
+    { id: "fuel", label: "Combustibles", icon: Fuel },
+    { id: "ammunition", label: "Munición", icon: Crosshair },
+    ...(side === "buy" && workshop.planet.is_galactic_port
+      ? [{ id: "modules" as const, label: "Módulos de nave", icon: Wrench }]
+      : []),
+  ];
+  const visibleGoods = goods.filter((good) => {
+    if (categoryFilter === "all") return true;
+    if (categoryFilter === "modules") return false;
+    if (categoryFilter === "fuel") return good.functional_type === "fuel";
+    return good.branch === "warfare";
+  });
+  const visibleModules = side === "buy"
+    && workshop.planet.is_galactic_port
+    && (categoryFilter === "all" || categoryFilter === "modules")
+    ? workshop.modules
+    : [];
+  const visibleItems = [
+    ...visibleGoods.map((good) => ({
+      kind: "good" as const,
+      good,
+      generation: good.generation,
+      category: good.category,
+      name: good.name,
+    })),
+    ...visibleModules.map((module) => ({
+      kind: "module" as const,
+      module,
+      generation: module.generation,
+      category: module.family,
+      name: module.name,
+    })),
+  ].sort((a, b) =>
+    a.generation - b.generation
+    || a.category.localeCompare(b.category, "es")
+    || a.name.localeCompare(b.name, "es"),
+  );
+
+  return (
+    <section className="market-panel market-panel--workshop">
+      {header}
+
+      <CargoCapacityIndicator
+        usedM3={workshop.used_cargo_m3}
+        capacityM3={workshop.cargo_capacity_m3}
+      />
+
+      <div className="market-panel__filters" role="group" aria-label="Filtrar categorías del Astillero">
+        {categories.map((category) => {
+          const Icon = category.icon;
+          return (
+            <button
+              type="button"
+              key={category.id}
+              className={"market-panel__filter" + (categoryFilter === category.id ? " is-active" : "")}
+              aria-label={category.label}
+              aria-pressed={categoryFilter === category.id}
+              title={category.label}
+              onClick={() => setCategoryFilter(category.id)}
+            >
+              <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          );
+        })}
+      </div>
+
+      {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
+
+      <div className="market-panel__goods">
+        {visibleItems.map((item) => {
+          if (item.kind === "module") {
+            const module = item.module;
+            const canAfford = workshop.credits >= module.buy_price_credits;
+            const moduleSpace = modulePurchaseSpace(module, workshop);
+            const canBuy = canAfford && moduleSpace.available && busy === null;
+            const moduleDetails = moduleCapacitySummary(module);
+            return (
+              <article className={"market-good market-good--buy market-module-good " + generationClassName(module.generation)} key={"module:" + module.module_code}>
+                <div className="market-good__heading">
+                  {module.family === "mdas" ? <Radar size={16} strokeWidth={1.8} aria-hidden="true" /> : null}
+                  <h2 className="market-good__name">{module.name}</h2>
+                  <button
+                    type="button"
+                    className="market-good__button market-good__button--buy"
+                    disabled={!canBuy}
+                    aria-label={"Comprar " + module.name + " por " + module.buy_price_credits + " créditos"}
+                    onClick={() => void buyModule(module)}
+                  >
+                    {busy === module.module_code
+                      ? "Comprando…"
+                      : <>Comprar · <CreditAmount value={module.buy_price_credits} iconSize={11} /></>}
+                  </button>
+                </div>
+                <p className="market-module-good__description">{module.description}</p>
+                <div className="market-module-good__details">
+                  {moduleDetails.map((detail) => <span key={detail}>{detail}</span>)}
+                </div>
+                <div className="market-module-good__footer">
+                  <span>{module.tier === "basic" ? "Básico" : module.tier}</span>
+                  <span>Instalados: {module.installed_quantity} · En bodega: {module.packaged_quantity}</span>
+                </div>
+                {moduleSpace.reason ? (
+                  <span className="market-module-good__availability">{moduleSpace.reason}</span>
+                ) : !canAfford ? (
+                  <span className="market-module-good__availability">Créditos insuficientes.</span>
+                ) : null}
+              </article>
+            );
+          }
+
+          const good = item.good;
+          const maximum = side === "buy"
+            ? maxPurchaseQuantity(good as WorkshopGood, workshop)
+            : maxSaleQuantity(good as SellGood, workshop);
+          const quantity = maximum > 0
+            ? Math.min(maximum, Math.max(1, quantities[good.code] ?? 1))
+            : 0;
+          const unitPrice = side === "buy"
+            ? good.buy_price_credits
+            : (good as SellGood).sell_price_credits;
+          const totalPrice = unitPrice * Math.max(1, quantity);
+          const rangeProgress = maximum > 1 ? ((quantity - 1) / (maximum - 1)) * 100 : 0;
+          const rangeStyle = { "--market-range-progress": rangeProgress + "%" } as CSSProperties;
+
+          return (
+            <article className={"market-good market-good--" + side + " " + generationClassName(good.generation)} key={"good:" + good.code}>
+              <div className="market-good__heading">
+<h2 className="market-good__name">{good.name}</h2>
+                <button
+                  type="button"
+                  className={"market-good__button market-good__button--" + side}
+                  disabled={maximum === 0 || busy !== null || quantity <= 0}
+                  aria-label={(side === "buy" ? "Comprar por " : "Vender por ") + totalPrice + " créditos"}
+                  onClick={() => void trade(good, quantity)}
+                >
+                  {busy === good.code
+                    ? (side === "buy" ? "Comprando…" : "Vendiendo…")
+                    : <>{side === "buy" ? "Comprar" : "Vender"} · <CreditAmount value={totalPrice} iconSize={11} /></>}
+                </button>
+              </div>
+              <label className="market-good__slider">
+                <span>
+                  <span>Cantidad</span>
+                  <strong>{formatGoodQuantity(good, quantity)} / {formatGoodQuantity(good, maximum)}</strong>
+                </span>
+                <input
+                  type="range"
+                  min={maximum > 0 ? 1 : 0}
+                  max={Math.max(1, maximum)}
+                  step="1"
+                  value={quantity}
+                  aria-valuetext={formatGoodQuantity(good, quantity) + " de " + formatGoodQuantity(good, maximum)}
+                  disabled={maximum === 0 || busy !== null}
+                  aria-label={(side === "buy" ? "Cantidad a comprar: " : "Cantidad a vender: ") + good.name}
+                  style={rangeStyle}
+                  onChange={(event) => setQuantities((current) => ({
+                    ...current,
+                    [good.code]: Number(event.target.value),
+                  }))}
+                />
+              </label>
+            </article>
+          );
+        })}
+        {visibleItems.length === 0 && (categoryFilter !== "modules" || workshop.planet.is_galactic_port) ? (
+          <p className="market-panel__empty">
+            {categoryFilter === "modules"
+              ? "No hay módulos disponibles en este Astillero."
+              : side === "buy"
+                ? categoryFilter === "fuel" ? "No hay combustibles disponibles." : "No hay munición disponible."
+                : "No tienes bienes disponibles para vender en esta categoría."}
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
+}
