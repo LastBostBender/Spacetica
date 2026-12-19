@@ -748,7 +748,8 @@ export function ShipLoadoutPanel({
                                   ? "Vida agotada · lista"
                                   : probe.stop_reason === "planned_cycles_complete"
                                     ? "Lista para recoger"
-                                    : "En operación";
+                                    : "En operación"
+                              : "Integrada";
                             const canRecoverHere = Boolean(
                               currentProbeLocation
                               && currentProbeLocation.system_x === probe.deployed_system_x
