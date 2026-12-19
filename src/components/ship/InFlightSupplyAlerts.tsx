@@ -372,7 +372,7 @@ export function InFlightSupplyAlerts({
                       ? candidate.item.name + " · " + formatDisplayNumber(candidate.packages) + " " + quantityUnitLabel(candidate.item.quantity_unit) + " disponibles para el repostaje técnico."
                       : "No hay combustible del mismo tipo en los tanques de reserva. El aviso permanece activo."
                   : candidate
-                    ? candidate.item.name + " · hasta " + candidate.packages.toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " " + quantityUnitLabel(candidate.item.quantity_unit) + " disponibles."
+                    ? candidate.item.name + " · hasta " + formatDisplayNumber(candidate.packages) + " " + quantityUnitLabel(candidate.item.quantity_unit) + " disponibles."
                     : "No hay suministros compatibles de " + resourceLabels[resource] + " en la bodega. El aviso se mantiene activo."}
               </span>
               {errors[resource] ? <p className="supply-alert__error">{errors[resource]}</p> : null}

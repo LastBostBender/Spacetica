@@ -810,7 +810,7 @@ export function BankPanel({
                                   size={11}
                                   strokeWidth={2.5}
                                 />
-                                {deposit.deposit_interest_rate_percent.toFixed(2)}%
+                                {formatDisplayNumber(deposit.deposit_interest_rate_percent)}%
                               </strong>
                               <strong className="finance-deposit-ticket__total">
                                 <CreditAmount value={deposit.total_credits} iconSize={11} />
