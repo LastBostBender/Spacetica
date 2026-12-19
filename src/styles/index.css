@@ -9515,3 +9515,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   color: rgba(191, 197, 232, 0.72);
   font-size: calc(9px * var(--spacetica-font-scale, 1));
 }
+
+
+.market-good__fuel-efficiency {
+  margin: -1px 0 0;
+  color: #A7EDE3;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.035em;
+  text-shadow: 0 0 7px rgba(104, 214, 206, 0.22);
+}
