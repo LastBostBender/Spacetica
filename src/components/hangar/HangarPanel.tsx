@@ -1102,9 +1102,15 @@ function InterplanetaryZonesView({
     || !hasFuelToNavigate,
   );
 
+  const shouldReturnToPlanet = isInLocalZone && (!selection || selectionIsCurrent);
   const actionLabel = startingInterplanetaryTravel
     ? "Despegando…"
-    : isInLocalZone ? "Desplazarse" : "Despegar";
+    : returningInterplanetaryTravel
+      ? "Regresando…"
+      : isInLocalZone
+        ? shouldReturnToPlanet ? "Regresar al planeta" : "Desplazarse"
+        : "Despegar";
+  const actionDisabled = shouldReturnToPlanet ? returnDisabled : startDisabled;
   const routeOriginLabel = activeTrip?.direction === "returning" || showingReturnEstimate
     ? activeTrip?.coordinate ?? currentCoordinate ?? "—"
     : currentPlanet?.name ?? "—";
@@ -1230,28 +1236,20 @@ function InterplanetaryZonesView({
 
               {!activeTrip && hasFuelToNavigate ? (
                 <div className="hangar-zone-actions">
-                  {(!isInLocalZone || Boolean(selection && !selectionIsCurrent)) ? (
-                    <button
-                      type="button"
-                      className="hangar-confirm-button"
-                      disabled={startDisabled}
-                      onClick={() => {
-                        if (selection) onStartInterplanetaryTravel(selection.coordinate);
-                      }}
-                    >
-                      {actionLabel}
-                    </button>
-                  ) : null}
-                  {isInLocalZone ? (
-                    <button
-                      type="button"
-                      className="hangar-zone-return-button"
-                      disabled={returnDisabled}
-                      onClick={onReturnInterplanetaryTravel}
-                    >
-                      {returningInterplanetaryTravel ? "Regresando…" : "Regresar"}
-                    </button>
-                  ) : null}
+                  <button
+                    type="button"
+                    className={shouldReturnToPlanet ? "hangar-zone-return-button" : "hangar-confirm-button"}
+                    disabled={actionDisabled}
+                    onClick={() => {
+                      if (shouldReturnToPlanet) {
+                        onReturnInterplanetaryTravel();
+                      } else if (selection) {
+                        onStartInterplanetaryTravel(selection.coordinate);
+                      }
+                    }}
+                  >
+                    {actionLabel}
+                  </button>
                 </div>
               ) : null}
             </div>
