@@ -44,7 +44,6 @@ type CargoItem = {
   physical_state: string;
   bulk_density_kg_m3: number | null;
   fuel_type: string | null;
-  fuel_units_per_unit: number | null;
   category: string;
   food_units_per_item: number | null;
   water_units_per_item: number | null;
@@ -74,7 +73,7 @@ type Loadout = {
   packaged_modules: ShipModule[];
   liquid_tanks: LiquidTank[];
   cargo: { capacity_m3: number; used_m3: number; free_m3: number; items: CargoItem[] };
-  fuel: { current: number; maximum: number; fuel_type: string | null; quantity_unit: string; fuel_units_per_unit: number };
+  fuel: { current: number; maximum: number; fuel_type: string | null };
   food: { current: number; maximum: number };
   water: { current: number; maximum: number };
 };
@@ -118,7 +117,7 @@ function moduleCapacity(module: ShipModule): string | null {
     const compatibleFuels = module.accepted_fuel_types
       .map((fuelType) => fuelType === "petreoro" ? "Petreoro" : fuelType)
       .join(", ");
-    return "Capacidad energética " + format(module.fuel_capacity) + " UF"
+    return "Capacidad de combustible " + format(module.fuel_capacity) + " L"
       + (compatibleFuels ? " · " + compatibleFuels : "");
   }
   if (module.family === "cargo_bay") return format(module.cargo_capacity_m3) + " m³ de carga";
@@ -496,7 +495,7 @@ export function ShipLoadoutPanel({
                   const isWaterTank = tank.functional_type === "water";
                   const transferMaximum = isFuelTank
                     ? canManageModules
-                      ? Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current) / (tank.fuel_units_per_unit && tank.fuel_units_per_unit > 0 ? tank.fuel_units_per_unit : Number.POSITIVE_INFINITY))
+                      ? Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current))
                       : 0
                     : isWaterTank
                       ? Math.min(tank.quantity_l, Math.max(0, loadout.water.maximum - loadout.water.current))
@@ -682,7 +681,7 @@ export function ShipLoadoutPanel({
         ) : (
           <div className="ship-loadout__items">
             {loadout.cargo.items.map((item) => {
-              const isFuel = item.functional_type === "fuel" && item.fuel_type !== null && item.fuel_units_per_unit !== null;
+              const isFuel = item.functional_type === "fuel" && item.fuel_type !== null;
               const isFood = item.category === "food" && item.food_units_per_item !== null;
               const isFoodIngredient = item.category === "food" && item.food_units_per_item === null;
               const isWater = item.functional_type === "water" && item.water_units_per_item !== null;
