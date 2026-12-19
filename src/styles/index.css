@@ -4877,6 +4877,118 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   color: #8CE2D1;
 }
 
+.ship-loadout__mdas-slot > small {
+  color: #8CE2D1;
+  font-size: calc(7px * var(--spacetica-font-scale, 1));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ship-loadout__probe-instance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.ship-loadout__probe-instance {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid rgba(88, 215, 190, 0.28);
+  padding: 8px 2px 2px;
+}
+
+.ship-loadout__probe-instance-head,
+.ship-loadout__probe-metrics {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ship-loadout__probe-instance-head strong {
+  color: #D9E8F4;
+  font-size: calc(10px * var(--spacetica-font-scale, 1));
+}
+
+.ship-loadout__probe-instance-head > span,
+.ship-loadout__probe-metrics,
+.ship-loadout__probe-location,
+.ship-loadout__muted {
+  color: #94A8C4;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+}
+
+.ship-loadout__probe-metrics strong {
+  color: #C8D8EB;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ship-loadout__probe-meter {
+  height: 4px;
+  overflow: hidden;
+  background: rgba(168, 182, 208, 0.15);
+}
+
+.ship-loadout__probe-meter > span {
+  display: block;
+  height: 100%;
+  background: #55CDB8;
+  transition: width 160ms ease;
+}
+
+.ship-loadout__probe-location {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ship-loadout__probe-contents {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-left: 1px solid rgba(88, 215, 190, 0.32);
+  padding-left: 7px;
+}
+
+.ship-loadout__probe-contents > div {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #AFC1D8;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+}
+
+.ship-loadout__probe-contents strong {
+  flex: 0 0 auto;
+  color: #D6E7F3;
+  font-variant-numeric: tabular-nums;
+}
+
+.ship-loadout__probe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ship-loadout__probe-actions .ship-loadout__secondary {
+  padding: 6px 8px;
+}
+
+.ship-cargo-item--stored {
+  align-items: stretch;
+}
+
+.ship-cargo-item--stored .ship-loadout__probe-meter {
+  margin: 0 2px 4px;
+}
+
 .ship-cargo-item--probe .ship-cargo-item__tag {
   border-color: rgba(88, 215, 190, 0.45);
   color: #8CE2D1 !important;
