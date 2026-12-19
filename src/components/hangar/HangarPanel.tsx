@@ -273,10 +273,16 @@ function PlanetaryMap({
       );
       const departure = new Date(transit.departed_at).getTime();
       const arrival = new Date(transit.arrives_at).getTime();
-      const duration = Math.max(0, arrival - departure);
+      const pausedMs = Math.max(0, Number(transit.fuel_paused_seconds ?? 0) * 1000);
+      const isRefueling = transit.status === "refueling" && transit.refueling_started_at !== null;
+      const completedPauseMs = isRefueling ? Math.max(0, pausedMs - 60_000) : pausedMs;
+      const duration = Math.max(0, arrival - departure - pausedMs);
+      const movementElapsed = isRefueling
+        ? Date.parse(transit.refueling_started_at!) - departure - completedPauseMs
+        : now - departure - pausedMs;
       const progress = duration <= 0
         ? 1
-        : Math.max(0, Math.min(1, (now - departure) / duration));
+        : Math.max(0, Math.min(1, movementElapsed / duration));
 
       transitPosition = {
         phase: startPhase + (endPhase - startPhase) * progress,
