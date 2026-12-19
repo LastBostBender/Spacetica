@@ -22,6 +22,7 @@ type WorkshopGood = {
   functional_type: string;
   fuel_type: string | null;
   cargo_volume_m3: number;
+  purchase_capacity_quantity: number;
   buy_price_credits: number;
   inventory_quantity: number;
 };
@@ -141,10 +142,10 @@ function modulePurchaseSpace(
 }
 
 function maxPurchaseQuantity(good: WorkshopGood, workshop: WorkshopState): number {
-  if (good.cargo_volume_m3 <= 0 || good.buy_price_credits <= 0) return 0;
+  if (good.buy_price_credits <= 0) return 0;
   const byCredits = Math.floor(workshop.credits / good.buy_price_credits);
-  const byCargo = Math.floor((workshop.free_cargo_m3 + 0.000001) / good.cargo_volume_m3);
-  return Math.max(0, Math.min(10_000_000, byCredits, byCargo));
+  const byStorage = Math.floor(Math.max(0, good.purchase_capacity_quantity) + 0.000001);
+  return Math.max(0, Math.min(10_000_000, byCredits, byStorage));
 }
 
 function maxSaleQuantity(good: SellGood, workshop: WorkshopState): number {
