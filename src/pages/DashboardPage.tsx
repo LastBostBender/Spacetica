@@ -1522,6 +1522,7 @@ export function DashboardPage() {
         ship={ship}
         displayedShip={displayShip}
         activeTripId={activeFuelTrip?.id ?? null}
+        refueling={activeFuelTrip?.status === "refueling"}
         carrierStatus={carrierReservation?.status ?? null}
         expandSignal={supplyAlertExpandSignal}
         now={now}
