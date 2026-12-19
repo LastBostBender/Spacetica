@@ -9716,3 +9716,85 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   letter-spacing: 0.035em;
   text-shadow: 0 0 7px rgba(104, 214, 206, 0.22);
 }
+
+
+/* Probe deployment and recovery notifications. */
+.supply-alert--probe {
+  --supply-accent: #79E7A0;
+}
+
+.probe-ready-alert-stack {
+  width: 100%;
+}
+
+.probe-ready-alert__location {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  color: #BFCBE0;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  line-height: 1.35;
+}
+
+.probe-ready-alert__location > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.probe-ready-alert__location > span[aria-hidden="true"] {
+  color: rgba(191, 203, 224, 0.52);
+}
+
+.port-sidebar__button.is-probe-ready-alert {
+  color: #79E7A0;
+  border-color: rgba(121, 231, 160, 0.48);
+  box-shadow: 0 0 11px rgba(80, 218, 137, 0.22), inset 0 0 8px rgba(80, 218, 137, 0.08);
+}
+
+.hangar-zone-cell.is-probed {
+  border-color: rgba(113, 231, 151, 0.38);
+}
+
+.hangar-zone-cell__satellite {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  color: #79E7A0;
+  filter: drop-shadow(0 0 4px rgba(93, 255, 155, 0.85));
+  pointer-events: none;
+}
+
+.ship-loadout__probe-deploy-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ship-loadout__probe-deploy-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 68px;
+}
+
+.ship-loadout__probe-deploy-controls label > span {
+  color: var(--muted-text, #9DAAC0);
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ship-loadout__probe-deploy-controls select {
+  min-height: 30px;
+  min-width: 68px;
+  padding: 4px 7px;
+  border: 1px solid rgba(121, 231, 160, 0.30);
+  border-radius: 4px;
+  color: #D9E8E1;
+  background: rgba(9, 23, 26, 0.84);
+  font: inherit;
+}
