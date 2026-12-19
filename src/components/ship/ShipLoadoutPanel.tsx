@@ -286,8 +286,8 @@ export function ShipLoadoutPanel({
   const [notice, setNotice] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<"modules" | "storage">("modules");
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     const { data, error: loadError } = await supabase.rpc("get_ship_loadout");
     if (loadError) {
       setLoadout(null);
@@ -296,12 +296,23 @@ export function ShipLoadoutPanel({
       setLoadout(data as unknown as Loadout);
       setError(null);
     }
-    setLoading(false);
+    if (showLoading) setLoading(false);
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const hasDeployedProbes = loadout?.mdas_modules.some((mdas) =>
+      mdas.slots.some((slot) => slot.instance.status === "deployed"),
+    ) ?? false;
+    if (!hasDeployedProbes) return;
+    const refreshId = window.setInterval(() => {
+      void load(false);
+    }, 30_000);
+    return () => window.clearInterval(refreshId);
+  }, [loadout, load]);
 
   async function installModule(module: ShipModule) {
     if (!canManageModules || busyModule !== null) return;
