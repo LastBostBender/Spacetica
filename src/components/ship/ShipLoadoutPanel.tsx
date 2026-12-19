@@ -90,6 +90,8 @@ const formatVolume = (value: number) => value > 0 && value < 0.01
   ? volumeNumberFormat.format(value)
   : format(value);
 const formatInventoryQuantity = (value: number) => volumeNumberFormat.format(value);
+const liquidNumberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 3 });
+const formatLitres = (value: number) => liquidNumberFormat.format(value);
 
 function quantityUnitLabel(unit: string): string {
   if (unit === "kg") return "kg";
@@ -296,7 +298,7 @@ export function ShipLoadoutPanel({
     } else if ((data as { error?: string } | null)?.error) {
       setError(unpackErrorMessage((data as { error: string }).error));
     } else {
-      setNotice(format(quantity) + " L de " + item.name + " almacenados.");
+      setNotice(formatLitres(quantity) + " L de " + item.name + " almacenados.");
       await load();
       onShipUpdated();
     }
@@ -327,7 +329,7 @@ export function ShipLoadoutPanel({
       setError(unpackErrorMessage((data as { error: string }).error));
     } else {
       const targetLabel = target === "engine" ? "motor" : "depósito de agua";
-      setNotice(format(quantity) + " L transferidos del tanque al " + targetLabel + ".");
+      setNotice(formatLitres(quantity) + " L transferidos del tanque al " + targetLabel + ".");
       await load();
       onShipUpdated();
     }
@@ -495,7 +497,7 @@ export function ShipLoadoutPanel({
                       <div className="ship-cargo-item__main">
                         <div>
                           <strong>{tank.name}</strong>
-                          <span>{tank.good_name ?? "Vacío"} · {format(tank.quantity_l)} / {format(tank.capacity_l)} L</span>
+                          <span>{tank.good_name ?? "Vacío"} · {formatLitres(tank.quantity_l)} / {formatLitres(tank.capacity_l)} L</span>
                         </div>
                         <span className="ship-cargo-item__tag ship-cargo-item__tag--water">Reserva</span>
                       </div>
@@ -730,7 +732,7 @@ export function ShipLoadoutPanel({
                                 >
                                   {compatibleTanks.map((tank) => (
                                     <option key={tank.id} value={tank.id}>
-                                      {tank.name} · {format(tank.free_l)} L libres
+                                      {tank.name} · {formatLitres(tank.free_l)} L libres
                                     </option>
                                   ))}
                                 </select>
