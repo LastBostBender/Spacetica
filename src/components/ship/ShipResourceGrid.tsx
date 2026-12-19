@@ -1,7 +1,7 @@
 import { Droplets, Fuel, Shield, Utensils } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Ship } from "../../types/database";
-import { shipResourcePercentage, shipResourcePercentageValue } from "../../lib/shipResources";
+import { formatFuelQuantity, shipResourcePercentage, shipResourcePercentageValue } from "../../lib/shipResources";
 
 type ShipResource = {
   key: "hull" | "fuel" | "food" | "water";
@@ -10,6 +10,7 @@ type ShipResource = {
   maximum: number;
   icon: LucideIcon;
   unit: string;
+  displayQuantity?: string;
 };
 
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 3 });
@@ -61,7 +62,7 @@ function ResourceGauge({ resource }: { resource: ShipResource }) {
         </div>
       </div>
       <strong className="ship-resource__quantity">
-        {format(resource.current)} / {format(resource.maximum)} {resource.unit}
+        {resource.displayQuantity ?? `${format(resource.current)} / ${format(resource.maximum)} ${resource.unit}`}
       </strong>
     </article>
   );
@@ -70,7 +71,16 @@ function ResourceGauge({ resource }: { resource: ShipResource }) {
 export function ShipResourceGrid({ ship }: { ship: Ship }) {
   const resources: ShipResource[] = [
     { key: "hull", label: "Integridad del casco", current: ship.hull_integrity, maximum: ship.max_hull, icon: Shield, unit: "IC" },
-    { key: "fuel", label: "Combustible", current: ship.fuel, maximum: ship.max_fuel, icon: Fuel, unit: "L" },
+    {
+      key: "fuel",
+      label: "Combustible",
+      current: ship.fuel,
+      maximum: ship.max_fuel,
+      icon: Fuel,
+      unit: "UF",
+      displayQuantity: formatFuelQuantity(ship.fuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit)
+        + " / " + formatFuelQuantity(ship.max_fuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit),
+    },
     { key: "food", label: "Alimento", current: ship.food, maximum: ship.max_food, icon: Utensils, unit: "UN" },
     { key: "water", label: "Agua", current: ship.water, maximum: ship.max_water, icon: Droplets, unit: "L" },
   ];
