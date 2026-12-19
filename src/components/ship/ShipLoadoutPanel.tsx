@@ -62,7 +62,6 @@ type LiquidTank = {
   functional_type: string | null;
   fuel_type: string | null;
   quantity_unit: string | null;
-  fuel_units_per_unit: number | null;
   quantity_l: number;
   free_l: number;
 };
