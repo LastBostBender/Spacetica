@@ -679,7 +679,7 @@ export function ShipLoadoutPanel({
         ) : (
           <div className="ship-loadout__items">
             {loadout.cargo.items.map((item) => {
-              const isFuel = item.functional_type === "fuel" && item.fuel_type !== null && item.fuel_units_per_item !== null;
+              const isFuel = item.functional_type === "fuel" && item.fuel_type !== null && item.fuel_units_per_unit !== null;
               const isFood = item.category === "food" && item.food_units_per_item !== null;
               const isFoodIngredient = item.category === "food" && item.food_units_per_item === null;
               const isWater = item.functional_type === "water" && item.water_units_per_item !== null;
