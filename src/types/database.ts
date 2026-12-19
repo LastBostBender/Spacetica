@@ -387,7 +387,7 @@ export type Database = {
           code: string
           food_units_per_item: number | null
           fuel_type: string | null
-          fuel_units_per_item: number | null
+          fuel_units_per_unit: number | null
           functional_type: string
           name: string
           reference_price_credits: number
@@ -403,7 +403,7 @@ export type Database = {
           code: string
           food_units_per_item?: number | null
           fuel_type?: string | null
-          fuel_units_per_item?: number | null
+          fuel_units_per_unit?: number | null
           functional_type?: string
           name: string
           reference_price_credits: number
@@ -418,7 +418,7 @@ export type Database = {
           code?: string
           food_units_per_item?: number | null
           fuel_type?: string | null
-          fuel_units_per_item?: number | null
+          fuel_units_per_unit?: number | null
           functional_type?: string
           name?: string
           reference_price_credits?: number
@@ -1620,6 +1620,8 @@ export type Database = {
           credits: number
           food: number
           fuel: number
+          fuel_quantity_unit: string
+          fuel_units_per_unit: number
           hull_integrity: number
           hull_volume_m3: number
           id: string
@@ -1649,6 +1651,8 @@ export type Database = {
           credits?: number
           food?: number
           fuel?: number
+          fuel_quantity_unit?: string
+          fuel_units_per_unit?: number
           hull_integrity?: number
           hull_volume_m3?: number
           id?: string
@@ -1677,6 +1681,8 @@ export type Database = {
           credits?: number
           food?: number
           fuel?: number
+          fuel_quantity_unit?: string
+          fuel_units_per_unit?: number
           hull_integrity?: number
           hull_volume_m3?: number
           id?: string
@@ -1940,6 +1946,8 @@ export type Database = {
           credits: number
           food: number
           fuel: number
+          fuel_quantity_unit: string
+          fuel_units_per_unit: number
           hull_integrity: number
           hull_volume_m3: number
           id: string
