@@ -1230,16 +1230,18 @@ function InterplanetaryZonesView({
 
               {!activeTrip && hasFuelToNavigate ? (
                 <div className="hangar-zone-actions">
-                  <button
-                    type="button"
-                    className="hangar-confirm-button"
-                    disabled={startDisabled}
-                    onClick={() => {
-                      if (selection) onStartInterplanetaryTravel(selection.coordinate);
-                    }}
-                  >
-                    {actionLabel}
-                  </button>
+                  {(!isInLocalZone || Boolean(selection && !selectionIsCurrent)) ? (
+                    <button
+                      type="button"
+                      className="hangar-confirm-button"
+                      disabled={startDisabled}
+                      onClick={() => {
+                        if (selection) onStartInterplanetaryTravel(selection.coordinate);
+                      }}
+                    >
+                      {actionLabel}
+                    </button>
+                  ) : null}
                   {isInLocalZone ? (
                     <button
                       type="button"
