@@ -12,7 +12,7 @@ type ShipResource = {
   unit: string;
 };
 
-const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
+const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 3 });
 const format = (value: number) => numberFormat.format(value);
 const gaugeTicks = Array.from({ length: 33 }, (_, index) => {
   const angle = Math.PI - (index / 32) * Math.PI;
