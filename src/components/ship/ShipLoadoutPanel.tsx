@@ -255,7 +255,7 @@ function probeErrorMessage(message: string): string {
   if (message.includes("PROBE_NOT_IN_COMPATIBLE_MDAS")) return "La sonda no está integrada en un MDAS compatible.";
   if (message.includes("PROBE_LIFE_EXHAUSTED")) return "La vida útil de esta sonda se ha agotado.";
   if (message.includes("PROBE_MUST_BE_UNLOADED_BEFORE_DEPLOYMENT")) return "Descarga los recursos antes de volver a desplegar la sonda.";
-  if (message.includes("NO_DISCOVERABLE_RESOURCES_AT_COORDINATE")) return "No hay recursos configurados para el anillo de esta coordenada.";
+  if (message.includes("NO_DISCOVERABLE_RESOURCES_AT_COORDINATE")) return "Este anillo aún no tiene recursos configurados para el análisis de sondas.";
   if (message.includes("PROBE_DEPLOYMENT_REQUIRES_INTERPLANETARY_COORDINATE")) return "La sonda solo puede lanzarse desde una coordenada interplanetaria estable.";
   if (message.includes("INVALID_PROBE_CYCLE_COUNT")) return "Selecciona una cantidad de ciclos válida.";
   if (message.includes("PROBE_MUST_BE_RECOVERED_AT_DEPLOYMENT_COORDINATE")) return "Debes regresar a la coordenada de despliegue para recuperar la sonda.";
@@ -436,34 +436,46 @@ export function ShipLoadoutPanel({
     setBusyGood("probe:" + probe.id);
     setError(null);
     setNotice(null);
-    const response = operation === "deploy"
-      ? await supabase.rpc("deploy_probe", {
-          p_probe_instance_id: probe.id,
-          p_cycles: cycles ?? 1,
-        })
-      : operation === "retrieve"
-        ? await supabase.rpc("retrieve_probe", { p_probe_instance_id: probe.id })
-        : await supabase.rpc("unload_probe", { p_probe_instance_id: probe.id });
-    const { data, error: operationError } = response;
-    if (operationError) {
-      setError(backendErrorMessage(operationError, probeErrorMessage(operationError.message)));
-    } else {
+
+    try {
+      const response = operation === "deploy"
+        ? await supabase.rpc("deploy_probe", {
+            p_probe_instance_id: probe.id,
+            p_cycles: cycles ?? 1,
+          })
+        : operation === "retrieve"
+          ? await supabase.rpc("retrieve_probe", { p_probe_instance_id: probe.id })
+          : await supabase.rpc("unload_probe", { p_probe_instance_id: probe.id });
+      const { data, error: operationError } = response;
+
+      if (operationError) {
+        setError(backendErrorMessage(operationError, probeErrorMessage(operationError.message)));
+        return;
+      }
+
       const resultError = rpcErrorMessage(data);
       if (resultError) {
         setError(probeErrorMessage(resultError));
-      } else {
-        setNotice(
-          operation === "deploy"
-            ? "Sonda desplegada."
-            : operation === "retrieve"
-              ? "Sonda recuperada."
-              : "Recursos transferidos desde la sonda hasta los almacenamientos disponibles.",
-        );
-        await load();
-        onShipUpdated();
+        return;
       }
+
+      setNotice(
+        operation === "deploy"
+          ? "Sonda desplegada."
+          : operation === "retrieve"
+            ? "Sonda recuperada."
+            : "Recursos transferidos desde la sonda hasta los almacenamientos disponibles.",
+      );
+      await load();
+      onShipUpdated();
+    } catch (operationError) {
+      const message = operationError instanceof Error
+        ? operationError.message
+        : String(operationError);
+      setError(probeErrorMessage(message));
+    } finally {
+      setBusyGood(null);
     }
-    setBusyGood(null);
   }
 
   async function unpackFood(item: CargoItem, quantity: number) {
@@ -589,6 +601,8 @@ export function ShipLoadoutPanel({
 
   return (
     <div className="ship-loadout">
+      {error ? <p className="ship-loadout__error" role="alert">{error}</p> : null}
+      {notice ? <p className="ship-loadout__notice" role="status">{notice}</p> : null}
       <div className="market-panel__filters" role="group" aria-label="Secciones del perfil de nave">
         <button
           type="button"
@@ -1438,8 +1452,6 @@ export function ShipLoadoutPanel({
         </>
       ) : null}
 
-      {error ? <p className="ship-loadout__error" role="alert">{error}</p> : null}
-      {notice ? <p className="ship-loadout__notice" role="status">{notice}</p> : null}
     </div>
   );
 }
