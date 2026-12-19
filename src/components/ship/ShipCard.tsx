@@ -1,12 +1,26 @@
 import { Blend, Fuel, Shield, Ship as ShipIcon } from "lucide-react";
 import { formatCredits } from "../../lib/credits";
+import { formatFuelQuantity } from "../../lib/shipResources";
 import type { Ship } from "../../types/database";
 import { Panel } from "../ui";
 
 export function ShipCard({ ship }: { ship: Ship }) {
   const stats = [
-    { label: "Integridad del casco", value: ship.hull_integrity, max: ship.max_hull, icon: Shield, unit: "IC" },
-    { label: "Combustible", value: ship.fuel, max: ship.max_fuel, icon: Fuel, unit: "L" },
+    {
+      label: "Integridad del casco",
+      value: ship.hull_integrity,
+      max: ship.max_hull,
+      display: ship.hull_integrity + "/" + ship.max_hull + " IC",
+      icon: Shield,
+    },
+    {
+      label: "Combustible",
+      value: ship.fuel,
+      max: ship.max_fuel,
+      display: formatFuelQuantity(ship.fuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit)
+        + " / " + formatFuelQuantity(ship.max_fuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit),
+      icon: Fuel,
+    },
   ];
 
   return (
@@ -27,7 +41,7 @@ export function ShipCard({ ship }: { ship: Ship }) {
             <div key={stat.label} className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em]"><Icon size={15} strokeWidth={1.5} /> {stat.label}</span>
-                <span className="font-mono text-xs tabular-nums">{stat.value}/{stat.max} {stat.unit}</span>
+                <span className="font-mono text-xs tabular-nums">{stat.display}</span>
               </div>
               <div className="h-2 border border-carbon p-[1px]">
                 <div className="h-full bg-carbon" style={{ width: `${percentage}%` }} />
