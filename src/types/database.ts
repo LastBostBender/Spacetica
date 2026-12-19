@@ -1320,18 +1320,21 @@ export type Database = {
           integrated_at: string
           module_id: string
           probe_code: string
+          probe_instance_id: string
           slot_number: number
         }
         Insert: {
           integrated_at?: string
           module_id: string
           probe_code: string
+          probe_instance_id: string
           slot_number: number
         }
         Update: {
           integrated_at?: string
           module_id?: string
           probe_code?: string
+          probe_instance_id?: string
           slot_number?: number
         }
         Relationships: [
@@ -2189,6 +2192,9 @@ export type Database = {
         Args: { p_probe_code: string; p_quantity: number }
         Returns: Json
       }
+      deploy_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
+      retrieve_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
+      unload_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
       get_ship_loadout: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_rescue_missions_board: {
         Args: Record<PropertyKey, never>
