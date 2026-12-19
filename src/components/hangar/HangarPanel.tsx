@@ -7,6 +7,7 @@ import {
   getOrbitalPosition,
 } from "../../lib/orbits";
 import type { Planet, Ship, System, Tables } from "../../types/database";
+import { formatFuelQuantity } from "../../lib/shipResources";
 
 export type HangarView = "planetary" | "zones";
 type TravelConfig = Tables<"planetary_travel_config">;
@@ -546,7 +547,7 @@ function PlanetaryTravelView({
                   <ResourceValue
                     icon={Fuel}
                     label="Combustible previsto"
-                    value={requiredFuel !== null ? formatResourceAmount(requiredFuel, "L") : "—"}
+                    value={requiredFuel !== null ? formatFuelQuantity(requiredFuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit) : "—"}
                   />
                   <ResourceValue
                     icon={Utensils}
@@ -647,7 +648,7 @@ function TransitView({
               <ResourceValue
                 icon={Fuel}
                 label="Combustible a bordo"
-                value={formatResourceAmount(Number(ship.fuel), "L")}
+                value={formatFuelQuantity(Number(ship.fuel), ship.fuel_quantity_unit, ship.fuel_units_per_unit)}
               />
               <ResourceValue
                 icon={Utensils}
@@ -1131,7 +1132,7 @@ function InterplanetaryZonesView({
                   <ResourceValue
                     icon={Fuel}
                     label="Combustible a bordo"
-                    value={formatResourceAmount(Number(ship.fuel), "L")}
+                    value={formatFuelQuantity(Number(ship.fuel), ship.fuel_quantity_unit, ship.fuel_units_per_unit)}
                   />
                   <ResourceValue
                     icon={Utensils}
@@ -1166,7 +1167,7 @@ function InterplanetaryZonesView({
                       icon={Fuel}
                       label="Combustible previsto"
                       value={displayFuel !== null && displayFuel !== undefined
-                        ? formatResourceAmount(Number(displayFuel), "L")
+                        ? formatFuelQuantity(Number(displayFuel), ship.fuel_quantity_unit, ship.fuel_units_per_unit)
                         : "—"}
                     />
                     <ResourceValue
