@@ -30,6 +30,7 @@ type MarketGood = {
   buy_price_credits: number;
   sell_price_credits: number;
   inventory_quantity: number;
+  probe_type?: string | null;
 };
 type MarketState = {
   credits: number;
@@ -304,6 +305,11 @@ export function MarketPanel({
                     : <>{side === "buy" ? "Comprar" : "Vender"} · <CreditAmount value={totalPrice} iconSize={11} /></>}
                 </button>
               </div>
+              {good.probe_type ? (
+                <p className="market-good__probe-tag">
+                  Sonda · {good.probe_type === "analysis" ? "Análisis" : good.probe_type.replaceAll("_", " ")}
+                </p>
+              ) : null}
               <label className="market-good__slider">
                   <span>
                     <span>Cantidad</span>
