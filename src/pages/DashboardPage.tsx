@@ -1351,7 +1351,6 @@ export function DashboardPage() {
     ?? "Nombre desconocido";
   const canOperateProbesAtCurrentCoordinate = Boolean(
     !hangarLoading
-    && Number(ship.fuel) > 0
     && ship.local_zone_coordinate
     && ship.local_zone_side
     && ship.local_zone_trip_id
