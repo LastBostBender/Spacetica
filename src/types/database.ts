@@ -1317,6 +1317,9 @@ export type Database = {
           fuel_warning_at: string | null
           refueling_started_at: string | null
           refueling_until: string | null
+          refueling_progress: number | null
+          refueling_position_x: number | null
+          refueling_position_y: number | null
           fuel_consumed: number
           fuel_cost: number
           fuel_per_distance: number
@@ -1354,6 +1357,12 @@ export type Database = {
           fuel_warning_at?: string | null
           refueling_started_at?: string | null
           refueling_until?: string | null
+          refueling_progress?: number | null
+          refueling_position_x?: number | null
+          refueling_position_y?: number | null
+          refueling_progress?: number | null
+          refueling_position_x?: number | null
+          refueling_position_y?: number | null
           fuel_consumed?: number
           fuel_cost: number
           fuel_per_distance?: number
