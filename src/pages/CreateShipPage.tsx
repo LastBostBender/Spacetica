@@ -76,7 +76,7 @@ export function CreateShipPage() {
                 <p className="mt-3 text-[10px] uppercase tracking-[0.14em] text-muted">Cangrejo espacial / Fragata neo-modular</p>
               </div>
               <div className="space-y-4">
-                <div className="flex items-center justify-between text-xs"><span className="flex items-center gap-2 uppercase tracking-[0.12em]"><Shield size={15} /> IC</span><span className="font-mono">100 / 100</span></div>
+                <div className="flex items-center justify-between text-xs"><span className="flex items-center gap-2 uppercase tracking-[0.12em]"><Shield size={15} /> IC</span><span className="font-mono">100 / 100 L</span></div>
                 <div className="flex items-center justify-between text-xs"><span className="flex items-center gap-2 uppercase tracking-[0.12em]"><Fuel size={15} /> Combustible</span><span className="font-mono">100 / 100</span></div>
                 <div className="flex items-center justify-between border-t border-hairline pt-4 text-xs"><span className="uppercase tracking-[0.12em]">Créditos</span><span className="font-mono">0</span></div>
               </div>
