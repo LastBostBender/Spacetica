@@ -187,7 +187,7 @@ export function MarketPanel({
     );
   }
 
-  const marketGoods = side === "buy" ? market.goods : market.sell_goods;
+  const marketGoods = side === "buy" ? market.goods : (market.sell_goods ?? market.goods);
   const availableBranches = Array.from(new Set(marketGoods.map((good) => good.branch)));
   const visibleGoods = marketGoods
     .filter((good) =>
