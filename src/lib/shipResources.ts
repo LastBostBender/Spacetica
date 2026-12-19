@@ -14,26 +14,7 @@ export function shipResourcePercentageValue(current: number, maximum: number): n
 }
 
 
-export function nativeFuelQuantity(energyUnits: number, fuelUnitsPerUnit: number): number {
-  const conversion = Number.isFinite(fuelUnitsPerUnit) && fuelUnitsPerUnit > 0
-    ? fuelUnitsPerUnit
-    : 1;
-  return Math.max(0, Number.isFinite(energyUnits) ? energyUnits : 0) / conversion;
-}
-
-export function fuelQuantityUnitLabel(unit: string | null | undefined): string {
-  if (unit === "kg") return "kg";
-  if (unit === "L") return "L";
-  if (unit === "package") return "paq.";
-  if (unit === "unit") return "U";
-  return "UF";
-}
-
-export function formatFuelQuantity(
-  energyUnits: number,
-  quantityUnit: string | null | undefined,
-  fuelUnitsPerUnit: number | null | undefined,
-): string {
-  const quantity = nativeFuelQuantity(energyUnits, Number(fuelUnitsPerUnit ?? 1));
-  return formatDisplayNumber(quantity) + " " + fuelQuantityUnitLabel(quantityUnit);
+export function formatFuelQuantity(litres: number): string {
+  const quantity = Number.isFinite(litres) ? Math.max(0, litres) : 0;
+  return formatDisplayNumber(quantity) + " L";
 }
