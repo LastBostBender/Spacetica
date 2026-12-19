@@ -91,7 +91,7 @@ const formatVolume = (value: number) => value > 0 && value < 0.01
   : format(value);
 const formatInventoryQuantity = (value: number) => volumeNumberFormat.format(value);
 
-function quantityUnitLabel(unit: string, quantity: number): string {
+function quantityUnitLabel(unit: string): string {
   if (unit === "kg") return "kg";
   if (unit === "L") return "L";
   if (unit === "package") return "paq.";
@@ -668,14 +668,6 @@ export function ShipLoadoutPanel({
               const isFoodIngredient = item.category === "food" && item.food_units_per_item === null;
               const isWater = item.functional_type === "water" && item.water_units_per_item !== null;
               const compatible = isFuel && engineFuelTypes.includes(item.fuel_type as string);
-              const freeFuel = Math.max(0, loadout.fuel.maximum - loadout.fuel.current);
-              const maxByTank = isFuel
-                ? Math.max(0, (freeFuel + 0.000001) / (item.fuel_units_per_item as number))
-                : 0;
-              const maxFuelTransfer = Math.min(item.quantity, maxByTank);
-              const selectedFuelQuantity = maxFuelTransfer > 0
-                ? Math.min(maxFuelTransfer, Math.max(0.001, quantities[item.good_code] ?? Math.min(1, maxFuelTransfer)))
-                : 0;
               const freeFood = Math.max(0, loadout.food.maximum - loadout.food.current);
               const maxByVending = isFood
                 ? Math.floor((freeFood + 0.000001) / (item.food_units_per_item as number))
@@ -684,14 +676,7 @@ export function ShipLoadoutPanel({
               const selectedFoodQuantity = maxFoodTransfer > 0
                 ? Math.min(maxFoodTransfer, Math.max(1, quantities[item.good_code] ?? 1))
                 : 0;
-              const freeWater = Math.max(0, loadout.water.maximum - loadout.water.current);
-              const maxByWaterTank = isWater
-                ? Math.max(0, (freeWater + 0.000001) / (item.water_units_per_item as number))
-                : 0;
-              const maxWaterTransfer = Math.min(item.quantity, maxByWaterTank);
-              const selectedWaterQuantity = maxWaterTransfer > 0
-                ? Math.min(maxWaterTransfer, Math.max(0.001, quantities[item.good_code] ?? Math.min(1, maxWaterTransfer)))
-                : 0;
+
 
               return (
                 <article className="ship-cargo-item" key={item.good_code}>
