@@ -1317,6 +1317,7 @@ export type Database = {
           fuel_warning_at: string | null
           refueling_started_at: string | null
           refueling_until: string | null
+          refueling_reference_planet_number: number | null
           refueling_progress: number | null
           refueling_position_x: number | null
           refueling_position_y: number | null
@@ -1357,6 +1358,7 @@ export type Database = {
           fuel_warning_at?: string | null
           refueling_started_at?: string | null
           refueling_until?: string | null
+          refueling_reference_planet_number?: number | null
           refueling_progress?: number | null
           refueling_position_x?: number | null
           refueling_position_y?: number | null
@@ -2302,6 +2304,7 @@ export type Database = {
           fuel_warning_at: string | null
           refueling_started_at: string | null
           refueling_until: string | null
+          refueling_reference_planet_number: number | null
           refueling_progress: number | null
           refueling_position_x: number | null
           refueling_position_y: number | null
@@ -2351,6 +2354,7 @@ export type Database = {
           fuel_warning_at: string | null
           refueling_started_at: string | null
           refueling_until: string | null
+          refueling_reference_planet_number: number | null
           refueling_progress: number | null
           refueling_position_x: number | null
           refueling_position_y: number | null
