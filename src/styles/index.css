@@ -9756,7 +9756,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .hangar-zone-cell.is-probed {
   position: relative;
-  border-color: rgba(113, 231, 151, 0.38);
+  border: 1px solid rgba(113, 231, 151, 0.38);
 }
 
 .hangar-zone-cell__satellite {
