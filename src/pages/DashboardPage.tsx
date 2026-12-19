@@ -40,7 +40,7 @@ import { EditProfileDialog } from "../components/profile/EditProfileDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { useServerClock } from "../hooks/useServerClock";
-import { shipResourcePercentage } from "../lib/shipResources";
+import { formatFuelQuantity, shipResourcePercentage } from "../lib/shipResources";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../lib/backendErrors";
@@ -161,11 +161,13 @@ function ResourceIndicator({
   label,
   current,
   maximum,
+  detail,
 }: {
   icon: LucideIcon;
   label: string;
   current: number;
   maximum: number;
+  detail?: string;
 }) {
   const percentage = resourcePercentage(current, maximum);
   const formattedPercentage = String(Math.round(percentage));
@@ -178,7 +180,7 @@ function ResourceIndicator({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Number(percentage.toFixed(2))}
-      title={`${label}: ${Number.isInteger(current) ? current : current.toFixed(2)} / ${maximum}`}
+      title={`${label}: ${detail ?? `${Number.isInteger(current) ? current : current.toFixed(2)} / ${maximum}`}`}
     >
       <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
       <span>{formattedPercentage} %</span>
@@ -1471,7 +1473,7 @@ export function DashboardPage() {
           <span className="port-head__captain" title={`Cptn. ${captainName}`}>Cptn. {captainName}</span>
         </button>
         <div className="port-head__resources" aria-label="Estado de recursos">
-          <ResourceIndicator icon={Fuel} label="Combustible" current={displayShip.fuel} maximum={displayShip.max_fuel} />
+          <ResourceIndicator icon={Fuel} label="Combustible" current={displayShip.fuel} maximum={displayShip.max_fuel} detail={formatFuelQuantity(displayShip.fuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit) + " / " + formatFuelQuantity(displayShip.max_fuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit)} />
           <ResourceIndicator icon={Utensils} label="Alimento" current={displayShip.food} maximum={displayShip.max_food} />
           <ResourceIndicator icon={Droplets} label="Agua" current={displayShip.water} maximum={displayShip.max_water} />
           <ResourceIndicator icon={Shield} label="Integridad del casco" current={displayShip.hull_integrity} maximum={displayShip.max_hull} />
