@@ -1651,6 +1651,7 @@ export type Database = {
           credits: number
           food: number
           fuel: number
+          fuel_type: string | null
           fuel_quantity_unit: string
           fuel_units_per_unit: number
           hull_integrity: number
@@ -1682,6 +1683,7 @@ export type Database = {
           credits?: number
           food?: number
           fuel?: number
+          fuel_type?: string | null
           fuel_quantity_unit?: string
           fuel_units_per_unit?: number
           hull_integrity?: number
