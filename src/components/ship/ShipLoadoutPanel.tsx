@@ -609,7 +609,7 @@ export function ShipLoadoutPanel({
                     <div className="ship-cargo-item__transfer">
                       <div className="ship-cargo-item__fuel-value">
                         <Fuel size={14} />
-                        <span>{format(item.fuel_units_per_item as number)} L por L</span>
+                        <span>Transferencia directa en litros</span>
                       </div>
                       {!compatible ? (
                         <span className="ship-loadout__muted">No compatible con el motor instalado.</span>
@@ -648,7 +648,7 @@ export function ShipLoadoutPanel({
                     <div className="ship-cargo-item__transfer">
                       <div className="ship-cargo-item__food-value">
                         <Utensils size={14} />
-                        <span>{format(item.food_units_per_item as number)} UN por unidad</span>
+                        <span>{format(item.food_units_per_item as number)} UN por pizza</span>
                       </div>
                       {maxFoodTransfer <= 0 ? (
                         <span className="ship-loadout__muted">Capacidad insuficiente en la expendedora.</span>
@@ -687,7 +687,7 @@ export function ShipLoadoutPanel({
                     <div className="ship-cargo-item__transfer">
                       <div className="ship-cargo-item__water-value">
                         <Droplets size={14} />
-                        <span>{format(item.water_units_per_item as number)} L por L</span>
+                        <span>Transferencia directa en litros</span>
                       </div>
                       {maxWaterTransfer <= 0 ? (
                         <span className="ship-loadout__muted">Capacidad insuficiente en el depósito.</span>
