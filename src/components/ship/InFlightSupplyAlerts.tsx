@@ -19,23 +19,37 @@ type CargoItem = {
   good_code: string;
   name: string;
   functional_type: string;
+  quantity_unit: string;
   fuel_type: string | null;
-  fuel_units_per_item: number | null;
+  fuel_units_per_unit: number | null;
   category: string;
   food_units_per_item: number | null;
   water_units_per_item: number | null;
   quantity: number;
 };
 
+type LiquidFuelTank = {
+  id: string;
+  good_code: string | null;
+  good_name: string | null;
+  functional_type: string | null;
+  fuel_type: string | null;
+  quantity_unit: string | null;
+  fuel_units_per_unit: number | null;
+  quantity_l: number;
+};
+
 type Loadout = {
   modules: Array<{ family: string; accepted_fuel_types: string[] }>;
+  liquid_tanks: LiquidFuelTank[];
   cargo: { items: CargoItem[] };
 };
 
 type Candidate = {
-  item: CargoItem;
+  item: Pick<CargoItem, "good_code" | "name" | "quantity_unit">;
   packages: number;
   addedUnits: number;
+  tankId?: string;
 };
 
 const resourceLabels: Record<SupplyResource, string> = {
@@ -60,40 +74,66 @@ function transferCandidate(
   const free = Math.max(0, maximum - current);
   if (free <= 0) return null;
 
+  if (resource === "fuel") {
+    const acceptedFuelTypes = loadout.modules
+      .filter((module) => module.family === "engine")
+      .flatMap((module) => module.accepted_fuel_types ?? []);
+    const candidates = loadout.liquid_tanks.flatMap((tank) => {
+      const conversion = Number(tank.fuel_units_per_unit);
+      if (
+        tank.functional_type !== "fuel"
+        || !tank.fuel_type
+        || !acceptedFuelTypes.includes(tank.fuel_type)
+        || !Number.isFinite(conversion)
+        || conversion <= 0
+        || tank.quantity_l <= 0
+      ) return [];
+
+      const quantity = Math.floor(
+        Math.min(tank.quantity_l, free / conversion) * 1000 + 0.000001,
+      ) / 1000;
+      if (quantity <= 0) return [];
+      return [{
+        item: {
+          good_code: tank.good_code ?? "",
+          name: tank.good_name ?? "Combustible en reserva",
+          quantity_unit: tank.quantity_unit ?? "L",
+        },
+        packages: quantity,
+        addedUnits: quantity * conversion,
+        tankId: tank.id,
+      }];
+    });
+    candidates.sort((left, right) => right.addedUnits - left.addedUnits);
+    return candidates[0] ?? null;
+  }
+
   const candidates = loadout.cargo.items.flatMap((item) => {
-    let unitsPerPackage = 0;
-    let compatible = false;
+    const unitsPerItem = resource === "food"
+      ? Number(item.food_units_per_item)
+      : Number(item.water_units_per_item);
+    const compatible = resource === "food"
+      ? item.category === "food" && item.food_units_per_item !== null
+      : item.functional_type === "water" && item.water_units_per_item !== null;
+    if (!compatible || !Number.isFinite(unitsPerItem) || unitsPerItem <= 0) return [];
 
-    if (resource === "fuel") {
-      const acceptedFuelTypes = loadout.modules
-        .filter((module) => module.family === "engine")
-        .flatMap((module) => module.accepted_fuel_types ?? []);
-      compatible = item.functional_type === "fuel"
-        && item.fuel_type !== null
-        && acceptedFuelTypes.includes(item.fuel_type)
-        && item.fuel_units_per_item !== null;
-      unitsPerPackage = Number(item.fuel_units_per_item);
-    } else if (resource === "food") {
-      compatible = item.category === "food" && item.food_units_per_item !== null;
-      unitsPerPackage = Number(item.food_units_per_item);
-    } else {
-      compatible = item.functional_type === "water" && item.water_units_per_item !== null;
-      unitsPerPackage = Number(item.water_units_per_item);
-    }
-
-    if (!compatible || !Number.isFinite(unitsPerPackage) || unitsPerPackage <= 0) return [];
-
-    const packages = Math.min(
+    const quantity = Math.min(
       Math.max(0, Math.floor(Number(item.quantity) || 0)),
-      Math.floor((free + 0.000001) / unitsPerPackage),
+      Math.floor((free + 0.000001) / unitsPerItem),
     );
-    if (packages <= 0) return [];
-
-    return [{ item, packages, addedUnits: packages * unitsPerPackage }];
+    if (quantity <= 0) return [];
+    return [{ item, packages: quantity, addedUnits: quantity * unitsPerItem }];
   });
 
   candidates.sort((left, right) => right.addedUnits - left.addedUnits);
   return candidates[0] ?? null;
+}
+
+function quantityUnitLabel(unit: string): string {
+  if (unit === "kg") return "kg";
+  if (unit === "L") return "L";
+  if (unit === "package") return "paq.";
+  return "U";
 }
 
 function refillErrorMessage(error: unknown): string {
@@ -266,15 +306,18 @@ export function InFlightSupplyAlerts({
     setBusyResource(resource);
     setErrors((current) => ({ ...current, [resource]: undefined }));
 
-    const rpcName = resource === "fuel"
-      ? "unpack_ship_fuel"
-      : resource === "food" ? "unpack_ship_food" : "unpack_ship_water";
+    const rpcName = resource === "food" ? "unpack_ship_food" : "unpack_ship_water";
 
     try {
-      const { data, error } = await supabase.rpc(rpcName, {
-        p_good_code: candidate.item.good_code,
-        p_quantity: candidate.packages,
-      });
+      const { data, error } = resource === "fuel"
+        ? await supabase.rpc("transfer_liquid_tank_to_engine", {
+            p_module_id: candidate.tankId,
+            p_quantity: candidate.packages,
+          })
+        : await supabase.rpc(rpcName, {
+            p_good_code: candidate.item.good_code,
+            p_quantity: candidate.packages,
+          });
 
       if (error) {
         setErrors((current) => ({ ...current, [resource]: refillErrorMessage(error) }));
@@ -323,8 +366,10 @@ export function InFlightSupplyAlerts({
               <strong>Reserva de {resourceLabels[resource]} al {percentage} %</strong>
               <span>
                 {candidate
-                  ? candidate.item.name + " · hasta " + candidate.packages + " " + (candidate.packages === 1 ? "paquete" : "paquetes") + " disponibles."
-                  : "No hay paquetes compatibles de " + resourceLabels[resource] + " en la bodega. El aviso se mantiene activo."}
+                  ? candidate.item.name + " · hasta " + candidate.packages.toLocaleString("es-ES", { maximumFractionDigits: 3 }) + " " + quantityUnitLabel(candidate.item.quantity_unit) + " disponibles."
+                  : resource === "fuel"
+                    ? "No hay combustible compatible en los tanques de reserva. El aviso se mantiene activo."
+                    : "No hay suministros compatibles de " + resourceLabels[resource] + " en la bodega. El aviso se mantiene activo."}
               </span>
               {errors[resource] ? <p className="supply-alert__error">{errors[resource]}</p> : null}
               <div className="supply-alert__actions">
