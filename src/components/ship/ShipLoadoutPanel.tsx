@@ -47,12 +47,43 @@ type ProbeInventoryItem = {
   total_volume_m3: number;
 };
 
+type ProbePayloadItem = {
+  good_code: string;
+  name: string;
+  quantity: number;
+  quantity_unit: string;
+  volume_m3: number;
+};
+
+type ProbeInstanceSummary = {
+  id: string;
+  probe_code: string;
+  probe_name: string;
+  probe_type: string;
+  status: "integrated" | "deployed" | "stored";
+  remaining_life_cycles: number;
+  life_capacity_cycles: number;
+  cycles_completed: number;
+  capacity_m3: number;
+  used_capacity_m3: number;
+  free_capacity_m3: number;
+  stop_reason: "capacity_full" | "life_exhausted" | null;
+  deployed_ring_index: number | null;
+  deployed_system_x: number | null;
+  deployed_system_y: number | null;
+  deployed_system_z: number | null;
+  deployed_at: string | null;
+  next_cycle_at: string | null;
+  contents: ProbePayloadItem[];
+};
+
 type MdasSlot = {
   slot_number: number;
   probe_code: string;
   probe_name: string;
   probe_type: string;
   cargo_volume_m3: number;
+  instance: ProbeInstanceSummary;
 };
 
 type MdasModule = {
@@ -101,6 +132,7 @@ type Loadout = {
   packaged_modules: ShipModule[];
   liquid_tanks: LiquidTank[];
   probe_inventory: ProbeInventoryItem[];
+  stored_probe_instances: ProbeInstanceSummary[];
   mdas_modules: MdasModule[];
   cargo: { capacity_m3: number; used_m3: number; free_m3: number; items: CargoItem[] };
   fuel: { current: number; maximum: number; fuel_type: string | null };
@@ -214,9 +246,17 @@ function probeErrorMessage(message: string): string {
   if (message.includes("MDAS_CAPACITY_EXCEEDED")) return "No hay posiciones libres suficientes en el MDAS.";
   if (message.includes("INSUFFICIENT_PROBE_INVENTORY")) return "No hay suficientes sondas en el almacenamiento.";
   if (message.includes("PROBE_NOT_AVAILABLE")) return "Esta sonda no está disponible para integración.";
+  if (message.includes("PROBE_NOT_IN_COMPATIBLE_MDAS")) return "La sonda no está integrada en un MDAS compatible.";
+  if (message.includes("PROBE_LIFE_EXHAUSTED")) return "La vida útil de esta sonda se ha agotado.";
+  if (message.includes("PROBE_MUST_BE_UNLOADED_BEFORE_DEPLOYMENT")) return "Descarga los recursos antes de volver a desplegar la sonda.";
+  if (message.includes("NO_DISCOVERABLE_RESOURCES_AT_COORDINATE")) return "No hay recursos configurados para el anillo de esta coordenada.";
+  if (message.includes("PROBE_NOT_DEPLOYED")) return "La sonda no está desplegada.";
+  if (message.includes("PROBE_MUST_BE_RECOVERED_BEFORE_UNLOADING")) return "Recupera la sonda antes de descargar sus recursos.";
+  if (message.includes("PROBE_DEPLOYED_CANNOT_REMOVE_MDAS")) return "Recupera las sondas desplegadas antes de retirar el MDAS.";
+  if (message.includes("PROBE_SPECIFICATION_MISSING")) return "Esta sonda aún no tiene una especificación operativa.";
   if (message.includes("INVALID_QUANTITY")) return "Selecciona una cantidad válida de sondas.";
   if (message.includes("MDAS_CAPACITY_CHANGED_RETRY")) return "La capacidad del MDAS cambió. Actualiza el almacenamiento e inténtalo de nuevo.";
-  return "No se pudo integrar la sonda en el MDAS.";
+  return "No se pudo completar la operación de la sonda.";
 }
 
 function rpcErrorMessage(data: unknown): string | null {
@@ -307,7 +347,10 @@ export function ShipLoadoutPanel({
     setBusyModuleAction(null);
   }
 
-  async function integrateProbe(probe: ProbeInventoryItem, quantity: number) {
+  async function integrateProbe(
+    probe: Pick<ProbeInventoryItem, "probe_code" | "probe_type">,
+    quantity: number,
+  ) {
     if (quantity <= 0 || busyGood !== null) return;
     setBusyGood(probe.probe_code);
     setError(null);
@@ -324,6 +367,41 @@ export function ShipLoadoutPanel({
         setError(probeErrorMessage(resultError));
       } else {
         setNotice(quantity + (quantity === 1 ? " sonda integrada en el MDAS." : " sondas integradas en el MDAS."));
+        await load();
+        onShipUpdated();
+      }
+    }
+    setBusyGood(null);
+  }
+
+  async function runProbeOperation(
+    probe: ProbeInstanceSummary,
+    operation: "deploy" | "retrieve" | "unload",
+  ) {
+    if (busyGood !== null) return;
+    setBusyGood("probe:" + probe.id);
+    setError(null);
+    setNotice(null);
+    const rpcName = operation === "deploy"
+      ? "deploy_probe"
+      : operation === "retrieve" ? "retrieve_probe" : "unload_probe";
+    const { data, error: operationError } = await supabase.rpc(rpcName, {
+      p_probe_instance_id: probe.id,
+    });
+    if (operationError) {
+      setError(backendErrorMessage(operationError, probeErrorMessage(operationError.message)));
+    } else {
+      const resultError = rpcErrorMessage(data);
+      if (resultError) {
+        setError(probeErrorMessage(resultError));
+      } else {
+        setNotice(
+          operation === "deploy"
+            ? "Sonda desplegada."
+            : operation === "retrieve"
+              ? "Sonda recuperada."
+              : "Recursos transferidos desde la sonda hasta los almacenamientos disponibles.",
+        );
         await load();
         onShipUpdated();
       }
@@ -580,13 +658,110 @@ export function ShipLoadoutPanel({
                           const slotNumber = index + 1;
                           const probe = occupiedSlots.get(slotNumber);
                           return (
-                            <div className={"ship-loadout__mdas-slot" + (probe ? " is-occupied" : "")} key={slotNumber}>
+                            <div
+                              className={"ship-loadout__mdas-slot" + (probe ? " is-occupied" : "")}
+                              key={slotNumber}
+                            >
                               <span>{slotNumber}</span>
                               <strong>{probe?.probe_name ?? "Libre"}</strong>
+                              {probe ? (
+                                <small>{probe.instance.status === "deployed" ? "Operativa" : "Integrada"}</small>
+                              ) : null}
                             </div>
                           );
                         })}
                       </div>
+                      {mdas.slots.length > 0 ? (
+                        <div className="ship-loadout__probe-instance-list">
+                          {mdas.slots.map((slot) => {
+                            const probe = slot.instance;
+                            const deployed = probe.status === "deployed";
+                            const occupiedPercent = probe.capacity_m3 > 0
+                              ? Math.min(100, probe.used_capacity_m3 / probe.capacity_m3 * 100)
+                              : 0;
+                            const busyKey = "probe:" + probe.id;
+                            const stateLabel = deployed
+                              ? probe.stop_reason === "capacity_full"
+                                ? "Carga completa · recuperar"
+                                : probe.stop_reason === "life_exhausted"
+                                  ? "Vida agotada · recuperar"
+                                  : "En operación"
+                              : "Integrada";
+                            return (
+                              <article className="ship-loadout__probe-instance" key={probe.id}>
+                                <div className="ship-loadout__probe-instance-head">
+                                  <strong>{probe.probe_name}</strong>
+                                  <span>{stateLabel}</span>
+                                </div>
+                                <div className="ship-loadout__probe-metrics">
+                                  <span>
+                                    Vida · <strong>{probe.remaining_life_cycles}/{probe.life_capacity_cycles} ciclos</strong>
+                                  </span>
+                                  <span>
+                                    Carga · <strong>{formatVolume(probe.used_capacity_m3)} / {formatVolume(probe.capacity_m3)} m³</strong>
+                                  </span>
+                                </div>
+                                <div className="ship-loadout__probe-meter" aria-label={"Carga útil de " + probe.probe_name}>
+                                  <span style={{ width: occupiedPercent + "%" }} />
+                                </div>
+                                {probe.deployed_ring_index !== null ? (
+                                  <p className="ship-loadout__probe-location">
+                                    Anillo {probe.deployed_ring_index} · ({probe.deployed_system_x}, {probe.deployed_system_y}, {probe.deployed_system_z})
+                                  </p>
+                                ) : null}
+                                {probe.contents.length > 0 ? (
+                                  <div className="ship-loadout__probe-contents">
+                                    {probe.contents.map((item) => (
+                                      <div key={item.good_code}>
+                                        <span>{item.name}</span>
+                                        <strong>{formatInventoryQuantity(item.quantity)} {quantityUnitLabel(item.quantity_unit)}</strong>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ) : null}
+                                <div className="ship-loadout__probe-actions">
+                                  {deployed ? (
+                                    <button
+                                      type="button"
+                                      className="ship-loadout__secondary"
+                                      disabled={busyGood !== null}
+                                      onClick={() => void runProbeOperation(probe, "retrieve")}
+                                    >
+                                      {busyGood === busyKey ? "Recuperando…" : "Recoger"}
+                                    </button>
+                                  ) : (
+                                    <>
+                                      {probe.contents.length > 0 ? (
+                                        <button
+                                          type="button"
+                                          className="ship-loadout__secondary"
+                                          disabled={busyGood !== null}
+                                          onClick={() => void runProbeOperation(probe, "unload")}
+                                        >
+                                          {busyGood === busyKey ? "Descargando…" : "Descargar recursos"}
+                                        </button>
+                                      ) : null}
+                                      {probe.remaining_life_cycles > 0 && probe.contents.length === 0 ? (
+                                        <button
+                                          type="button"
+                                          className="ship-loadout__secondary"
+                                          disabled={busyGood !== null}
+                                          onClick={() => void runProbeOperation(probe, "deploy")}
+                                        >
+                                          {busyGood === busyKey ? "Desplegando…" : "Lanzar sonda"}
+                                        </button>
+                                      ) : null}
+                                    </>
+                                  )}
+                                  {probe.remaining_life_cycles <= 0 ? (
+                                    <span className="ship-loadout__muted">Vida útil agotada.</span>
+                                  ) : null}
+                                </div>
+                              </article>
+                            );
+                          })}
+                        </div>
+                      ) : null}
                     </article>
                   );
                 })}
@@ -648,6 +823,86 @@ export function ShipLoadoutPanel({
                           </div>
                         </div>
                       ) : null}
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
+          {loadout.stored_probe_instances.length > 0 ? (
+            <section className="ship-loadout__section ship-loadout__probe-section">
+              <div className="ship-loadout__section-head">
+                <div>
+                  <p className="ship-loadout__eyebrow">Bodega · Unidades individuales</p>
+                  <h3>Sondas fuera del MDAS</h3>
+                </div>
+                <strong>{loadout.stored_probe_instances.length} U</strong>
+              </div>
+              <div className="ship-loadout__items">
+                {loadout.stored_probe_instances.map((probe) => {
+                  const compatibleMdases = loadout.mdas_modules.filter((mdas) => mdas.supported_probe_types.includes(probe.probe_type));
+                  const freeSlots = compatibleMdases.reduce(
+                    (total, mdas) => total + Math.max(0, mdas.probe_capacity - mdas.slots.length),
+                    0,
+                  );
+                  const canIntegrate = freeSlots > 0 && probe.remaining_life_cycles > 0;
+                  const occupiedPercent = probe.capacity_m3 > 0
+                    ? Math.min(100, probe.used_capacity_m3 / probe.capacity_m3 * 100)
+                    : 0;
+                  const busyKey = "probe:" + probe.id;
+                  return (
+                    <article className="ship-cargo-item ship-cargo-item--probe ship-cargo-item--stored" key={probe.id}>
+                      <div className="ship-cargo-item__main">
+                        <div>
+                          <strong>{probe.probe_name}</strong>
+                          <span>
+                            {probe.remaining_life_cycles}/{probe.life_capacity_cycles} ciclos ·
+                            {" "}{formatVolume(probe.used_capacity_m3)}/{formatVolume(probe.capacity_m3)} m³ útiles · 5 m³ de bodega
+                          </span>
+                        </div>
+                        <span className="ship-cargo-item__tag">Sonda · {probeTypeLabel(probe.probe_type)}</span>
+                      </div>
+                      <div className="ship-loadout__probe-meter" aria-label={"Carga útil de " + probe.probe_name}>
+                        <span style={{ width: occupiedPercent + "%" }} />
+                      </div>
+                      {probe.contents.length > 0 ? (
+                        <div className="ship-loadout__probe-contents">
+                          {probe.contents.map((item) => (
+                            <div key={item.good_code}>
+                              <span>{item.name}</span>
+                              <strong>{formatInventoryQuantity(item.quantity)} {quantityUnitLabel(item.quantity_unit)}</strong>
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                      <div className="ship-loadout__probe-actions">
+                        {probe.contents.length > 0 ? (
+                          <button
+                            type="button"
+                            className="ship-loadout__secondary"
+                            disabled={busyGood !== null}
+                            onClick={() => void runProbeOperation(probe, "unload")}
+                          >
+                            {busyGood === busyKey ? "Descargando…" : "Descargar recursos"}
+                          </button>
+                        ) : null}
+                        {canIntegrate ? (
+                          <button
+                            type="button"
+                            className="ship-loadout__secondary"
+                            disabled={busyGood !== null}
+                            onClick={() => void integrateProbe({
+                              probe_code: probe.probe_code,
+                              probe_type: probe.probe_type,
+                            }, 1)}
+                          >
+                            {busyGood === probe.probe_code ? "Integrando…" : "Integrar al MDAS"}
+                          </button>
+                        ) : null}
+                        {probe.remaining_life_cycles <= 0 ? (
+                          <span className="ship-loadout__muted">Vida útil agotada.</span>
+                        ) : null}
+                      </div>
                     </article>
                   );
                 })}
@@ -850,7 +1105,7 @@ export function ShipLoadoutPanel({
             </div>
           </section>
         ) : null}
-        {loadout.cargo.items.length === 0 && loadout.packaged_modules.length === 0 && loadout.probe_inventory.length === 0 ? (
+        {loadout.cargo.items.length === 0 && loadout.packaged_modules.length === 0 && loadout.probe_inventory.length === 0 && loadout.stored_probe_instances.length === 0 ? (
           <p className="ship-loadout__empty">La bodega está vacía.</p>
         ) : (
           <div className="ship-loadout__items">
