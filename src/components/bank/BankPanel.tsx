@@ -15,7 +15,6 @@ import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
 import { CreditAmount } from "../CreditAmount";
-import { formatDisplayNumber } from "../../lib/numberFormat";
 import { useAuth } from "../../hooks/useAuth";
 
 type Deposit = {
@@ -159,7 +158,7 @@ function RateCard({
           size={12}
           strokeWidth={2.5}
         />
-        {formatDisplayNumber(value)}%
+        {value.toFixed(2)}%
       </strong>
       <span className="finance-rate__label">{label}</span>
     </div>
@@ -585,8 +584,8 @@ export function BankPanel({
                         <strong><CreditAmount value={currentLoan.principal_outstanding_credits} iconSize={8} /></strong>
                       </span>
                       <span>
-                        <small>Intereses</small>
-                        <strong><CreditAmount value={currentLoan.interest_charged_credits} iconSize={8} /></strong>
+                        <small>Interés pendiente</small>
+                        <strong><CreditAmount value={currentLoan.interest_outstanding_credits} iconSize={8} /></strong>
                       </span>
                     </>
                   ) : (
@@ -802,7 +801,7 @@ export function BankPanel({
                             <div className="finance-deposit-ticket__totals">
                               <strong
                                 className={"finance-deposit-ticket__rate finance-deposit-ticket__rate--" + direction}
-                                aria-label={"Interés de depósito " + formatDisplayNumber(deposit.deposit_interest_rate_percent) + " por ciento"}
+                                aria-label={"Interés de depósito " + deposit.deposit_interest_rate_percent.toFixed(2) + " por ciento"}
                                 title="Interés de depósito del sistema"
                               >
                                 <DirectionIcon
@@ -810,7 +809,7 @@ export function BankPanel({
                                   size={11}
                                   strokeWidth={2.5}
                                 />
-                                {formatDisplayNumber(deposit.deposit_interest_rate_percent)}%
+                                {deposit.deposit_interest_rate_percent.toFixed(2)}%
                               </strong>
                               <strong className="finance-deposit-ticket__total">
                                 <CreditAmount value={deposit.total_credits} iconSize={11} />
