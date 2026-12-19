@@ -123,6 +123,11 @@ const formatVolume = (value: number) => value > 0 && value < 0.01
 const formatInventoryQuantity = formatDisplayNumber;
 const formatLitres = formatDisplayNumber;
 
+function probeTypeLabel(type: string): string {
+  if (type === "analysis") return "Análisis";
+  return type.replaceAll("_", " ");
+}
+
 function quantityUnitLabel(unit: string): string {
   if (unit === "kg") return "kg";
   if (unit === "L") return "L";
@@ -613,7 +618,7 @@ export function ShipLoadoutPanel({
                           <strong>{probe.name}</strong>
                           <span>{formatInventoryQuantity(probe.quantity)} U · {formatVolume(probe.total_volume_m3)} m³ en bodega</span>
                         </div>
-                        <span className="ship-cargo-item__tag">Sonda · {probe.probe_type}</span>
+                        <span className="ship-cargo-item__tag">Sonda · {probeTypeLabel(probe.probe_type)}</span>
                       </div>
                       {maximumToIntegrate > 0 ? (
                         <div className="ship-cargo-item__transfer">
