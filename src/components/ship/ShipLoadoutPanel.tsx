@@ -374,6 +374,29 @@ export function ShipLoadoutPanel({
     setBusyGood(null);
   }
 
+  async function integrateStoredProbe(probe: ProbeInstanceSummary) {
+    if (probe.remaining_life_cycles <= 0 || busyGood !== null) return;
+    setBusyGood("probe:" + probe.id);
+    setError(null);
+    setNotice(null);
+    const { data, error: operationError } = await supabase.rpc("integrate_stored_probe_to_mdas", {
+      p_probe_instance_id: probe.id,
+    });
+    if (operationError) {
+      setError(backendErrorMessage(operationError, probeErrorMessage(operationError.message)));
+    } else {
+      const resultError = rpcErrorMessage(data);
+      if (resultError) {
+        setError(probeErrorMessage(resultError));
+      } else {
+        setNotice("Sonda integrada en el MDAS.");
+        await load();
+        onShipUpdated();
+      }
+    }
+    setBusyGood(null);
+  }
+
   async function runProbeOperation(
     probe: ProbeInstanceSummary,
     operation: "deploy" | "retrieve" | "unload",
@@ -891,12 +914,9 @@ export function ShipLoadoutPanel({
                             type="button"
                             className="ship-loadout__secondary"
                             disabled={busyGood !== null}
-                            onClick={() => void integrateProbe({
-                              probe_code: probe.probe_code,
-                              probe_type: probe.probe_type,
-                            }, 1)}
+                            onClick={() => void integrateStoredProbe(probe)}
                           >
-                            {busyGood === probe.probe_code ? "Integrando…" : "Integrar al MDAS"}
+                            {busyGood === busyKey ? "Integrando…" : "Integrar al MDAS"}
                           </button>
                         ) : null}
                         {probe.remaining_life_cycles <= 0 ? (
