@@ -77,9 +77,9 @@ export function ShipResourceGrid({ ship }: { ship: Ship }) {
       current: ship.fuel,
       maximum: ship.max_fuel,
       icon: Fuel,
-      unit: "UF",
-      displayQuantity: formatFuelQuantity(ship.fuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit)
-        + " / " + formatFuelQuantity(ship.max_fuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit),
+      unit: "L",
+      displayQuantity: formatFuelQuantity(ship.fuel)
+        + " / " + formatFuelQuantity(ship.max_fuel),
     },
     { key: "food", label: "Alimento", current: ship.food, maximum: ship.max_food, icon: Utensils, unit: "UN" },
     { key: "water", label: "Agua", current: ship.water, maximum: ship.max_water, icon: Droplets, unit: "L" },
