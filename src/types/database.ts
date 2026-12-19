@@ -389,6 +389,7 @@ export type Database = {
           fuel_type: string | null
           functional_type: string
           name: string
+          probe_type: string | null
           reference_price_credits: number
           sales_channel: string
           water_units_per_item: number | null
@@ -404,6 +405,7 @@ export type Database = {
           fuel_type?: string | null
           functional_type?: string
           name: string
+          probe_type?: string | null
           reference_price_credits: number
           sales_channel?: string
           water_units_per_item?: number | null
@@ -418,6 +420,7 @@ export type Database = {
           fuel_type?: string | null
           functional_type?: string
           name?: string
+          probe_type?: string | null
           reference_price_credits?: number
           sales_channel?: string
           water_units_per_item?: number | null
@@ -1261,6 +1264,78 @@ export type Database = {
           },
         ]
       }
+      ship_probe_inventory: {
+        Row: {
+          probe_code: string
+          quantity: number
+          ship_id: string
+          updated_at: string
+        }
+        Insert: {
+          probe_code: string
+          quantity: number
+          ship_id: string
+          updated_at?: string
+        }
+        Update: {
+          probe_code?: string
+          quantity?: number
+          ship_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_probe_inventory_probe_code_fkey"
+            columns: ["probe_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "ship_probe_inventory_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ship_mdas_probe_slots: {
+        Row: {
+          integrated_at: string
+          module_id: string
+          probe_code: string
+          slot_number: number
+        }
+        Insert: {
+          integrated_at?: string
+          module_id: string
+          probe_code: string
+          slot_number: number
+        }
+        Update: {
+          integrated_at?: string
+          module_id?: string
+          probe_code?: string
+          slot_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_mdas_probe_slots_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "ship_modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_mdas_probe_slots_probe_code_fkey"
+            columns: ["probe_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       ship_modules: {
         Row: {
           id: string
@@ -2095,6 +2170,10 @@ export type Database = {
       promote_crew_member: { Args: { p_crew_member_id: string }; Returns: Json }
       start_crew_research_node: { Args: { p_crew_member_id: string; p_rank: number; p_node_index: number }; Returns: Json }
       get_server_time: { Args: Record<PropertyKey, never>; Returns: string }
+      integrate_probe_to_mdas: {
+        Args: { p_probe_code: string; p_quantity: number }
+        Returns: Json
+      }
       get_ship_loadout: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_rescue_missions_board: {
         Args: Record<PropertyKey, never>
