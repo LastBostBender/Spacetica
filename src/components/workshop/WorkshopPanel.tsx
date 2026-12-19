@@ -92,7 +92,7 @@ function formatGoodQuantity(good: WorkshopGood | SellGood, quantity: number): st
 }
 
 const fuelEnergyDensityFormat = new Intl.NumberFormat("es-ES", {
-  maximumFractionDigits: 2,
+  maximumFractionDigits: 4,
 });
 
 function fuelEnergyDensityLabel(good: WorkshopGood): string | null {
