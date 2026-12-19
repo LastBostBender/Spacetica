@@ -574,7 +574,7 @@ function PlanetaryTravelView({
                   <ResourceValue
                     icon={Fuel}
                     label="Combustible previsto"
-                    value={requiredFuel !== null ? formatFuelQuantity(requiredFuel, ship.fuel_quantity_unit, ship.fuel_units_per_unit) : "—"}
+                    value={requiredFuel !== null ? formatFuelQuantity(requiredFuel) : "—"}
                   />
                   <ResourceValue
                     icon={Utensils}
@@ -675,7 +675,7 @@ function TransitView({
               <ResourceValue
                 icon={Fuel}
                 label="Combustible a bordo"
-                value={formatFuelQuantity(Number(ship.fuel), ship.fuel_quantity_unit, ship.fuel_units_per_unit)}
+                value={formatFuelQuantity(Number(ship.fuel))}
               />
               <ResourceValue
                 icon={Utensils}
@@ -1161,7 +1161,7 @@ function InterplanetaryZonesView({
                   <ResourceValue
                     icon={Fuel}
                     label="Combustible a bordo"
-                    value={formatFuelQuantity(Number(ship.fuel), ship.fuel_quantity_unit, ship.fuel_units_per_unit)}
+                    value={formatFuelQuantity(Number(ship.fuel))}
                   />
                   <ResourceValue
                     icon={Utensils}
@@ -1196,7 +1196,7 @@ function InterplanetaryZonesView({
                       icon={Fuel}
                       label="Combustible previsto"
                       value={displayFuel !== null && displayFuel !== undefined
-                        ? formatFuelQuantity(Number(displayFuel), ship.fuel_quantity_unit, ship.fuel_units_per_unit)
+                        ? formatFuelQuantity(Number(displayFuel))
                         : "—"}
                     />
                     <ResourceValue
