@@ -2196,9 +2196,13 @@ export type Database = {
         Args: { p_probe_instance_id: string }
         Returns: Json
       }
-      deploy_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
+      deploy_probe: {
+        Args: { p_probe_instance_id: string; p_cycles: number }
+        Returns: Json
+      }
       retrieve_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
       unload_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
+      get_ship_probe_status: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_loadout: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_rescue_missions_board: {
         Args: Record<PropertyKey, never>
