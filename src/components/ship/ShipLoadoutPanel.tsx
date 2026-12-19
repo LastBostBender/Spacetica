@@ -683,7 +683,7 @@ export function ShipLoadoutPanel({
                   <div className="ship-cargo-item__main">
                     <div>
                       <strong>{item.name}</strong>
-                      <span>{formatInventoryQuantity(item.quantity)} {quantityUnitLabel(item.quantity_unit, item.quantity)} · {formatVolume(item.total_volume_m3)} m³ de carga</span>
+                      <span>{formatInventoryQuantity(item.quantity)} {quantityUnitLabel(item.quantity_unit)} · {formatVolume(item.total_volume_m3)} m³ de carga</span>
                     </div>
                     {isFuel ? <span className="ship-cargo-item__tag">Combustible</span> : null}
                     {isFood ? <span className="ship-cargo-item__tag ship-cargo-item__tag--food">Alimento</span> : null}
