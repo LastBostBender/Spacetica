@@ -9491,3 +9491,27 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .ship-module__actions .ship-loadout__secondary {
   padding: 5px 9px;
 }
+
+
+.engine-refueling-overlay__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #A7EDE3;
+  letter-spacing: 0.06em;
+}
+
+.engine-refueling-overlay__status strong {
+  color: #F0FAFF;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.45em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 9px rgba(104, 214, 206, 0.7);
+}
+
+.engine-refueling-overlay__clarification {
+  color: rgba(191, 197, 232, 0.72);
+  font-size: calc(9px * var(--spacetica-font-scale, 1));
+}
