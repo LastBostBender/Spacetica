@@ -13,6 +13,7 @@ import {
   PlaneLanding,
   PlaneTakeoff,
   Rocket,
+  Satellite,
   Shield,
   Siren,
   Store,
@@ -37,6 +38,7 @@ import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
 import { EngineRefuelingOverlay } from "../components/ship/EngineRefuelingOverlay";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { InFlightSupplyAlerts, type SupplyResource } from "../components/ship/InFlightSupplyAlerts";
+import { ProbeReadyAlerts, type DeployedProbeStatus } from "../components/ship/ProbeReadyAlerts";
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
@@ -305,6 +307,12 @@ export function DashboardPage() {
   const [viewedRescueMissionIds, setViewedRescueMissionIds] = useState<string[]>([]);
   const [supplyNotificationResources, setSupplyNotificationResources] = useState<SupplyResource[]>([]);
   const [supplyAlertExpandSignal, setSupplyAlertExpandSignal] = useState(0);
+  const [deployedProbeStatuses, setDeployedProbeStatuses] = useState<DeployedProbeStatus[]>([]);
+  const handleProbeStatusChange = useCallback((probes: DeployedProbeStatus[]) => {
+    setDeployedProbeStatuses((current) => (
+      JSON.stringify(current) === JSON.stringify(probes) ? current : probes
+    ));
+  }, []);
   const handleSupplyNotificationChange = useCallback((resources: SupplyResource[]) => {
     setSupplyNotificationResources((current) => (
       current.length === resources.length && current.every((resource, index) => resource === resources[index])
@@ -1341,6 +1349,38 @@ export function DashboardPage() {
   const referencePlanetNumber = rescuedShipPosition?.reference_planet_number ?? ship.planet_number;
   const currentPlanetName = planets.find((planet) => planet.planet_number === referencePlanetNumber)?.name
     ?? "Nombre desconocido";
+  const canOperateProbesAtCurrentCoordinate = Boolean(
+    !hangarLoading
+    && Number(ship.fuel) > 0
+    && ship.local_zone_coordinate
+    && ship.local_zone_side
+    && ship.local_zone_trip_id
+    && !activeTravel
+    && interplanetaryTravel?.completed_at !== null
+    && ship.space_x === null
+    && ship.space_y === null
+    && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
+  );
+  const currentProbeLocation = canOperateProbesAtCurrentCoordinate
+    ? {
+        system_x: ship.x,
+        system_y: ship.y,
+        system_z: ship.z,
+        planet_number: ship.planet_number,
+        planet_name: currentPlanetName,
+        coordinate: ship.local_zone_coordinate as string,
+      }
+    : null;
+  const deployedProbeCoordinates = Array.from(new Set(
+    deployedProbeStatuses
+      .filter((probe) => (
+        probe.deployed_system_x === ship.x
+        && probe.deployed_system_y === ship.y
+        && probe.deployed_system_z === ship.z
+        && probe.deployed_planet_number === ship.planet_number
+      ))
+      .map((probe) => probe.deployed_coordinate),
+  ));
 
   const strandedInterplanetaryCoordinate = isOutOfFuel && isInInterplanetaryZone
     ? rescuedShipPosition?.coordinate ?? interplanetaryDriftCoordinate ?? ship.local_zone_coordinate
@@ -1530,6 +1570,10 @@ export function DashboardPage() {
         onNotificationChange={handleSupplyNotificationChange}
         onShipUpdated={refresh}
       />
+      <ProbeReadyAlerts
+        shipId={ship.id}
+        onProbeStatusChange={handleProbeStatusChange}
+      />
 
       {activeFuelTrip?.status === "refueling" && activeFuelTrip.refueling_until ? (
         <EngineRefuelingOverlay refuelingUntil={activeFuelTrip.refueling_until} now={now} />
@@ -1549,6 +1593,7 @@ export function DashboardPage() {
                     ? "Agencia de contratación"
                     : item.label;
                   const rescueAlert = item.id === "missions" && hasUnseenRescueMissions;
+                  const probeReadyAlert = item.id === "ship" && deployedProbeStatuses.some((probe) => probe.ready);
                   const supplyAlert = item.id === "ship" && supplyNotificationResources.length > 0;
                   const carrierAlert = item.id === "carrier" && unreadCarrierPortSignals.length > 0;
                   const carrierLastCall = unreadCarrierPortSignals.some((signal) => signal.phase === "last_call");
@@ -1558,29 +1603,39 @@ export function DashboardPage() {
                       + " · " + signal.origin_port_planet_name
                     ))
                     .join(" / ");
-                  const sidebarTitle = carrierAlert
-                    ? `${group.label} · ${visibleItemLabel} · ${carrierAlertLabel}`
-                    : `${group.label} · ${visibleItemLabel}`;
+                  const sidebarTitle = probeReadyAlert
+                    ? `${group.label} · ${visibleItemLabel} · ${deployedProbeStatuses.filter((probe) => probe.ready).length} sonda(s) lista(s) para recoger`
+                    : carrierAlert
+                      ? `${group.label} · ${visibleItemLabel} · ${carrierAlertLabel}`
+                      : `${group.label} · ${visibleItemLabel}`;
                   const supplyAlertTone = supplyNotificationResources.length === 1
                     ? " is-supply-alert--" + supplyNotificationResources[0]
                     : " is-supply-alert--multiple";
                   const Icon = rescueAlert
                     ? Siren
-                    : supplyAlert
-                      ? supplyNotificationResources.length === 1
-                        ? supplyResourceIcons[supplyNotificationResources[0]]
-                        : Bell
-                      : carrierAlert
-                        ? carrierLastCall ? PlaneTakeoff : PlaneLanding
-                        : item.icon;
+                    : probeReadyAlert
+                      ? Satellite
+                      : supplyAlert
+                        ? supplyNotificationResources.length === 1
+                          ? supplyResourceIcons[supplyNotificationResources[0]]
+                          : Bell
+                        : carrierAlert
+                          ? carrierLastCall ? PlaneTakeoff : PlaneLanding
+                          : item.icon;
                   const selected = activeSection === item.id;
 
                   return (
                     <button
                       key={item.id}
                       type="button"
-                      className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}${supplyAlert ? " is-supply-alert" + supplyAlertTone : ""}${carrierAlert ? " is-carrier-alert" + (carrierLastCall ? " is-carrier-alert--last-call" : "") : ""}`}
-                      aria-label={rescueAlert ? "Misiones: nueva señal de rescate" : supplyAlert ? "Registro de la nave: reservas bajas de " + supplyNotificationResources.map((resource) => supplyResourceLabels[resource]).join(", ") : carrierAlert ? "Porta-naves: " + carrierAlertLabel : visibleItemLabel}
+                      className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}${probeReadyAlert ? " is-probe-ready-alert" : ""}${supplyAlert ? " is-supply-alert" + supplyAlertTone : ""}${carrierAlert ? " is-carrier-alert" + (carrierLastCall ? " is-carrier-alert--last-call" : "") : ""}`}
+                      aria-label={rescueAlert
+                        ? "Misiones: nueva señal de rescate"
+                        : probeReadyAlert
+                          ? "Registro de la nave: sonda lista para ser recogida"
+                          : supplyAlert
+                            ? "Registro de la nave: reservas bajas de " + supplyNotificationResources.map((resource) => supplyResourceLabels[resource]).join(", ")
+                            : carrierAlert ? "Porta-naves: " + carrierAlertLabel : visibleItemLabel}
                       aria-pressed={selected}
                       title={sidebarTitle}
                       onClick={() => {
@@ -1673,6 +1728,7 @@ export function DashboardPage() {
                   driftCoordinate={strandedInterplanetaryCoordinate}
                   driftReferencePlanetNumber={rescuedShipPosition?.reference_planet_number ?? null}
                   systemCoordinate={coordinate}
+                  deployedProbeCoordinates={deployedProbeCoordinates}
                    onToggleView={() => {
                      if (
                        activeTravel
@@ -1772,6 +1828,7 @@ export function DashboardPage() {
               <ShipLoadoutPanel
                 canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
                 canManageModules={isDockedAtPlanet}
+                currentProbeLocation={currentProbeLocation}
                 onShipUpdated={refresh}
               />
             ) : null}
