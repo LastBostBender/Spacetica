@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Earth, LandPlot, Orbit, Satellite } from "lucide-react";
+import { Check, Earth, LandPlot, Orbit, Satellite } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 
 export type DeployedProbeStatus = {
@@ -36,6 +36,7 @@ export function ProbeReadyAlerts({
   onProbeStatusChange,
 }: ProbeReadyAlertsProps) {
   const [probes, setProbes] = useState<DeployedProbeStatus[]>([]);
+  const [dismissedProbeIds, setDismissedProbeIds] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     let active = true;
@@ -57,6 +58,12 @@ export function ProbeReadyAlerts({
       const next = Array.isArray(data)
         ? data as unknown as DeployedProbeStatus[]
         : [];
+      const currentlyReadyIds = new Set(
+        next.filter((probe) => probe.ready).map((probe) => probe.id),
+      );
+      setDismissedProbeIds((current) => new Set(
+        [...current].filter((id) => currentlyReadyIds.has(id)),
+      ));
       setProbes(next);
       onProbeStatusChange(next);
     };
@@ -72,7 +79,7 @@ export function ProbeReadyAlerts({
     };
   }, [shipId, onProbeStatusChange]);
 
-  const readyProbes = probes.filter((probe) => probe.ready);
+  const readyProbes = probes.filter((probe) => probe.ready && !dismissedProbeIds.has(probe.id));
 
   if (readyProbes.length === 0) return null;
 
@@ -98,6 +105,18 @@ export function ProbeReadyAlerts({
                 <LandPlot size={10} strokeWidth={1.8} aria-hidden="true" />
                 {probe.deployed_coordinate}
               </span>
+              <button
+                type="button"
+                className="probe-ready-alert__confirm"
+                aria-label={`Confirmar y cerrar aviso de ${probe.probe_name}`}
+                title="Confirmar y cerrar aviso"
+                onClick={() => {
+                  setDismissedProbeIds((current) => new Set(current).add(probe.id));
+                }}
+              >
+                <Check size={12} strokeWidth={2.1} aria-hidden="true" />
+                Confirmar
+              </button>
             </div>
           </div>
         </article>
