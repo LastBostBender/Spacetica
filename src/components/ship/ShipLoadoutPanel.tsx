@@ -4,6 +4,7 @@ import {
   Fuel,
   HandTruck,
   Package,
+  Radar,
   Rocket,
   Ship as ShipIcon,
   Sparkles,
@@ -33,6 +34,34 @@ type ShipModule = {
   liquid_capacity_l: number;
   crew_capacity: number;
   accepted_fuel_types: string[];
+  probe_capacity: number;
+  supported_probe_types: string[];
+};
+
+type ProbeInventoryItem = {
+  probe_code: string;
+  name: string;
+  probe_type: string;
+  quantity: number;
+  cargo_volume_m3: number;
+  total_volume_m3: number;
+};
+
+type MdasSlot = {
+  slot_number: number;
+  probe_code: string;
+  probe_name: string;
+  probe_type: string;
+  cargo_volume_m3: number;
+};
+
+type MdasModule = {
+  id: string;
+  module_code: string;
+  name: string;
+  probe_capacity: number;
+  supported_probe_types: string[];
+  slots: MdasSlot[];
 };
 
 type CargoItem = {
@@ -71,6 +100,8 @@ type Loadout = {
   modules: ShipModule[];
   packaged_modules: ShipModule[];
   liquid_tanks: LiquidTank[];
+  probe_inventory: ProbeInventoryItem[];
+  mdas_modules: MdasModule[];
   cargo: { capacity_m3: number; used_m3: number; free_m3: number; items: CargoItem[] };
   fuel: { current: number; maximum: number; fuel_type: string | null };
   food: { current: number; maximum: number };
@@ -109,6 +140,7 @@ const familyIcons: Record<string, LucideIcon> = {
   water_tank: Droplets,
   liquid_tank: Droplets,
   cargo_bay: Warehouse,
+  mdas: Radar,
 };
 
 function moduleCapacity(module: ShipModule): string | null {
@@ -124,6 +156,7 @@ function moduleCapacity(module: ShipModule): string | null {
   if (module.family === "vending") return module.food_capacity + " unidades de alimento";
   if (module.family === "water_tank") return module.water_capacity + " L de agua";
   if (module.family === "liquid_tank") return format(module.liquid_capacity_l) + " L · un solo líquido";
+  if (module.family === "mdas") return "Hasta " + module.probe_capacity + " sondas";
   return null;
 }
 
@@ -168,6 +201,17 @@ function unpackErrorMessage(message: string): string {
   if (message.includes("TANK_CONTENT_IS_NOT_WATER")) return "El contenido del tanque no es agua.";
   if (message.includes("INVALID_LIQUID_QUANTITY")) return "Introduce una cantidad válida en litros.";
   return "No se pudo transferir el recurso.";
+}
+
+function probeErrorMessage(message: string): string {
+  if (message.includes("MDAS_NOT_INSTALLED")) return "No hay un MDAS instalado en la nave.";
+  if (message.includes("MDAS_PROBE_TYPE_UNSUPPORTED")) return "El MDAS instalado no admite este tipo de sonda.";
+  if (message.includes("MDAS_CAPACITY_EXCEEDED")) return "No hay posiciones libres suficientes en el MDAS.";
+  if (message.includes("INSUFFICIENT_PROBE_INVENTORY")) return "No hay suficientes sondas en el almacenamiento.";
+  if (message.includes("PROBE_NOT_AVAILABLE")) return "Esta sonda no está disponible para integración.";
+  if (message.includes("INVALID_QUANTITY")) return "Selecciona una cantidad válida de sondas.";
+  if (message.includes("MDAS_CAPACITY_CHANGED_RETRY")) return "La capacidad del MDAS cambió. Actualiza el almacenamiento e inténtalo de nuevo.";
+  return "No se pudo integrar la sonda en el MDAS.";
 }
 
 function rpcErrorMessage(data: unknown): string | null {
@@ -256,6 +300,30 @@ export function ShipLoadoutPanel({
     onShipUpdated();
     setBusyModule(null);
     setBusyModuleAction(null);
+  }
+
+  async function integrateProbe(probe: ProbeInventoryItem, quantity: number) {
+    if (quantity <= 0 || busyGood !== null) return;
+    setBusyGood(probe.probe_code);
+    setError(null);
+    setNotice(null);
+    const { data, error: operationError } = await supabase.rpc("integrate_probe_to_mdas", {
+      p_probe_code: probe.probe_code,
+      p_quantity: quantity,
+    });
+    if (operationError) {
+      setError(backendErrorMessage(operationError, probeErrorMessage(operationError.message)));
+    } else {
+      const resultError = rpcErrorMessage(data);
+      if (resultError) {
+        setError(probeErrorMessage(resultError));
+      } else {
+        setNotice(quantity + (quantity === 1 ? " sonda integrada en el MDAS." : " sondas integradas en el MDAS."));
+        await load();
+        onShipUpdated();
+      }
+    }
+    setBusyGood(null);
   }
 
   async function unpackFood(item: CargoItem, quantity: number) {
@@ -422,11 +490,15 @@ export function ShipLoadoutPanel({
             const Icon = familyIcons[module.family] ?? Package;
             const capacity = moduleCapacity(module);
             const familyCount = installedFamilyCounts[module.family] ?? 0;
-            const canRemoveFamily = module.family === "cargo_bay" || module.family === "liquid_tank" || familyCount > 1;
+            const canRemoveFamily = module.family === "cargo_bay" || module.family === "liquid_tank" || module.family === "mdas" || familyCount > 1;
             const isLastCargoBay = module.family === "cargo_bay" && familyCount === 1;
+            const integratedProbeVolume = module.family === "mdas"
+              ? (loadout.mdas_modules.find((item) => item.id === module.id)?.slots ?? [])
+                  .reduce((total, slot) => total + slot.cargo_volume_m3, 0)
+              : 0;
             const usedAfterRemoval = isLastCargoBay
               ? loadout.cargo.used_m3
-              : loadout.cargo.used_m3 + module.packaged_volume_m3;
+              : loadout.cargo.used_m3 + module.packaged_volume_m3 + integratedProbeVolume;
             const cargoCapacityAfterRemoval = Math.max(0, loadout.cargo.capacity_m3 - module.cargo_capacity_m3);
             const fuelCapacityAfterRemoval = Math.max(1, loadout.fuel.maximum - module.fuel_capacity);
             const foodCapacityAfterRemoval = Math.max(1, loadout.food.maximum - module.food_capacity);
@@ -479,6 +551,104 @@ export function ShipLoadoutPanel({
 
       {activeSection === "storage" ? (
         <>
+          {loadout.mdas_modules.length > 0 ? (
+            <section className="ship-loadout__section ship-loadout__mdas-section">
+              <div className="ship-loadout__section-head">
+                <div>
+                  <p className="ship-loadout__eyebrow">Almacenamiento especializado</p>
+                  <h3>MDAS · Sondas integradas</h3>
+                </div>
+                <strong>{loadout.mdas_modules.reduce((total, mdas) => total + mdas.slots.length, 0)} / {loadout.mdas_modules.reduce((total, mdas) => total + mdas.probe_capacity, 0)}</strong>
+              </div>
+              <div className="ship-loadout__mdas-list">
+                {loadout.mdas_modules.map((mdas) => {
+                  const occupiedSlots = new Map(mdas.slots.map((slot) => [slot.slot_number, slot]));
+                  return (
+                    <article className="ship-loadout__mdas" key={mdas.id}>
+                      <div className="ship-loadout__mdas-heading">
+                        <Radar size={16} strokeWidth={1.8} aria-hidden="true" />
+                        <strong>{mdas.name}</strong>
+                        <span>{mdas.slots.length} / {mdas.probe_capacity}</span>
+                      </div>
+                      <div className="ship-loadout__mdas-slots">
+                        {Array.from({ length: mdas.probe_capacity }, (_, index) => {
+                          const slotNumber = index + 1;
+                          const probe = occupiedSlots.get(slotNumber);
+                          return (
+                            <div className={"ship-loadout__mdas-slot" + (probe ? " is-occupied" : "")} key={slotNumber}>
+                              <span>{slotNumber}</span>
+                              <strong>{probe?.probe_name ?? "Libre"}</strong>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
+          {loadout.probe_inventory.length > 0 ? (
+            <section className="ship-loadout__section ship-loadout__probe-section">
+              <div className="ship-loadout__section-head">
+                <div>
+                  <p className="ship-loadout__eyebrow">Inventario especializado</p>
+                  <h3>Sondas almacenadas</h3>
+                </div>
+                <strong>{loadout.probe_inventory.reduce((total, probe) => total + probe.quantity, 0)} U</strong>
+              </div>
+              <div className="ship-loadout__items">
+                {loadout.probe_inventory.map((probe) => {
+                  const compatibleMdases = loadout.mdas_modules.filter((mdas) => mdas.supported_probe_types.includes(probe.probe_type));
+                  const freeSlots = compatibleMdases.reduce((total, mdas) => total + Math.max(0, mdas.probe_capacity - mdas.slots.length), 0);
+                  const maximumToIntegrate = Math.min(probe.quantity, freeSlots);
+                  const quantityKey = "probe:" + probe.probe_code;
+                  const selectedQuantity = maximumToIntegrate > 0
+                    ? Math.min(maximumToIntegrate, Math.max(1, Math.floor(quantities[quantityKey] ?? 1)))
+                    : 0;
+                  return (
+                    <article className="ship-cargo-item ship-cargo-item--probe" key={probe.probe_code}>
+                      <div className="ship-cargo-item__main">
+                        <div>
+                          <strong>{probe.name}</strong>
+                          <span>{formatInventoryQuantity(probe.quantity)} U · {formatVolume(probe.total_volume_m3)} m³ en bodega</span>
+                        </div>
+                        <span className="ship-cargo-item__tag">Sonda · {probe.probe_type}</span>
+                      </div>
+                      {maximumToIntegrate > 0 ? (
+                        <div className="ship-cargo-item__transfer">
+                          <div className="ship-cargo-item__controls">
+                            <label>
+                              <span>U</span>
+                              <input
+                                type="number"
+                                min={1}
+                                max={maximumToIntegrate}
+                                step={1}
+                                value={selectedQuantity}
+                                disabled={busyGood !== null}
+                                onChange={(event) => setQuantities((current) => ({
+                                  ...current,
+                                  [quantityKey]: Math.min(maximumToIntegrate, Math.max(1, Math.floor(Number(event.target.value) || 1))),
+                                }))}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              disabled={busyGood !== null || selectedQuantity <= 0}
+                              onClick={() => void integrateProbe(probe, selectedQuantity)}
+                            >
+                              {busyGood === probe.probe_code ? "Integrando…" : "Integrar al MDAS"}
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
           {loadout.liquid_tanks.length > 0 ? (
             <section className="ship-loadout__section">
               <div className="ship-loadout__section-head">
@@ -675,7 +845,7 @@ export function ShipLoadoutPanel({
             </div>
           </section>
         ) : null}
-        {loadout.cargo.items.length === 0 && loadout.packaged_modules.length === 0 ? (
+        {loadout.cargo.items.length === 0 && loadout.packaged_modules.length === 0 && loadout.probe_inventory.length === 0 ? (
           <p className="ship-loadout__empty">La bodega está vacía.</p>
         ) : (
           <div className="ship-loadout__items">
