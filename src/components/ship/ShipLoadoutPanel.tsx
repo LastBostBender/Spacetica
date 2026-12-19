@@ -60,6 +60,7 @@ type ProbeInstanceSummary = {
   probe_code: string;
   probe_name: string;
   probe_type: string;
+  cargo_volume_m3: number;
   status: "integrated" | "deployed" | "stored";
   remaining_life_cycles: number;
   life_capacity_cycles: number;
@@ -891,7 +892,7 @@ export function ShipLoadoutPanel({
                           <strong>{probe.probe_name}</strong>
                           <span>
                             {probe.remaining_life_cycles}/{probe.life_capacity_cycles} ciclos ·
-                            {" "}{formatVolume(probe.used_capacity_m3)}/{formatVolume(probe.capacity_m3)} m³ útiles · 5 m³ de bodega
+                            {" "}{formatVolume(probe.used_capacity_m3)}/{formatVolume(probe.capacity_m3)} m³ útiles · {formatVolume(probe.cargo_volume_m3)} m³ de bodega
                           </span>
                         </div>
                         <span className="ship-cargo-item__tag">Sonda · {probeTypeLabel(probe.probe_type)}</span>
