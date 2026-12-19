@@ -34,6 +34,7 @@ import { ResearchPanel } from "../components/crew/ResearchPanel";
 import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel, type RescueMissionBoard } from "../components/missions/MissionsPanel";
 import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
+import { EngineRefuelingOverlay } from "../components/ship/EngineRefuelingOverlay";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { InFlightSupplyAlerts, type SupplyResource } from "../components/ship/InFlightSupplyAlerts";
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
@@ -1360,13 +1361,34 @@ export function DashboardPage() {
       : isAtJumpPort ? "Puerto de salto" : "Ubicación planetaria";
   const travelDepartureMs = activeTravel ? Date.parse(activeTravel.departed_at) : 0;
   const travelArrivalMs = activeTravel ? Date.parse(activeTravel.arrives_at) : 0;
-  const travelProgress = activeTravel && travelArrivalMs > travelDepartureMs
-    ? Math.max(0, Math.min(1, ((now) - travelDepartureMs) / (travelArrivalMs - travelDepartureMs)))
-    : null;
   const activeFuelTrip = activeTravel
     ?? (interplanetaryTravel?.completed_at === null ? interplanetaryTravel : null);
+  const planetaryPausedMs = activeTravel
+    ? Math.max(0, Number(activeTravel.fuel_paused_seconds ?? 0) * 1000)
+    : 0;
+  const planetaryCurrentStopStartMs = activeTravel?.status === "refueling"
+    && activeTravel.refueling_started_at
+    ? Date.parse(activeTravel.refueling_started_at)
+    : null;
+  const planetaryCompletedPauseMs = planetaryCurrentStopStartMs !== null
+    ? Math.max(0, planetaryPausedMs - 60_000)
+    : planetaryPausedMs;
+  const planetaryMovementDurationMs = Math.max(
+    0,
+    travelArrivalMs - travelDepartureMs - planetaryPausedMs,
+  );
+  const planetaryMovementElapsedMs = planetaryCurrentStopStartMs !== null
+    ? planetaryCurrentStopStartMs - travelDepartureMs - planetaryCompletedPauseMs
+    : now - travelDepartureMs - planetaryPausedMs;
+  const travelProgress = activeTravel && planetaryMovementDurationMs > 0
+    ? Math.max(0, Math.min(1, planetaryMovementElapsedMs / planetaryMovementDurationMs))
+    : null;
   const fuelTripDurationSeconds = activeFuelTrip
-    ? Math.max(0, (Date.parse(activeFuelTrip.arrives_at) - Date.parse(activeFuelTrip.departed_at)) / 1000)
+    ? Math.max(
+        0,
+        (Date.parse(activeFuelTrip.arrives_at) - Date.parse(activeFuelTrip.departed_at)) / 1000
+          - Number(activeFuelTrip.fuel_paused_seconds ?? 0),
+      )
     : 0;
   const fuelAccountedAtMs = activeFuelTrip
     ? Date.parse(activeFuelTrip.fuel_accounted_until)
@@ -1506,6 +1528,10 @@ export function DashboardPage() {
         onNotificationChange={handleSupplyNotificationChange}
         onShipUpdated={refresh}
       />
+
+      {activeFuelTrip?.status === "refueling" && activeFuelTrip.refueling_until ? (
+        <EngineRefuelingOverlay refuelingUntil={activeFuelTrip.refueling_until} now={now} />
+      ) : null}
 
       <div className="port-workspace">
         <aside className="port-sidebar" aria-label="Secciones del juego">
