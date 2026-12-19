@@ -1166,21 +1166,21 @@ function InterplanetaryZonesView({
                       icon={Fuel}
                       label="Combustible previsto"
                       value={displayFuel !== null && displayFuel !== undefined
-                        ? formatResourceAmount(Number(displayFuel))
+                        ? formatResourceAmount(Number(displayFuel), "L")
                         : "—"}
                     />
                     <ResourceValue
                       icon={Utensils}
                       label="Alimentos previstos"
                       value={displayFood !== null && displayFood !== undefined
-                        ? formatResourceAmount(Number(displayFood))
+                        ? formatResourceAmount(Number(displayFood), "U")
                         : "—"}
                     />
                     <ResourceValue
                       icon={Droplets}
                       label="Agua prevista"
                       value={displayWater !== null && displayWater !== undefined
-                        ? formatResourceAmount(Number(displayWater))
+                        ? formatResourceAmount(Number(displayWater), "L")
                         : "—"}
                     />
                   </div>
