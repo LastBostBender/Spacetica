@@ -43,7 +43,7 @@ type CargoItem = {
   physical_state: string;
   bulk_density_kg_m3: number | null;
   fuel_type: string | null;
-  fuel_units_per_item: number | null;
+  fuel_units_per_unit: number | null;
   category: string;
   food_units_per_item: number | null;
   water_units_per_item: number | null;
@@ -61,6 +61,8 @@ type LiquidTank = {
   good_name: string | null;
   functional_type: string | null;
   fuel_type: string | null;
+  quantity_unit: string | null;
+  fuel_units_per_unit: number | null;
   quantity_l: number;
   free_l: number;
 };
@@ -71,7 +73,7 @@ type Loadout = {
   packaged_modules: ShipModule[];
   liquid_tanks: LiquidTank[];
   cargo: { capacity_m3: number; used_m3: number; free_m3: number; items: CargoItem[] };
-  fuel: { current: number; maximum: number; fuel_type: string | null };
+  fuel: { current: number; maximum: number; fuel_type: string | null; quantity_unit: string; fuel_units_per_unit: number };
   food: { current: number; maximum: number };
   water: { current: number; maximum: number };
 };
@@ -117,7 +119,7 @@ function moduleCapacity(module: ShipModule): string | null {
     const compatibleFuels = module.accepted_fuel_types
       .map((fuelType) => fuelType === "petreoro" ? "Petreoro" : fuelType)
       .join(", ");
-    return "Depósito " + format(module.fuel_capacity) + " L"
+    return "Capacidad energética " + format(module.fuel_capacity) + " UF"
       + (compatibleFuels ? " · " + compatibleFuels : "");
   }
   if (module.family === "cargo_bay") return format(module.cargo_capacity_m3) + " m³ de carga";
@@ -494,7 +496,7 @@ export function ShipLoadoutPanel({
                   const isFuelTank = tank.functional_type === "fuel" && tank.fuel_type !== null;
                   const isWaterTank = tank.functional_type === "water";
                   const transferMaximum = isFuelTank
-                    ? Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current))
+                    ? Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current) / (tank.fuel_units_per_unit && tank.fuel_units_per_unit > 0 ? tank.fuel_units_per_unit : Number.POSITIVE_INFINITY))
                     : isWaterTank
                       ? Math.min(tank.quantity_l, Math.max(0, loadout.water.maximum - loadout.water.current))
                       : 0;
@@ -719,7 +721,7 @@ export function ShipLoadoutPanel({
                       <div className="ship-cargo-item__transfer">
                         <div className="ship-cargo-item__fuel-value">
                           <Fuel size={14} />
-                          <span>Combustible · {format(item.quantity)} L</span>
+                          <span>Combustible · {formatInventoryQuantity(item.quantity)} {quantityUnitLabel(item.quantity_unit)}</span>
                         </div>
                         {!compatible ? (
                           <span className="ship-loadout__muted">No compatible con el motor instalado.</span>
