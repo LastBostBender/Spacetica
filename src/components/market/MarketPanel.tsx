@@ -31,6 +31,7 @@ type MarketGood = {
   sell_price_credits: number;
   inventory_quantity: number;
   probe_type?: string | null;
+  discovery_class?: "raw" | "refined" | null;
 };
 type MarketState = {
   credits: number;
@@ -308,6 +309,11 @@ export function MarketPanel({
               {good.probe_type ? (
                 <p className="market-good__probe-tag">
                   Sonda · {good.probe_type === "analysis" ? "Análisis" : good.probe_type.replaceAll("_", " ")}
+                </p>
+              ) : null}
+              {good.discovery_class ? (
+                <p className="market-good__discovery-tag">
+                  {good.discovery_class === "raw" ? "Bruto" : "Refinado"}
                 </p>
               ) : null}
               <label className="market-good__slider">
