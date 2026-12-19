@@ -311,7 +311,7 @@ export function InFlightSupplyAlerts({
     try {
       const { data, error } = resource === "fuel"
         ? await supabase.rpc("transfer_liquid_tank_to_engine", {
-            p_module_id: candidate.tankId,
+            p_module_id: candidate.tankId!,
             p_quantity: candidate.packages,
           })
         : await supabase.rpc(rpcName, {
