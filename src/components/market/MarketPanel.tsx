@@ -37,7 +37,7 @@ type MarketState = {
   used_cargo_m3: number;
   free_cargo_m3: number;
   market_treasury_credits: number;
-  planet: { name: string };
+  planet: { name: string; vocation: string; secondary_vocations: string[] };
   goods: MarketGood[];
   sell_goods: MarketGood[];
 };
@@ -125,6 +125,14 @@ export function MarketPanel({
 
   useEffect(() => { void loadMarket(); }, [loadMarket]);
 
+  useEffect(() => {
+    if (!market || categoryFilter === "all") return;
+    const currentGoods = side === "buy" ? market.goods : (market.sell_goods ?? market.goods);
+    if (!currentGoods.some((good) => good.branch === categoryFilter)) {
+      setCategoryFilter("all");
+    }
+  }, [market, side, categoryFilter]);
+
   async function handleTrade(good: MarketGood, quantity: number) {
     if (!Number.isSafeInteger(quantity) || quantity <= 0) return;
     setBusy(good.code);
@@ -187,7 +195,15 @@ export function MarketPanel({
     );
   }
 
-  const marketGoods = side === "buy" ? market.goods : (market.sell_goods ?? market.goods);
+  const associatedBranches = new Set([
+    market.planet.vocation,
+    ...(market.planet.secondary_vocations ?? []),
+  ]);
+  const marketGoods = side === "buy"
+    ? market.goods.filter((good) =>
+        market.planet.vocation === "neutral" || associatedBranches.has(good.branch),
+      )
+    : (market.sell_goods ?? market.goods);
   const availableBranches = Array.from(new Set(marketGoods.map((good) => good.branch)));
   const visibleGoods = marketGoods
     .filter((good) =>
