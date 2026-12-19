@@ -321,7 +321,7 @@ export function ShipLoadoutPanel({
     const target = tank.functional_type === "fuel"
       ? "engine"
       : tank.functional_type === "water" ? "water" : null;
-    if (!target) return;
+    if (!target || (target === "engine" && !canManageModules)) return;
 
     setBusyGood(tank.id);
     setError(null);
@@ -496,7 +496,9 @@ export function ShipLoadoutPanel({
                   const isFuelTank = tank.functional_type === "fuel" && tank.fuel_type !== null;
                   const isWaterTank = tank.functional_type === "water";
                   const transferMaximum = isFuelTank
-                    ? Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current) / (tank.fuel_units_per_unit && tank.fuel_units_per_unit > 0 ? tank.fuel_units_per_unit : Number.POSITIVE_INFINITY))
+                    ? canManageModules
+                      ? Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current) / (tank.fuel_units_per_unit && tank.fuel_units_per_unit > 0 ? tank.fuel_units_per_unit : Number.POSITIVE_INFINITY))
+                      : 0
                     : isWaterTank
                       ? Math.min(tank.quantity_l, Math.max(0, loadout.water.maximum - loadout.water.current))
                       : 0;
@@ -552,7 +554,9 @@ export function ShipLoadoutPanel({
                           <span className="ship-loadout__muted">
                             {tank.quantity_l <= 0
                               ? "Sin líquido almacenado."
-                              : isFuelTank ? "Motor lleno." : "Depósito de agua lleno."}
+                              : isFuelTank && !canManageModules
+                                ? "El motor se repostará automáticamente al alcanzar el 10 % de reserva."
+                                : isFuelTank ? "Motor lleno." : "Depósito de agua lleno."}
                           </span>
                         )
                       ) : tank.quantity_l > 0 ? (
