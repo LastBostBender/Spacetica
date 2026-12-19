@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Droplets, Fuel, LoaderCircle, Utensils, X } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
+import { formatDisplayNumber } from "../../lib/numberFormat";
 
 export type SupplyResource = "fuel" | "food" | "water";
 
@@ -368,7 +369,7 @@ export function InFlightSupplyAlerts({
                   ? refueling
                     ? "Parada técnica activa. El combustible reservado está pasando al motor; el universo continúa su curso."
                     : candidate
-                      ? candidate.item.name + " · " + candidate.packages.toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " " + quantityUnitLabel(candidate.item.quantity_unit) + " disponibles para el repostaje técnico."
+                      ? candidate.item.name + " · " + formatDisplayNumber(candidate.packages) + " " + quantityUnitLabel(candidate.item.quantity_unit) + " disponibles para el repostaje técnico."
                       : "No hay combustible del mismo tipo en los tanques de reserva. El aviso permanece activo."
                   : candidate
                     ? candidate.item.name + " · hasta " + candidate.packages.toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " " + quantityUnitLabel(candidate.item.quantity_unit) + " disponibles."

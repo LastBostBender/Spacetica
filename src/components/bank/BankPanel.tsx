@@ -15,6 +15,7 @@ import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
 import { CreditAmount } from "../CreditAmount";
+import { formatDisplayNumber } from "../../lib/numberFormat";
 import { useAuth } from "../../hooks/useAuth";
 
 type Deposit = {
@@ -158,7 +159,7 @@ function RateCard({
           size={12}
           strokeWidth={2.5}
         />
-        {value.toFixed(2)}%
+        {formatDisplayNumber(value)}%
       </strong>
       <span className="finance-rate__label">{label}</span>
     </div>
@@ -801,7 +802,7 @@ export function BankPanel({
                             <div className="finance-deposit-ticket__totals">
                               <strong
                                 className={"finance-deposit-ticket__rate finance-deposit-ticket__rate--" + direction}
-                                aria-label={"Interés de depósito " + deposit.deposit_interest_rate_percent.toFixed(2) + " por ciento"}
+                                aria-label={"Interés de depósito " + formatDisplayNumber(deposit.deposit_interest_rate_percent) + " por ciento"}
                                 title="Interés de depósito del sistema"
                               >
                                 <DirectionIcon

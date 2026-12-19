@@ -15,6 +15,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
+import { formatDisplayNumber } from "../../lib/numberFormat";
 
 type ShipModule = {
   id: string;
@@ -85,15 +86,13 @@ type UnpackFoodResult = {
   max_food: number;
 };
 
-const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
-const format = (value: number) => numberFormat.format(value);
+const format = formatDisplayNumber;
 const volumeNumberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 6 });
 const formatVolume = (value: number) => value > 0 && value < 0.01
   ? volumeNumberFormat.format(value)
   : format(value);
-const formatInventoryQuantity = (value: number) => volumeNumberFormat.format(value);
-const liquidNumberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 3 });
-const formatLitres = (value: number) => liquidNumberFormat.format(value);
+const formatInventoryQuantity = formatDisplayNumber;
+const formatLitres = formatDisplayNumber;
 
 function quantityUnitLabel(unit: string): string {
   if (unit === "kg") return "kg";

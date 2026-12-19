@@ -8,6 +8,7 @@ import {
 } from "../../lib/orbits";
 import type { Planet, Ship, System, Tables } from "../../types/database";
 import { formatFuelQuantity } from "../../lib/shipResources";
+import { formatDisplayNumber } from "../../lib/numberFormat";
 
 export type HangarView = "planetary" | "zones";
 type TravelConfig = Tables<"planetary_travel_config">;
@@ -62,16 +63,12 @@ function estimateWaterConsumption(durationSeconds: number, activeCrewCount: numb
 
 type ResourceUnit = "L" | "U";
 
-const hangarQuantityFormat = new Intl.NumberFormat("es-ES", {
-  maximumFractionDigits: 1,
-});
-
 function formatResourceAmount(amount: number, unit: ResourceUnit): string {
-  return hangarQuantityFormat.format(amount) + " " + unit;
+  return formatDisplayNumber(amount) + " " + unit;
 }
 
 function formatOrbitalDistance(distance: number): string {
-  return hangarQuantityFormat.format(distance) + " u.o.";
+  return formatDisplayNumber(distance) + " u.o.";
 }
 
 function formatDuration(seconds: number): string {

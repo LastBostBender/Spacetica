@@ -1,6 +1,7 @@
 import { Blend, Fuel, Shield, Ship as ShipIcon } from "lucide-react";
 import { formatCredits } from "../../lib/credits";
 import { formatFuelQuantity } from "../../lib/shipResources";
+import { formatDisplayNumber } from "../../lib/numberFormat";
 import type { Ship } from "../../types/database";
 import { Panel } from "../ui";
 
@@ -10,7 +11,7 @@ export function ShipCard({ ship }: { ship: Ship }) {
       label: "Integridad del casco",
       value: ship.hull_integrity,
       max: ship.max_hull,
-      display: ship.hull_integrity + "/" + ship.max_hull + " IC",
+      display: formatDisplayNumber(ship.hull_integrity) + "/" + formatDisplayNumber(ship.max_hull) + " IC",
       icon: Shield,
     },
     {

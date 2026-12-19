@@ -6,6 +6,7 @@ import { ModuleHeader } from "../ModuleHeader";
 import { CreditAmount } from "../CreditAmount";
 import { CargoCapacityIndicator } from "../CargoCapacityIndicator";
 import { generationClassName } from "../../lib/generation";
+import { formatDisplayNumber } from "../../lib/numberFormat";
 
 type TradeSide = "buy" | "sell";
 type WorkshopView = "shipyard" | "production";
@@ -77,8 +78,7 @@ type WorkshopState = {
   modules: WorkshopModule[];
 };
 
-const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
-const format = (value: number) => numberFormat.format(value);
+const format = formatDisplayNumber;
 
 function quantityUnitLabel(unit: string): string {
   if (unit === "kg") return "kg";
@@ -91,10 +91,6 @@ function formatGoodQuantity(good: WorkshopGood | SellGood, quantity: number): st
   return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit);
 }
 
-const fuelEnergyDensityFormat = new Intl.NumberFormat("es-ES", {
-  maximumFractionDigits: 4,
-});
-
 function fuelEnergyDensityLabel(good: WorkshopGood): string | null {
   if (
     good.functional_type !== "fuel"
@@ -102,7 +98,7 @@ function fuelEnergyDensityLabel(good: WorkshopGood): string | null {
     || !Number.isFinite(good.fuel_units_per_unit)
     || good.fuel_units_per_unit <= 0
   ) return null;
-  return fuelEnergyDensityFormat.format(good.fuel_units_per_unit)
+  return formatDisplayNumber(good.fuel_units_per_unit)
     + " UF/" + quantityUnitLabel(good.quantity_unit);
 }
 

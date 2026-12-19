@@ -42,6 +42,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { useServerClock } from "../hooks/useServerClock";
 import { formatFuelQuantity, shipResourcePercentage } from "../lib/shipResources";
+import { formatDisplayNumber } from "../lib/numberFormat";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../lib/backendErrors";
@@ -181,7 +182,7 @@ function ResourceIndicator({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Number(percentage.toFixed(2))}
-      title={`${label}: ${detail ?? `${Number.isInteger(current) ? current : current.toFixed(2)} / ${maximum}`}`}
+      title={`${label}: ${detail ?? `${formatDisplayNumber(current)} / ${formatDisplayNumber(maximum)}`}`}
     >
       <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
       <span>{formattedPercentage} %</span>

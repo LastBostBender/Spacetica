@@ -1,6 +1,7 @@
 import { Droplets, Fuel, Shield, Utensils } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Ship } from "../../types/database";
+import { formatDisplayNumber } from "../../lib/numberFormat";
 import { formatFuelQuantity, shipResourcePercentage, shipResourcePercentageValue } from "../../lib/shipResources";
 
 type ShipResource = {
@@ -13,8 +14,7 @@ type ShipResource = {
   displayQuantity?: string;
 };
 
-const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 3 });
-const format = (value: number) => numberFormat.format(value);
+const format = formatDisplayNumber;
 const gaugeTicks = Array.from({ length: 33 }, (_, index) => {
   const angle = Math.PI - (index / 32) * Math.PI;
   const outerRadius = 44;

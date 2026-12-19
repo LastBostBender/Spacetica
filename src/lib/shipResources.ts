@@ -1,3 +1,5 @@
+import { formatDisplayNumber } from "./numberFormat";
+
 export function shipResourcePercentage(current: number, maximum: number): number {
   if (!Number.isFinite(current) || !Number.isFinite(maximum) || maximum <= 0) return 0;
   return Math.min(100, Math.max(0, (current / maximum) * 100));
@@ -32,15 +34,11 @@ export function fuelQuantityUnitLabel(unit: string | null | undefined): string {
   return "UF";
 }
 
-const nativeFuelNumberFormat = new Intl.NumberFormat("es-ES", {
-  maximumFractionDigits: 1,
-});
-
 export function formatFuelQuantity(
   energyUnits: number,
   quantityUnit: string | null | undefined,
   fuelUnitsPerUnit: number | null | undefined,
 ): string {
   const quantity = nativeFuelQuantity(energyUnits, Number(fuelUnitsPerUnit ?? 1));
-  return nativeFuelNumberFormat.format(quantity) + " " + fuelQuantityUnitLabel(quantityUnit);
+  return formatDisplayNumber(quantity) + " " + fuelQuantityUnitLabel(quantityUnit);
 }
