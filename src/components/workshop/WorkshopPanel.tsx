@@ -21,7 +21,6 @@ type WorkshopGood = {
   quantity_unit: string;
   functional_type: string;
   fuel_type: string | null;
-  fuel_units_per_unit: number | null;
   cargo_volume_m3: number;
   buy_price_credits: number;
   inventory_quantity: number;
@@ -91,24 +90,13 @@ function formatGoodQuantity(good: WorkshopGood | SellGood, quantity: number): st
   return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit);
 }
 
-function fuelEnergyDensityLabel(good: WorkshopGood): string | null {
-  if (
-    good.functional_type !== "fuel"
-    || good.fuel_units_per_unit === null
-    || !Number.isFinite(good.fuel_units_per_unit)
-    || good.fuel_units_per_unit <= 0
-  ) return null;
-  return formatDisplayNumber(good.fuel_units_per_unit)
-    + " UF/" + quantityUnitLabel(good.quantity_unit);
-}
-
 function moduleCapacitySummary(module: WorkshopModule): string[] {
   const details = [
     format(module.physical_volume_m3) + " m³ instalados",
     format(module.packaged_volume_m3) + " m³ embalados",
   ];
   if (module.cargo_capacity_m3 > 0) details.push(format(module.cargo_capacity_m3) + " m³ de bodega");
-  if (module.fuel_capacity > 0) details.push(format(module.fuel_capacity) + " UF de capacidad energética");
+  if (module.fuel_capacity > 0) details.push(format(module.fuel_capacity) + " L de combustible");
   if (module.food_capacity > 0) details.push(format(module.food_capacity) + " UN de alimentos");
   if (module.water_capacity > 0) details.push(format(module.water_capacity) + " L de agua");
   if (module.liquid_capacity_l > 0) details.push(format(module.liquid_capacity_l) + " L de reserva · un solo líquido");
@@ -502,14 +490,6 @@ export function WorkshopPanel({
                     : <>{side === "buy" ? "Comprar" : "Vender"} · <CreditAmount value={totalPrice} iconSize={11} /></>}
                 </button>
               </div>
-              {good.functional_type === "fuel" && fuelEnergyDensityLabel(good as WorkshopGood) ? (
-                <p
-                  className="market-good__fuel-efficiency"
-                  title="Energía entregada por cada unidad física. Un valor mayor significa que el motor necesita menos cantidad."
-                >
-                  Rendimiento energético · {fuelEnergyDensityLabel(good as WorkshopGood)}
-                </p>
-              ) : null}
               <label className="market-good__slider">
                 <span>
                   <span>Cantidad</span>
