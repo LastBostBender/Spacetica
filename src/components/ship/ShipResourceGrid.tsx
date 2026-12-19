@@ -9,6 +9,7 @@ type ShipResource = {
   current: number;
   maximum: number;
   icon: LucideIcon;
+  unit: string;
 };
 
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
@@ -60,7 +61,7 @@ function ResourceGauge({ resource }: { resource: ShipResource }) {
         </div>
       </div>
       <strong className="ship-resource__quantity">
-        {format(resource.current)} / {format(resource.maximum)}
+        {format(resource.current)} / {format(resource.maximum)} {resource.unit}
       </strong>
     </article>
   );
@@ -68,10 +69,10 @@ function ResourceGauge({ resource }: { resource: ShipResource }) {
 
 export function ShipResourceGrid({ ship }: { ship: Ship }) {
   const resources: ShipResource[] = [
-    { key: "hull", label: "Integridad del casco", current: ship.hull_integrity, maximum: ship.max_hull, icon: Shield },
-    { key: "fuel", label: "Combustible", current: ship.fuel, maximum: ship.max_fuel, icon: Fuel },
-    { key: "food", label: "Alimento", current: ship.food, maximum: ship.max_food, icon: Utensils },
-    { key: "water", label: "Agua", current: ship.water, maximum: ship.max_water, icon: Droplets },
+    { key: "hull", label: "Integridad del casco", current: ship.hull_integrity, maximum: ship.max_hull, icon: Shield, unit: "IC" },
+    { key: "fuel", label: "Combustible", current: ship.fuel, maximum: ship.max_fuel, icon: Fuel, unit: "L" },
+    { key: "food", label: "Alimento", current: ship.food, maximum: ship.max_food, icon: Utensils, unit: "UN" },
+    { key: "water", label: "Agua", current: ship.water, maximum: ship.max_water, icon: Droplets, unit: "L" },
   ];
 
   return (
