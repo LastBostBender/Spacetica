@@ -64,27 +64,17 @@ function quantityUnitLabel(unit: string): string {
 }
 
 function formatGoodQuantity(good: MarketGood, quantity: number): string {
-  const options = good.quantity_unit === "L" ? { maximumFractionDigits: 8 } : {};
-  return quantity.toLocaleString("es-ES", options) + " " + quantityUnitLabel(good.quantity_unit);
+  return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit);
 }
 
 function marketErrorMessage(error: unknown): string {
   return backendErrorMessage(error, "No se pudo completar la operación. Vuelve a intentarlo.");
 }
 
-function floorLiquidQuantity(quantity: number): number {
-  return Math.floor((Math.max(0, quantity) + 0.0000000001) * 100_000_000) / 100_000_000;
-}
-
 function maxBuyQuantity(good: MarketGood, market: MarketState): number {
-  if (good.buy_price_credits <= 0 || market.credits < 1) return 0;
-  const fractionalLitres = good.quantity_unit === "L";
-  const byCredits = fractionalLitres
-    ? floorLiquidQuantity((market.credits + 0.49999999) / good.buy_price_credits)
-    : Math.floor(market.credits / good.buy_price_credits);
-  const byStorage = fractionalLitres
-    ? floorLiquidQuantity(good.purchase_capacity_quantity)
-    : Math.floor(Math.max(0, good.purchase_capacity_quantity) + 0.000001);
+  if (good.buy_price_credits <= 0) return 0;
+  const byCredits = Math.floor(market.credits / good.buy_price_credits);
+  const byStorage = Math.floor(Math.max(0, good.purchase_capacity_quantity));
   return Math.max(0, Math.min(10_000_000, byCredits, byStorage));
 }
 
@@ -136,14 +126,7 @@ export function MarketPanel({
   useEffect(() => { void loadMarket(); }, [loadMarket]);
 
   async function handleTrade(good: MarketGood, quantity: number) {
-    const fractionalLiquidPurchase = side === "buy" && good.quantity_unit === "L";
-    const validQuantity = fractionalLiquidPurchase
-      ? Number.isFinite(quantity)
-        && quantity > 0
-        && quantity <= 10_000_000
-        && Math.abs(quantity * 100_000_000 - Math.round(quantity * 100_000_000)) < 0.001
-      : Number.isSafeInteger(quantity) && quantity > 0;
-    if (!validQuantity) return;
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) return;
     setBusy(good.code);
     setError(null);
     const request = side === "buy"
@@ -280,19 +263,12 @@ export function MarketPanel({
           const maximum = side === "buy"
             ? maxBuyQuantity(good, market)
             : maxSellQuantity(good, market);
-          const fractionalLiquidPurchase = side === "buy" && good.quantity_unit === "L";
-          const quantityStep = fractionalLiquidPurchase ? 0.00000001 : 1;
-          const quantityMinimum = maximum > 0
-            ? (fractionalLiquidPurchase ? Math.min(maximum, quantityStep) : 1)
-            : 0;
-          const quantity = maximum > 0
-            ? Math.min(maximum, Math.max(quantityMinimum, quantities[good.code] ?? 1))
-            : 0;
-          const displayedPriceQuantity = quantity > 0 ? quantity : 1;
-          const totalPrice = Math.max(1, Math.round(unitPrice * displayedPriceQuantity));
-          const rangeProgress = maximum > quantityMinimum
-            ? ((quantity - quantityMinimum) / (maximum - quantityMinimum)) * 100
-            : 0;
+          const quantity = maximum === 0
+            ? 0
+            : Math.min(maximum, Math.max(1, quantities[good.code] ?? 1));
+          const displayedPriceQuantity = Math.max(1, quantity);
+          const totalPrice = unitPrice * displayedPriceQuantity;
+          const rangeProgress = maximum > 1 ? ((quantity - 1) / (maximum - 1)) * 100 : 0;
           const rangeStyle = { "--market-range-progress": `${rangeProgress}%` } as CSSProperties;
           const busyThisGood = busy === good.code;
 
@@ -319,9 +295,9 @@ export function MarketPanel({
                   </span>
                   <input
                     type="range"
-                    min={quantityMinimum}
-                    max={Math.max(quantityMinimum, maximum)}
-                    step={quantityStep}
+                    min={maximum > 0 ? 1 : 0}
+                    max={Math.max(1, maximum)}
+                    step="1"
                     value={quantity}
                     aria-valuetext={formatGoodQuantity(good, quantity) + " de " + formatGoodQuantity(good, maximum)}
                     disabled={maximum === 0 || busy !== null}
