@@ -26,6 +26,7 @@ type MarketGood = {
   quantity_unit: string;
   generation: number;
   cargo_volume_m3: number;
+  purchase_capacity_quantity: number;
   buy_price_credits: number;
   sell_price_credits: number;
   inventory_quantity: number;
@@ -71,9 +72,10 @@ function marketErrorMessage(error: unknown): string {
 }
 
 function maxBuyQuantity(good: MarketGood, market: MarketState): number {
+  if (good.buy_price_credits <= 0) return 0;
   const byCredits = Math.floor(market.credits / good.buy_price_credits);
-  const byCargo = Math.floor((market.free_cargo_m3 + 0.000001) / good.cargo_volume_m3);
-  return Math.max(0, Math.min(10_000_000, byCredits, byCargo));
+  const byStorage = Math.floor(Math.max(0, good.purchase_capacity_quantity) + 0.000001);
+  return Math.max(0, Math.min(10_000_000, byCredits, byStorage));
 }
 
 function maxSellQuantity(good: MarketGood, market: MarketState): number {
