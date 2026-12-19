@@ -20,7 +20,7 @@ type WorkshopGood = {
   quantity_unit: string;
   functional_type: string;
   fuel_type: string | null;
-  fuel_units_per_item: number | null;
+  fuel_units_per_unit: number | null;
   cargo_volume_m3: number;
   buy_price_credits: number;
   inventory_quantity: number;
@@ -97,7 +97,7 @@ function moduleCapacitySummary(module: WorkshopModule): string[] {
     format(module.packaged_volume_m3) + " m³ embalados",
   ];
   if (module.cargo_capacity_m3 > 0) details.push(format(module.cargo_capacity_m3) + " m³ de bodega");
-  if (module.fuel_capacity > 0) details.push(format(module.fuel_capacity) + " L de combustible");
+  if (module.fuel_capacity > 0) details.push(format(module.fuel_capacity) + " UF de capacidad energética");
   if (module.food_capacity > 0) details.push(format(module.food_capacity) + " UN de alimentos");
   if (module.water_capacity > 0) details.push(format(module.water_capacity) + " L de agua");
   if (module.liquid_capacity_l > 0) details.push(format(module.liquid_capacity_l) + " L de reserva · un solo líquido");
