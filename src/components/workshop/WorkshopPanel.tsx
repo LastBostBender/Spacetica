@@ -80,7 +80,7 @@ type WorkshopState = {
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const format = (value: number) => numberFormat.format(value);
 
-function quantityUnitLabel(unit: string, quantity: number): string {
+function quantityUnitLabel(unit: string): string {
   if (unit === "kg") return "kg";
   if (unit === "L") return "L";
   if (unit === "package") return "paq.";
@@ -88,7 +88,7 @@ function quantityUnitLabel(unit: string, quantity: number): string {
 }
 
 function formatGoodQuantity(good: WorkshopGood | SellGood, quantity: number): string {
-  return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit, quantity);
+  return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit);
 }
 
 function moduleCapacitySummary(module: WorkshopModule): string[] {
