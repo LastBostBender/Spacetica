@@ -86,6 +86,7 @@ const volumeNumberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigit
 const formatVolume = (value: number) => value > 0 && value < 0.01
   ? volumeNumberFormat.format(value)
   : format(value);
+const formatInventoryQuantity = (value: number) => volumeNumberFormat.format(value);
 
 function quantityUnitLabel(unit: string, quantity: number): string {
   if (unit === "kg") return "kg";
@@ -597,7 +598,7 @@ export function ShipLoadoutPanel({
                   <div className="ship-cargo-item__main">
                     <div>
                       <strong>{item.name}</strong>
-                      <span>{format(item.quantity)} {quantityUnitLabel(item.quantity_unit, item.quantity)} · {formatVolume(item.total_volume_m3)} m³ de carga</span>
+                      <span>{formatInventoryQuantity(item.quantity)} {quantityUnitLabel(item.quantity_unit, item.quantity)} · {formatVolume(item.total_volume_m3)} m³ de carga</span>
                     </div>
                     {isFuel ? <span className="ship-cargo-item__tag">Combustible</span> : null}
                     {isFood ? <span className="ship-cargo-item__tag ship-cargo-item__tag--food">Alimento</span> : null}
@@ -636,7 +637,7 @@ export function ShipLoadoutPanel({
                             disabled={!canUnpack || busyGood !== null || selectedFuelQuantity <= 0}
                             onClick={() => void unpack(item, selectedFuelQuantity)}
                           >
-                            {busyGood === item.good_code ? "Transfiriendo…" : "Abastecer"}
+                            {busyGood === item.good_code ? "Transfiriendo…" : "Transferir"}
                           </button>
                         </div>
                       )}
@@ -673,7 +674,7 @@ export function ShipLoadoutPanel({
                             disabled={!canUnpack || busyGood !== null || selectedFoodQuantity <= 0}
                             onClick={() => void unpackFood(item, selectedFoodQuantity)}
                           >
-                            {busyGood === item.good_code ? "Transfiriendo…" : "Transferir"}
+                            {busyGood === item.good_code ? "Transfiriendo…" : "Abastecer"}
                           </button>
                         </div>
                       )}
@@ -703,7 +704,7 @@ export function ShipLoadoutPanel({
                               disabled={!canUnpack || busyGood !== null}
                               onChange={(event) => setQuantities((current) => ({
                                 ...current,
-                                [item.good_code]: Math.max(1, Number(event.target.value) || 1),
+                                [item.good_code]: Math.max(0, Number(event.target.value) || 0),
                               }))}
                             />
                           </label>
@@ -712,7 +713,7 @@ export function ShipLoadoutPanel({
                             disabled={!canUnpack || busyGood !== null || selectedWaterQuantity <= 0}
                             onClick={() => void unpackWater(item, selectedWaterQuantity)}
                           >
-                            {busyGood === item.good_code ? "Transfiriendo…" : "Desempaquetar"}
+                            {busyGood === item.good_code ? "Transfiriendo…" : "Transferir"}
                           </button>
                         </div>
                       )}
