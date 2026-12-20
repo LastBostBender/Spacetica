@@ -10688,3 +10688,478 @@ input:focus-visible {
   background: rgba(156, 38, 50, 0.08);
   color: var(--spacetica-ui-coral);
 }
+
+
+/* Module palette pass — player profile editor and ship profile.
+   Color-only overrides. Keep geometry, typography, motion and holographic effects. */
+:root {
+  --spacetica-profile-input-bg: #171720;
+  --spacetica-profile-input-text: #F6E4B1;
+  --spacetica-profile-hull: #FFB0B7;
+  --spacetica-profile-fuel: #F5AE4E;
+  --spacetica-profile-food: #F4D995;
+  --spacetica-profile-water: #A8D0C6;
+  --spacetica-profile-success: #A8D0C6;
+}
+
+:root[data-spacetica-theme="light"] {
+  --spacetica-profile-input-bg: #FFF4D6;
+  --spacetica-profile-input-text: #26364B;
+  --spacetica-profile-hull: #9C2632;
+  --spacetica-profile-fuel: #7A4700;
+  --spacetica-profile-food: #8A650A;
+  --spacetica-profile-water: #28584F;
+  --spacetica-profile-success: #28584F;
+}
+
+/* Player identity editor */
+.profile-dialog__backdrop {
+  background: rgba(23, 27, 36, 0.78);
+}
+
+.profile-dialog {
+  border-color: var(--spacetica-ui-border);
+  background:
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--spacetica-ui-card) 96%, transparent) 0%,
+      var(--spacetica-ui-shell) 72%);
+  box-shadow:
+    0 18px 65px rgba(0, 0, 0, 0.38),
+    0 0 0 1px color-mix(in srgb, var(--spacetica-ui-seafoam) 10%, transparent),
+    0 0 24px color-mix(in srgb, var(--spacetica-ui-seafoam) 10%, transparent);
+  color: var(--spacetica-ui-text);
+  scrollbar-color: var(--spacetica-ui-seafoam-strong) transparent;
+}
+
+.profile-dialog__header {
+  border-bottom-color: var(--spacetica-ui-border);
+}
+
+.profile-dialog__eyebrow {
+  color: var(--spacetica-ui-butter);
+}
+
+.profile-dialog__header h2,
+.profile-dialog__section-title h3 {
+  color: var(--spacetica-ui-text);
+}
+
+.profile-dialog__close {
+  border-color: var(--spacetica-ui-border);
+  background: color-mix(in srgb, var(--spacetica-ui-card-raised) 34%, transparent);
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.profile-dialog__close:hover {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 70%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 14%, transparent);
+  color: var(--spacetica-ui-text);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--spacetica-ui-seafoam) 16%, transparent);
+}
+
+.profile-dialog__avatar {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 74%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-card-raised) 58%, transparent);
+  color: var(--spacetica-ui-seafoam);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--spacetica-ui-seafoam) 16%, transparent);
+}
+
+.profile-dialog__avatar-actions span,
+.profile-dialog__hint {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.profile-dialog__label {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.profile-dialog__input {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 48%, var(--spacetica-ui-border));
+  background: var(--spacetica-profile-input-bg);
+  color: var(--spacetica-profile-input-text);
+  box-shadow: inset 0 1px 5px rgba(0, 0, 0, 0.12);
+}
+
+.profile-dialog__input::placeholder {
+  color: var(--spacetica-ui-text-muted);
+  opacity: 0.82;
+}
+
+.profile-dialog__input:focus-visible {
+  border-color: var(--spacetica-ui-seafoam-strong);
+  outline-color: var(--spacetica-ui-seafoam-strong);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--spacetica-ui-seafoam) 22%, transparent),
+    0 0 12px color-mix(in srgb, var(--spacetica-ui-seafoam) 16%, transparent);
+}
+
+.profile-dialog__primary,
+.profile-dialog__secondary {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 68%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 15%, transparent);
+  color: var(--spacetica-ui-text);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--spacetica-ui-seafoam) 8%, transparent);
+}
+
+.profile-dialog__primary {
+  border-color: var(--spacetica-ui-seafoam);
+  background: var(--spacetica-ui-seafoam);
+  color: #172B2A;
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--spacetica-ui-seafoam) 22%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.profile-dialog__primary:hover:not(:disabled),
+.profile-dialog__secondary:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-butter);
+  background: color-mix(in srgb, var(--spacetica-ui-butter) 20%, transparent);
+  color: var(--spacetica-ui-text);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--spacetica-ui-butter) 16%, transparent);
+}
+
+.profile-dialog__primary:hover:not(:disabled) {
+  background: var(--spacetica-ui-butter);
+  color: #26364B;
+}
+
+.profile-dialog__divider {
+  background: var(--spacetica-ui-border);
+}
+
+.profile-dialog__section-title {
+  color: var(--spacetica-ui-seafoam);
+}
+
+.profile-dialog__error {
+  color: var(--spacetica-ui-coral);
+}
+
+.profile-dialog__notice {
+  color: var(--spacetica-profile-success);
+}
+
+/* Ship profile heading and resource telemetry */
+.port-ship-profile {
+  color: var(--spacetica-ui-text);
+}
+
+.port-ship-profile__heading {
+  color: var(--spacetica-ui-text);
+}
+
+.port-ship-profile__title {
+  color: var(--spacetica-ui-butter);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--spacetica-ui-butter) 18%, transparent);
+}
+
+.port-ship-profile__title svg {
+  color: var(--spacetica-ui-seafoam);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--spacetica-ui-seafoam) 48%, transparent));
+}
+
+.port-ship-profile__title h1 {
+  color: var(--spacetica-ui-text);
+}
+
+.port-ship-profile__class {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.ship-resource-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      transparent calc(50% - 0.5px),
+      color-mix(in srgb, var(--spacetica-ui-seafoam) 20%, transparent) 50%,
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(50% - 0.5px),
+      color-mix(in srgb, var(--spacetica-ui-seafoam) 20%, transparent) 50%,
+      transparent calc(50% + 0.5px)
+    );
+}
+
+.ship-resource__label {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.ship-resource__tick {
+  stroke: color-mix(in srgb, var(--spacetica-ui-text-secondary) 32%, transparent);
+}
+
+.ship-resource--hull {
+  --ship-resource-accent: var(--spacetica-profile-hull);
+  --ship-resource-wash: color-mix(in srgb, var(--spacetica-profile-hull) 8%, transparent);
+}
+
+.ship-resource--fuel {
+  --ship-resource-accent: var(--spacetica-profile-fuel);
+  --ship-resource-wash: color-mix(in srgb, var(--spacetica-profile-fuel) 8%, transparent);
+}
+
+.ship-resource--food {
+  --ship-resource-accent: var(--spacetica-profile-food);
+  --ship-resource-wash: color-mix(in srgb, var(--spacetica-profile-food) 8%, transparent);
+}
+
+.ship-resource--water {
+  --ship-resource-accent: var(--spacetica-profile-water);
+  --ship-resource-wash: color-mix(in srgb, var(--spacetica-profile-water) 8%, transparent);
+}
+
+.ship-resource__reading strong {
+  color: var(--spacetica-ui-text);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--spacetica-ui-text) 14%, transparent);
+}
+
+.ship-resource__quantity {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+/* Ship equipment and cargo surfaces within the ship profile */
+.ship-loadout__section {
+  border-color: var(--spacetica-ui-border);
+  background:
+    linear-gradient(125deg,
+      color-mix(in srgb, var(--spacetica-ui-card) 88%, transparent) 0%,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 36%, var(--spacetica-ui-card) 64%) 52%,
+      color-mix(in srgb, var(--spacetica-ui-card) 88%, transparent) 100%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 10%, transparent),
+    0 0 14px color-mix(in srgb, var(--spacetica-ui-seafoam) 8%, transparent);
+  color: var(--spacetica-ui-text);
+}
+
+.ship-loadout__section-head h3,
+.ship-loadout__mdas-heading strong,
+.ship-module strong,
+.ship-cargo-item__main strong {
+  color: var(--spacetica-ui-text);
+}
+
+.ship-loadout__section-head > strong,
+.ship-loadout__mdas-heading {
+  color: var(--spacetica-ui-butter);
+}
+
+.ship-loadout__eyebrow,
+.ship-loadout__mdas-heading > span,
+.ship-loadout__probe-instance-head > span,
+.ship-loadout__probe-metrics,
+.ship-loadout__probe-location,
+.ship-loadout__muted,
+.ship-loadout__empty,
+.ship-loadout__free-space,
+.ship-module span,
+.ship-cargo-item__main span,
+.ship-cargo-item__controls label {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.ship-loadout__mdas,
+.ship-loadout__probe-instance,
+.ship-cargo-item {
+  border-color: color-mix(in srgb, var(--spacetica-ui-border) 82%, transparent);
+}
+
+.ship-loadout__mdas-slot {
+  border-color: color-mix(in srgb, var(--spacetica-ui-border) 72%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-bg) 26%, var(--spacetica-ui-card) 74%);
+}
+
+.ship-loadout__mdas-slot > span,
+.ship-loadout__mdas-slot > strong {
+  color: var(--spacetica-ui-text-muted);
+}
+
+.ship-loadout__mdas-slot.is-occupied {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 64%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 13%, var(--spacetica-ui-card) 87%);
+  box-shadow: inset 0 0 10px color-mix(in srgb, var(--spacetica-ui-seafoam) 8%, transparent);
+}
+
+.ship-loadout__mdas-slot.is-occupied > span,
+.ship-loadout__mdas-slot.is-occupied > strong,
+.ship-loadout__mdas-slot > small {
+  color: var(--spacetica-ui-seafoam);
+}
+
+.ship-loadout__probe-instance-head strong,
+.ship-loadout__probe-metrics strong,
+.ship-loadout__probe-contents strong {
+  color: var(--spacetica-ui-text);
+}
+
+.ship-loadout__probe-meter,
+.ship-loadout__meter,
+.ship-loadout__cargo-meter,
+.ship-loadout__food-meter,
+.ship-loadout__water-meter {
+  background: color-mix(in srgb, var(--spacetica-ui-text-secondary) 18%, transparent);
+}
+
+.ship-loadout__probe-meter > span {
+  background: var(--spacetica-ui-seafoam);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--spacetica-ui-seafoam) 45%, transparent);
+}
+
+.ship-loadout__meter > span {
+  background: var(--spacetica-ui-butter);
+}
+
+.ship-loadout__cargo-meter > span {
+  background: var(--spacetica-profile-fuel);
+}
+
+.ship-loadout__food-meter > span {
+  background: var(--spacetica-profile-food);
+}
+
+.ship-loadout__water-meter > span {
+  background: var(--spacetica-profile-water);
+}
+
+.ship-module {
+  border-color: var(--spacetica-ui-border);
+  background:
+    linear-gradient(120deg,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 36%, var(--spacetica-ui-card) 64%),
+      color-mix(in srgb, var(--spacetica-ui-card) 92%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 7%, transparent);
+}
+
+.ship-module > svg {
+  color: var(--spacetica-ui-seafoam);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--spacetica-ui-seafoam) 34%, transparent));
+}
+
+.ship-loadout__probe-contents {
+  border-left-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 60%, transparent);
+}
+
+.ship-loadout__probe-contents > div {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.ship-cargo-item__tag {
+  border-color: color-mix(in srgb, var(--spacetica-ui-butter) 60%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-butter) 9%, transparent);
+  color: var(--spacetica-ui-butter) !important;
+}
+
+.ship-cargo-item--probe .ship-cargo-item__tag {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 62%, transparent);
+  color: var(--spacetica-ui-seafoam) !important;
+}
+
+.ship-cargo-item__fuel-value {
+  color: var(--spacetica-profile-fuel);
+}
+
+.ship-cargo-item__food-value,
+.ship-cargo-item__tag--food {
+  color: var(--spacetica-profile-food) !important;
+}
+
+.ship-cargo-item__tag--food {
+  border-color: color-mix(in srgb, var(--spacetica-profile-food) 65%, transparent);
+}
+
+.ship-cargo-item__water-value,
+.ship-cargo-item__tag--water {
+  color: var(--spacetica-profile-water) !important;
+}
+
+.ship-cargo-item__tag--water {
+  border-color: color-mix(in srgb, var(--spacetica-profile-water) 65%, transparent);
+}
+
+.ship-cargo-item__controls input,
+.ship-cargo-item__controls select {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 54%, var(--spacetica-ui-border));
+  background: var(--spacetica-profile-input-bg);
+  color: var(--spacetica-profile-input-text);
+}
+
+.ship-cargo-item__controls input::placeholder {
+  color: var(--spacetica-ui-text-muted);
+}
+
+.ship-cargo-item__controls button,
+.ship-loadout__secondary {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 70%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 14%, transparent);
+  color: var(--spacetica-ui-text);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--spacetica-ui-seafoam) 8%, transparent);
+}
+
+.ship-cargo-item__controls button:hover:not(:disabled),
+.ship-loadout__secondary:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-butter);
+  background: color-mix(in srgb, var(--spacetica-ui-butter) 16%, transparent);
+  color: var(--spacetica-ui-text);
+  box-shadow: 0 0 11px color-mix(in srgb, var(--spacetica-ui-butter) 14%, transparent);
+}
+
+.ship-loadout__error {
+  color: var(--spacetica-ui-coral);
+}
+
+.ship-loadout__notice {
+  color: var(--spacetica-profile-success);
+}
+
+/* Light surfaces use slate ink and deeper resource accents for readable contrast. */
+:root[data-spacetica-theme="light"] .profile-dialog__backdrop {
+  background: rgba(38, 54, 75, 0.56);
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog {
+  box-shadow:
+    0 18px 65px rgba(38, 54, 75, 0.22),
+    0 0 0 1px rgba(40, 88, 79, 0.12),
+    0 0 22px rgba(40, 88, 79, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog__primary {
+  background: var(--spacetica-ui-seafoam-strong);
+  color: #FFF4D6;
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog__primary:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-amber);
+  background: var(--spacetica-ui-amber);
+  color: #FFF4D6;
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog__secondary {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog__primary:disabled,
+:root[data-spacetica-theme="light"] .profile-dialog__secondary:disabled {
+  opacity: 0.48;
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__section {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 0 14px rgba(40, 88, 79, 0.08);
+}
+
+:root[data-spacetica-theme="light"] .ship-module {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.64);
+}
+
+:root[data-spacetica-theme="light"] .ship-cargo-item__controls button,
+:root[data-spacetica-theme="light"] .ship-loadout__secondary {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .ship-cargo-item__controls button:hover:not(:disabled),
+:root[data-spacetica-theme="light"] .ship-loadout__secondary:hover:not(:disabled) {
+  color: var(--spacetica-ui-text);
+}
