@@ -13957,3 +13957,437 @@ input:focus-visible {
   background: rgba(164, 81, 69, 0.12);
   color: var(--spacetica-ui-coral);
 }
+
+
+/* Final light-theme polish: resource states, crew actions, research progression and dialogs. */
+
+/* Header resource indicators keep semantic state colours, but with legible muted glows. */
+:root[data-spacetica-theme="light"] .port-resource--healthy {
+  color: var(--spacetica-ui-mineral);
+  filter: drop-shadow(0 0 3px rgba(82, 119, 90, 0.22));
+}
+:root[data-spacetica-theme="light"] .port-resource--warning {
+  color: var(--spacetica-ui-amber);
+  filter: drop-shadow(0 0 3px rgba(148, 91, 42, 0.20));
+}
+:root[data-spacetica-theme="light"] .port-resource--critical {
+  color: var(--spacetica-ui-coral);
+  filter: drop-shadow(0 0 3px rgba(164, 81, 69, 0.22));
+}
+:root[data-spacetica-theme="light"] .port-resource--empty {
+  color: var(--spacetica-ui-text-muted);
+  filter: none;
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__group + .port-sidebar__group {
+  border-top-color: var(--spacetica-ui-border);
+}
+
+/* The profile editor includes field labels, avatar actions and validation feedback. */
+:root[data-spacetica-theme="light"] .profile-dialog__header {
+  border-bottom-color: var(--spacetica-ui-border);
+}
+:root[data-spacetica-theme="light"] .profile-dialog__header h2,
+:root[data-spacetica-theme="light"] .profile-dialog__section-title h3 {
+  color: var(--spacetica-ui-text);
+}
+:root[data-spacetica-theme="light"] .profile-dialog__eyebrow,
+:root[data-spacetica-theme="light"] .profile-dialog__section-title {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+:root[data-spacetica-theme="light"] .profile-dialog__close {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(228, 232, 220, 0.68);
+  color: var(--spacetica-ui-text-secondary);
+}
+:root[data-spacetica-theme="light"] .profile-dialog__close:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-seafoam);
+  background: rgba(47, 113, 107, 0.10);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+:root[data-spacetica-theme="light"] .profile-dialog__avatar {
+  border-color: rgba(47, 113, 107, 0.42);
+  background: rgba(47, 113, 107, 0.10);
+  color: var(--spacetica-ui-seafoam-strong);
+  box-shadow: 0 0 10px rgba(47, 113, 107, 0.12);
+}
+:root[data-spacetica-theme="light"] .profile-dialog__avatar-actions span,
+:root[data-spacetica-theme="light"] .profile-dialog__hint,
+:root[data-spacetica-theme="light"] .profile-dialog__label {
+  color: var(--spacetica-ui-text-secondary);
+}
+:root[data-spacetica-theme="light"] .profile-dialog__divider {
+  background: var(--spacetica-ui-border);
+}
+:root[data-spacetica-theme="light"] .profile-dialog__primary {
+  border-color: var(--spacetica-ui-seafoam-strong);
+  background: var(--spacetica-ui-seafoam);
+  color: #FFF9EF;
+}
+:root[data-spacetica-theme="light"] .profile-dialog__secondary {
+  border-color: rgba(47, 113, 107, 0.38);
+  background: rgba(47, 113, 107, 0.08);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+:root[data-spacetica-theme="light"] .profile-dialog__error {
+  color: var(--spacetica-ui-coral);
+}
+:root[data-spacetica-theme="light"] .profile-dialog__notice {
+  color: var(--spacetica-ui-mineral);
+}
+
+/* Market sale cards retain a separate accent from purchase cards. */
+:root[data-spacetica-theme="light"] .market-good--sell {
+  border-top-color: rgba(82, 119, 90, 0.40);
+  border-bottom-color: rgba(47, 113, 107, 0.34);
+  background: linear-gradient(
+    90deg,
+    rgba(82, 119, 90, 0.035),
+    rgba(228, 232, 220, 0.58) 18%,
+    rgba(248, 243, 231, 0.76) 50%,
+    rgba(228, 232, 220, 0.58) 82%,
+    rgba(82, 119, 90, 0.035)
+  );
+  box-shadow: none;
+}
+:root[data-spacetica-theme="light"] .market-good__slider > span > strong {
+  color: var(--spacetica-ui-text);
+}
+:root[data-spacetica-theme="light"] .market-good__slider input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--spacetica-ui-seafoam) 0%,
+    var(--spacetica-ui-seafoam) var(--market-range-progress, 0%),
+    rgba(57, 73, 63, 0.22) var(--market-range-progress, 0%),
+    rgba(57, 73, 63, 0.22) 100%
+  );
+}
+:root[data-spacetica-theme="light"] .market-good--sell .market-good__slider input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--spacetica-ui-mineral) 0%,
+    var(--spacetica-ui-mineral) var(--market-range-progress, 0%),
+    rgba(57, 73, 63, 0.22) var(--market-range-progress, 0%),
+    rgba(57, 73, 63, 0.22) 100%
+  );
+}
+:root[data-spacetica-theme="light"] .market-good__slider input[type="range"]::-webkit-slider-thumb,
+:root[data-spacetica-theme="light"] .market-good__slider input[type="range"]::-moz-range-thumb {
+  border-color: #FFF9EF;
+  background: var(--spacetica-ui-seafoam);
+  box-shadow: 0 0 3px 1px rgba(47, 113, 107, 0.28), 0 0 8px 2px rgba(47, 113, 107, 0.18);
+}
+:root[data-spacetica-theme="light"] .market-good--sell .market-good__slider input[type="range"]::-webkit-slider-thumb,
+:root[data-spacetica-theme="light"] .market-good--sell .market-good__slider input[type="range"]::-moz-range-thumb {
+  background: var(--spacetica-ui-mineral);
+  box-shadow: 0 0 3px 1px rgba(82, 119, 90, 0.28), 0 0 8px 2px rgba(82, 119, 90, 0.18);
+}
+:root[data-spacetica-theme="light"] .market-good__slider input[type="range"]::-moz-range-track {
+  background: rgba(57, 73, 63, 0.22);
+}
+:root[data-spacetica-theme="light"] .market-good__slider input[type="range"]::-moz-range-progress {
+  background: var(--spacetica-ui-seafoam);
+  box-shadow: 0 0 5px rgba(47, 113, 107, 0.22);
+}
+:root[data-spacetica-theme="light"] .market-good--sell .market-good__slider input[type="range"]::-moz-range-progress {
+  background: var(--spacetica-ui-mineral);
+  box-shadow: 0 0 5px rgba(82, 119, 90, 0.20);
+}
+:root[data-spacetica-theme="light"] .market-good__button--buy {
+  border-color: rgba(47, 113, 107, 0.44);
+  background: rgba(47, 113, 107, 0.10);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+:root[data-spacetica-theme="light"] .market-good__button--sell {
+  border-color: rgba(82, 119, 90, 0.44);
+  background: rgba(82, 119, 90, 0.10);
+  color: var(--spacetica-ui-mineral);
+}
+:root[data-spacetica-theme="light"] .market-panel__empty,
+:root[data-spacetica-theme="light"] .market-panel--locked > p:not(.port-eyebrow) {
+  color: var(--spacetica-ui-text-secondary);
+}
+:root[data-spacetica-theme="light"] .market-panel--locked > svg,
+:root[data-spacetica-theme="light"] .market-panel__locked-mark {
+  color: var(--spacetica-ui-amber);
+}
+:root[data-spacetica-theme="light"] .market-module-good__availability {
+  color: var(--spacetica-ui-amber);
+}
+
+/* Mission rescue, timer and travel ticket countdown labels. */
+:root[data-spacetica-theme="light"] .mission-card__rescue-timer,
+:root[data-spacetica-theme="light"] .travel-ticket__countdown {
+  border-color: rgba(148, 91, 42, 0.32);
+  color: var(--spacetica-ui-amber);
+  text-shadow: none;
+}
+:root[data-spacetica-theme="light"] .mission-card__rescue-description,
+:root[data-spacetica-theme="light"] .mission-card__rescue-status,
+:root[data-spacetica-theme="light"] .travel-ticket__payment-note {
+  color: var(--spacetica-ui-text-secondary);
+}
+:root[data-spacetica-theme="light"] .mission-card__rescue-status {
+  border-color: var(--spacetica-ui-border);
+}
+:root[data-spacetica-theme="light"] .mission-card__rescue-accept {
+  border-color: rgba(47, 113, 107, 0.44);
+  background: rgba(47, 113, 107, 0.10);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+:root[data-spacetica-theme="light"] .missions-panel__section--rescue {
+  color: var(--spacetica-ui-coral);
+  text-shadow: none;
+}
+:root[data-spacetica-theme="light"] .mission-card--rescue.is-rescue-alert {
+  border-color: rgba(164, 81, 69, 0.44);
+  background: linear-gradient(110deg, rgba(164, 81, 69, 0.10), rgba(248, 243, 231, 0.84));
+}
+:root[data-spacetica-theme="light"] .travel-ticket__summary {
+  color: var(--spacetica-ui-text);
+}
+:root[data-spacetica-theme="light"] .travel-ticket__summary:focus-visible {
+  outline-color: var(--spacetica-ui-seafoam);
+}
+
+/* Research nodes: unlocked and locked versions preserve their distinct holographic treatment. */
+:root[data-spacetica-theme="light"] .crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-trigger,
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-trigger {
+  border-color: color-mix(in srgb, var(--research-rank-color) 34%, var(--spacetica-ui-border));
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--research-rank-tint) 82%, rgba(248, 243, 231, 0.92)),
+    rgba(248, 243, 231, 0.90) 70%
+  );
+  color: var(--spacetica-ui-text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 0 10px color-mix(in srgb, var(--research-rank-color) 9%, transparent);
+}
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-trigger strong {
+  color: var(--spacetica-ui-text);
+}
+:root[data-spacetica-theme="light"] .crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-expanded,
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-expanded {
+  border-top-color: color-mix(in srgb, var(--research-rank-color) 58%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--research-rank-color) 38%, transparent);
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--research-rank-tint) 58%, rgba(231, 223, 206, 0.70)),
+    rgba(248, 243, 231, 0.72) 52%,
+    color-mix(in srgb, var(--research-rank-tint) 46%, rgba(248, 243, 231, 0.70))
+  );
+  box-shadow:
+    0 -1px 12px color-mix(in srgb, var(--research-rank-color) 12%, transparent),
+    0 1px 12px color-mix(in srgb, var(--research-rank-color) 10%, transparent);
+}
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-expanded > p {
+  color: var(--spacetica-ui-text-secondary);
+}
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-icon {
+  border-color: color-mix(in srgb, var(--research-rank-color) 48%, transparent);
+  background: color-mix(in srgb, var(--research-rank-tint) 84%, rgba(248, 243, 231, 0.8));
+  color: var(--research-rank-color);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--research-rank-color) 22%, transparent));
+}
+:root[data-spacetica-theme="light"] .crew-research__node-chevron,
+:root[data-spacetica-theme="light"] .crew-research__reward-icons {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+:root[data-spacetica-theme="light"] .crew-research__reward-icons > span {
+  color: var(--spacetica-ui-mineral);
+  filter: drop-shadow(0 0 4px rgba(82, 119, 90, 0.16));
+}
+:root[data-spacetica-theme="light"] .crew-research__reward-icons > span[title="Actualiza conocimiento"] {
+  color: var(--spacetica-ui-plum);
+  filter: drop-shadow(0 0 4px rgba(120, 87, 108, 0.18));
+}
+:root[data-spacetica-theme="light"] .crew-research__node-task-title {
+  border-bottom-color: var(--spacetica-ui-border);
+  background: rgba(228, 232, 220, 0.64);
+}
+:root[data-spacetica-theme="light"] .crew-research__node-task-title strong {
+  color: var(--spacetica-ui-text);
+}
+:root[data-spacetica-theme="light"] .crew-research__task-overlay {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(248, 243, 231, 0.90);
+  color: var(--spacetica-ui-text);
+  -webkit-backdrop-filter: blur(9px) saturate(1.08);
+  backdrop-filter: blur(9px) saturate(1.08);
+}
+:root[data-spacetica-theme="light"] .crew-research__node.is-task-locked {
+  border-color: color-mix(in srgb, var(--research-rank-color) 38%, var(--spacetica-ui-border));
+  background: linear-gradient(105deg, var(--research-rank-tint), rgba(248, 243, 231, 0.94) 72%);
+}
+:root[data-spacetica-theme="light"] .crew-research__node.is-task-locked .crew-research__task-overlay {
+  background: linear-gradient(105deg, rgba(248, 243, 231, 0.93), rgba(240, 235, 221, 0.92));
+}
+:root[data-spacetica-theme="light"] .crew-research__node.is-task-locked .crew-research__task-row,
+:root[data-spacetica-theme="light"] .crew-research__node.is-task-locked .crew-research__task-row > span,
+:root[data-spacetica-theme="light"] .crew-research__node.is-task-locked .crew-research__task-pending,
+:root[data-spacetica-theme="light"] .crew-research__node.is-task-locked .crew-research__learning-time > span {
+  color: var(--spacetica-ui-text-secondary);
+}
+:root[data-spacetica-theme="light"] .crew-research__node.is-task-locked .crew-research__task-row > strong,
+:root[data-spacetica-theme="light"] .crew-research__node.is-task-locked .crew-research__learning-time strong {
+  color: var(--spacetica-ui-text);
+}
+:root[data-spacetica-theme="light"] .crew-research__prerequisite {
+  border-bottom-color: color-mix(in srgb, var(--research-rank-color) 32%, transparent);
+  color: color-mix(in srgb, var(--research-rank-color) 82%, var(--spacetica-ui-text));
+}
+:root[data-spacetica-theme="light"] .crew-research__progress {
+  border-color: rgba(57, 73, 63, 0.18);
+  background: rgba(164, 81, 69, 0.10);
+  box-shadow: inset 0 0 4px rgba(57, 73, 63, 0.08);
+}
+:root[data-spacetica-theme="light"] .crew-research__progress > span {
+  box-shadow: 0 0 6px rgba(82, 119, 90, 0.28);
+}
+:root[data-spacetica-theme="light"] .crew-research__unlock {
+  border-color: rgba(47, 113, 107, 0.42);
+  background: linear-gradient(90deg, rgba(47, 113, 107, 0.12), rgba(82, 119, 90, 0.10));
+  color: var(--spacetica-ui-seafoam-strong);
+}
+:root[data-spacetica-theme="light"] .crew-research__learning-time {
+  color: var(--spacetica-ui-amber);
+}
+:root[data-spacetica-theme="light"] .crew-research__learning-time strong {
+  color: var(--spacetica-ui-text);
+}
+
+/* Crew recruiting and roster interaction states. */
+:root[data-spacetica-theme="light"] .crew-candidate--agriculture,
+:root[data-spacetica-theme="light"] .crew-member-row--agriculture {
+  --crew-accent: var(--spacetica-crew-agriculture);
+  --crew-glow: rgba(82, 119, 90, 0.12);
+}
+:root[data-spacetica-theme="light"] .crew-candidate--engineering,
+:root[data-spacetica-theme="light"] .crew-member-row--engineering {
+  --crew-accent: var(--spacetica-crew-engineering);
+  --crew-glow: rgba(148, 91, 42, 0.12);
+}
+:root[data-spacetica-theme="light"] .crew-candidate--science,
+:root[data-spacetica-theme="light"] .crew-member-row--science {
+  --crew-accent: var(--spacetica-crew-science);
+  --crew-glow: rgba(139, 104, 38, 0.12);
+}
+:root[data-spacetica-theme="light"] .crew-candidate--warfare,
+:root[data-spacetica-theme="light"] .crew-member-row--warfare {
+  --crew-accent: var(--spacetica-crew-warfare);
+  --crew-glow: rgba(164, 81, 69, 0.12);
+}
+:root[data-spacetica-theme="light"] .crew-candidate--defense,
+:root[data-spacetica-theme="light"] .crew-member-row--defense {
+  --crew-accent: var(--spacetica-crew-defense);
+  --crew-glow: rgba(74, 123, 136, 0.12);
+}
+:root[data-spacetica-theme="light"] .crew-candidate__hire,
+:root[data-spacetica-theme="light"] .crew-promotion__button,
+:root[data-spacetica-theme="light"] .crew-payroll-alert__action {
+  border-color: color-mix(in srgb, var(--crew-accent, var(--spacetica-ui-seafoam)) 52%, var(--spacetica-ui-border));
+  background: color-mix(in srgb, var(--crew-accent, var(--spacetica-ui-seafoam)) 12%, rgba(248, 243, 231, 0.92));
+  color: color-mix(in srgb, var(--crew-accent, var(--spacetica-ui-seafoam)) 82%, var(--spacetica-ui-text));
+  text-shadow: none;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--crew-accent, var(--spacetica-ui-seafoam)) 10%, transparent);
+}
+:root[data-spacetica-theme="light"] .crew-candidate__hire:hover:not(:disabled),
+:root[data-spacetica-theme="light"] .crew-promotion__button:hover:not(:disabled),
+:root[data-spacetica-theme="light"] .crew-payroll-alert__action:hover:not(:disabled) {
+  border-color: var(--crew-accent, var(--spacetica-ui-seafoam));
+  background: color-mix(in srgb, var(--crew-accent, var(--spacetica-ui-seafoam)) 18%, rgba(248, 243, 231, 0.92));
+}
+:root[data-spacetica-theme="light"] .crew-candidate--empty {
+  border-color: color-mix(in srgb, var(--crew-accent, var(--spacetica-ui-seafoam)) 42%, var(--spacetica-ui-border));
+  background: radial-gradient(ellipse at center, var(--crew-glow, rgba(47, 113, 107, 0.08)), rgba(248, 243, 231, 0.62) 76%);
+  box-shadow: inset 0 0 10px var(--crew-glow, rgba(47, 113, 107, 0.08));
+}
+:root[data-spacetica-theme="light"] .crew-candidate__restock-icon {
+  border-color: color-mix(in srgb, var(--crew-accent, var(--spacetica-ui-seafoam)) 42%, transparent);
+  color: var(--crew-accent, var(--spacetica-ui-seafoam));
+  filter: drop-shadow(0 0 4px var(--crew-glow, rgba(47, 113, 107, 0.10)));
+}
+:root[data-spacetica-theme="light"] .crew-candidate__class,
+:root[data-spacetica-theme="light"] .crew-candidate__restock-label {
+  color: var(--spacetica-ui-text-secondary);
+}
+:root[data-spacetica-theme="light"] .crew-candidate__countdown {
+  color: var(--crew-accent, var(--spacetica-ui-seafoam-strong));
+  text-shadow: none;
+}
+:root[data-spacetica-theme="light"] .crew-candidate__expand,
+:root[data-spacetica-theme="light"] .crew-member-row__expand {
+  color: var(--crew-accent, var(--spacetica-ui-seafoam-strong));
+  filter: none;
+}
+:root[data-spacetica-theme="light"] .crew-story__quote {
+  color: var(--crew-accent, var(--spacetica-ui-seafoam-strong));
+  text-shadow: none;
+}
+:root[data-spacetica-theme="light"] .crew-hologram__footer,
+:root[data-spacetica-theme="light"] .crew-promotion__footer {
+  border-top-color: var(--spacetica-ui-border);
+}
+:root[data-spacetica-theme="light"] .crew-payroll-alert__action {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+:root[data-spacetica-theme="light"] .crew-promotion__button:disabled,
+:root[data-spacetica-theme="light"] .crew-payroll-alert__action:disabled {
+  border-color: rgba(57, 73, 63, 0.18);
+  background: rgba(57, 73, 63, 0.05);
+  color: var(--spacetica-ui-text-muted);
+  box-shadow: none;
+}
+
+/* Resource-state and emergency markers used by hangar navigation. */
+:root[data-spacetica-theme="light"] .hangar-drift-countdown__timer,
+:root[data-spacetica-theme="light"] .hangar-stop-cancel-button {
+  color: var(--spacetica-ui-coral);
+}
+:root[data-spacetica-theme="light"] .hangar-stop-cancel-button {
+  border-color: rgba(164, 81, 69, 0.40);
+  background: rgba(164, 81, 69, 0.08);
+}
+:root[data-spacetica-theme="light"] .hangar-zone-planet {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+:root[data-spacetica-theme="light"] .hangar-zone-planet span {
+  background: rgba(47, 113, 107, 0.12);
+}
+:root[data-spacetica-theme="light"] .hangar-orbit-map__legend-planet,
+:root[data-spacetica-theme="light"] .hangar-orbit-map__legend-ship {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 3px rgba(47, 113, 107, 0.18));
+}
+:root[data-spacetica-theme="light"] .hangar-orbit-map__legend-phase {
+  background: var(--spacetica-ui-text-muted);
+}
+:root[data-spacetica-theme="light"] .hangar-zone-endpoint__trace {
+  background: linear-gradient(90deg, transparent, rgba(47, 113, 107, 0.24), transparent);
+}
+:root[data-spacetica-theme="light"] .hangar-zone-grid {
+  background:
+    linear-gradient(90deg, transparent 49.88%, rgba(47, 113, 107, 0.12) 50%, transparent 50.12%),
+    linear-gradient(rgba(47, 113, 107, 0.025), rgba(47, 113, 107, 0.025));
+}
+:root[data-spacetica-theme="light"] .hangar-zone-travel-footer {
+  color: var(--spacetica-ui-text);
+}
+:root[data-spacetica-theme="light"] .hangar-drift-countdown__timer > svg,
+:root[data-spacetica-theme="light"] .hangar-header__identity-icon {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 4px rgba(47, 113, 107, 0.20));
+}
+:root[data-spacetica-theme="light"] .hangar-transit-card {
+  color: var(--spacetica-ui-text);
+}
+:root[data-spacetica-theme="light"] .supply-alert-stack__collapsed {
+  color: var(--spacetica-ui-text-secondary);
+}
+:root[data-spacetica-theme="light"] .finance-range-card--interest {
+  color: var(--spacetica-ui-text-secondary);
+}
+:root[data-spacetica-theme="light"] .ship-loadout__state {
+  color: var(--spacetica-ui-text-secondary);
+}
