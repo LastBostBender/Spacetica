@@ -15621,3 +15621,53 @@ input:focus-visible {
   opacity: 1;
 }
 
+/* LIGHT SHIP GAUGES — restore active-segment cascade and transparent cards. */
+/* Deep, saturated equivalents of the dark-theme resource hues.
+   They remain distinct on warm ivory while keeping the same semantic mapping. */
+:root[data-spacetica-theme="light"] {
+  --ship-resource-track: #53665A;
+  --spacetica-profile-hull: #B52D47;
+  --spacetica-profile-fuel: #A85B0C;
+  --spacetica-profile-food: #80720B;
+  --spacetica-profile-water: #08786D;
+}
+
+/* Resource cells stay completely transparent: only the gauge and its accents remain. */
+:root[data-spacetica-theme="light"] .ship-resource {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+:root[data-spacetica-theme="light"] .ship-resource--hull,
+:root[data-spacetica-theme="light"] .ship-resource--fuel,
+:root[data-spacetica-theme="light"] .ship-resource--food,
+:root[data-spacetica-theme="light"] .ship-resource--water {
+  --ship-resource-wash: transparent;
+}
+
+/* This selector deliberately matches the specificity of the light-theme tick rule.
+   It restores the resource accent after the generic inactive-track declaration. */
+:root[data-spacetica-theme="light"] .ship-resource__tick--active {
+  stroke: var(--ship-resource-accent) !important;
+  stroke-width: 3.8;
+  opacity: 1;
+  filter: drop-shadow(
+    0 0 3px color-mix(in srgb, var(--ship-resource-accent) 82%, transparent)
+  );
+}
+
+:root[data-spacetica-theme="light"] .ship-resource__tick:not(.ship-resource__tick--active) {
+  stroke: var(--ship-resource-track) !important;
+  stroke-width: 2.8;
+  opacity: 1;
+  filter: none;
+}
+
+:root[data-spacetica-theme="light"] .ship-resource__reading {
+  color: var(--ship-resource-accent) !important;
+  filter: drop-shadow(
+    0 0 3px color-mix(in srgb, var(--ship-resource-accent) 24%, transparent)
+  );
+}
+
