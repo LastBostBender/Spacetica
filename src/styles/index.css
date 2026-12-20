@@ -11569,3 +11569,555 @@ input:focus-visible {
       color-mix(in srgb, var(--ship-resource-accent) 4%, transparent) 48%,
       transparent 76%);
 }
+
+
+/* Crew module palette pass — library colors with holographic glass.
+   Scope excludes crew research and other uses of the shared .crew-hologram class. */
+:root {
+  --spacetica-crew-agriculture: #A8D0C6;
+  --spacetica-crew-engineering: #FFB45C;
+  --spacetica-crew-science: #F4D995;
+  --spacetica-crew-warfare: #FF929A;
+  --spacetica-crew-defense: #A7C4D7;
+}
+
+:root[data-spacetica-theme="light"] {
+  --spacetica-crew-agriculture: #28584F;
+  --spacetica-crew-engineering: #8A4A00;
+  --spacetica-crew-science: #785A00;
+  --spacetica-crew-warfare: #9C2632;
+  --spacetica-crew-defense: #3E536A;
+}
+
+.crew-panel {
+  color: var(--spacetica-ui-text);
+}
+
+.crew-panel__feedback {
+  border-color: var(--spacetica-ui-border);
+  background: color-mix(in srgb, var(--spacetica-ui-card) 30%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.16);
+  backdrop-filter: blur(10px) saturate(1.16);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 12%, transparent),
+    0 0 12px color-mix(in srgb, var(--spacetica-ui-seafoam) 8%, transparent);
+}
+
+.crew-panel__feedback--error {
+  border-color: color-mix(in srgb, var(--spacetica-ui-coral) 62%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-coral) 11%, var(--spacetica-ui-card) 28%);
+  color: var(--spacetica-ui-coral);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--spacetica-ui-coral) 12%, transparent);
+}
+
+.crew-panel__feedback--success {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 58%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 12%, var(--spacetica-ui-card) 28%);
+  color: var(--spacetica-ui-seafoam);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--spacetica-ui-seafoam) 12%, transparent);
+}
+
+.crew-panel__loading,
+.crew-panel__locked,
+.crew-panel__empty-roster {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 42%, transparent);
+  background:
+    linear-gradient(125deg,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 36%, transparent),
+      color-mix(in srgb, var(--spacetica-ui-card) 42%, transparent));
+  -webkit-backdrop-filter: blur(13px) saturate(1.16);
+  backdrop-filter: blur(13px) saturate(1.16);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 12%, transparent),
+    0 0 14px color-mix(in srgb, var(--spacetica-ui-seafoam) 9%, transparent);
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.crew-panel__locked > svg {
+  color: var(--spacetica-ui-seafoam);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--spacetica-ui-seafoam) 46%, transparent));
+}
+
+.crew-panel__locked > strong {
+  color: var(--spacetica-ui-text);
+}
+
+.crew-panel__locked button {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 68%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 14%, transparent);
+  color: var(--spacetica-ui-text);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--spacetica-ui-seafoam) 12%, transparent);
+}
+
+.crew-panel__locked button:hover {
+  border-color: var(--spacetica-ui-butter);
+  background: color-mix(in srgb, var(--spacetica-ui-butter) 16%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--spacetica-ui-butter) 18%, transparent);
+}
+
+.crew-panel .crew-candidate--agriculture,
+.crew-panel .crew-member-row--agriculture {
+  --crew-accent: var(--spacetica-crew-agriculture);
+  --crew-glow: color-mix(in srgb, var(--spacetica-crew-agriculture) 17%, transparent);
+}
+
+.crew-panel .crew-candidate--engineering,
+.crew-panel .crew-member-row--engineering {
+  --crew-accent: var(--spacetica-crew-engineering);
+  --crew-glow: color-mix(in srgb, var(--spacetica-crew-engineering) 16%, transparent);
+}
+
+.crew-panel .crew-candidate--science,
+.crew-panel .crew-member-row--science {
+  --crew-accent: var(--spacetica-crew-science);
+  --crew-glow: color-mix(in srgb, var(--spacetica-crew-science) 15%, transparent);
+}
+
+.crew-panel .crew-candidate--warfare,
+.crew-panel .crew-member-row--warfare {
+  --crew-accent: var(--spacetica-crew-warfare);
+  --crew-glow: color-mix(in srgb, var(--spacetica-crew-warfare) 15%, transparent);
+}
+
+.crew-panel .crew-candidate--defense,
+.crew-panel .crew-member-row--defense {
+  --crew-accent: var(--spacetica-crew-defense);
+  --crew-glow: color-mix(in srgb, var(--spacetica-crew-defense) 16%, transparent);
+}
+
+.crew-panel .crew-candidate__summary,
+.crew-panel .crew-member-row__summary {
+  border-color: color-mix(in srgb, var(--crew-accent) 52%, var(--spacetica-ui-border));
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--crew-accent) 15%, transparent) 0%,
+      transparent 68%),
+    linear-gradient(105deg,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 40%, transparent),
+      color-mix(in srgb, var(--spacetica-ui-card) 48%, transparent));
+  -webkit-backdrop-filter: blur(12px) saturate(1.18);
+  backdrop-filter: blur(12px) saturate(1.18);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 14%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--crew-accent) 16%, transparent),
+    0 0 12px color-mix(in srgb, var(--crew-accent) 9%, transparent);
+}
+
+.crew-panel .crew-candidate__summary::before,
+.crew-panel .crew-member-row__summary::before {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--crew-accent) 94%, white), transparent);
+  filter: drop-shadow(0 0 4px var(--crew-glow));
+}
+
+.crew-panel .crew-candidate__summary:hover,
+.crew-panel .crew-member-row__summary:hover {
+  border-color: color-mix(in srgb, var(--crew-accent) 78%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 14%, transparent),
+    0 0 12px color-mix(in srgb, var(--crew-accent) 20%, transparent),
+    0 0 22px color-mix(in srgb, var(--crew-accent) 9%, transparent);
+}
+
+.crew-panel .crew-candidate__icon,
+.crew-panel .crew-member-row__icon {
+  border-color: color-mix(in srgb, var(--crew-accent) 60%, transparent);
+  background: color-mix(in srgb, var(--crew-accent) 13%, transparent);
+  color: var(--crew-accent);
+  filter:
+    drop-shadow(0 0 5px var(--crew-glow))
+    drop-shadow(0 0 10px color-mix(in srgb, var(--crew-accent) 14%, transparent));
+}
+
+.crew-panel .crew-candidate__identity strong,
+.crew-panel .crew-member-row__identity strong {
+  color: var(--spacetica-ui-text);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--spacetica-ui-text) 8%, transparent);
+}
+
+.crew-panel .crew-candidate__identity > span,
+.crew-panel .crew-member-row__identity > span {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.crew-panel .crew-candidate__expand,
+.crew-panel .crew-member-row__expand {
+  color: var(--crew-accent);
+  filter: drop-shadow(0 0 4px var(--crew-glow));
+}
+
+/* Crew story: keep the holographic strip translucent and its light rails distinct. */
+.crew-panel .crew-hologram {
+  border-top-color: color-mix(in srgb, var(--spacetica-ui-butter) 78%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 76%, transparent);
+  background:
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--spacetica-ui-bg) 34%, transparent) 0%,
+      color-mix(in srgb, var(--spacetica-ui-card) 58%, transparent) 12%,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 58%, transparent) 50%,
+      color-mix(in srgb, var(--spacetica-ui-card) 58%, transparent) 88%,
+      color-mix(in srgb, var(--spacetica-ui-bg) 34%, transparent) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.22);
+  backdrop-filter: blur(16px) saturate(1.22);
+  box-shadow:
+    0 -1px 15px color-mix(in srgb, var(--spacetica-ui-butter) 20%, transparent),
+    0 1px 17px color-mix(in srgb, var(--spacetica-ui-seafoam) 19%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 16%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--spacetica-ui-seafoam) 17%, transparent),
+    inset 0 0 20px color-mix(in srgb, var(--spacetica-ui-seafoam) 6%, transparent);
+}
+
+.crew-panel .crew-hologram::before {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--spacetica-ui-butter) 95%, white), transparent);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--spacetica-ui-butter) 70%, transparent);
+}
+
+.crew-panel .crew-hologram::after {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--spacetica-ui-seafoam) 90%, white), transparent);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--spacetica-ui-seafoam) 66%, transparent);
+}
+
+.crew-panel .crew-story {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.crew-panel .crew-story__introduction,
+.crew-panel .crew-story__dialogue p {
+  color: var(--spacetica-ui-text);
+}
+
+.crew-panel .crew-story__dialogue {
+  border-left-color: var(--crew-accent);
+  filter: drop-shadow(0 0 5px var(--crew-glow));
+}
+
+.crew-panel .crew-story__quote {
+  color: var(--crew-accent);
+  text-shadow: 0 0 7px var(--crew-glow);
+}
+
+.crew-panel .crew-hologram__footer {
+  border-top-color: var(--spacetica-ui-border);
+}
+
+.crew-panel .crew-hologram__salary span,
+.crew-panel .crew-hologram__salary-note {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.crew-panel .crew-hologram__salary strong {
+  color: var(--spacetica-ui-text);
+}
+
+.crew-panel .crew-hologram__salary strong svg {
+  color: var(--spacetica-ui-butter);
+}
+
+/* Recruitment actions, payroll debt alert and restocking slots. */
+.crew-panel .crew-candidate__hire {
+  border-color: color-mix(in srgb, var(--crew-accent) 66%, transparent);
+  background:
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--crew-accent) 17%, transparent),
+      color-mix(in srgb, var(--spacetica-ui-card) 38%, transparent));
+  color: var(--spacetica-ui-text);
+  text-shadow: 0 0 6px var(--crew-glow);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--crew-accent) 12%, transparent);
+}
+
+.crew-panel .crew-candidate__hire:hover:not(:disabled) {
+  border-color: var(--crew-accent);
+  background: color-mix(in srgb, var(--crew-accent) 22%, transparent);
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--crew-accent) 24%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--crew-accent) 8%, transparent);
+}
+
+.crew-panel .crew-candidate--empty {
+  border-color: color-mix(in srgb, var(--crew-accent) 56%, transparent);
+  background:
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--crew-accent) 13%, transparent), transparent 72%),
+    color-mix(in srgb, var(--spacetica-ui-card) 36%, transparent);
+  box-shadow:
+    inset 0 0 13px color-mix(in srgb, var(--crew-accent) 11%, transparent),
+    0 0 10px color-mix(in srgb, var(--crew-accent) 7%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.crew-panel .crew-candidate__class,
+.crew-panel .crew-candidate__restock-label {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.crew-panel .crew-candidate__restock-icon {
+  border-color: color-mix(in srgb, var(--crew-accent) 62%, transparent);
+  background: color-mix(in srgb, var(--crew-accent) 10%, transparent);
+  color: var(--crew-accent);
+  filter: drop-shadow(0 0 6px var(--crew-glow));
+}
+
+.crew-panel .crew-candidate__countdown {
+  color: var(--crew-accent);
+  text-shadow: 0 0 8px var(--crew-glow);
+}
+
+.crew-panel .crew-payroll-alert {
+  border-top-color: color-mix(in srgb, var(--spacetica-ui-coral) 72%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-butter) 62%, transparent);
+  background:
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--spacetica-ui-bg) 28%, transparent),
+      color-mix(in srgb, var(--spacetica-ui-card) 62%, transparent) 16%,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 56%, transparent) 50%,
+      color-mix(in srgb, var(--spacetica-ui-card) 62%, transparent) 84%,
+      color-mix(in srgb, var(--spacetica-ui-bg) 28%, transparent));
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow:
+    0 -1px 12px color-mix(in srgb, var(--spacetica-ui-coral) 17%, transparent),
+    0 1px 14px color-mix(in srgb, var(--spacetica-ui-butter) 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-coral) 12%, transparent);
+}
+
+.crew-panel .crew-payroll-alert__copy strong {
+  color: var(--spacetica-ui-text);
+}
+
+.crew-panel .crew-payroll-alert__copy span {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.crew-panel .crew-payroll-alert__action {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 68%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 14%, transparent);
+  color: var(--spacetica-ui-text);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--spacetica-ui-seafoam) 12%, transparent);
+}
+
+.crew-panel .crew-payroll-alert__action:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-butter);
+  background: color-mix(in srgb, var(--spacetica-ui-butter) 18%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--spacetica-ui-butter) 16%, transparent);
+}
+
+/* Promotion requirements are part of the crew card, not the research module. */
+.crew-panel .crew-promotion {
+  border-top-color: var(--spacetica-ui-border);
+}
+
+.crew-panel .crew-promotion__heading strong,
+.crew-panel .crew-promotion__finances strong {
+  color: var(--spacetica-ui-text);
+}
+
+.crew-panel .crew-promotion__heading span {
+  color: var(--spacetica-ui-butter);
+}
+
+.crew-panel .crew-promotion__requirements li {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.crew-panel .crew-promotion__requirements li svg {
+  color: var(--spacetica-ui-text-muted);
+}
+
+.crew-panel .crew-promotion__requirements li.is-complete,
+.crew-panel .crew-promotion__requirements li.is-complete strong {
+  color: var(--spacetica-ui-seafoam);
+}
+
+.crew-panel .crew-promotion__requirements li.is-complete svg {
+  color: var(--spacetica-ui-seafoam);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--spacetica-ui-seafoam) 42%, transparent));
+}
+
+.crew-panel .crew-promotion__footer {
+  border-top-color: var(--spacetica-ui-border);
+}
+
+.crew-panel .crew-promotion__finances span {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.crew-panel .crew-promotion__button {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 66%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 14%, transparent);
+  color: var(--spacetica-ui-text);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--spacetica-ui-seafoam) 10%, transparent);
+}
+
+.crew-panel .crew-promotion__button:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-butter);
+  background: color-mix(in srgb, var(--spacetica-ui-butter) 17%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--spacetica-ui-butter) 16%, transparent);
+}
+
+.crew-panel .crew-promotion__max {
+  color: var(--spacetica-ui-seafoam);
+}
+
+/* Light appearance: translucent cream/seafoam glass, with deep profession accents. */
+:root[data-spacetica-theme="light"] .crew-panel__loading,
+:root[data-spacetica-theme="light"] .crew-panel__locked,
+:root[data-spacetica-theme="light"] .crew-panel__empty-roster {
+  border-color: rgba(40, 88, 79, 0.40);
+  background:
+    linear-gradient(125deg,
+      rgba(181, 216, 207, 0.54),
+      rgba(255, 244, 214, 0.68));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 0 14px rgba(40, 88, 79, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel__feedback--error {
+  border-color: rgba(156, 38, 50, 0.42);
+  background: rgba(156, 38, 50, 0.08);
+  color: #8C1F2A;
+}
+
+:root[data-spacetica-theme="light"] .crew-panel__feedback--success {
+  border-color: rgba(40, 88, 79, 0.42);
+  background: rgba(40, 88, 79, 0.08);
+  color: #28584F;
+}
+
+:root[data-spacetica-theme="light"] .crew-panel__locked > svg {
+  color: #28584F;
+}
+
+:root[data-spacetica-theme="light"] .crew-panel__locked button {
+  border-color: rgba(40, 88, 79, 0.52);
+  background: rgba(181, 216, 207, 0.52);
+  color: #26364B;
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-candidate__summary,
+:root[data-spacetica-theme="light"] .crew-panel .crew-member-row__summary {
+  border-color: color-mix(in srgb, var(--crew-accent) 54%, rgba(83, 103, 128, 0.32));
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--crew-accent) 13%, transparent) 0%,
+      transparent 72%),
+    linear-gradient(105deg,
+      rgba(181, 216, 207, 0.52),
+      rgba(255, 244, 214, 0.68));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.64),
+    inset 0 -1px 0 color-mix(in srgb, var(--crew-accent) 14%, transparent),
+    0 0 12px color-mix(in srgb, var(--crew-accent) 12%, transparent);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-candidate__identity strong,
+:root[data-spacetica-theme="light"] .crew-panel .crew-member-row__identity strong {
+  color: #26364B;
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-candidate__identity > span,
+:root[data-spacetica-theme="light"] .crew-panel .crew-member-row__identity > span,
+:root[data-spacetica-theme="light"] .crew-panel .crew-candidate__class,
+:root[data-spacetica-theme="light"] .crew-panel .crew-candidate__restock-label {
+  color: #3E536A;
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-hologram {
+  background:
+    linear-gradient(100deg,
+      rgba(248, 235, 200, 0.52) 0%,
+      rgba(255, 244, 214, 0.72) 12%,
+      rgba(181, 216, 207, 0.58) 50%,
+      rgba(255, 244, 214, 0.72) 88%,
+      rgba(248, 235, 200, 0.52) 100%);
+  border-top-color: rgba(122, 71, 0, 0.64);
+  border-bottom-color: rgba(40, 88, 79, 0.62);
+  box-shadow:
+    0 -1px 15px rgba(122, 71, 0, 0.14),
+    0 1px 17px rgba(40, 88, 79, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.66),
+    inset 0 -1px 0 rgba(40, 88, 79, 0.12);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-hologram::before {
+  background: linear-gradient(90deg, transparent, rgba(122, 71, 0, 0.86), transparent);
+  box-shadow: 0 0 8px rgba(122, 71, 0, 0.34);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-hologram::after {
+  background: linear-gradient(90deg, transparent, rgba(40, 88, 79, 0.86), transparent);
+  box-shadow: 0 0 8px rgba(40, 88, 79, 0.32);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-story__introduction,
+:root[data-spacetica-theme="light"] .crew-panel .crew-story__dialogue p,
+:root[data-spacetica-theme="light"] .crew-panel .crew-hologram__salary strong,
+:root[data-spacetica-theme="light"] .crew-panel .crew-payroll-alert__copy strong,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__heading strong,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__finances strong {
+  color: #26364B;
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-story,
+:root[data-spacetica-theme="light"] .crew-panel .crew-hologram__salary span,
+:root[data-spacetica-theme="light"] .crew-panel .crew-hologram__salary-note,
+:root[data-spacetica-theme="light"] .crew-panel .crew-payroll-alert__copy span,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__requirements li,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__finances span {
+  color: #3E536A;
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-payroll-alert {
+  border-top-color: rgba(156, 38, 50, 0.60);
+  border-bottom-color: rgba(122, 71, 0, 0.52);
+  background:
+    linear-gradient(100deg,
+      rgba(248, 235, 200, 0.52),
+      rgba(255, 244, 214, 0.74) 16%,
+      rgba(181, 216, 207, 0.56) 50%,
+      rgba(255, 244, 214, 0.74) 84%,
+      rgba(248, 235, 200, 0.52));
+  box-shadow:
+    0 0 13px rgba(156, 38, 50, 0.12),
+    0 1px 14px rgba(122, 71, 0, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.60);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-candidate__hire {
+  background: color-mix(in srgb, var(--crew-accent) 12%, rgba(255, 244, 214, 0.76));
+  color: #26364B;
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-candidate__hire:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--crew-accent) 22%, rgba(255, 244, 214, 0.82));
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-candidate--empty {
+  background:
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--crew-accent) 18%, transparent), transparent 72%),
+    rgba(255, 244, 214, 0.56);
+  box-shadow:
+    inset 0 0 13px color-mix(in srgb, var(--crew-accent) 10%, transparent),
+    0 0 10px color-mix(in srgb, var(--crew-accent) 12%, transparent);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-payroll-alert__action,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__button {
+  background: rgba(181, 216, 207, 0.58);
+  color: #28584F;
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-payroll-alert__action:hover:not(:disabled),
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__button:hover:not(:disabled) {
+  background: rgba(244, 217, 149, 0.70);
+  color: #26364B;
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__requirements li.is-complete,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__requirements li.is-complete strong,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__requirements li.is-complete svg,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__max {
+  color: #28584F;
+}
