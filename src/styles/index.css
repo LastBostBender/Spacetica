@@ -211,7 +211,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .port-head {
   position: relative;
-  z-index: 2;
+  z-index: 40;
   display: flex;
   min-width: 0;
   align-items: center;
@@ -15547,4 +15547,46 @@ input:focus-visible {
 :root[data-spacetica-theme="dark"] .crew-research__rank--5 { --research-rank-color: #F0A18E; --research-rank-tint: rgba(240, 161, 142, 0.13); }
 :root[data-spacetica-theme="dark"] .crew-research__rank--6 { --research-rank-color: #E6B06B; --research-rank-tint: rgba(230, 176, 107, 0.13); }
 
+/* LIGHT BANK — enforce dark ink on every financial data field. */
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__summary,
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__system strong,
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__summary-values strong,
+:root[data-spacetica-theme="light"] .finance-countdown strong,
+:root[data-spacetica-theme="light"] .finance-countdown-inline strong,
+:root[data-spacetica-theme="light"] .finance-history-row__details strong {
+  color: var(--spacetica-ui-text);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__system > svg,
+:root[data-spacetica-theme="light"] .finance-countdown > svg {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: none;
+}
+
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__summary-values small,
+:root[data-spacetica-theme="light"] .finance-countdown span,
+:root[data-spacetica-theme="light"] .finance-countdown-inline > span,
+:root[data-spacetica-theme="light"] .finance-loan-ticket__balance > span,
+:root[data-spacetica-theme="light"] .finance-history-row__details span {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .finance-countdown {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .finance-insufficient {
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__withdraw:disabled,
+:root[data-spacetica-theme="light"] .finance-withdraw-all:disabled {
+  border-color: rgba(57, 73, 63, 0.22);
+  background: rgba(57, 73, 63, 0.07);
+  color: var(--spacetica-ui-text-muted);
+  opacity: 0.78;
+}
+
+/* Layer contract: sidebar/popover 30 < travel header 40 < notifications 60. */
 
