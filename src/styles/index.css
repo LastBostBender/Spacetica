@@ -10079,7 +10079,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   --spacetica-ui-butter: #F4D995;
   --spacetica-ui-seafoam: #A8D0C6;
   --spacetica-ui-seafoam-strong: #80BEB2;
-  --spacetica-ui-coral: #FF929A;
+  --spacetica-ui-coral: #FFB0B7;
   --spacetica-ui-amber: #F5AE4E;
 }
 
@@ -10421,7 +10421,7 @@ input:focus-visible {
 }
 
 /* Light theme: dark slate ink on butter/paper surfaces, never pale text on pale cards. */
-:root[data-spacetica-theme="light"] html,
+:root[data-spacetica-theme="light"],
 :root[data-spacetica-theme="light"] body,
 :root[data-spacetica-theme="light"] #root,
 :root[data-spacetica-theme="light"] .game-host {
