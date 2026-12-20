@@ -9852,3 +9852,213 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   outline: 1px solid #A5FFC2;
   outline-offset: 2px;
 }
+
+
+/* Appearance settings popover. */
+.port-sidebar {
+  position: relative;
+  z-index: 30;
+}
+
+.port-sidebar__settings-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+.port-sidebar__settings-menu {
+  position: absolute;
+  z-index: 100;
+  bottom: -8px;
+  left: calc(100% + 10px);
+  display: flex;
+  width: 184px;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid rgba(132, 155, 195, 0.48);
+  background: rgba(17, 26, 50, 0.96);
+  box-shadow:
+    0 0 0 1px rgba(181, 156, 255, 0.08),
+    0 0 18px rgba(104, 214, 206, 0.12),
+    0 10px 28px rgba(0, 0, 0, 0.32);
+  padding: 10px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.port-sidebar__settings-kicker {
+  color: #9EB2CA;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.port-sidebar__settings-theme {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(181, 156, 255, 0.26);
+  background: rgba(181, 156, 255, 0.09);
+  padding: 0 8px;
+  color: #E8EDF8;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+
+.port-sidebar__settings-theme svg {
+  flex: 0 0 auto;
+  color: #F0D58E;
+  filter: drop-shadow(0 0 5px rgba(240, 213, 142, 0.4));
+}
+
+.port-sidebar__settings-theme span {
+  flex: 1 1 auto;
+}
+
+.port-sidebar__settings-theme small {
+  color: #9EB2CA;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.port-sidebar__settings-theme:hover {
+  border-color: rgba(104, 214, 206, 0.58);
+  background: rgba(104, 214, 206, 0.12);
+  box-shadow: 0 0 12px rgba(104, 214, 206, 0.12);
+}
+
+/* Light appearance: palette reference — butter yellow, slate blue, seafoam,
+   with coral and amber reserved for status accents. Holographic glows remain. */
+:root[data-spacetica-theme="light"] {
+  color-scheme: light;
+  --spacetica-light-ink: #26364B;
+  --spacetica-light-slate: #536780;
+  --spacetica-light-cream: #F4D995;
+  --spacetica-light-paper: #F8EBC8;
+  --spacetica-light-seafoam: #B5D8CF;
+  --spacetica-light-seafoam-line: #80BEB2;
+  --spacetica-light-coral: #E92F3A;
+  --spacetica-light-amber: #F28A18;
+}
+
+:root[data-spacetica-theme="light"] body,
+:root[data-spacetica-theme="light"] .game-host {
+  background: var(--spacetica-light-cream);
+  color: var(--spacetica-light-ink);
+}
+
+:root[data-spacetica-theme="light"] .portrait-device {
+  border-color: rgba(83, 103, 128, 0.62);
+  background: var(--spacetica-light-paper);
+  box-shadow: 0 0 18px rgba(128, 190, 178, 0.12);
+}
+
+:root[data-spacetica-theme="light"] .port-layout {
+  background: var(--spacetica-light-paper);
+  color: var(--spacetica-light-ink);
+}
+
+:root[data-spacetica-theme="light"] .port-head {
+  border-bottom-color: rgba(83, 103, 128, 0.25);
+  background: rgba(244, 217, 149, 0.92);
+  box-shadow: 0 1px 14px rgba(83, 103, 128, 0.08);
+}
+
+:root[data-spacetica-theme="light"] .port-head__identity,
+:root[data-spacetica-theme="light"] .port-resource {
+  color: var(--spacetica-light-ink);
+}
+
+:root[data-spacetica-theme="light"] .port-resource svg {
+  color: var(--spacetica-light-slate);
+  filter: drop-shadow(0 0 3px rgba(128, 190, 178, 0.42));
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar {
+  border-right-color: rgba(83, 103, 128, 0.42);
+  background: var(--spacetica-light-seafoam);
+  box-shadow: inset -1px 0 12px rgba(128, 190, 178, 0.16);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__footer {
+  border-top-color: rgba(83, 103, 128, 0.34);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__button {
+  color: var(--spacetica-light-slate);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__button:hover {
+  border-color: rgba(83, 103, 128, 0.42);
+  background: rgba(248, 235, 200, 0.76);
+  color: var(--spacetica-light-ink);
+  box-shadow: 0 0 10px rgba(128, 190, 178, 0.28);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__button.is-active {
+  border-color: rgba(83, 103, 128, 0.5);
+  background: rgba(248, 235, 200, 0.82);
+  color: var(--spacetica-light-ink);
+  box-shadow:
+    0 0 0 1px rgba(128, 190, 178, 0.24),
+    0 0 12px rgba(128, 190, 178, 0.24);
+}
+
+:root[data-spacetica-theme="light"] .port-main {
+  background-image:
+    linear-gradient(to right, rgba(83, 103, 128, 0.105) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(83, 103, 128, 0.085) 1px, transparent 1px);
+  background-color: var(--spacetica-light-paper);
+  color: var(--spacetica-light-ink);
+}
+
+:root[data-spacetica-theme="light"] .port-eyebrow,
+:root[data-spacetica-theme="light"] .module-header__title strong,
+:root[data-spacetica-theme="light"] .module-header__title > svg,
+:root[data-spacetica-theme="light"] .module-header__context,
+:root[data-spacetica-theme="light"] .module-header__coordinate {
+  color: var(--spacetica-light-slate);
+}
+
+:root[data-spacetica-theme="light"] .module-header__divider {
+  color: rgba(83, 103, 128, 0.58);
+}
+
+/* The settings surface follows the selected appearance. */
+:root[data-spacetica-theme="light"] .port-sidebar__settings-menu {
+  border-color: rgba(83, 103, 128, 0.48);
+  background: rgba(248, 235, 200, 0.97);
+  box-shadow:
+    0 0 0 1px rgba(128, 190, 178, 0.18),
+    0 0 18px rgba(128, 190, 178, 0.24),
+    0 10px 28px rgba(38, 54, 75, 0.18);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-kicker,
+:root[data-spacetica-theme="light"] .port-sidebar__settings-theme small {
+  color: var(--spacetica-light-slate);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-theme {
+  border-color: rgba(83, 103, 128, 0.32);
+  background: rgba(181, 216, 207, 0.42);
+  color: var(--spacetica-light-ink);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-theme svg {
+  color: var(--spacetica-light-amber);
+  filter: drop-shadow(0 0 5px rgba(242, 138, 24, 0.36));
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-theme:hover {
+  border-color: var(--spacetica-light-seafoam-line);
+  background: rgba(181, 216, 207, 0.72);
+  box-shadow: 0 0 12px rgba(128, 190, 178, 0.3);
+}
