@@ -15685,3 +15685,23 @@ input:focus-visible {
   border: 0 !important;
 }
 
+/* RESOURCE TELEMETRY — fully transparent in both appearance modes. */
+/* The dark theme had a later shared glass-card rule for .ship-resource.
+   Remove every surface-producing layer on the grid and on each resource cell,
+   regardless of the selected appearance. Keep SVG ticks and their neon glow. */
+:root .port-ship-profile .ship-resource-grid,
+:root .port-ship-profile .ship-resource {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root .port-ship-profile .ship-resource-grid {
+  border: 0 !important;
+}
+
+
