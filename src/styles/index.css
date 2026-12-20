@@ -11181,3 +11181,391 @@ input:focus-visible {
     0 0 2.5px color-mix(in srgb, var(--ship-resource-accent) 72%, transparent)
   );
 }
+
+
+/* Holographic translucency pass — restore luminous glass surfaces.
+   Keep the library palette; reduce opaque fills and strengthen layered neon edges. */
+.port-head {
+  background:
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--spacetica-ui-card) 48%, transparent),
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 62%, transparent) 50%,
+      color-mix(in srgb, var(--spacetica-ui-card) 48%, transparent));
+  -webkit-backdrop-filter: blur(16px) saturate(1.18);
+  backdrop-filter: blur(16px) saturate(1.18);
+  box-shadow:
+    inset 0 -1px 0 color-mix(in srgb, var(--spacetica-ui-seafoam) 25%, transparent),
+    0 1px 16px color-mix(in srgb, var(--spacetica-ui-seafoam) 12%, transparent),
+    0 0 22px color-mix(in srgb, var(--spacetica-ui-butter) 7%, transparent);
+}
+
+.port-sidebar {
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 48%, transparent),
+      color-mix(in srgb, var(--spacetica-ui-card) 68%, transparent));
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow:
+    inset -1px 0 0 color-mix(in srgb, var(--spacetica-ui-seafoam) 38%, transparent),
+    inset -8px 0 20px -18px var(--spacetica-ui-seafoam),
+    0 0 16px color-mix(in srgb, var(--spacetica-ui-seafoam) 9%, transparent);
+}
+
+.port-sidebar__footer {
+  border-top-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 46%, transparent);
+  box-shadow: 0 -5px 14px -12px var(--spacetica-ui-seafoam);
+}
+
+.port-sidebar__button.is-active {
+  border-color: color-mix(in srgb, var(--spacetica-ui-butter) 70%, transparent);
+  background:
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--spacetica-ui-butter) 18%, transparent),
+      color-mix(in srgb, var(--spacetica-ui-seafoam) 13%, transparent));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--spacetica-ui-butter) 14%, transparent),
+    0 0 12px color-mix(in srgb, var(--spacetica-ui-butter) 18%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--spacetica-ui-seafoam) 10%, transparent);
+}
+
+.port-location-card,
+.port-view-panel,
+.port-profile-grid > div {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 54%, transparent);
+  background:
+    linear-gradient(118deg,
+      color-mix(in srgb, var(--spacetica-ui-card) 52%, transparent) 0%,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 42%, transparent) 48%,
+      color-mix(in srgb, var(--spacetica-ui-card) 48%, transparent) 100%);
+  -webkit-backdrop-filter: blur(13px) saturate(1.16);
+  backdrop-filter: blur(13px) saturate(1.16);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 20%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--spacetica-ui-seafoam) 20%, transparent),
+    0 0 12px color-mix(in srgb, var(--spacetica-ui-seafoam) 12%, transparent),
+    0 0 22px color-mix(in srgb, var(--spacetica-ui-butter) 5%, transparent);
+}
+
+.port-sidebar__settings-menu {
+  background: color-mix(in srgb, var(--spacetica-ui-card) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--spacetica-ui-butter) 16%, transparent),
+    0 0 20px color-mix(in srgb, var(--spacetica-ui-seafoam) 20%, transparent),
+    0 10px 28px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 18%, transparent);
+}
+
+/* Holographic notices: translucent centers, brighter edge light and inner bloom. */
+.carrier-boarding-notice,
+.supply-alert,
+.carrier-port-notice {
+  border-top-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 88%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-butter) 82%, transparent);
+  background:
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--spacetica-ui-bg) 38%, transparent) 0%,
+      color-mix(in srgb, var(--spacetica-ui-card) 62%, transparent) 12%,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 66%, transparent) 50%,
+      color-mix(in srgb, var(--spacetica-ui-card) 62%, transparent) 88%,
+      color-mix(in srgb, var(--spacetica-ui-bg) 38%, transparent) 100%);
+  -webkit-backdrop-filter: blur(15px) saturate(1.22);
+  backdrop-filter: blur(15px) saturate(1.22);
+  box-shadow:
+    0 -1px 16px color-mix(in srgb, var(--spacetica-ui-seafoam) 22%, transparent),
+    0 1px 18px color-mix(in srgb, var(--spacetica-ui-butter) 16%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 16%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--spacetica-ui-seafoam) 20%, transparent),
+    inset 0 0 22px color-mix(in srgb, var(--spacetica-ui-seafoam) 7%, transparent);
+}
+
+.carrier-boarding-notice::before,
+.supply-alert::before,
+.carrier-port-notice::before {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px var(--spacetica-ui-seafoam));
+}
+
+.carrier-boarding-notice::after,
+.supply-alert::after,
+.carrier-port-notice::after {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px var(--spacetica-ui-butter));
+}
+
+/* Player profile editor: floating glass panel and luminous controls. */
+.profile-dialog__backdrop {
+  background: rgba(8, 13, 24, 0.60);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+}
+
+.profile-dialog {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 72%, transparent);
+  background:
+    linear-gradient(138deg,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 58%, transparent) 0%,
+      color-mix(in srgb, var(--spacetica-ui-card) 64%, transparent) 44%,
+      color-mix(in srgb, var(--spacetica-ui-shell) 72%, transparent) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  backdrop-filter: blur(20px) saturate(1.25);
+  box-shadow:
+    0 18px 65px rgba(0, 0, 0, 0.34),
+    0 0 0 1px color-mix(in srgb, var(--spacetica-ui-butter) 12%, transparent),
+    0 0 22px color-mix(in srgb, var(--spacetica-ui-seafoam) 22%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 24%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--spacetica-ui-seafoam) 18%, transparent);
+}
+
+.profile-dialog__header {
+  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 36%, transparent);
+  box-shadow: 0 5px 12px -12px var(--spacetica-ui-seafoam);
+}
+
+.profile-dialog__input {
+  background: color-mix(in srgb, var(--spacetica-profile-input-bg) 66%, transparent);
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 64%, transparent);
+  box-shadow:
+    inset 0 1px 7px rgba(0, 0, 0, 0.14),
+    0 0 8px color-mix(in srgb, var(--spacetica-ui-seafoam) 8%, transparent);
+}
+
+.profile-dialog__primary,
+.profile-dialog__secondary {
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 18%, transparent);
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 78%, transparent);
+  box-shadow:
+    0 0 11px color-mix(in srgb, var(--spacetica-ui-seafoam) 18%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--spacetica-ui-seafoam) 7%, transparent);
+}
+
+.profile-dialog__primary {
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 78%, var(--spacetica-ui-card) 22%);
+  box-shadow:
+    0 0 15px color-mix(in srgb, var(--spacetica-ui-seafoam) 32%, transparent),
+    0 0 28px color-mix(in srgb, var(--spacetica-ui-seafoam) 15%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Ship profile: transparent equipment bays and layered illuminated edges. */
+.ship-loadout__section {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 54%, transparent);
+  background:
+    linear-gradient(128deg,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 34%, transparent) 0%,
+      color-mix(in srgb, var(--spacetica-ui-card) 52%, transparent) 48%,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 28%, transparent) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.16);
+  backdrop-filter: blur(14px) saturate(1.16);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 22%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--spacetica-ui-seafoam) 18%, transparent),
+    0 0 14px color-mix(in srgb, var(--spacetica-ui-seafoam) 12%, transparent),
+    0 0 24px color-mix(in srgb, var(--spacetica-ui-butter) 5%, transparent);
+}
+
+.ship-module {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 54%, transparent);
+  background:
+    linear-gradient(122deg,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 36%, transparent),
+      color-mix(in srgb, var(--spacetica-ui-card) 48%, transparent));
+  -webkit-backdrop-filter: blur(10px) saturate(1.18);
+  backdrop-filter: blur(10px) saturate(1.18);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 18%, transparent),
+    0 0 12px color-mix(in srgb, var(--spacetica-ui-seafoam) 10%, transparent);
+}
+
+.ship-loadout__mdas-slot {
+  background: color-mix(in srgb, var(--spacetica-ui-card) 32%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.ship-loadout__mdas-slot.is-occupied {
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 18%, transparent);
+  box-shadow:
+    inset 0 0 14px color-mix(in srgb, var(--spacetica-ui-seafoam) 13%, transparent),
+    0 0 10px color-mix(in srgb, var(--spacetica-ui-seafoam) 18%, transparent);
+}
+
+.ship-resource {
+  background:
+    radial-gradient(ellipse at 50% 64%,
+      color-mix(in srgb, var(--ship-resource-accent) 14%, transparent) 0%,
+      color-mix(in srgb, var(--ship-resource-accent) 5%, transparent) 48%,
+      transparent 76%);
+}
+
+.ship-resource::after {
+  opacity: 0.62;
+  height: 1px;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--ship-resource-accent) 58%, transparent);
+}
+
+/* Light theme: translucency sits over the warm paper palette; darker ink stays readable. */
+:root[data-spacetica-theme="light"] .port-head {
+  background:
+    linear-gradient(100deg,
+      rgba(244, 217, 149, 0.70),
+      rgba(248, 235, 200, 0.78) 50%,
+      rgba(244, 217, 149, 0.70));
+  box-shadow:
+    inset 0 -1px 0 rgba(40, 88, 79, 0.24),
+    0 1px 16px rgba(40, 88, 79, 0.12),
+    0 0 20px rgba(122, 71, 0, 0.07);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar {
+  background: linear-gradient(180deg,
+    rgba(181, 216, 207, 0.72),
+    rgba(168, 208, 198, 0.62));
+  box-shadow:
+    inset -1px 0 0 rgba(40, 88, 79, 0.38),
+    inset -8px 0 20px -18px rgba(40, 88, 79, 0.85),
+    0 0 16px rgba(40, 88, 79, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .port-location-card,
+:root[data-spacetica-theme="light"] .port-view-panel,
+:root[data-spacetica-theme="light"] .port-profile-grid > div {
+  background:
+    linear-gradient(118deg,
+      rgba(255, 244, 214, 0.62) 0%,
+      rgba(181, 216, 207, 0.40) 48%,
+      rgba(255, 244, 214, 0.56) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    inset 0 -1px 0 rgba(40, 88, 79, 0.16),
+    0 0 12px rgba(40, 88, 79, 0.12),
+    0 0 20px rgba(122, 71, 0, 0.05);
+  -webkit-backdrop-filter: blur(13px) saturate(1.18);
+  backdrop-filter: blur(13px) saturate(1.18);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-menu {
+  background: rgba(255, 244, 214, 0.78);
+  box-shadow:
+    0 0 0 1px rgba(122, 71, 0, 0.12),
+    0 0 20px rgba(40, 88, 79, 0.18),
+    0 10px 28px rgba(38, 54, 75, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice,
+:root[data-spacetica-theme="light"] .supply-alert,
+:root[data-spacetica-theme="light"] .carrier-port-notice {
+  background:
+    linear-gradient(100deg,
+      rgba(248, 235, 200, 0.58) 0%,
+      rgba(255, 244, 214, 0.76) 14%,
+      rgba(181, 216, 207, 0.50) 50%,
+      rgba(255, 244, 214, 0.76) 86%,
+      rgba(248, 235, 200, 0.58) 100%);
+  box-shadow:
+    0 -1px 16px rgba(40, 88, 79, 0.20),
+    0 1px 18px rgba(122, 71, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(40, 88, 79, 0.16),
+    inset 0 0 22px rgba(40, 88, 79, 0.06);
+  -webkit-backdrop-filter: blur(15px) saturate(1.24);
+  backdrop-filter: blur(15px) saturate(1.24);
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice::before,
+:root[data-spacetica-theme="light"] .supply-alert::before,
+:root[data-spacetica-theme="light"] .carrier-port-notice::before {
+  filter: drop-shadow(0 0 5px rgba(40, 88, 79, 0.62));
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice::after,
+:root[data-spacetica-theme="light"] .supply-alert::after,
+:root[data-spacetica-theme="light"] .carrier-port-notice::after {
+  filter: drop-shadow(0 0 5px rgba(122, 71, 0, 0.54));
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog__backdrop {
+  background: rgba(38, 54, 75, 0.44);
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog {
+  background:
+    linear-gradient(138deg,
+      rgba(181, 216, 207, 0.66) 0%,
+      rgba(255, 244, 214, 0.76) 48%,
+      rgba(248, 235, 200, 0.72) 100%);
+  border-color: rgba(40, 88, 79, 0.58);
+  box-shadow:
+    0 18px 65px rgba(38, 54, 75, 0.22),
+    0 0 0 1px rgba(122, 71, 0, 0.10),
+    0 0 22px rgba(40, 88, 79, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.70),
+    inset 0 -1px 0 rgba(40, 88, 79, 0.15);
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog__input {
+  background: rgba(255, 244, 214, 0.74);
+  box-shadow:
+    inset 0 1px 7px rgba(38, 54, 75, 0.10),
+    0 0 8px rgba(40, 88, 79, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog__primary,
+:root[data-spacetica-theme="light"] .profile-dialog__secondary {
+  box-shadow:
+    0 0 11px rgba(40, 88, 79, 0.18),
+    inset 0 0 10px rgba(40, 88, 79, 0.06);
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog__primary {
+  background: rgba(128, 190, 178, 0.88);
+  box-shadow:
+    0 0 15px rgba(40, 88, 79, 0.24),
+    0 0 28px rgba(40, 88, 79, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__section {
+  background:
+    linear-gradient(128deg,
+      rgba(181, 216, 207, 0.42) 0%,
+      rgba(255, 244, 214, 0.64) 48%,
+      rgba(181, 216, 207, 0.36) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.64),
+    inset 0 -1px 0 rgba(40, 88, 79, 0.14),
+    0 0 14px rgba(40, 88, 79, 0.12),
+    0 0 22px rgba(122, 71, 0, 0.05);
+}
+
+:root[data-spacetica-theme="light"] .ship-module {
+  background:
+    linear-gradient(122deg,
+      rgba(181, 216, 207, 0.46),
+      rgba(255, 244, 214, 0.60));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 0 12px rgba(40, 88, 79, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__mdas-slot {
+  background: rgba(255, 244, 214, 0.48);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__mdas-slot.is-occupied {
+  background: rgba(168, 208, 198, 0.38);
+  box-shadow:
+    inset 0 0 14px rgba(40, 88, 79, 0.10),
+    0 0 10px rgba(40, 88, 79, 0.16);
+}
+
+:root[data-spacetica-theme="light"] .ship-resource {
+  background:
+    radial-gradient(ellipse at 50% 64%,
+      color-mix(in srgb, var(--ship-resource-accent) 13%, transparent) 0%,
+      color-mix(in srgb, var(--ship-resource-accent) 4%, transparent) 48%,
+      transparent 76%);
+}
