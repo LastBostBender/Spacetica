@@ -15671,3 +15671,17 @@ input:focus-visible {
   );
 }
 
+/* FINAL SHIP RESOURCE AREA — no container fill or grid backdrop. */
+:root[data-spacetica-theme="light"] .port-ship-profile .ship-resource-grid,
+:root[data-spacetica-theme="light"] .port-ship-profile .ship-resource {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* The profile telemetry grid must not paint divider bands behind its gauges. */
+:root[data-spacetica-theme="light"] .port-ship-profile .ship-resource-grid {
+  border: 0 !important;
+}
+
