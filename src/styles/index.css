@@ -13076,16 +13076,20 @@ input:focus-visible {
 }
 
 :root[data-spacetica-theme="light"] .finance-rate--favorable .finance-rate__value,
-:root[data-spacetica-theme="light"] .finance-history-row__amount--income,
-:root[data-spacetica-theme="light"] .finance-history-row__marker--income {
+:root[data-spacetica-theme="light"] .finance-history-row__amount--income {
   color: var(--spacetica-ui-mineral);
+}
+
+:root[data-spacetica-theme="light"] .finance-history-row__marker--income {
   background-color: var(--spacetica-ui-mineral);
 }
 
 :root[data-spacetica-theme="light"] .finance-rate--unfavorable .finance-rate__value,
-:root[data-spacetica-theme="light"] .finance-history-row__amount--expense,
-:root[data-spacetica-theme="light"] .finance-history-row__marker--expense {
+:root[data-spacetica-theme="light"] .finance-history-row__amount--expense {
   color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .finance-history-row__marker--expense {
   background-color: var(--spacetica-ui-coral);
 }
 
