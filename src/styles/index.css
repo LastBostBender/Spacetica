@@ -15704,4 +15704,578 @@ input:focus-visible {
   border: 0 !important;
 }
 
+/* RESEARCH MODULE — full light/dark palette alignment. */
+/* Rank colours must be defined on both the visible rank label and its node list.
+   Otherwise the nodes inherit the old legacy blue/violet values from the base CSS. */
+
+/* ------------------------------ DARK THEME ------------------------------ */
+:root[data-spacetica-theme="dark"] .crew-research {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__sticky-controls {
+  background: rgba(32, 40, 36, 0.97);
+  border-bottom: 1px solid var(--spacetica-ui-border);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__error {
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__loading,
+:root[data-spacetica-theme="dark"] .crew-research__empty {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__empty {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(43, 54, 48, 0.34);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__branches button {
+  color: var(--spacetica-ui-text-muted);
+  filter: none;
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__branches button.is-selected {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 4px var(--spacetica-ui-neon-glow));
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__branches button:focus-visible,
+:root[data-spacetica-theme="dark"] .crew-research__members button:focus-visible {
+  outline-color: var(--spacetica-ui-neon);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__members {
+  border-top-color: rgba(216, 182, 107, 0.40);
+  border-bottom-color: rgba(131, 198, 182, 0.40);
+  background: linear-gradient(90deg, transparent, rgba(43, 54, 48, 0.56) 12%, rgba(53, 68, 58, 0.42) 50%, rgba(43, 54, 48, 0.56) 88%, transparent);
+  box-shadow: inset 0 1px 0 rgba(242, 235, 221, 0.025), 0 0 12px rgba(131, 198, 182, 0.06);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__members::before {
+  background: linear-gradient(90deg, transparent, rgba(216, 182, 107, 0.78), transparent);
+  box-shadow: 0 0 7px rgba(216, 182, 107, 0.24);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__members::after {
+  background: linear-gradient(90deg, transparent, rgba(131, 198, 182, 0.82), transparent);
+  box-shadow: 0 0 7px rgba(131, 198, 182, 0.24);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__members button {
+  color: var(--spacetica-ui-text-muted);
+  text-shadow: none;
+  filter: none;
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__members button.is-selected {
+  color: var(--spacetica-ui-butter);
+  text-shadow: none;
+  filter: drop-shadow(0 0 4px var(--spacetica-ui-neon-warm-glow));
+}
+
+/* Futurama-inspired mineral tertiary ranks, mirrored onto the node-list parent. */
+:root[data-spacetica-theme="dark"] .crew-research__rank--1,
+:root[data-spacetica-theme="dark"] .crew-research__nodes--rank-1 {
+  --research-rank-color: #F2EBDD;
+  --research-rank-tint: rgba(242, 235, 221, 0.075);
+}
+:root[data-spacetica-theme="dark"] .crew-research__rank--2,
+:root[data-spacetica-theme="dark"] .crew-research__nodes--rank-2 {
+  --research-rank-color: #95C69B;
+  --research-rank-tint: rgba(149, 198, 155, 0.11);
+}
+:root[data-spacetica-theme="dark"] .crew-research__rank--3,
+:root[data-spacetica-theme="dark"] .crew-research__nodes--rank-3 {
+  --research-rank-color: #8DBBC6;
+  --research-rank-tint: rgba(141, 187, 198, 0.11);
+}
+:root[data-spacetica-theme="dark"] .crew-research__rank--4,
+:root[data-spacetica-theme="dark"] .crew-research__nodes--rank-4 {
+  --research-rank-color: #D4ADBD;
+  --research-rank-tint: rgba(212, 173, 189, 0.12);
+}
+:root[data-spacetica-theme="dark"] .crew-research__rank--5,
+:root[data-spacetica-theme="dark"] .crew-research__nodes--rank-5 {
+  --research-rank-color: #F0A18E;
+  --research-rank-tint: rgba(240, 161, 142, 0.11);
+}
+:root[data-spacetica-theme="dark"] .crew-research__rank--6,
+:root[data-spacetica-theme="dark"] .crew-research__nodes--rank-6 {
+  --research-rank-color: #E6B06B;
+  --research-rank-tint: rgba(230, 176, 107, 0.11);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__rank > span {
+  color: var(--spacetica-ui-text-muted);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__rank > strong,
+:root[data-spacetica-theme="dark"] .crew-research__nodes-heading strong {
+  color: var(--research-rank-color);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--research-rank-color) 20%, transparent);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__nodes-heading {
+  border-bottom-color: color-mix(in srgb, var(--research-rank-color) 38%, var(--spacetica-ui-border));
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__nodes-heading span,
+:root[data-spacetica-theme="dark"] .crew-research__rank-task-heading span,
+:root[data-spacetica-theme="dark"] .crew-research__rank-task-progress span {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+/* Unlocked nodes use dark mineral glass instead of the old navy/violet cards. */
+:root[data-spacetica-theme="dark"] .crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-trigger,
+:root[data-spacetica-theme="dark"] .crew-research__node.is-unlocked .crew-research__node-trigger {
+  border-color: color-mix(in srgb, var(--research-rank-color) 38%, var(--spacetica-ui-border));
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--research-rank-tint) 78%, rgba(43, 54, 48, 0.94)),
+    rgba(53, 68, 58, 0.88) 58%,
+    rgba(43, 54, 48, 0.94)
+  );
+  color: var(--spacetica-ui-text);
+  box-shadow: inset 0 1px 0 rgba(242, 235, 221, 0.045), 0 0 10px color-mix(in srgb, var(--research-rank-color) 7%, transparent);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__node.is-unlocked .crew-research__node-trigger::before {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--research-rank-color) 82%, transparent), transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--research-rank-color) 36%, transparent);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__node.is-unlocked .crew-research__node-trigger:hover {
+  border-color: color-mix(in srgb, var(--research-rank-color) 64%, var(--spacetica-ui-border));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--research-rank-tint) 92%, rgba(53, 68, 58, 0.94)), rgba(53, 68, 58, 0.96));
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__node.is-unlocked .crew-research__node-trigger strong,
+:root[data-spacetica-theme="dark"] .crew-research__node.is-task-locked .crew-research__locked-veil strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__node.is-unlocked .crew-research__node-icon,
+:root[data-spacetica-theme="dark"] .crew-research__node.is-task-locked .crew-research__locked-veil .crew-research__node-icon {
+  border-color: color-mix(in srgb, var(--research-rank-color) 52%, transparent);
+  background: color-mix(in srgb, var(--research-rank-tint) 88%, rgba(43, 54, 48, 0.18));
+  color: var(--research-rank-color);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--research-rank-color) 22%, transparent));
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__node.is-unlocked .crew-research__node-chevron {
+  color: var(--research-rank-color);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__node.is-unlocked .crew-research__node-expanded,
+:root[data-spacetica-theme="dark"] .crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-expanded {
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--research-rank-color) 58%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--research-rank-color) 40%, rgba(131, 198, 182, 0.20));
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--research-rank-tint) 64%, rgba(43, 54, 48, 0.76)) 12%,
+    rgba(53, 68, 58, 0.72) 50%,
+    color-mix(in srgb, var(--research-rank-tint) 64%, rgba(43, 54, 48, 0.76)) 88%,
+    transparent
+  );
+  box-shadow: 0 -1px 11px color-mix(in srgb, var(--research-rank-color) 12%, transparent), 0 1px 12px rgba(131, 198, 182, 0.08);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__node.is-unlocked .crew-research__node-expanded > p {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__node-rule {
+  background: linear-gradient(90deg, transparent, rgba(216, 182, 107, 0.58), rgba(131, 198, 182, 0.44), transparent);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__reward-icons {
+  color: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__reward-icons > span {
+  color: var(--spacetica-ui-mineral);
+  filter: drop-shadow(0 0 4px rgba(149, 198, 155, 0.18));
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__reward-icons > span[title="Actualiza conocimiento"] {
+  color: var(--spacetica-ui-amber);
+  filter: drop-shadow(0 0 4px rgba(230, 176, 107, 0.18));
+}
+
+/* Locked tasks stay readable while the underlying node identity remains blurred. */
+:root[data-spacetica-theme="dark"] .crew-research__nodes article.crew-research__node.is-task-locked {
+  border-color: color-mix(in srgb, var(--research-rank-color) 44%, var(--spacetica-ui-border));
+  background: linear-gradient(105deg, color-mix(in srgb, var(--research-rank-tint) 76%, rgba(43, 54, 48, 0.94)), rgba(43, 54, 48, 0.96) 72%);
+  box-shadow: inset 0 1px 0 rgba(242, 235, 221, 0.035), 0 0 9px color-mix(in srgb, var(--research-rank-color) 7%, transparent);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__node.is-task-locked .crew-research__task-overlay {
+  border: 0;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--research-rank-tint) 50%, rgba(32, 40, 36, 0.96)), rgba(32, 40, 36, 0.97) 76%);
+  color: var(--spacetica-ui-text);
+  -webkit-backdrop-filter: blur(9px) saturate(1.08);
+  backdrop-filter: blur(9px) saturate(1.08);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__prerequisite {
+  border-bottom-color: color-mix(in srgb, var(--research-rank-color) 34%, transparent);
+  color: color-mix(in srgb, var(--research-rank-color) 78%, var(--spacetica-ui-text));
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__task-row,
+:root[data-spacetica-theme="dark"] .crew-research__task-row > span,
+:root[data-spacetica-theme="dark"] .crew-research__task-pending,
+:root[data-spacetica-theme="dark"] .crew-research__learning-time > span,
+:root[data-spacetica-theme="dark"] .crew-research__rank-task > p {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__task-row > strong,
+:root[data-spacetica-theme="dark"] .crew-research__learning-time strong,
+:root[data-spacetica-theme="dark"] .crew-research__rank-task-progress strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__learning-time {
+  color: var(--spacetica-ui-amber);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__progress {
+  border-color: rgba(197, 204, 191, 0.22);
+  background: rgba(197, 204, 191, 0.12);
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__progress > span {
+  box-shadow: 0 0 7px rgba(157, 255, 56, 0.34);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__unlock {
+  border-color: rgba(131, 198, 182, 0.52);
+  background: linear-gradient(90deg, rgba(131, 198, 182, 0.18), rgba(216, 182, 107, 0.12));
+  color: var(--spacetica-ui-seafoam-strong);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__unlock:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-neon);
+  background: linear-gradient(90deg, rgba(131, 198, 182, 0.24), rgba(216, 182, 107, 0.18));
+  box-shadow: 0 0 10px var(--spacetica-ui-neon-glow);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__unlock:disabled {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(197, 204, 191, 0.06);
+  color: var(--spacetica-ui-text-muted);
+  opacity: 0.56;
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__rank-task {
+  border-left-color: color-mix(in srgb, var(--research-rank-color) 76%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--research-rank-tint) 70%, transparent), transparent 76%);
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__rank-task-heading strong {
+  color: color-mix(in srgb, var(--research-rank-color) 84%, var(--spacetica-ui-text));
+}
+
+:root[data-spacetica-theme="dark"] .crew-research__rank-task-progress {
+  background: rgba(197, 204, 191, 0.10);
+}
+
+/* ------------------------------ LIGHT THEME ----------------------------- */
+:root[data-spacetica-theme="light"] .crew-research {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__sticky-controls {
+  background: rgba(240, 235, 221, 0.97);
+  border-bottom: 1px solid var(--spacetica-ui-border);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__error {
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__loading,
+:root[data-spacetica-theme="light"] .crew-research__empty {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__empty {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(248, 243, 231, 0.62);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__branches button {
+  color: var(--spacetica-ui-text-muted);
+  filter: none;
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .crew-research__branches button.is-selected {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 4px var(--spacetica-ui-neon-glow));
+}
+
+:root[data-spacetica-theme="light"] .crew-research__branches button:focus-visible,
+:root[data-spacetica-theme="light"] .crew-research__members button:focus-visible {
+  outline-color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__members {
+  border-top-color: rgba(125, 92, 32, 0.34);
+  border-bottom-color: rgba(40, 100, 93, 0.34);
+  background: linear-gradient(90deg, transparent, rgba(248, 243, 231, 0.72) 12%, rgba(228, 232, 220, 0.54) 50%, rgba(248, 243, 231, 0.72) 88%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.46), 0 0 10px rgba(40, 100, 93, 0.07);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__members::before {
+  background: linear-gradient(90deg, transparent, rgba(125, 92, 32, 0.76), transparent);
+  box-shadow: 0 0 6px rgba(125, 92, 32, 0.18);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__members::after {
+  background: linear-gradient(90deg, transparent, rgba(40, 100, 93, 0.76), transparent);
+  box-shadow: 0 0 6px rgba(40, 100, 93, 0.18);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__members button {
+  color: var(--spacetica-ui-text-muted);
+  text-shadow: none;
+  filter: none;
+}
+
+:root[data-spacetica-theme="light"] .crew-research__members button.is-selected {
+  color: var(--spacetica-ui-seafoam-strong);
+  text-shadow: none;
+  filter: drop-shadow(0 0 3px var(--spacetica-ui-neon-glow));
+}
+
+/* Same six research generations, using dark mineral inks on the paper surfaces. */
+:root[data-spacetica-theme="light"] .crew-research__rank--1,
+:root[data-spacetica-theme="light"] .crew-research__nodes--rank-1 {
+  --research-rank-color: #59645A;
+  --research-rank-tint: rgba(89, 100, 90, 0.075);
+}
+:root[data-spacetica-theme="light"] .crew-research__rank--2,
+:root[data-spacetica-theme="light"] .crew-research__nodes--rank-2 {
+  --research-rank-color: #48694F;
+  --research-rank-tint: rgba(72, 105, 79, 0.10);
+}
+:root[data-spacetica-theme="light"] .crew-research__rank--3,
+:root[data-spacetica-theme="light"] .crew-research__nodes--rank-3 {
+  --research-rank-color: #3F6B78;
+  --research-rank-tint: rgba(63, 107, 120, 0.10);
+}
+:root[data-spacetica-theme="light"] .crew-research__rank--4,
+:root[data-spacetica-theme="light"] .crew-research__nodes--rank-4 {
+  --research-rank-color: #78576C;
+  --research-rank-tint: rgba(120, 87, 108, 0.095);
+}
+:root[data-spacetica-theme="light"] .crew-research__rank--5,
+:root[data-spacetica-theme="light"] .crew-research__nodes--rank-5 {
+  --research-rank-color: #9D493E;
+  --research-rank-tint: rgba(157, 73, 62, 0.095);
+}
+:root[data-spacetica-theme="light"] .crew-research__rank--6,
+:root[data-spacetica-theme="light"] .crew-research__nodes--rank-6 {
+  --research-rank-color: #855022;
+  --research-rank-tint: rgba(133, 80, 34, 0.095);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank > span {
+  color: var(--spacetica-ui-text-muted);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank > strong,
+:root[data-spacetica-theme="light"] .crew-research__nodes-heading strong {
+  color: var(--research-rank-color);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .crew-research__nodes-heading {
+  border-bottom-color: color-mix(in srgb, var(--research-rank-color) 34%, var(--spacetica-ui-border));
+}
+
+:root[data-spacetica-theme="light"] .crew-research__nodes-heading span,
+:root[data-spacetica-theme="light"] .crew-research__rank-task-heading span,
+:root[data-spacetica-theme="light"] .crew-research__rank-task-progress span {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+/* Warm-paper node surfaces; rank colour remains a restrained edge and glow. */
+:root[data-spacetica-theme="light"] .crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-trigger,
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-trigger {
+  border-color: color-mix(in srgb, var(--research-rank-color) 38%, var(--spacetica-ui-border));
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--research-rank-tint) 82%, rgba(248, 243, 231, 0.94)),
+    rgba(248, 243, 231, 0.94) 68%
+  );
+  color: var(--spacetica-ui-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.66), 0 0 9px color-mix(in srgb, var(--research-rank-color) 8%, transparent);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-trigger::before {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--research-rank-color) 74%, transparent), transparent);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--research-rank-color) 24%, transparent);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-trigger:hover {
+  border-color: color-mix(in srgb, var(--research-rank-color) 58%, var(--spacetica-ui-border));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--research-rank-tint) 92%, rgba(248, 243, 231, 0.96)), rgba(248, 243, 231, 0.98));
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-trigger strong,
+:root[data-spacetica-theme="light"] .crew-research__node.is-task-locked .crew-research__locked-veil strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-icon,
+:root[data-spacetica-theme="light"] .crew-research__node.is-task-locked .crew-research__locked-veil .crew-research__node-icon {
+  border-color: color-mix(in srgb, var(--research-rank-color) 48%, transparent);
+  background: color-mix(in srgb, var(--research-rank-tint) 88%, rgba(248, 243, 231, 0.72));
+  color: var(--research-rank-color);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--research-rank-color) 18%, transparent));
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-chevron {
+  color: var(--research-rank-color);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-expanded,
+:root[data-spacetica-theme="light"] .crew-research__nodes article.crew-research__node.is-unlocked > .crew-research__node-expanded {
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--research-rank-color) 54%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--research-rank-color) 36%, rgba(40, 100, 93, 0.20));
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--research-rank-tint) 65%, rgba(240, 235, 221, 0.62)) 12%,
+    rgba(248, 243, 231, 0.78) 50%,
+    color-mix(in srgb, var(--research-rank-tint) 65%, rgba(240, 235, 221, 0.62)) 88%,
+    transparent
+  );
+  box-shadow: 0 -1px 9px color-mix(in srgb, var(--research-rank-color) 10%, transparent), 0 1px 9px rgba(40, 100, 93, 0.07);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node.is-unlocked .crew-research__node-expanded > p {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node-rule {
+  background: linear-gradient(90deg, transparent, rgba(125, 92, 32, 0.48), rgba(40, 100, 93, 0.42), transparent);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__reward-icons {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__reward-icons > span {
+  color: var(--spacetica-ui-mineral);
+  filter: drop-shadow(0 0 3px rgba(72, 105, 79, 0.14));
+}
+
+:root[data-spacetica-theme="light"] .crew-research__reward-icons > span[title="Actualiza conocimiento"] {
+  color: var(--spacetica-ui-amber);
+  filter: drop-shadow(0 0 3px rgba(133, 80, 34, 0.14));
+}
+
+/* Locked-node task veil follows the current theme instead of retaining navy glass. */
+:root[data-spacetica-theme="light"] .crew-research__nodes article.crew-research__node.is-task-locked {
+  border-color: color-mix(in srgb, var(--research-rank-color) 42%, var(--spacetica-ui-border));
+  background: linear-gradient(105deg, color-mix(in srgb, var(--research-rank-tint) 78%, rgba(248, 243, 231, 0.96)), rgba(248, 243, 231, 0.96) 72%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), 0 0 8px color-mix(in srgb, var(--research-rank-color) 7%, transparent);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node.is-task-locked .crew-research__task-overlay {
+  border: 0;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--research-rank-tint) 50%, rgba(248, 243, 231, 0.97)), rgba(240, 235, 221, 0.97) 76%);
+  color: var(--spacetica-ui-text);
+  -webkit-backdrop-filter: blur(8px) saturate(1.04);
+  backdrop-filter: blur(8px) saturate(1.04);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__prerequisite {
+  border-bottom-color: color-mix(in srgb, var(--research-rank-color) 32%, transparent);
+  color: color-mix(in srgb, var(--research-rank-color) 82%, var(--spacetica-ui-text));
+}
+
+:root[data-spacetica-theme="light"] .crew-research__task-row,
+:root[data-spacetica-theme="light"] .crew-research__task-row > span,
+:root[data-spacetica-theme="light"] .crew-research__task-pending,
+:root[data-spacetica-theme="light"] .crew-research__learning-time > span,
+:root[data-spacetica-theme="light"] .crew-research__rank-task > p {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__task-row > strong,
+:root[data-spacetica-theme="light"] .crew-research__learning-time strong,
+:root[data-spacetica-theme="light"] .crew-research__rank-task-progress strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__learning-time {
+  color: var(--spacetica-ui-amber);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__progress {
+  border-color: rgba(57, 73, 63, 0.22);
+  background: rgba(89, 100, 90, 0.10);
+  box-shadow: inset 0 0 4px rgba(57, 73, 63, 0.06);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__progress > span {
+  box-shadow: 0 0 6px rgba(72, 105, 79, 0.22);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__unlock {
+  border-color: rgba(40, 100, 93, 0.42);
+  background: linear-gradient(90deg, rgba(40, 100, 93, 0.12), rgba(133, 80, 34, 0.07));
+  color: var(--spacetica-ui-seafoam-strong);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .crew-research__unlock:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-seafoam-strong);
+  background: linear-gradient(90deg, rgba(40, 100, 93, 0.17), rgba(125, 92, 32, 0.10));
+  box-shadow: 0 0 9px var(--spacetica-ui-neon-glow);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__unlock:disabled {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(57, 73, 63, 0.05);
+  color: var(--spacetica-ui-text-muted);
+  opacity: 0.62;
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank-task {
+  border-left-color: color-mix(in srgb, var(--research-rank-color) 72%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--research-rank-tint) 68%, transparent), transparent 76%);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank-task-heading strong {
+  color: color-mix(in srgb, var(--research-rank-color) 84%, var(--spacetica-ui-text));
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank-task-progress {
+  background: rgba(57, 73, 63, 0.10);
+}
+
+/* Research uses the same application scroll tone as the rest of the selected theme. */
+:root[data-spacetica-theme="dark"] .port-main.port-main--research .port-main__content {
+  scrollbar-color: var(--spacetica-ui-outline) transparent;
+}
+
+:root[data-spacetica-theme="light"] .port-main.port-main--research .port-main__content {
+  scrollbar-color: var(--spacetica-ui-outline) transparent;
+}
+
 
