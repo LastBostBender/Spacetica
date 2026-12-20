@@ -14,8 +14,11 @@ import {
   PlaneTakeoff,
   Rocket,
   Satellite,
+  Settings,
   Shield,
   Siren,
+  Moon,
+  Sun,
   Store,
   Utensils,
   UserRound,
@@ -51,6 +54,15 @@ import { backendErrorMessage, isAuthOrRateLimitError } from "../lib/backendError
 import type { Database, InterstellarCarrierReservation, Planet, Tables } from "../types/database";
 
 type SectionId = "carrier" | "hangar" | "market" | "bank" | "workshop" | "crew" | "missions" | "research" | "ship";
+type AppearanceTheme = "dark" | "light";
+
+function readAppearanceTheme(): AppearanceTheme {
+  try {
+    return window.localStorage.getItem("spacetica:appearance:v1") === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
 type TravelConfig = Tables<"planetary_travel_config">;
 type PlanetaryTravel = Tables<"ship_planetary_travels">;
 type InterplanetaryTravel = Tables<"ship_interplanetary_travels">;
@@ -276,7 +288,19 @@ export function DashboardPage() {
   const { now, ready: serverClockReady, sync: syncServerClock } = useServerClock();
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<SectionId | null>("hangar");
+  const [appearanceTheme, setAppearanceTheme] = useState<AppearanceTheme>(readAppearanceTheme);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [hasOwnedCrew, setHasOwnedCrew] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.spaceticaTheme = appearanceTheme;
+    document.documentElement.style.colorScheme = appearanceTheme;
+    try {
+      window.localStorage.setItem("spacetica:appearance:v1", appearanceTheme);
+    } catch {
+      // Keep the current in-memory theme when browser storage is unavailable.
+    }
+  }, [appearanceTheme]);
   const [installedModuleFamilies, setInstalledModuleFamilies] = useState<string[]>([]);
   const [moduleFamiliesLoadedForShipId, setModuleFamiliesLoadedForShipId] = useState<string | null>(null);
   const [activeCrewCount, setActiveCrewCount] = useState<number | null>(null);
@@ -1699,6 +1723,41 @@ export function DashboardPage() {
           </nav>
 
           <div className="port-sidebar__footer">
+            <div className="port-sidebar__settings-wrap">
+              {settingsOpen ? (
+                <div
+                  className="port-sidebar__settings-menu"
+                  id="port-sidebar-settings-menu"
+                  role="group"
+                  aria-label="Ajustes de apariencia"
+                >
+                  <span className="port-sidebar__settings-kicker">Apariencia</span>
+                  <button
+                    type="button"
+                    className="port-sidebar__settings-theme"
+                    aria-label={appearanceTheme === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
+                    onClick={() => setAppearanceTheme((current) => current === "dark" ? "light" : "dark")}
+                  >
+                    {appearanceTheme === "dark"
+                      ? <Sun size={16} strokeWidth={1.8} />
+                      : <Moon size={16} strokeWidth={1.8} />}
+                    <span>{appearanceTheme === "dark" ? "Tema claro" : "Tema oscuro"}</span>
+                    <small>{appearanceTheme === "light" ? "Activo" : "Cambiar"}</small>
+                  </button>
+                </div>
+              ) : null}
+              <button
+                type="button"
+                className={"port-sidebar__button" + (settingsOpen ? " is-active" : "")}
+                aria-label="Ajustes"
+                aria-controls="port-sidebar-settings-menu"
+                aria-expanded={settingsOpen}
+                title="Ajustes de apariencia"
+                onClick={() => setSettingsOpen((current) => !current)}
+              >
+                <Settings size={18} strokeWidth={1.7} />
+              </button>
+            </div>
             <button
               type="button"
               className="port-sidebar__button"
