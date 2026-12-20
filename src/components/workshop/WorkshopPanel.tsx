@@ -224,9 +224,11 @@ export function WorkshopPanel({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const currentView: WorkshopView = hasFabricationModule && view === "production"
+  const currentView: WorkshopView = !isDockedAtPlanet
     ? "production"
-    : "shipyard";
+    : hasFabricationModule && view === "production"
+      ? "production"
+      : "shipyard";
 
   const loadWorkshop = useCallback(async () => {
     if (!isDockedAtPlanet || currentView !== "shipyard") {
@@ -331,12 +333,12 @@ export function WorkshopPanel({
         setCategoryFilter("all");
         setError(null);
       } : undefined}
-      secondaryActionIcon={hasFabricationModule ? (currentView === "shipyard" ? Anvil : Wrench) : undefined}
+      secondaryActionIcon={isDockedAtPlanet && hasFabricationModule ? (currentView === "shipyard" ? Anvil : Wrench) : undefined}
       secondaryActionLabel={currentView === "shipyard" ? "Cambiar al Taller de producción" : "Cambiar al Astillero"}
       secondaryActionTitle={currentView === "shipyard" ? "Taller de producción" : "Astillero"}
       secondaryActionDisabled={busy !== null}
       secondaryActionPressed={hasFabricationModule && currentView === "production"}
-      onSecondaryAction={hasFabricationModule ? () => {
+      onSecondaryAction={isDockedAtPlanet && hasFabricationModule ? () => {
         setView((current) => current === "shipyard" ? "production" : "shipyard");
         setError(null);
       } : undefined}
