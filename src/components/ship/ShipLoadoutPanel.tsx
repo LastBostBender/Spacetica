@@ -4,6 +4,8 @@ import {
   Fuel,
   HandTruck,
   Package,
+  FlaskConical,
+  Anvil,
   Radar,
   Rocket,
   Ship as ShipIcon,
@@ -184,6 +186,8 @@ const familyIcons: Record<string, LucideIcon> = {
   liquid_tank: Droplets,
   cargo_bay: Warehouse,
   mdas: Radar,
+  research: FlaskConical,
+  fabrication: Anvil,
 };
 
 function moduleCapacity(module: ShipModule): string | null {
@@ -644,7 +648,12 @@ export function ShipLoadoutPanel({
             const Icon = familyIcons[module.family] ?? Package;
             const capacity = moduleCapacity(module);
             const familyCount = installedFamilyCounts[module.family] ?? 0;
-            const canRemoveFamily = module.family === "cargo_bay" || module.family === "liquid_tank" || module.family === "mdas" || familyCount > 1;
+            const canRemoveFamily = module.family === "cargo_bay"
+              || module.family === "liquid_tank"
+              || module.family === "mdas"
+              || module.family === "research"
+              || module.family === "fabrication"
+              || familyCount > 1;
             const isLastCargoBay = module.family === "cargo_bay" && familyCount === 1;
             const integratedProbeVolume = module.family === "mdas"
               ? (loadout.mdas_modules.find((item) => item.id === module.id)?.slots ?? [])

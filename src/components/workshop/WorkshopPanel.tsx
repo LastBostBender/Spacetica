@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { Anvil, Crosshair, Fuel, Layers, Radar, TagPlus, TagX, Wrench } from "lucide-react";
+import { Anvil, Crosshair, FlaskConical, Fuel, Layers, Radar, TagPlus, TagX, Wrench } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
@@ -202,11 +202,13 @@ function ProductionWorkshopContent() {
 
 export function WorkshopPanel({
   canTrade,
+  hasFabricationModule,
   planetName,
   systemCoordinate,
   onTransactionComplete,
 }: {
   canTrade: boolean;
+  hasFabricationModule: boolean;
   planetName: string;
   systemCoordinate: string;
   onTransactionComplete: () => void;
@@ -220,7 +222,9 @@ export function WorkshopPanel({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const currentView: WorkshopView = canTrade ? view : "production";
+  const currentView: WorkshopView = canTrade
+    ? (hasFabricationModule ? view : "shipyard")
+    : "production";
 
   const loadWorkshop = useCallback(async () => {
     if (!canTrade || currentView !== "shipyard") {
@@ -311,8 +315,8 @@ export function WorkshopPanel({
     <ModuleHeader
       title={currentView === "shipyard"
         ? "Astillero · " + (side === "buy" ? "Comprar" : "Vender")
-        : "Taller de producción"}
-      titleIcon={currentView === "shipyard" ? Wrench : Anvil}
+        : hasFabricationModule ? "Taller de producción" : "Taller"}
+      titleIcon={currentView === "shipyard" || !hasFabricationModule ? Wrench : Anvil}
       planetName={workshop?.planet.name || planetName}
       systemCoordinate={systemCoordinate}
       actionIcon={currentView === "shipyard" ? (side === "buy" ? TagX : TagPlus) : undefined}
@@ -325,12 +329,12 @@ export function WorkshopPanel({
         setCategoryFilter("all");
         setError(null);
       } : undefined}
-      secondaryActionIcon={canTrade ? (currentView === "shipyard" ? Anvil : Wrench) : undefined}
+      secondaryActionIcon={canTrade && hasFabricationModule ? (currentView === "shipyard" ? Anvil : Wrench) : undefined}
       secondaryActionLabel={currentView === "shipyard" ? "Cambiar al Taller de producción" : "Cambiar al Astillero"}
       secondaryActionTitle={currentView === "shipyard" ? "Taller de producción" : "Astillero"}
       secondaryActionDisabled={busy !== null}
-      secondaryActionPressed={currentView === "production"}
-      onSecondaryAction={canTrade ? () => {
+      secondaryActionPressed={hasFabricationModule && currentView === "production"}
+      onSecondaryAction={canTrade && hasFabricationModule ? () => {
         setView((current) => current === "shipyard" ? "production" : "shipyard");
         setError(null);
       } : undefined}
@@ -341,7 +345,7 @@ export function WorkshopPanel({
     return (
       <section className="market-panel market-panel--production">
         {header}
-        <ProductionWorkshopContent />
+        {hasFabricationModule ? <ProductionWorkshopContent /> : null}
       </section>
     );
   }
@@ -452,6 +456,8 @@ export function WorkshopPanel({
               <article className={"market-good market-good--buy market-module-good " + generationClassName(module.generation)} key={"module:" + module.module_code}>
                 <div className="market-good__heading">
                   {module.family === "mdas" ? <Radar size={16} strokeWidth={1.8} aria-hidden="true" /> : null}
+                  {module.family === "research" ? <FlaskConical size={16} strokeWidth={1.8} aria-hidden="true" /> : null}
+                  {module.family === "fabrication" ? <Anvil size={16} strokeWidth={1.8} aria-hidden="true" /> : null}
                   <h2 className="market-good__name">{module.name}</h2>
                   <button
                     type="button"

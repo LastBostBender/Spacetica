@@ -277,6 +277,8 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<SectionId | null>("hangar");
   const [hasOwnedCrew, setHasOwnedCrew] = useState(false);
+  const [installedModuleFamilies, setInstalledModuleFamilies] = useState<string[]>([]);
+  const [moduleFamiliesLoadedForShipId, setModuleFamiliesLoadedForShipId] = useState<string | null>(null);
   const [activeCrewCount, setActiveCrewCount] = useState<number | null>(null);
   const [hangarView, setHangarView] = useState<HangarView>("planetary");
   const [planets, setPlanets] = useState<Planet[]>([]);
@@ -400,6 +402,42 @@ export function DashboardPage() {
     }
   }, [ship?.id]);
 
+  const refreshInstalledModuleFamilies = useCallback(async () => {
+    if (!ship?.id) {
+      setInstalledModuleFamilies([]);
+      setModuleFamiliesLoadedForShipId(null);
+      return;
+    }
+
+    const { data, error: loadoutError } = await supabase.rpc("get_ship_loadout");
+    if (loadoutError) return;
+
+    const loadout = data as { modules?: Array<{ family?: unknown }> } | null;
+    const families = Array.isArray(loadout?.modules)
+      ? Array.from(new Set(
+          loadout.modules
+            .map((module) => module.family)
+            .filter((family): family is string => typeof family === "string"),
+        ))
+      : [];
+
+    setInstalledModuleFamilies(families);
+    setModuleFamiliesLoadedForShipId(ship.id);
+  }, [ship?.id]);
+
+  useEffect(() => {
+    void refreshInstalledModuleFamilies();
+  }, [refreshInstalledModuleFamilies]);
+
+  const moduleFamiliesReady = Boolean(ship?.id && moduleFamiliesLoadedForShipId === ship.id);
+  const hasResearchModule = moduleFamiliesReady && installedModuleFamilies.includes("research");
+  const hasFabricationModule = moduleFamiliesReady && installedModuleFamilies.includes("fabrication");
+
+  const handleShipLoadoutUpdated = useCallback(() => {
+    refresh();
+    void refreshInstalledModuleFamilies();
+  }, [refresh, refreshInstalledModuleFamilies]);
+
   useEffect(() => {
     void refreshActiveCrewCount();
   }, [refreshActiveCrewCount]);
@@ -414,6 +452,12 @@ export function DashboardPage() {
       setActiveSection("hangar");
     }
   }, [activeSection, crewAccessAtJumpPort, hasOwnedCrew]);
+
+  useEffect(() => {
+    if (activeSection === "research" && moduleFamiliesReady && !hasResearchModule) {
+      setActiveSection("hangar");
+    }
+  }, [activeSection, moduleFamiliesReady, hasResearchModule]);
 
   useEffect(() => {
     if (!user?.id) {
@@ -1589,6 +1633,7 @@ export function DashboardPage() {
                   if (
                     (item.id === "crew" && !isAtJumpPort && !hasOwnedCrew)
                     || (item.id === "market" && !isDockedAtPlanet)
+                    || (item.id === "research" && !hasResearchModule)
                   ) return null;
                   const visibleItemLabel = item.id === "crew" && isAtJumpPort
                     ? "Agencia de contratación"
@@ -1783,6 +1828,7 @@ export function DashboardPage() {
               planetName={currentPlanetName}
               systemCoordinate={coordinate}
               onTransactionComplete={refresh}
+              hasFabricationModule={hasFabricationModule}
             />
           ) : null}
 
@@ -1830,7 +1876,7 @@ export function DashboardPage() {
                 canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
                 canManageModules={isDockedAtPlanet}
                 currentProbeLocation={currentProbeLocation}
-                onShipUpdated={refresh}
+                onShipUpdated={handleShipLoadoutUpdated}
               />
             ) : null}
           </div>
