@@ -203,12 +203,14 @@ function ProductionWorkshopContent() {
 export function WorkshopPanel({
   canTrade,
   hasFabricationModule,
+  isDockedAtPlanet,
   planetName,
   systemCoordinate,
   onTransactionComplete,
 }: {
   canTrade: boolean;
   hasFabricationModule: boolean;
+  isDockedAtPlanet: boolean;
   planetName: string;
   systemCoordinate: string;
   onTransactionComplete: () => void;
@@ -222,12 +224,12 @@ export function WorkshopPanel({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const currentView: WorkshopView = canTrade
-    ? (hasFabricationModule ? view : "shipyard")
-    : "production";
+  const currentView: WorkshopView = hasFabricationModule && view === "production"
+    ? "production"
+    : "shipyard";
 
   const loadWorkshop = useCallback(async () => {
-    if (!canTrade || currentView !== "shipyard") {
+    if (!isDockedAtPlanet || currentView !== "shipyard") {
       setWorkshop(null);
       setLoading(false);
       setError(null);
@@ -246,7 +248,7 @@ export function WorkshopPanel({
     }
 
     setLoading(false);
-  }, [canTrade, currentView]);
+  }, [isDockedAtPlanet, currentView]);
 
   useEffect(() => {
     void loadWorkshop();
@@ -259,7 +261,7 @@ export function WorkshopPanel({
   }, [workshop, categoryFilter]);
 
   async function trade(good: WorkshopGood | SellGood, quantity: number) {
-    if (!Number.isSafeInteger(quantity) || quantity <= 0 || busy !== null) return;
+    if (!canTrade || !Number.isSafeInteger(quantity) || quantity <= 0 || busy !== null) return;
 
     setBusy(good.code);
     setError(null);
@@ -292,7 +294,7 @@ export function WorkshopPanel({
     const moduleSpace = workshop === null
       ? { available: false, reason: null }
       : modulePurchaseSpace(module, workshop);
-    if (!canAfford || !moduleSpace.available || busy !== null) return;
+    if (!canTrade || !canAfford || !moduleSpace.available || busy !== null) return;
 
     setBusy(module.module_code);
     setError(null);
@@ -329,12 +331,12 @@ export function WorkshopPanel({
         setCategoryFilter("all");
         setError(null);
       } : undefined}
-      secondaryActionIcon={canTrade && hasFabricationModule ? (currentView === "shipyard" ? Anvil : Wrench) : undefined}
+      secondaryActionIcon={hasFabricationModule ? (currentView === "shipyard" ? Anvil : Wrench) : undefined}
       secondaryActionLabel={currentView === "shipyard" ? "Cambiar al Taller de producción" : "Cambiar al Astillero"}
       secondaryActionTitle={currentView === "shipyard" ? "Taller de producción" : "Astillero"}
       secondaryActionDisabled={busy !== null}
       secondaryActionPressed={hasFabricationModule && currentView === "production"}
-      onSecondaryAction={canTrade && hasFabricationModule ? () => {
+      onSecondaryAction={hasFabricationModule ? () => {
         setView((current) => current === "shipyard" ? "production" : "shipyard");
         setError(null);
       } : undefined}
@@ -450,7 +452,7 @@ export function WorkshopPanel({
             const module = item.module;
             const canAfford = workshop.credits >= module.buy_price_credits;
             const moduleSpace = modulePurchaseSpace(module, workshop);
-            const canBuy = canAfford && moduleSpace.available && busy === null;
+            const canBuy = canTrade && canAfford && moduleSpace.available && busy === null;
             const moduleDetails = moduleCapacitySummary(module);
             return (
               <article className={"market-good market-good--buy market-module-good " + generationClassName(module.generation)} key={"module:" + module.module_code}>
@@ -509,7 +511,7 @@ export function WorkshopPanel({
                 <button
                   type="button"
                   className={"market-good__button market-good__button--" + side}
-                  disabled={maximum === 0 || busy !== null || quantity <= 0}
+                  disabled={!canTrade || maximum === 0 || busy !== null || quantity <= 0}
                   aria-label={(side === "buy" ? "Comprar por " : "Vender por ") + totalPrice + " créditos"}
                   onClick={() => void trade(good, quantity)}
                 >
