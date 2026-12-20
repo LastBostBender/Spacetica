@@ -781,9 +781,10 @@ export function ShipLoadoutPanel({
                               && currentProbeLocation.planet_number === probe.deployed_planet_number
                               && currentProbeLocation.coordinate === probe.deployed_coordinate
                             );
+                            const maxDeploymentCycles = Math.min(5, probe.remaining_life_cycles);
                             const selectedCycles = Math.min(
-                              probe.remaining_life_cycles,
-                              Math.max(1, Math.floor(probeCycleSelections[probe.id] ?? probe.remaining_life_cycles)),
+                              maxDeploymentCycles,
+                              Math.max(1, Math.floor(probeCycleSelections[probe.id] ?? maxDeploymentCycles)),
                             );
                             return (
                               <article className="ship-loadout__probe-instance" key={probe.id}>
@@ -864,7 +865,7 @@ export function ShipLoadoutPanel({
                                                 [probe.id]: Number(event.target.value),
                                               }))}
                                             >
-                                              {Array.from({ length: probe.remaining_life_cycles }, (_, index) => index + 1).map((cycles) => (
+                                              {Array.from({ length: maxDeploymentCycles }, (_, index) => index + 1).map((cycles) => (
                                                 <option key={cycles} value={cycles}>{cycles}</option>
                                               ))}
                                             </select>
