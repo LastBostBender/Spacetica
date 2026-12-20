@@ -10062,3 +10062,629 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: rgba(181, 216, 207, 0.72);
   box-shadow: 0 0 12px rgba(128, 190, 178, 0.3);
 }
+
+
+/* Global palette pass — reference library board.
+   Scope: application shell, shared cards and global notices only.
+   Module interiors, typography scale, layout and holographic effects remain untouched. */
+:root {
+  --spacetica-ui-bg: #171720;
+  --spacetica-ui-shell: #242B3B;
+  --spacetica-ui-card: #35475F;
+  --spacetica-ui-card-raised: #40536A;
+  --spacetica-ui-text: #F6E4B1;
+  --spacetica-ui-text-secondary: #D0D8DC;
+  --spacetica-ui-text-muted: #B6C4CB;
+  --spacetica-ui-border: rgba(168, 208, 198, 0.36);
+  --spacetica-ui-butter: #F4D995;
+  --spacetica-ui-seafoam: #A8D0C6;
+  --spacetica-ui-seafoam-strong: #80BEB2;
+  --spacetica-ui-coral: #FF929A;
+  --spacetica-ui-amber: #F5AE4E;
+}
+
+:root[data-spacetica-theme="light"] {
+  color-scheme: light;
+  color: #26364B;
+  background: #F4D995;
+  --spacetica-ui-bg: #F4D995;
+  --spacetica-ui-shell: #F8EBC8;
+  --spacetica-ui-card: #FFF4D6;
+  --spacetica-ui-card-raised: #B5D8CF;
+  --spacetica-ui-text: #26364B;
+  --spacetica-ui-text-secondary: #3E536A;
+  --spacetica-ui-text-muted: #3E536A;
+  --spacetica-ui-border: rgba(83, 103, 128, 0.38);
+  --spacetica-ui-butter: #7A4700;
+  --spacetica-ui-seafoam: #28584F;
+  --spacetica-ui-seafoam-strong: #254B48;
+  --spacetica-ui-coral: #9C2632;
+  --spacetica-ui-amber: #7A4700;
+}
+
+:root {
+  color: var(--spacetica-ui-text);
+  background: var(--spacetica-ui-bg);
+}
+
+html,
+body,
+#root {
+  background-color: var(--spacetica-ui-bg);
+  color: var(--spacetica-ui-text);
+}
+
+body,
+.game-host {
+  background: var(--spacetica-ui-bg);
+  color: var(--spacetica-ui-text);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline-color: var(--spacetica-ui-seafoam);
+}
+
+::selection {
+  color: var(--spacetica-ui-bg);
+  background: var(--spacetica-ui-butter);
+}
+
+.game-launcher,
+.portrait-device {
+  border-color: var(--spacetica-ui-border);
+  background: var(--spacetica-ui-shell);
+}
+
+.game-launcher {
+  color: var(--spacetica-ui-text);
+}
+
+.game-launcher__brand,
+.game-launcher__eyebrow {
+  color: var(--spacetica-ui-butter);
+}
+
+.game-launcher__separator,
+.game-launcher__mode,
+.game-launcher__content p:last-child,
+.game-launcher__message,
+.game-launcher__footer {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.game-launcher__button {
+  border-color: var(--spacetica-ui-seafoam-strong);
+  background: var(--spacetica-ui-seafoam);
+  color: #171720;
+}
+
+.game-launcher__button:hover {
+  border-color: var(--spacetica-ui-butter);
+  background: var(--spacetica-ui-butter);
+  color: #26364B;
+}
+
+.port-layout {
+  background: var(--spacetica-ui-shell);
+  color: var(--spacetica-ui-text);
+}
+
+.port-head {
+  border-bottom-color: var(--spacetica-ui-border);
+  background: rgba(53, 71, 95, 0.92);
+  box-shadow: 0 1px 14px rgba(168, 208, 198, 0.10);
+}
+
+.port-head__brand {
+  color: var(--spacetica-ui-butter);
+}
+
+.port-head__identity,
+.port-resource {
+  color: var(--spacetica-ui-text);
+}
+
+.port-resource svg {
+  color: var(--spacetica-ui-seafoam);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--spacetica-ui-seafoam) 42%, transparent));
+}
+
+.port-sidebar {
+  border-right-color: var(--spacetica-ui-border);
+  background: var(--spacetica-ui-card);
+  box-shadow: inset -1px 0 12px rgba(168, 208, 198, 0.08);
+}
+
+.port-sidebar__footer {
+  border-top-color: var(--spacetica-ui-border);
+}
+
+.port-sidebar__button {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.port-sidebar__button:hover {
+  border-color: rgba(168, 208, 198, 0.42);
+  background: var(--spacetica-ui-card-raised);
+  color: var(--spacetica-ui-text);
+  box-shadow: 0 0 10px rgba(168, 208, 198, 0.16);
+}
+
+.port-sidebar__button.is-active {
+  border-color: rgba(244, 217, 149, 0.48);
+  background: rgba(244, 217, 149, 0.13);
+  color: var(--spacetica-ui-butter);
+  box-shadow:
+    0 0 0 1px rgba(168, 208, 198, 0.14),
+    0 0 12px rgba(168, 208, 198, 0.16);
+}
+
+.port-main,
+.port-state {
+  background-color: var(--spacetica-ui-bg);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--spacetica-ui-seafoam) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--spacetica-ui-seafoam) 7%, transparent) 1px, transparent 1px);
+  color: var(--spacetica-ui-text);
+}
+
+.port-coordinate,
+.port-section-intro > p:last-child,
+.loading-label,
+.port-state__message p:not(.port-eyebrow) {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+/* Shared, non-module cards. */
+.port-location-card,
+.port-view-panel,
+.port-profile-grid > div {
+  border-color: var(--spacetica-ui-border);
+  background:
+    linear-gradient(112deg,
+      color-mix(in srgb, var(--spacetica-ui-card) 88%, transparent) 0%,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 34%, var(--spacetica-ui-card) 66%) 50%,
+      color-mix(in srgb, var(--spacetica-ui-card) 88%, transparent) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 217, 149, 0.08),
+    0 0 12px color-mix(in srgb, var(--spacetica-ui-seafoam) 8%, transparent);
+  color: var(--spacetica-ui-text);
+}
+
+.port-location-card svg {
+  color: var(--spacetica-ui-seafoam);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--spacetica-ui-seafoam) 35%, transparent));
+}
+
+.port-location-card strong,
+.port-profile-grid strong {
+  color: var(--spacetica-ui-text);
+}
+
+.port-location-card span,
+.port-view-panel > p:not(.port-eyebrow),
+.port-profile-grid span {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+/* Global appearance popover uses the same surface hierarchy. */
+.port-sidebar__settings-menu {
+  border-color: var(--spacetica-ui-border);
+  background: color-mix(in srgb, var(--spacetica-ui-card) 96%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--spacetica-ui-butter) 10%, transparent),
+    0 0 18px color-mix(in srgb, var(--spacetica-ui-seafoam) 18%, transparent),
+    0 10px 28px rgba(0, 0, 0, 0.24);
+}
+
+.port-sidebar__settings-kicker,
+.port-sidebar__settings-theme small {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.port-sidebar__settings-theme {
+  border-color: color-mix(in srgb, var(--spacetica-ui-butter) 34%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-butter) 12%, transparent);
+  color: var(--spacetica-ui-text);
+}
+
+.port-sidebar__settings-theme svg {
+  color: var(--spacetica-ui-amber);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--spacetica-ui-amber) 38%, transparent));
+}
+
+.port-sidebar__settings-theme:hover {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 66%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 15%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--spacetica-ui-seafoam) 18%, transparent);
+}
+
+/* Global notification cards retain their luminous edges and blur treatment. */
+.carrier-boarding-notice,
+.supply-alert,
+.carrier-port-notice {
+  border-top-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 74%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-butter) 62%, transparent);
+  background: linear-gradient(90deg,
+    rgba(36, 43, 59, 0.42) 0%,
+    rgba(53, 71, 95, 0.94) 12%,
+    rgba(64, 83, 106, 0.96) 50%,
+    rgba(53, 71, 95, 0.94) 88%,
+    rgba(36, 43, 59, 0.42) 100%);
+  color: var(--spacetica-ui-text);
+}
+
+.carrier-boarding-notice {
+  --carrier-accent: var(--spacetica-ui-seafoam);
+}
+
+.carrier-boarding-notice.is-transit {
+  --carrier-accent: var(--spacetica-ui-butter);
+}
+
+.carrier-boarding-notice__identity strong,
+.supply-alert__body strong {
+  color: var(--spacetica-ui-text);
+}
+
+.carrier-boarding-notice__countdown span,
+.carrier-boarding-notice__actions small,
+.supply-alert__body > span {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.carrier-boarding-notice__actions button {
+  border-color: color-mix(in srgb, var(--spacetica-ui-coral) 64%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-coral) 14%, transparent);
+  color: var(--spacetica-ui-text);
+}
+
+.carrier-boarding-notice__error,
+.supply-alert__error {
+  color: var(--spacetica-ui-coral);
+}
+
+.supply-alert {
+  --supply-accent: var(--spacetica-ui-amber);
+}
+
+.supply-alert--food,
+.supply-alert--water,
+.supply-alert--probe {
+  --supply-accent: var(--spacetica-ui-seafoam);
+}
+
+.supply-alert__refill {
+  color: var(--spacetica-ui-text);
+}
+
+.supply-alert__cancel {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.carrier-port-notice {
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--spacetica-ui-seafoam) 12%, transparent),
+    inset 0 0 16px color-mix(in srgb, var(--spacetica-ui-butter) 5%, transparent);
+}
+
+.carrier-port-notice::before {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--spacetica-ui-butter) 92%, white), transparent);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--spacetica-ui-butter) 62%, transparent);
+}
+
+.carrier-port-notice::after {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--spacetica-ui-seafoam) 88%, white), transparent);
+}
+
+.carrier-port-notice__icon {
+  color: var(--spacetica-ui-seafoam);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--spacetica-ui-seafoam) 62%, transparent));
+}
+
+.carrier-port-notice.is-last-call .carrier-port-notice__icon {
+  color: var(--spacetica-ui-coral);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--spacetica-ui-coral) 62%, transparent));
+}
+
+.carrier-port-notice__copy strong,
+.carrier-port-notice__copy p,
+.carrier-port-notice.is-last-call .carrier-port-notice__copy strong {
+  color: var(--spacetica-ui-text);
+}
+
+.carrier-port-notice__copy p {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.carrier-port-notice.is-last-call .carrier-port-notice__copy strong {
+  color: var(--spacetica-ui-coral);
+}
+
+.carrier-port-notice__accept {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 58%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 13%, transparent);
+  color: var(--spacetica-ui-text);
+}
+
+.carrier-port-notice__accept:hover {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 82%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-seafoam) 21%, transparent);
+}
+
+.carrier-port-notice.is-last-call .carrier-port-notice__accept {
+  border-color: color-mix(in srgb, var(--spacetica-ui-coral) 64%, transparent);
+  background: color-mix(in srgb, var(--spacetica-ui-coral) 14%, transparent);
+  color: var(--spacetica-ui-text);
+}
+
+/* Light theme: dark slate ink on butter/paper surfaces, never pale text on pale cards. */
+:root[data-spacetica-theme="light"] html,
+:root[data-spacetica-theme="light"] body,
+:root[data-spacetica-theme="light"] #root,
+:root[data-spacetica-theme="light"] .game-host {
+  background: var(--spacetica-ui-bg);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .game-launcher,
+:root[data-spacetica-theme="light"] .portrait-device,
+:root[data-spacetica-theme="light"] .port-layout {
+  border-color: var(--spacetica-ui-border);
+  background: var(--spacetica-ui-shell);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .game-launcher__brand,
+:root[data-spacetica-theme="light"] .game-launcher__eyebrow {
+  color: var(--spacetica-ui-amber);
+}
+
+:root[data-spacetica-theme="light"] .game-launcher__separator,
+:root[data-spacetica-theme="light"] .game-launcher__mode,
+:root[data-spacetica-theme="light"] .game-launcher__content p:last-child,
+:root[data-spacetica-theme="light"] .game-launcher__message,
+:root[data-spacetica-theme="light"] .game-launcher__footer {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .game-launcher__button {
+  border-color: var(--spacetica-ui-seafoam-strong);
+  background: var(--spacetica-ui-seafoam);
+  color: #172B2A;
+}
+
+:root[data-spacetica-theme="light"] .game-launcher__button:hover {
+  border-color: var(--spacetica-ui-amber);
+  background: var(--spacetica-ui-butter);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .port-head {
+  border-bottom-color: var(--spacetica-ui-border);
+  background: rgba(244, 217, 149, 0.96);
+  box-shadow: 0 1px 14px rgba(83, 103, 128, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar {
+  border-right-color: var(--spacetica-ui-border);
+  background: var(--spacetica-ui-card-raised);
+  box-shadow: inset -1px 0 12px rgba(40, 88, 79, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__footer {
+  border-top-color: var(--spacetica-ui-border);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__button {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__button:hover {
+  border-color: rgba(83, 103, 128, 0.46);
+  background: rgba(248, 235, 200, 0.92);
+  color: var(--spacetica-ui-text);
+  box-shadow: 0 0 10px rgba(40, 88, 79, 0.16);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__button.is-active {
+  border-color: rgba(83, 103, 128, 0.52);
+  background: rgba(248, 235, 200, 0.96);
+  color: var(--spacetica-ui-seafoam-strong);
+  box-shadow:
+    0 0 0 1px rgba(40, 88, 79, 0.14),
+    0 0 12px rgba(40, 88, 79, 0.16);
+}
+
+:root[data-spacetica-theme="light"] .port-main,
+:root[data-spacetica-theme="light"] .port-state {
+  background-color: var(--spacetica-ui-shell);
+  background-image:
+    linear-gradient(to right, rgba(83, 103, 128, 0.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(83, 103, 128, 0.075) 1px, transparent 1px);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .port-coordinate,
+:root[data-spacetica-theme="light"] .port-section-intro > p:last-child,
+:root[data-spacetica-theme="light"] .loading-label,
+:root[data-spacetica-theme="light"] .port-state__message p:not(.port-eyebrow) {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .port-location-card,
+:root[data-spacetica-theme="light"] .port-view-panel,
+:root[data-spacetica-theme="light"] .port-profile-grid > div {
+  border-color: var(--spacetica-ui-border);
+  background:
+    linear-gradient(112deg,
+      rgba(255, 244, 214, 0.98) 0%,
+      rgba(248, 235, 200, 0.98) 58%,
+      rgba(255, 244, 214, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 0 12px rgba(40, 88, 79, 0.08);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .port-location-card svg {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 3px rgba(40, 88, 79, 0.20));
+}
+
+:root[data-spacetica-theme="light"] .port-location-card strong,
+:root[data-spacetica-theme="light"] .port-profile-grid strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .port-location-card span,
+:root[data-spacetica-theme="light"] .port-view-panel > p:not(.port-eyebrow),
+:root[data-spacetica-theme="light"] .port-profile-grid span {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-menu {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(255, 244, 214, 0.98);
+  box-shadow:
+    0 0 0 1px rgba(40, 88, 79, 0.12),
+    0 0 18px rgba(40, 88, 79, 0.16),
+    0 10px 28px rgba(38, 54, 75, 0.16);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-kicker,
+:root[data-spacetica-theme="light"] .port-sidebar__settings-theme small {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-theme {
+  border-color: rgba(83, 103, 128, 0.36);
+  background: rgba(181, 216, 207, 0.42);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-theme svg {
+  color: var(--spacetica-ui-amber);
+  filter: drop-shadow(0 0 4px rgba(122, 71, 0, 0.22));
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-theme:hover {
+  border-color: rgba(40, 88, 79, 0.56);
+  background: rgba(181, 216, 207, 0.62);
+  box-shadow: 0 0 12px rgba(40, 88, 79, 0.14);
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice,
+:root[data-spacetica-theme="light"] .supply-alert,
+:root[data-spacetica-theme="light"] .carrier-port-notice {
+  border-top-color: color-mix(in srgb, var(--spacetica-ui-seafoam-strong) 70%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-butter) 74%, transparent);
+  background: linear-gradient(90deg,
+    rgba(248, 235, 200, 0.92) 0%,
+    rgba(255, 244, 214, 0.99) 12%,
+    rgba(255, 244, 214, 0.99) 88%,
+    rgba(248, 235, 200, 0.92) 100%);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice {
+  --carrier-accent: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice.is-transit {
+  --carrier-accent: var(--spacetica-ui-amber);
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice__identity strong,
+:root[data-spacetica-theme="light"] .carrier-boarding-notice__countdown strong,
+:root[data-spacetica-theme="light"] .supply-alert__body strong,
+:root[data-spacetica-theme="light"] .carrier-port-notice__copy strong {
+  color: var(--spacetica-ui-text);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice__countdown span,
+:root[data-spacetica-theme="light"] .carrier-boarding-notice__actions small,
+:root[data-spacetica-theme="light"] .supply-alert__body > span,
+:root[data-spacetica-theme="light"] .carrier-port-notice__copy p {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice__actions button {
+  border-color: rgba(156, 38, 50, 0.42);
+  background: rgba(156, 38, 50, 0.08);
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice__error,
+:root[data-spacetica-theme="light"] .supply-alert__error,
+:root[data-spacetica-theme="light"] .carrier-port-notice.is-last-call .carrier-port-notice__copy strong {
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .supply-alert {
+  --supply-accent: var(--spacetica-ui-amber);
+}
+
+:root[data-spacetica-theme="light"] .supply-alert--food,
+:root[data-spacetica-theme="light"] .supply-alert--water,
+:root[data-spacetica-theme="light"] .supply-alert--probe {
+  --supply-accent: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .supply-alert__refill {
+  border-color: color-mix(in srgb, var(--spacetica-ui-seafoam-strong) 50%, transparent);
+  background: rgba(40, 88, 79, 0.08);
+  color: var(--spacetica-ui-seafoam-strong);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .supply-alert__cancel {
+  border-color: rgba(83, 103, 128, 0.38);
+  background: rgba(83, 103, 128, 0.07);
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .carrier-port-notice {
+  box-shadow:
+    0 0 12px rgba(40, 88, 79, 0.10),
+    inset 0 0 16px rgba(122, 71, 0, 0.04);
+}
+
+:root[data-spacetica-theme="light"] .carrier-port-notice::before {
+  background: linear-gradient(90deg, transparent, rgba(122, 71, 0, 0.76), transparent);
+  box-shadow: 0 0 7px rgba(122, 71, 0, 0.20);
+}
+
+:root[data-spacetica-theme="light"] .carrier-port-notice::after {
+  background: linear-gradient(90deg, transparent, rgba(40, 88, 79, 0.76), transparent);
+}
+
+:root[data-spacetica-theme="light"] .carrier-port-notice__icon {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 4px rgba(40, 88, 79, 0.28));
+}
+
+:root[data-spacetica-theme="light"] .carrier-port-notice.is-last-call .carrier-port-notice__icon {
+  color: var(--spacetica-ui-coral);
+  filter: drop-shadow(0 0 4px rgba(156, 38, 50, 0.24));
+}
+
+:root[data-spacetica-theme="light"] .carrier-port-notice__accept {
+  border-color: rgba(40, 88, 79, 0.48);
+  background: rgba(40, 88, 79, 0.08);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .carrier-port-notice__accept:hover {
+  border-color: rgba(40, 88, 79, 0.72);
+  background: rgba(40, 88, 79, 0.14);
+}
+
+:root[data-spacetica-theme="light"] .carrier-port-notice.is-last-call .carrier-port-notice__accept {
+  border-color: rgba(156, 38, 50, 0.44);
+  background: rgba(156, 38, 50, 0.08);
+  color: var(--spacetica-ui-coral);
+}
