@@ -10724,7 +10724,7 @@ input:focus-visible {
 :root[data-spacetica-theme="light"] {
   --spacetica-profile-input-bg: #FFF4D6;
   --spacetica-profile-input-text: #26364B;
-  --ship-resource-track: #8798A6;
+  --ship-resource-track: #718174;
   --spacetica-profile-hull: #A51F30;
   --spacetica-profile-fuel: #8A4A00;
   --spacetica-profile-food: #785A00;
@@ -12282,7 +12282,7 @@ input:focus-visible {
   background: var(--spacetica-ui-seafoam);
 }
 
-:root[data-spacetica-theme="light"] input:not([type="checkbox"]):not([type="radio"]),
+:root[data-spacetica-theme="light"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 :root[data-spacetica-theme="light"] select,
 :root[data-spacetica-theme="light"] textarea {
   border-color: var(--spacetica-ui-border);
@@ -15589,4 +15589,35 @@ input:focus-visible {
 }
 
 /* Layer contract: sidebar/popover 30 < travel header 40 < notifications 60. */
+
+/* Final light-mode corrections: resource gauge visibility and range-control integration. */
+/* Slider inputs are controls, not paper fields: their own track stays visible
+   while the input hit-area remains transparent over the parent card. */
+:root[data-spacetica-theme="light"] input[type="range"] {
+  background-color: transparent !important;
+}
+
+/* The live deposit / loan amount is rendered by this nested strong element.
+   Keep the number and credit glyph on the same dark, readable ink. */
+:root[data-spacetica-theme="light"] .finance-range__amount > strong {
+  color: var(--spacetica-ui-text);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .finance-range__amount .finance-credit-amount > svg {
+  color: var(--spacetica-ui-seafoam-strong);
+  opacity: 1;
+  filter: none;
+}
+
+:root[data-spacetica-theme="light"] .finance-range-card--interest .finance-range__amount > strong {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+/* Strengthen the unfilled gauge arc: the active 33-segment reading remains
+   resource-colored; the inactive track is now distinct from the ivory card. */
+:root[data-spacetica-theme="light"] .ship-resource__tick:not(.ship-resource__tick--active) {
+  stroke: var(--ship-resource-track);
+  opacity: 1;
+}
 
