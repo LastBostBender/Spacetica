@@ -14628,3 +14628,73 @@ input:focus-visible {
   outline-color: var(--spacetica-ui-neon);
   box-shadow: 0 0 0 2px rgba(40, 100, 93, 0.12);
 }
+
+/* Ticket silhouette: corner perforations replace the continuous outer frame. */
+:root .travel-ticket,
+:root[data-spacetica-theme="light"] .travel-ticket {
+  border: 0 !important;
+  outline: 0;
+  background:
+    linear-gradient(
+      112deg,
+      color-mix(in srgb, var(--spacetica-ui-card) 94%, var(--spacetica-ui-seafoam) 6%),
+      color-mix(in srgb, var(--spacetica-ui-card) 88%, var(--spacetica-ui-card-raised) 12%)
+    );
+  background-clip: border-box;
+  box-shadow: none;
+}
+
+:root .travel-ticket::before,
+:root .travel-ticket::after,
+:root[data-spacetica-theme="light"] .travel-ticket::before,
+:root[data-spacetica-theme="light"] .travel-ticket::after {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  left: 0;
+  width: 100%;
+  height: 16px;
+  border: 0 !important;
+  border-radius: 0;
+  background:
+    radial-gradient(
+      circle at 8px 8px,
+      var(--spacetica-ui-bg) 0 3.4px,
+      color-mix(in srgb, var(--spacetica-ui-seafoam) 52%, transparent) 3.8px 4.5px,
+      transparent 4.9px
+    ),
+    radial-gradient(
+      circle at calc(100% - 8px) 8px,
+      var(--spacetica-ui-bg) 0 3.4px,
+      color-mix(in srgb, var(--spacetica-ui-butter) 52%, transparent) 3.8px 4.5px,
+      transparent 4.9px
+    );
+  content: "";
+  pointer-events: none;
+}
+
+:root .travel-ticket::before,
+:root[data-spacetica-theme="light"] .travel-ticket::before {
+  top: 0;
+  bottom: auto;
+}
+
+:root .travel-ticket::after,
+:root[data-spacetica-theme="light"] .travel-ticket::after {
+  top: auto;
+  bottom: 0;
+  background:
+    radial-gradient(
+      circle at 8px 8px,
+      var(--spacetica-ui-bg) 0 3.4px,
+      color-mix(in srgb, var(--spacetica-ui-butter) 52%, transparent) 3.8px 4.5px,
+      transparent 4.9px
+    ),
+    radial-gradient(
+      circle at calc(100% - 8px) 8px,
+      var(--spacetica-ui-bg) 0 3.4px,
+      color-mix(in srgb, var(--spacetica-ui-seafoam) 52%, transparent) 3.8px 4.5px,
+      transparent 4.9px
+    );
+}
+
