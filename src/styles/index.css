@@ -13710,3 +13710,250 @@ input:focus-visible {
   background: rgba(82, 119, 90, 0.09);
   color: var(--spacetica-ui-mineral);
 }
+
+
+/* Light theme completion pass: probe internals, secondary controls and fine-grained states. */
+:root[data-spacetica-theme="light"] .ship-loadout__probe-instance {
+  border-top-color: rgba(47, 113, 107, 0.28);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__probe-instance-head strong,
+:root[data-spacetica-theme="light"] .ship-loadout__probe-metrics strong,
+:root[data-spacetica-theme="light"] .ship-loadout__probe-contents strong,
+:root[data-spacetica-theme="light"] .ship-cargo-item__main strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__probe-instance-head > span,
+:root[data-spacetica-theme="light"] .ship-loadout__probe-metrics,
+:root[data-spacetica-theme="light"] .ship-loadout__probe-location,
+:root[data-spacetica-theme="light"] .ship-loadout__probe-contents > div,
+:root[data-spacetica-theme="light"] .ship-cargo-item__main span,
+:root[data-spacetica-theme="light"] .ship-cargo-item__controls label,
+:root[data-spacetica-theme="light"] .ship-loadout__eyebrow {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__probe-contents {
+  border-left-color: rgba(47, 113, 107, 0.34);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__probe-meter,
+:root[data-spacetica-theme="light"] .ship-loadout__meter,
+:root[data-spacetica-theme="light"] .ship-loadout__cargo-meter,
+:root[data-spacetica-theme="light"] .ship-loadout__food-meter,
+:root[data-spacetica-theme="light"] .ship-loadout__water-meter {
+  background: rgba(57, 73, 63, 0.14);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__probe-meter > span,
+:root[data-spacetica-theme="light"] .ship-loadout__meter > span {
+  background: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__cargo-meter > span {
+  background: var(--spacetica-ui-blue-mineral);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__food-meter > span {
+  background: var(--spacetica-ui-olive);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__water-meter > span {
+  background: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] .ship-cargo-item {
+  border-top-color: var(--spacetica-ui-border);
+}
+
+:root[data-spacetica-theme="light"] .ship-cargo-item__controls input {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(248, 243, 231, 0.90);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .ship-cargo-item__controls button,
+:root[data-spacetica-theme="light"] .ship-loadout__secondary {
+  border-color: rgba(47, 113, 107, 0.42);
+  background: rgba(47, 113, 107, 0.10);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .ship-cargo-item__controls button:hover:not(:disabled),
+:root[data-spacetica-theme="light"] .ship-loadout__secondary:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-seafoam);
+  background: rgba(47, 113, 107, 0.16);
+}
+
+:root[data-spacetica-theme="light"] .ship-cargo-item__tag--water,
+:root[data-spacetica-theme="light"] .ship-cargo-item__water-value {
+  border-color: rgba(47, 113, 107, 0.34);
+  color: var(--spacetica-ui-seafoam-strong) !important;
+}
+
+:root[data-spacetica-theme="light"] .ship-cargo-item__fuel-value {
+  color: var(--spacetica-ui-amber);
+}
+
+/* Secondary travel controls and ticket state labels. */
+:root[data-spacetica-theme="light"] .travel-agency__port-button {
+  border-color: rgba(47, 113, 107, 0.46);
+  background: linear-gradient(100deg, rgba(47, 113, 107, 0.14), rgba(74, 123, 136, 0.10));
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__port-button:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-seafoam);
+  background: rgba(47, 113, 107, 0.16);
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__port-button:disabled {
+  border-color: rgba(57, 73, 63, 0.18);
+  background: rgba(57, 73, 63, 0.05);
+  color: var(--spacetica-ui-text-muted);
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__disembark {
+  border-top-color: var(--spacetica-ui-border);
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__disembark button {
+  border-color: rgba(164, 81, 69, 0.42);
+  background: rgba(164, 81, 69, 0.08);
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__disembark button:disabled {
+  border-color: rgba(57, 73, 63, 0.16);
+  background: rgba(57, 73, 63, 0.04);
+  color: var(--spacetica-ui-text-muted);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__status,
+:root[data-spacetica-theme="light"] .travel-ticket__status-line {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__status-coordinate {
+  color: var(--spacetica-ui-blue-mineral);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__availability > strong {
+  color: var(--spacetica-ui-mineral);
+}
+
+/* Fine-grained orbital-map symbols. */
+:root[data-spacetica-theme="light"] .hangar-orbit-map__legend i {
+  background: rgba(57, 73, 63, 0.42);
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-map__legend i.is-origin {
+  background: var(--spacetica-ui-amber);
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-map__legend i.is-destination {
+  background: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-endpoint__glyph {
+  border-color: rgba(47, 113, 107, 0.28);
+  background: radial-gradient(circle, rgba(47, 113, 107, 0.10), rgba(47, 113, 107, 0.015) 72%);
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-cell__current {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-cell__current svg {
+  filter: drop-shadow(0 0 4px rgba(47, 113, 107, 0.30));
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-return-button {
+  border-color: rgba(74, 123, 136, 0.36);
+  background: rgba(74, 123, 136, 0.08);
+  color: var(--spacetica-ui-blue-mineral);
+}
+
+/* Finance ticket detail rows and rate direction. */
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__summary,
+:root[data-spacetica-theme="light"] .finance-salary-ticket__summary {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__summary:hover,
+:root[data-spacetica-theme="light"] .finance-deposit-ticket.is-expanded .finance-deposit-ticket__summary {
+  background: rgba(47, 113, 107, 0.07);
+}
+
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__system,
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__details,
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__totals,
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__rate,
+:root[data-spacetica-theme="light"] .finance-loan-ticket__details,
+:root[data-spacetica-theme="light"] .finance-salary-ticket__details {
+  border-color: var(--spacetica-ui-border);
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__total,
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__summary-values,
+:root[data-spacetica-theme="light"] .finance-loan-ticket__balance > strong,
+:root[data-spacetica-theme="light"] .finance-salary-ticket__summary > strong:first-child,
+:root[data-spacetica-theme="light"] .finance-salary-ticket__summary > strong:last-child {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__rate--up {
+  color: var(--spacetica-ui-mineral);
+}
+
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__rate--down {
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__rate--stable,
+:root[data-spacetica-theme="light"] .finance-countdown,
+:root[data-spacetica-theme="light"] .finance-countdown-inline > svg {
+  color: var(--spacetica-ui-blue-mineral);
+}
+
+:root[data-spacetica-theme="light"] .finance-watermark {
+  color: rgba(57, 73, 63, 0.06);
+}
+
+/* Remaining research metadata and error/empty states. */
+:root[data-spacetica-theme="light"] .crew-research__rank-task,
+:root[data-spacetica-theme="light"] .crew-research__rank-task-heading,
+:root[data-spacetica-theme="light"] .crew-research__task-row,
+:root[data-spacetica-theme="light"] .crew-research__task-pending,
+:root[data-spacetica-theme="light"] .crew-research__prerequisite,
+:root[data-spacetica-theme="light"] .crew-research__learning-time {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank-task-progress {
+  background: rgba(57, 73, 63, 0.12);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank-task-progress > span {
+  background: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__unlock {
+  border-color: rgba(47, 113, 107, 0.38);
+  background: rgba(47, 113, 107, 0.08);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__empty {
+  border-color: rgba(57, 73, 63, 0.24);
+  background: rgba(248, 243, 231, 0.60);
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .hangar-stop-confirmation .hangar-stop-button {
+  border-color: rgba(164, 81, 69, 0.58);
+  background: rgba(164, 81, 69, 0.12);
+  color: var(--spacetica-ui-coral);
+}
