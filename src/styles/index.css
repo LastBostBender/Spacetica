@@ -12121,3 +12121,1588 @@ input:focus-visible {
 :root[data-spacetica-theme="light"] .crew-panel .crew-promotion__max {
   color: #28584F;
 }
+
+
+/* ==========================================================================
+   SPACETICA — LIGHT THEME IDENTITY
+   Warm retro-industrial tertiary palette.
+   This section is intentionally scoped to the light theme; dark mode is unchanged.
+   ========================================================================== */
+:root[data-spacetica-theme="light"] {
+  color-scheme: light;
+
+  /* Surface hierarchy */
+  --spacetica-ui-bg: #F0EBDD;
+  --spacetica-ui-shell: #E7DFCE;
+  --spacetica-ui-card: #F8F3E7;
+  --spacetica-ui-card-raised: #E4E8DC;
+
+  /* Typography and linework */
+  --spacetica-ui-text: #29372F;
+  --spacetica-ui-text-secondary: #536157;
+  --spacetica-ui-text-muted: #727D73;
+  --spacetica-ui-border: rgba(57, 73, 63, 0.24);
+  --spacetica-ui-outline: #39493F;
+
+  /* Saturated tertiary identity colours */
+  --spacetica-ui-butter: #8B6826;
+  --spacetica-ui-seafoam: #2F716B;
+  --spacetica-ui-seafoam-strong: #285E59;
+  --spacetica-ui-coral: #A45145;
+  --spacetica-ui-amber: #945B2A;
+  --spacetica-ui-olive: #667545;
+  --spacetica-ui-mineral: #52775A;
+  --spacetica-ui-blue-mineral: #4A7B88;
+  --spacetica-ui-plum: #78576C;
+
+  /* Legacy aliases retained so older module rules resolve to this palette. */
+  --spacetica-light-ink: #29372F;
+  --spacetica-light-slate: #536157;
+  --spacetica-light-cream: #F0EBDD;
+  --spacetica-light-paper: #F8F3E7;
+  --spacetica-light-seafoam: #E4E8DC;
+  --spacetica-light-seafoam-line: #2F716B;
+  --spacetica-light-coral: #A45145;
+  --spacetica-light-amber: #945B2A;
+
+  /* Profile, crew and resource-specific roles. */
+  --spacetica-profile-input-bg: #F8F3E7;
+  --spacetica-profile-input-text: #29372F;
+  --spacetica-profile-hull: #A45145;
+  --spacetica-profile-fuel: #945B2A;
+  --spacetica-profile-food: #667545;
+  --spacetica-profile-water: #2F716B;
+  --spacetica-profile-success: #52775A;
+  --spacetica-crew-agriculture: #52775A;
+  --spacetica-crew-engineering: #945B2A;
+  --spacetica-crew-science: #8B6826;
+  --spacetica-crew-warfare: #A45145;
+  --spacetica-crew-defense: #4A7B88;
+  --ship-resource-track: rgba(57, 73, 63, 0.22);
+
+  /* Reusable translucent surfaces. */
+  --spacetica-ui-glass: rgba(248, 243, 231, 0.76);
+  --spacetica-ui-glass-raised: rgba(228, 232, 220, 0.62);
+  --spacetica-ui-glass-border: rgba(47, 113, 107, 0.34);
+  --spacetica-ui-glow: rgba(47, 113, 107, 0.18);
+}
+
+:root[data-spacetica-theme="light"],
+:root[data-spacetica-theme="light"] body,
+:root[data-spacetica-theme="light"] #root,
+:root[data-spacetica-theme="light"] .game-host {
+  background-color: var(--spacetica-ui-bg);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] body,
+:root[data-spacetica-theme="light"] .game-host,
+:root[data-spacetica-theme="light"] .portrait-device,
+:root[data-spacetica-theme="light"] .port-layout {
+  background: var(--spacetica-ui-bg);
+}
+
+:root[data-spacetica-theme="light"] .game-launcher,
+:root[data-spacetica-theme="light"] .portrait-device,
+:root[data-spacetica-theme="light"] .port-layout {
+  border-color: var(--spacetica-ui-border);
+  background-color: var(--spacetica-ui-shell);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .game-launcher {
+  box-shadow: 0 14px 34px rgba(57, 73, 63, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .game-launcher__brand,
+:root[data-spacetica-theme="light"] .game-launcher__eyebrow,
+:root[data-spacetica-theme="light"] .port-head__brand,
+:root[data-spacetica-theme="light"] .port-eyebrow {
+  color: var(--spacetica-ui-butter);
+}
+
+:root[data-spacetica-theme="light"] .game-launcher__separator,
+:root[data-spacetica-theme="light"] .game-launcher__mode,
+:root[data-spacetica-theme="light"] .game-launcher__content p:last-child,
+:root[data-spacetica-theme="light"] .game-launcher__message,
+:root[data-spacetica-theme="light"] .game-launcher__footer {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .game-launcher__button,
+:root[data-spacetica-theme="light"] .hangar-confirm-button,
+:root[data-spacetica-theme="light"] .mission-card__accept,
+:root[data-spacetica-theme="light"] .travel-ticket__buy,
+:root[data-spacetica-theme="light"] .finance-primary-button {
+  border-color: var(--spacetica-ui-seafoam-strong);
+  background: var(--spacetica-ui-seafoam);
+  color: #FFF9EF;
+  text-shadow: none;
+  box-shadow: 0 0 10px rgba(47, 113, 107, 0.12);
+}
+
+:root[data-spacetica-theme="light"] .game-launcher__button:hover,
+:root[data-spacetica-theme="light"] .hangar-confirm-button:hover:not(:disabled),
+:root[data-spacetica-theme="light"] .mission-card__accept:hover:not(:disabled),
+:root[data-spacetica-theme="light"] .travel-ticket__buy:hover:not(:disabled),
+:root[data-spacetica-theme="light"] .finance-primary-button:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-butter);
+  background: var(--spacetica-ui-butter);
+  color: #FFF9EF;
+}
+
+:root[data-spacetica-theme="light"] button:focus-visible,
+:root[data-spacetica-theme="light"] a:focus-visible,
+:root[data-spacetica-theme="light"] input:focus-visible,
+:root[data-spacetica-theme="light"] select:focus-visible,
+:root[data-spacetica-theme="light"] textarea:focus-visible {
+  outline-color: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] ::selection {
+  color: #FFF9EF;
+  background: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] input:not([type="checkbox"]):not([type="radio"]),
+:root[data-spacetica-theme="light"] select,
+:root[data-spacetica-theme="light"] textarea {
+  border-color: var(--spacetica-ui-border);
+  background-color: rgba(248, 243, 231, 0.88);
+  color: var(--spacetica-ui-text);
+  caret-color: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] input::placeholder,
+:root[data-spacetica-theme="light"] textarea::placeholder {
+  color: var(--spacetica-ui-text-muted);
+  opacity: 1;
+}
+
+:root[data-spacetica-theme="light"] input[type="checkbox"],
+:root[data-spacetica-theme="light"] input[type="radio"],
+:root[data-spacetica-theme="light"] progress {
+  accent-color: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] * {
+  scrollbar-color: rgba(57, 73, 63, 0.36) transparent;
+}
+
+:root[data-spacetica-theme="light"] .page-grid {
+  background-image:
+    linear-gradient(to right, rgba(57, 73, 63, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(57, 73, 63, 0.035) 1px, transparent 1px);
+}
+
+/* Application frame, port header, sidebar and module headers. */
+:root[data-spacetica-theme="light"] .port-head {
+  border-bottom-color: var(--spacetica-ui-border);
+  background:
+    linear-gradient(100deg,
+      rgba(231, 223, 206, 0.92),
+      rgba(248, 243, 231, 0.88) 52%,
+      rgba(231, 223, 206, 0.92));
+  box-shadow:
+    inset 0 -1px 0 rgba(47, 113, 107, 0.16),
+    0 2px 14px rgba(57, 73, 63, 0.08);
+}
+
+:root[data-spacetica-theme="light"] .port-head__captain,
+:root[data-spacetica-theme="light"] .port-head__identity {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .port-head__identity:hover .port-head__captain {
+  color: var(--spacetica-ui-seafoam-strong);
+  text-shadow: 0 0 7px rgba(47, 113, 107, 0.18);
+}
+
+:root[data-spacetica-theme="light"] .port-head__avatar {
+  border-color: rgba(47, 113, 107, 0.48);
+  background: rgba(47, 113, 107, 0.10);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .port-head__travel-comet {
+  background: linear-gradient(
+    90deg,
+    rgba(47, 113, 107, 0) 0%,
+    rgba(47, 113, 107, 0.12) 52%,
+    rgba(47, 113, 107, 0.48) 82%,
+    rgba(228, 232, 220, 0.95) 97%,
+    #FFFFFF 100%
+  );
+  filter: drop-shadow(0 0 3px rgba(47, 113, 107, 0.52));
+}
+
+:root[data-spacetica-theme="light"] .port-head__travel-comet::after {
+  background: #FFFFFF;
+  box-shadow:
+    0 0 4px 2px rgba(228, 232, 220, 0.92),
+    0 0 9px 4px rgba(47, 113, 107, 0.36),
+    0 0 17px 5px rgba(47, 113, 107, 0.16);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar {
+  border-right-color: rgba(57, 73, 63, 0.28);
+  background:
+    linear-gradient(180deg,
+      rgba(228, 232, 220, 0.94),
+      rgba(231, 223, 206, 0.90));
+  box-shadow:
+    inset -1px 0 0 rgba(47, 113, 107, 0.20),
+    inset -8px 0 20px -18px rgba(47, 113, 107, 0.42),
+    0 0 14px rgba(57, 73, 63, 0.06);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__footer {
+  border-top-color: var(--spacetica-ui-border);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__button {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__button:hover {
+  border-color: rgba(47, 113, 107, 0.34);
+  background: rgba(248, 243, 231, 0.82);
+  color: var(--spacetica-ui-text);
+  box-shadow: 0 0 10px rgba(47, 113, 107, 0.12);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__button.is-active {
+  border-color: rgba(47, 113, 107, 0.48);
+  background: rgba(47, 113, 107, 0.12);
+  color: var(--spacetica-ui-seafoam-strong);
+  box-shadow:
+    0 0 0 1px rgba(47, 113, 107, 0.10),
+    0 0 12px rgba(47, 113, 107, 0.12);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-menu {
+  border-color: rgba(57, 73, 63, 0.30);
+  background: rgba(248, 243, 231, 0.94);
+  box-shadow:
+    0 0 0 1px rgba(47, 113, 107, 0.08),
+    0 0 18px rgba(47, 113, 107, 0.13),
+    0 10px 28px rgba(57, 73, 63, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-kicker,
+:root[data-spacetica-theme="light"] .port-sidebar__settings-theme small {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-theme {
+  border-color: rgba(47, 113, 107, 0.34);
+  background: rgba(47, 113, 107, 0.10);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-theme svg {
+  color: var(--spacetica-ui-amber);
+  filter: drop-shadow(0 0 4px rgba(148, 91, 42, 0.20));
+}
+
+:root[data-spacetica-theme="light"] .port-sidebar__settings-theme:hover {
+  border-color: var(--spacetica-ui-seafoam);
+  background: rgba(47, 113, 107, 0.16);
+  box-shadow: 0 0 12px rgba(47, 113, 107, 0.12);
+}
+
+:root[data-spacetica-theme="light"] .port-main,
+:root[data-spacetica-theme="light"] .port-state {
+  background-color: var(--spacetica-ui-bg);
+  background-image:
+    linear-gradient(to right, rgba(57, 73, 63, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(57, 73, 63, 0.042) 1px, transparent 1px);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .module-header,
+:root[data-spacetica-theme="light"] .market-panel__top,
+:root[data-spacetica-theme="light"] .missions-panel__top {
+  border-bottom-color: var(--spacetica-ui-border);
+  background:
+    linear-gradient(100deg,
+      rgba(240, 235, 221, 0.96),
+      rgba(248, 243, 231, 0.94) 52%,
+      rgba(240, 235, 221, 0.96));
+}
+
+:root[data-spacetica-theme="light"] .module-header__title,
+:root[data-spacetica-theme="light"] .module-header__title strong,
+:root[data-spacetica-theme="light"] .module-header__context,
+:root[data-spacetica-theme="light"] .module-header__coordinate {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .module-header__title > svg,
+:root[data-spacetica-theme="light"] .module-header__context svg {
+  color: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] .module-header__divider {
+  color: rgba(57, 73, 63, 0.46);
+}
+
+:root[data-spacetica-theme="light"] .port-coordinate,
+:root[data-spacetica-theme="light"] .port-section-intro > p:last-child,
+:root[data-spacetica-theme="light"] .loading-label,
+:root[data-spacetica-theme="light"] .port-state__message p:not(.port-eyebrow),
+:root[data-spacetica-theme="light"] .port-module-status {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .port-location-card,
+:root[data-spacetica-theme="light"] .port-view-panel,
+:root[data-spacetica-theme="light"] .port-profile-grid > div,
+:root[data-spacetica-theme="light"] .port-location-heading {
+  border-color: var(--spacetica-ui-border);
+  background:
+    linear-gradient(118deg,
+      rgba(248, 243, 231, 0.74),
+      rgba(228, 232, 220, 0.48) 50%,
+      rgba(248, 243, 231, 0.68));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.66),
+    inset 0 -1px 0 rgba(57, 73, 63, 0.08),
+    0 0 12px rgba(47, 113, 107, 0.07);
+  color: var(--spacetica-ui-text);
+  -webkit-backdrop-filter: blur(12px) saturate(1.08);
+  backdrop-filter: blur(12px) saturate(1.08);
+}
+
+:root[data-spacetica-theme="light"] .port-location-card svg,
+:root[data-spacetica-theme="light"] .port-view-panel > svg {
+  color: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] .port-location-card strong,
+:root[data-spacetica-theme="light"] .port-profile-grid strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .port-location-card span,
+:root[data-spacetica-theme="light"] .port-view-panel > p:not(.port-eyebrow),
+:root[data-spacetica-theme="light"] .port-profile-grid span {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+/* Shared shell surfaces, list rows and status text. */
+:root[data-spacetica-theme="light"] .hangar-travel-card,
+:root[data-spacetica-theme="light"] .hangar-travel-footer,
+:root[data-spacetica-theme="light"] .hangar-transit-footer,
+:root[data-spacetica-theme="light"] .hangar-travel-footer__body,
+:root[data-spacetica-theme="light"] .hangar-transit-footer__body,
+:root[data-spacetica-theme="light"] .finance-system-deposit,
+:root[data-spacetica-theme="light"] .finance-rate,
+:root[data-spacetica-theme="light"] .finance-product-body,
+:root[data-spacetica-theme="light"] .finance-deposit-ticket,
+:root[data-spacetica-theme="light"] .finance-loan-ticket,
+:root[data-spacetica-theme="light"] .finance-salary-ticket,
+:root[data-spacetica-theme="light"] .ship-loadout__section,
+:root[data-spacetica-theme="light"] .ship-module,
+:root[data-spacetica-theme="light"] .ship-resource,
+:root[data-spacetica-theme="light"] .travel-ticket,
+:root[data-spacetica-theme="light"] .market-good,
+:root[data-spacetica-theme="light"] .mission-card,
+:root[data-spacetica-theme="light"] .crew-research__profile,
+:root[data-spacetica-theme="light"] .crew-research__knowledge {
+  border-color: var(--spacetica-ui-border);
+  background:
+    linear-gradient(118deg,
+      rgba(248, 243, 231, 0.80),
+      rgba(228, 232, 220, 0.48) 52%,
+      rgba(248, 243, 231, 0.72));
+  color: var(--spacetica-ui-text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 0 12px rgba(47, 113, 107, 0.06);
+  -webkit-backdrop-filter: blur(11px) saturate(1.08);
+  backdrop-filter: blur(11px) saturate(1.08);
+}
+
+/* Hangar: orbital maps, routes, coordinates and travel controls. */
+:root[data-spacetica-theme="light"] .hangar-header,
+:root[data-spacetica-theme="light"] .hangar-travel-stats,
+:root[data-spacetica-theme="light"] .hangar-zone-footnote,
+:root[data-spacetica-theme="light"] .hangar-config-note,
+:root[data-spacetica-theme="light"] .hangar-travel-metrics {
+  border-color: var(--spacetica-ui-border);
+}
+
+:root[data-spacetica-theme="light"] .hangar-header__prefix,
+:root[data-spacetica-theme="light"] .hangar-header__toggle,
+:root[data-spacetica-theme="light"] .hangar-view-heading__icon,
+:root[data-spacetica-theme="light"] .hangar-transit-time,
+:root[data-spacetica-theme="light"] .hangar-travel-route > span,
+:root[data-spacetica-theme="light"] .hangar-resource-value {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .hangar-header__location strong,
+:root[data-spacetica-theme="light"] .hangar-travel-stat > strong,
+:root[data-spacetica-theme="light"] .hangar-travel-metric,
+:root[data-spacetica-theme="light"] .hangar-transit-progress-label strong,
+:root[data-spacetica-theme="light"] .hangar-zone-endpoint > strong,
+:root[data-spacetica-theme="light"] .hangar-zone-band__heading strong,
+:root[data-spacetica-theme="light"] .hangar-transit-footer__heading strong,
+:root[data-spacetica-theme="light"] .hangar-travel-footer__heading strong,
+:root[data-spacetica-theme="light"] .hangar-drift-countdown__location {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .hangar-header__coordinates,
+:root[data-spacetica-theme="light"] .hangar-header__navigation > span,
+:root[data-spacetica-theme="light"] .hangar-header__separator,
+:root[data-spacetica-theme="light"] .hangar-map-hint,
+:root[data-spacetica-theme="light"] .hangar-config-note,
+:root[data-spacetica-theme="light"] .hangar-travel-empty,
+:root[data-spacetica-theme="light"] .hangar-travel-stat > span,
+:root[data-spacetica-theme="light"] .hangar-travel-explanation,
+:root[data-spacetica-theme="light"] .hangar-travel-footnote,
+:root[data-spacetica-theme="light"] .hangar-transit-note,
+:root[data-spacetica-theme="light"] .hangar-transit-progress-label,
+:root[data-spacetica-theme="light"] .hangar-zone-intro p,
+:root[data-spacetica-theme="light"] .hangar-zone-band__heading,
+:root[data-spacetica-theme="light"] .hangar-zone-footnote,
+:root[data-spacetica-theme="light"] .hangar-orbit-map__direction,
+:root[data-spacetica-theme="light"] .hangar-orbit-map__legend,
+:root[data-spacetica-theme="light"] .hangar-orbit-segment__label,
+:root[data-spacetica-theme="light"] .hangar-zone-endpoint > div > span,
+:root[data-spacetica-theme="light"] .hangar-loading {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-map {
+  border-color: rgba(57, 73, 63, 0.28);
+  background:
+    radial-gradient(circle at center, rgba(47, 113, 107, 0.08), transparent 38%),
+    radial-gradient(circle at center, rgba(231, 223, 206, 0.90), rgba(248, 243, 231, 0.66));
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-map__orbit,
+:root[data-spacetica-theme="light"] .hangar-orbit-segment__line {
+  stroke: rgba(57, 73, 63, 0.40);
+  background: rgba(57, 73, 63, 0.40);
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-map__route,
+:root[data-spacetica-theme="light"] .hangar-zone-center__orbit {
+  stroke: var(--spacetica-ui-seafoam);
+  background: linear-gradient(90deg, transparent, rgba(47, 113, 107, 0.72));
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-map__sun {
+  border-color: #8B6826;
+  background: #C99D50;
+  box-shadow: 0 0 12px rgba(139, 104, 38, 0.30);
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-map__sun span {
+  background: #F4DCA8;
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-map__planet,
+:root[data-spacetica-theme="light"] .hangar-orbit-marker,
+:root[data-spacetica-theme="light"] .hangar-orbit-marker__ghost {
+  border-color: rgba(57, 73, 63, 0.36);
+  background: rgba(248, 243, 231, 0.92);
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-map__planet:hover:not(:disabled),
+:root[data-spacetica-theme="light"] .hangar-orbit-marker:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-seafoam);
+  background: rgba(47, 113, 107, 0.10);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-map__planet.is-current,
+:root[data-spacetica-theme="light"] .hangar-orbit-marker.is-current {
+  border-color: var(--spacetica-ui-seafoam-strong);
+  background: rgba(47, 113, 107, 0.13);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-map__planet.is-selected,
+:root[data-spacetica-theme="light"] .hangar-orbit-marker.is-selected {
+  border-color: var(--spacetica-ui-seafoam-strong);
+  background: var(--spacetica-ui-seafoam);
+  color: #FFF9EF;
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-track__line {
+  background: rgba(57, 73, 63, 0.42);
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-track__line::before,
+:root[data-spacetica-theme="light"] .hangar-orbit-track__line::after {
+  border-color: rgba(57, 73, 63, 0.38);
+  background: var(--spacetica-ui-card);
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-map__ship-marker,
+:root[data-spacetica-theme="light"] .hangar-orbit-track__ship,
+:root[data-spacetica-theme="light"] .hangar-orbit-free-ship {
+  border-color: #FFF9EF;
+  background: var(--spacetica-ui-seafoam);
+  box-shadow:
+    0 0 0 2px rgba(47, 113, 107, 0.26),
+    0 0 10px rgba(47, 113, 107, 0.34);
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-cell {
+  border-color: rgba(57, 73, 63, 0.16);
+  background: rgba(47, 113, 107, 0.035);
+  color: rgba(57, 73, 63, 0.55);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-cell:hover,
+:root[data-spacetica-theme="light"] .hangar-zone-cell:focus-visible {
+  background: rgba(47, 113, 107, 0.12);
+  color: var(--spacetica-ui-seafoam-strong);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-cell.is-selected,
+:root[data-spacetica-theme="light"] .hangar-zone-cell.is-current {
+  background: rgba(47, 113, 107, 0.18);
+  color: var(--spacetica-ui-seafoam-strong);
+  box-shadow:
+    inset 0 0 0 1px rgba(47, 113, 107, 0.24),
+    0 0 10px rgba(47, 113, 107, 0.12);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-center {
+  border-color: rgba(47, 113, 107, 0.40);
+  background: linear-gradient(90deg, transparent, rgba(231, 223, 206, 0.98) 18%, rgba(231, 223, 206, 0.98) 82%, transparent);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-center__planet {
+  border-color: rgba(47, 113, 107, 0.42);
+  background: radial-gradient(circle at 42% 38%, rgba(47, 113, 107, 0.18), rgba(248, 243, 231, 0.96) 72%);
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 5px rgba(47, 113, 107, 0.28));
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-endpoint.is-sun {
+  color: var(--spacetica-ui-butter);
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-endpoint.is-galaxy {
+  color: var(--spacetica-ui-blue-mineral);
+}
+
+:root[data-spacetica-theme="light"] .hangar-progress {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(57, 73, 63, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .hangar-progress span {
+  background: var(--spacetica-ui-seafoam);
+  box-shadow: 0 0 6px rgba(47, 113, 107, 0.24);
+}
+
+:root[data-spacetica-theme="light"] .hangar-confirm-button:disabled,
+:root[data-spacetica-theme="light"] .travel-ticket__buy:disabled,
+:root[data-spacetica-theme="light"] .mission-card__accept:disabled,
+:root[data-spacetica-theme="light"] .finance-primary-button:disabled {
+  border-color: rgba(57, 73, 63, 0.18);
+  background: rgba(57, 73, 63, 0.06);
+  color: var(--spacetica-ui-text-muted);
+  box-shadow: none;
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .hangar-travel-warning,
+:root[data-spacetica-theme="light"] .hangar-config-note svg,
+:root[data-spacetica-theme="light"] .hangar-zone-endpoint.is-current {
+  color: var(--spacetica-ui-amber);
+}
+
+:root[data-spacetica-theme="light"] .hangar-travel-error,
+:root[data-spacetica-theme="light"] .hangar-no-fuel-notice,
+:root[data-spacetica-theme="light"] .hangar-stop-button {
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .hangar-no-fuel-notice > svg {
+  color: var(--spacetica-ui-coral);
+  filter: drop-shadow(0 0 4px rgba(164, 81, 69, 0.28));
+}
+
+:root[data-spacetica-theme="light"] .hangar-stop-button {
+  border-color: rgba(164, 81, 69, 0.58);
+}
+
+:root[data-spacetica-theme="light"] .hangar-stop-button:hover:not(:disabled) {
+  background: rgba(164, 81, 69, 0.10);
+}
+
+/* Travel agency: perforated ticket, booking and status hierarchy. */
+:root[data-spacetica-theme="light"] .travel-agency__header,
+:root[data-spacetica-theme="light"] .travel-agency__disembark,
+:root[data-spacetica-theme="light"] .travel-ticket__details,
+:root[data-spacetica-theme="light"] .travel-ticket__metrics {
+  border-color: var(--spacetica-ui-border);
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__identity,
+:root[data-spacetica-theme="light"] .travel-ticket__route > svg,
+:root[data-spacetica-theme="light"] .travel-ticket__fare > svg,
+:root[data-spacetica-theme="light"] .travel-ticket__detail > strong svg {
+  color: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__identity strong,
+:root[data-spacetica-theme="light"] .travel-ticket__route strong,
+:root[data-spacetica-theme="light"] .travel-ticket__fare strong,
+:root[data-spacetica-theme="light"] .travel-ticket__metrics strong,
+:root[data-spacetica-theme="light"] .travel-ticket__detail > strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__identity span,
+:root[data-spacetica-theme="light"] .travel-agency__loading,
+:root[data-spacetica-theme="light"] .travel-agency__passengers,
+:root[data-spacetica-theme="light"] .travel-ticket__route small,
+:root[data-spacetica-theme="light"] .travel-ticket__fare small,
+:root[data-spacetica-theme="light"] .travel-ticket__detail > span,
+:root[data-spacetica-theme="light"] .travel-ticket__metrics > div > span,
+:root[data-spacetica-theme="light"] .travel-ticket__metrics small,
+:root[data-spacetica-theme="light"] .travel-ticket__used {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__perforation {
+  border-top-color: rgba(57, 73, 63, 0.30);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__details {
+  background: rgba(228, 232, 220, 0.62);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket::before,
+:root[data-spacetica-theme="light"] .travel-ticket::after {
+  border-color: rgba(57, 73, 63, 0.22);
+  background: var(--spacetica-ui-bg);
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__seat {
+  border-color: rgba(57, 73, 63, 0.24);
+  background: rgba(248, 243, 231, 0.40);
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__seat.is-occupied {
+  border-color: rgba(47, 113, 107, 0.36);
+  background: rgba(47, 113, 107, 0.10);
+  box-shadow: inset 0 0 9px rgba(47, 113, 107, 0.06);
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__seat.is-occupied span {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__view-toggle,
+:root[data-spacetica-theme="light"] .travel-ticket__cancel,
+:root[data-spacetica-theme="light"] .hangar-zone-return-button {
+  border-color: rgba(47, 113, 107, 0.40);
+  background: rgba(47, 113, 107, 0.10);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__cancel {
+  border-color: rgba(164, 81, 69, 0.36);
+  background: rgba(164, 81, 69, 0.08);
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__purchase > span,
+:root[data-spacetica-theme="light"] .travel-agency__disembark > span {
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__booking > span {
+  color: var(--spacetica-ui-mineral);
+}
+
+/* Market: paper cards, restrained filters and readable stock information. */
+:root[data-spacetica-theme="light"] .market-panel__title,
+:root[data-spacetica-theme="light"] .market-panel__title strong,
+:root[data-spacetica-theme="light"] .market-panel__view-toggle,
+:root[data-spacetica-theme="light"] .market-panel__secondary-button {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .market-panel__title > svg,
+:root[data-spacetica-theme="light"] .market-panel__filter.is-active {
+  color: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] .market-panel__title span,
+:root[data-spacetica-theme="light"] .market-module-good__description,
+:root[data-spacetica-theme="light"] .market-module-good__details,
+:root[data-spacetica-theme="light"] .market-module-good__footer,
+:root[data-spacetica-theme="light"] .market-good__details span,
+:root[data-spacetica-theme="light"] .market-good__slider > span > span,
+:root[data-spacetica-theme="light"] .market-good__fuel-efficiency {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .market-panel__view-toggle,
+:root[data-spacetica-theme="light"] .market-panel__secondary-button {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(228, 232, 220, 0.58);
+}
+
+:root[data-spacetica-theme="light"] .market-panel__filter {
+  color: var(--spacetica-ui-text-muted);
+}
+
+:root[data-spacetica-theme="light"] .market-panel__filter.is-active {
+  filter: drop-shadow(0 0 3px rgba(47, 113, 107, 0.28));
+}
+
+:root[data-spacetica-theme="light"] .market-good__name,
+:root[data-spacetica-theme="light"] .market-good__heading,
+:root[data-spacetica-theme="light"] .market-good__trade {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .market-good__watermark {
+  color: rgba(57, 73, 63, 0.07);
+}
+
+:root[data-spacetica-theme="light"] .market-good__button {
+  border-color: var(--spacetica-ui-seafoam-strong);
+  background: rgba(47, 113, 107, 0.12);
+  color: var(--spacetica-ui-seafoam-strong);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .market-good__button--sell {
+  border-color: rgba(164, 81, 69, 0.52);
+  background: rgba(164, 81, 69, 0.10);
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .market-good__button:disabled {
+  border-color: rgba(57, 73, 63, 0.18);
+  background: rgba(57, 73, 63, 0.05);
+  color: var(--spacetica-ui-text-muted);
+  opacity: 0.72;
+}
+
+:root[data-spacetica-theme="light"] .market-good__availability {
+  color: var(--spacetica-ui-amber);
+}
+
+:root[data-spacetica-theme="light"] .cargo-capacity-meter,
+:root[data-spacetica-theme="light"] .cargo-capacity-meter__box,
+:root[data-spacetica-theme="light"] .cargo-capacity-meter__boxes {
+  color: var(--spacetica-ui-text-muted);
+}
+
+:root[data-spacetica-theme="light"] .cargo-capacity-meter__dot {
+  background: rgba(57, 73, 63, 0.34);
+}
+
+:root[data-spacetica-theme="light"] .cargo-capacity-meter__box.is-active,
+:root[data-spacetica-theme="light"] .cargo-capacity-meter__dot.is-filled {
+  color: var(--spacetica-ui-mineral);
+  background: var(--spacetica-ui-mineral);
+  filter: drop-shadow(0 0 2px rgba(82, 119, 90, 0.34));
+  box-shadow: 0 0 3px rgba(82, 119, 90, 0.28);
+}
+
+:root[data-spacetica-theme="light"] .cargo-capacity-meter__boxes.is-full {
+  color: var(--spacetica-ui-coral);
+  filter: drop-shadow(0 0 2px rgba(164, 81, 69, 0.36));
+}
+
+/* Missions: warm cards with distinct active, completed and rescue states. */
+:root[data-spacetica-theme="light"] .missions-panel__title,
+:root[data-spacetica-theme="light"] .missions-panel__title h1,
+:root[data-spacetica-theme="light"] .mission-card__identity h3 {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .missions-panel__title > svg,
+:root[data-spacetica-theme="light"] .mission-card__identity span svg,
+:root[data-spacetica-theme="light"] .mission-card__destination svg,
+:root[data-spacetica-theme="light"] .missions-panel--empty > svg {
+  color: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] .missions-panel__title span,
+:root[data-spacetica-theme="light"] .missions-panel__section-heading > span,
+:root[data-spacetica-theme="light"] .missions-panel__locked,
+:root[data-spacetica-theme="light"] .missions-panel__rescue-hint,
+:root[data-spacetica-theme="light"] .mission-card__identity span,
+:root[data-spacetica-theme="light"] .mission-card__destination,
+:root[data-spacetica-theme="light"] .mission-card__description p {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .missions-panel__top,
+:root[data-spacetica-theme="light"] .mission-card__description,
+:root[data-spacetica-theme="light"] .mission-card__confirm {
+  border-color: var(--spacetica-ui-border);
+}
+
+:root[data-spacetica-theme="light"] .missions-panel__count {
+  border-color: rgba(139, 104, 38, 0.34);
+  background: rgba(139, 104, 38, 0.10);
+  color: var(--spacetica-ui-butter);
+}
+
+:root[data-spacetica-theme="light"] .missions-panel__section h2 {
+  color: var(--spacetica-ui-amber);
+}
+
+:root[data-spacetica-theme="light"] .mission-card--active {
+  border-color: rgba(47, 113, 107, 0.44);
+  background: linear-gradient(115deg, rgba(47, 113, 107, 0.12), rgba(248, 243, 231, 0.82));
+}
+
+:root[data-spacetica-theme="light"] .mission-card__reward {
+  color: var(--spacetica-ui-mineral);
+}
+
+:root[data-spacetica-theme="light"] .mission-card__description summary {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .mission-card__progress {
+  background: rgba(57, 73, 63, 0.14);
+}
+
+:root[data-spacetica-theme="light"] .mission-card__progress > span {
+  background: var(--spacetica-ui-seafoam);
+  box-shadow: 0 0 6px rgba(47, 113, 107, 0.28);
+}
+
+:root[data-spacetica-theme="light"] .mission-card__cancel,
+:root[data-spacetica-theme="light"] .mission-card__confirm button {
+  border-color: rgba(164, 81, 69, 0.42);
+  background: rgba(164, 81, 69, 0.09);
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .mission-card__cancel:hover:not(:disabled),
+:root[data-spacetica-theme="light"] .mission-card__confirm button:hover:not(:disabled) {
+  background: rgba(164, 81, 69, 0.15);
+}
+
+:root[data-spacetica-theme="light"] .mission-card__confirm > span,
+:root[data-spacetica-theme="light"] .missions-panel__error,
+:root[data-spacetica-theme="light"] .missions-panel__rescue-notice {
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .mission-card--rescue {
+  border-color: rgba(164, 81, 69, 0.38);
+  background: linear-gradient(115deg, rgba(164, 81, 69, 0.10), rgba(248, 243, 231, 0.82));
+}
+
+:root[data-spacetica-theme="light"] .mission-card__confirm button.is-secondary,
+:root[data-spacetica-theme="light"] .missions-panel__retry {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(228, 232, 220, 0.64);
+  color: var(--spacetica-ui-text-secondary);
+}
+
+/* Finance: paper ledger, mineral highlights and clear financial states. */
+:root[data-spacetica-theme="light"] .finance-panel,
+:root[data-spacetica-theme="light"] .finance-heading__title,
+:root[data-spacetica-theme="light"] .finance-heading__title strong,
+:root[data-spacetica-theme="light"] .finance-section-heading h2,
+:root[data-spacetica-theme="light"] .finance-product-heading strong,
+:root[data-spacetica-theme="light"] .finance-system-deposit strong,
+:root[data-spacetica-theme="light"] .finance-loan-ticket__balance > strong,
+:root[data-spacetica-theme="light"] .finance-salary-ticket__summary > strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .finance-heading__title > svg,
+:root[data-spacetica-theme="light"] .finance-system-deposit > svg,
+:root[data-spacetica-theme="light"] .finance-credit-amount > svg,
+:root[data-spacetica-theme="light"] .finance-view-toggle,
+:root[data-spacetica-theme="light"] .finance-treasury__amount > svg {
+  color: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] .finance-heading__title span,
+:root[data-spacetica-theme="light"] .finance-system-deposit span,
+:root[data-spacetica-theme="light"] .finance-rate__label,
+:root[data-spacetica-theme="light"] .finance-rate__value,
+:root[data-spacetica-theme="light"] .finance-product-heading span,
+:root[data-spacetica-theme="light"] .finance-range__amount,
+:root[data-spacetica-theme="light"] .finance-note,
+:root[data-spacetica-theme="light"] .finance-empty,
+:root[data-spacetica-theme="light"] .finance-loading__message,
+:root[data-spacetica-theme="light"] .finance-history-row__details span,
+:root[data-spacetica-theme="light"] .finance-section-heading > div > span,
+:root[data-spacetica-theme="light"] .finance-countdown span,
+:root[data-spacetica-theme="light"] .finance-countdown-inline {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .finance-section-heading,
+:root[data-spacetica-theme="light"] .finance-history-row,
+:root[data-spacetica-theme="light"] .finance-countdown-inline,
+:root[data-spacetica-theme="light"] .finance-loan-ticket__balance,
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__details {
+  border-color: var(--spacetica-ui-border);
+}
+
+:root[data-spacetica-theme="light"] .finance-treasury__label {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .finance-treasury__amount,
+:root[data-spacetica-theme="light"] .finance-treasury__amount strong,
+:root[data-spacetica-theme="light"] .finance-history-count {
+  color: var(--spacetica-ui-seafoam-strong);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .finance-rate--favorable .finance-rate__value,
+:root[data-spacetica-theme="light"] .finance-history-row__amount--income,
+:root[data-spacetica-theme="light"] .finance-history-row__marker--income {
+  color: var(--spacetica-ui-mineral);
+  background-color: var(--spacetica-ui-mineral);
+}
+
+:root[data-spacetica-theme="light"] .finance-rate--unfavorable .finance-rate__value,
+:root[data-spacetica-theme="light"] .finance-history-row__amount--expense,
+:root[data-spacetica-theme="light"] .finance-history-row__marker--expense {
+  color: var(--spacetica-ui-coral);
+  background-color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .finance-rate--stable .finance-rate__value,
+:root[data-spacetica-theme="light"] .finance-history-row__amount--transfer {
+  color: var(--spacetica-ui-blue-mineral);
+}
+
+:root[data-spacetica-theme="light"] .finance-range input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--spacetica-ui-seafoam) 0%,
+    var(--spacetica-ui-seafoam) var(--finance-range-progress, 0%),
+    rgba(57, 73, 63, 0.22) var(--finance-range-progress, 0%),
+    rgba(57, 73, 63, 0.22) 100%
+  );
+}
+
+:root[data-spacetica-theme="light"] .finance-range input[type="range"]::-moz-range-track {
+  background: rgba(57, 73, 63, 0.22);
+}
+
+:root[data-spacetica-theme="light"] .finance-range input[type="range"]::-moz-range-progress {
+  background: var(--spacetica-ui-seafoam);
+}
+
+:root[data-spacetica-theme="light"] .finance-primary-button--center,
+:root[data-spacetica-theme="light"] .finance-withdraw-all,
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__withdraw,
+:root[data-spacetica-theme="light"] .finance-loan-ticket__repay,
+:root[data-spacetica-theme="light"] .finance-salary-ticket__button {
+  border-color: rgba(47, 113, 107, 0.44);
+  background: rgba(47, 113, 107, 0.10);
+  color: var(--spacetica-ui-seafoam-strong);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .finance-withdraw-all strong {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .finance-error,
+:root[data-spacetica-theme="light"] .finance-insufficient {
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .finance-notice {
+  border-color: rgba(82, 119, 90, 0.34);
+  background: rgba(82, 119, 90, 0.09);
+  color: var(--spacetica-ui-mineral);
+}
+
+:root[data-spacetica-theme="light"] .finance-retry {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(228, 232, 220, 0.70);
+  color: var(--spacetica-ui-text-secondary);
+}
+
+/* Ship profile, resources, modules and cargo. */
+:root[data-spacetica-theme="light"] .port-ship-profile__title,
+:root[data-spacetica-theme="light"] .port-ship-profile__title h1 {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__section-head h3,
+:root[data-spacetica-theme="light"] .ship-loadout__mdas-heading strong,
+:root[data-spacetica-theme="light"] .ship-module strong,
+:root[data-spacetica-theme="light"] .ship-resource__reading strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__section-head > strong,
+:root[data-spacetica-theme="light"] .ship-module > svg,
+:root[data-spacetica-theme="light"] .ship-loadout__mdas-heading,
+:root[data-spacetica-theme="light"] .ship-loadout__secondary,
+:root[data-spacetica-theme="light"] .ship-cargo-item__controls button {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__mdas,
+:root[data-spacetica-theme="light"] .ship-loadout__section,
+:root[data-spacetica-theme="light"] .ship-module,
+:root[data-spacetica-theme="light"] .ship-cargo-item {
+  border-color: var(--spacetica-ui-border);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__mdas-slot {
+  border-color: rgba(57, 73, 63, 0.18);
+  background: rgba(248, 243, 231, 0.54);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__mdas-slot > span,
+:root[data-spacetica-theme="light"] .ship-loadout__mdas-slot > strong,
+:root[data-spacetica-theme="light"] .ship-loadout__muted,
+:root[data-spacetica-theme="light"] .ship-loadout__empty,
+:root[data-spacetica-theme="light"] .ship-loadout__free-space {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__mdas-slot.is-occupied {
+  border-color: rgba(47, 113, 107, 0.40);
+  background: rgba(47, 113, 107, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__mdas-slot.is-occupied > span,
+:root[data-spacetica-theme="light"] .ship-loadout__mdas-slot.is-occupied > strong,
+:root[data-spacetica-theme="light"] .ship-loadout__mdas-slot > small {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .ship-resource__label,
+:root[data-spacetica-theme="light"] .ship-resource__quantity {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .ship-resource__reading {
+  color: var(--ship-resource-accent);
+}
+
+:root[data-spacetica-theme="light"] .ship-resource__reading strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .ship-resource__tick {
+  stroke: var(--ship-resource-track);
+}
+
+:root[data-spacetica-theme="light"] .ship-resource--hull {
+  --ship-resource-accent: var(--spacetica-profile-hull);
+  --ship-resource-wash: rgba(164, 81, 69, 0.07);
+}
+
+:root[data-spacetica-theme="light"] .ship-resource--fuel {
+  --ship-resource-accent: var(--spacetica-profile-fuel);
+  --ship-resource-wash: rgba(148, 91, 42, 0.07);
+}
+
+:root[data-spacetica-theme="light"] .ship-resource--food {
+  --ship-resource-accent: var(--spacetica-profile-food);
+  --ship-resource-wash: rgba(102, 117, 69, 0.07);
+}
+
+:root[data-spacetica-theme="light"] .ship-resource--water {
+  --ship-resource-accent: var(--spacetica-profile-water);
+  --ship-resource-wash: rgba(47, 113, 107, 0.07);
+}
+
+:root[data-spacetica-theme="light"] .ship-cargo-item__tag,
+:root[data-spacetica-theme="light"] .ship-cargo-item__food-value,
+:root[data-spacetica-theme="light"] .ship-cargo-item__fuel-value,
+:root[data-spacetica-theme="light"] .ship-cargo-item__water-value {
+  border-color: rgba(47, 113, 107, 0.28);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .ship-cargo-item__tag--food {
+  border-color: rgba(102, 117, 69, 0.34);
+  color: var(--spacetica-ui-olive);
+}
+
+:root[data-spacetica-theme="light"] .ship-cargo-item--probe .ship-cargo-item__tag {
+  border-color: rgba(74, 123, 136, 0.34);
+  color: var(--spacetica-ui-blue-mineral);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__error,
+:root[data-spacetica-theme="light"] .ship-loadout__notice {
+  background: rgba(47, 113, 107, 0.08);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__error {
+  border-left-color: var(--spacetica-ui-coral);
+  background: rgba(164, 81, 69, 0.08);
+  color: var(--spacetica-ui-coral);
+}
+
+/* Crew and research: the same palette, differentiated by professional and rank accents. */
+:root[data-spacetica-theme="light"] .crew-panel,
+:root[data-spacetica-theme="light"] .crew-research {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel__header-title,
+:root[data-spacetica-theme="light"] .crew-panel__header-title strong,
+:root[data-spacetica-theme="light"] .crew-research > header h1,
+:root[data-spacetica-theme="light"] .crew-research__profile h2 {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel__header-context,
+:root[data-spacetica-theme="light"] .crew-research > header p,
+:root[data-spacetica-theme="light"] .crew-research__profile p,
+:root[data-spacetica-theme="light"] .crew-research__body footer p,
+:root[data-spacetica-theme="light"] .crew-research__error,
+:root[data-spacetica-theme="light"] .crew-research__loading,
+:root[data-spacetica-theme="light"] .crew-research__node-copy p,
+:root[data-spacetica-theme="light"] .crew-research__nodes-heading span,
+:root[data-spacetica-theme="light"] .crew-research__node-details span,
+:root[data-spacetica-theme="light"] .crew-research__node-task-title {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__sticky-controls {
+  background: rgba(240, 235, 221, 0.96);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__branches button,
+:root[data-spacetica-theme="light"] .crew-research__members button {
+  color: var(--spacetica-ui-text-muted);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__branches button.is-selected,
+:root[data-spacetica-theme="light"] .crew-research__members button.is-selected {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 4px rgba(47, 113, 107, 0.22));
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .crew-research__profile,
+:root[data-spacetica-theme="light"] .crew-research__body footer,
+:root[data-spacetica-theme="light"] .crew-research__knowledge,
+:root[data-spacetica-theme="light"] .crew-research__ranks button,
+:root[data-spacetica-theme="light"] .crew-research__node,
+:root[data-spacetica-theme="light"] .crew-research__node-trigger,
+:root[data-spacetica-theme="light"] .crew-research__empty {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(248, 243, 231, 0.78);
+  color: var(--spacetica-ui-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node-trigger strong,
+:root[data-spacetica-theme="light"] .crew-research__node-copy strong,
+:root[data-spacetica-theme="light"] .crew-research__knowledge > header,
+:root[data-spacetica-theme="light"] .crew-research__knowledge-list span {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__ranks button.selected {
+  border-color: var(--spacetica-ui-seafoam);
+  background: rgba(47, 113, 107, 0.12);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank--1,
+:root[data-spacetica-theme="light"] .crew-research__nodes--rank-1 {
+  --research-rank-color: #727D73;
+  --research-rank-tint: rgba(114, 125, 115, 0.08);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank--2,
+:root[data-spacetica-theme="light"] .crew-research__nodes--rank-2 {
+  --research-rank-color: #52775A;
+  --research-rank-tint: rgba(82, 119, 90, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank--3,
+:root[data-spacetica-theme="light"] .crew-research__nodes--rank-3 {
+  --research-rank-color: #4A7B88;
+  --research-rank-tint: rgba(74, 123, 136, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank--4,
+:root[data-spacetica-theme="light"] .crew-research__nodes--rank-4 {
+  --research-rank-color: #78576C;
+  --research-rank-tint: rgba(120, 87, 108, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank--5,
+:root[data-spacetica-theme="light"] .crew-research__nodes--rank-5 {
+  --research-rank-color: #A45145;
+  --research-rank-tint: rgba(164, 81, 69, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank--6,
+:root[data-spacetica-theme="light"] .crew-research__nodes--rank-6 {
+  --research-rank-color: #945B2A;
+  --research-rank-tint: rgba(148, 91, 42, 0.10);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank,
+:root[data-spacetica-theme="light"] .crew-research__node {
+  background: linear-gradient(100deg, var(--research-rank-tint), rgba(248, 243, 231, 0.86) 62%);
+  border-color: color-mix(in srgb, var(--research-rank-color) 28%, var(--spacetica-ui-border));
+}
+
+:root[data-spacetica-theme="light"] .crew-research__rank small,
+:root[data-spacetica-theme="light"] .crew-research__node-status,
+:root[data-spacetica-theme="light"] .crew-research__pending {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node-status--unlocked {
+  color: var(--spacetica-ui-mineral);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node-status--learning {
+  color: var(--spacetica-ui-plum);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node-status--available {
+  color: var(--spacetica-ui-blue-mineral);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node-details span {
+  border-color: rgba(57, 73, 63, 0.18);
+  background: rgba(228, 232, 220, 0.56);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node-details span.is-earned {
+  border-color: rgba(82, 119, 90, 0.32);
+  color: var(--spacetica-ui-mineral);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__learn,
+:root[data-spacetica-theme="light"] .crew-research__nodes button.crew-research__learn,
+:root[data-spacetica-theme="light"] .crew-research__body footer button {
+  border-color: rgba(47, 113, 107, 0.42);
+  background: rgba(47, 113, 107, 0.10);
+  color: var(--spacetica-ui-seafoam-strong);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node-rewards {
+  border-left-color: var(--spacetica-ui-amber);
+  background: rgba(139, 104, 38, 0.08);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node-rewards small:first-child,
+:root[data-spacetica-theme="light"] .crew-research__profile small {
+  color: var(--spacetica-ui-amber);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__node-expanded,
+:root[data-spacetica-theme="light"] .crew-research__task-overlay,
+:root[data-spacetica-theme="light"] .crew-research__locked-veil {
+  background: rgba(231, 223, 206, 0.88);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .crew-research__progress progress {
+  accent-color: var(--spacetica-ui-seafoam);
+}
+
+/* Reapply the profession palette to roster cards without affecting research ranks. */
+:root[data-spacetica-theme="light"] .crew-panel .crew-candidate__identity strong,
+:root[data-spacetica-theme="light"] .crew-panel .crew-member-row__identity strong,
+:root[data-spacetica-theme="light"] .crew-panel .crew-story__introduction,
+:root[data-spacetica-theme="light"] .crew-panel .crew-story__dialogue p,
+:root[data-spacetica-theme="light"] .crew-panel .crew-hologram__salary strong,
+:root[data-spacetica-theme="light"] .crew-panel .crew-payroll-alert__copy strong,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__heading strong,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__finances strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-candidate__identity > span,
+:root[data-spacetica-theme="light"] .crew-panel .crew-member-row__identity > span,
+:root[data-spacetica-theme="light"] .crew-panel .crew-story,
+:root[data-spacetica-theme="light"] .crew-panel .crew-hologram__salary span,
+:root[data-spacetica-theme="light"] .crew-panel .crew-hologram__salary-note,
+:root[data-spacetica-theme="light"] .crew-panel .crew-payroll-alert__copy span,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__requirements li,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__finances span {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-candidate__summary,
+:root[data-spacetica-theme="light"] .crew-panel .crew-member-row__summary {
+  border-color: color-mix(in srgb, var(--crew-accent) 46%, var(--spacetica-ui-border));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--crew-accent) 11%, transparent), transparent 72%),
+    linear-gradient(105deg, rgba(228, 232, 220, 0.66), rgba(248, 243, 231, 0.84));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.66),
+    0 0 12px color-mix(in srgb, var(--crew-accent) 10%, transparent);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-hologram {
+  border-top-color: color-mix(in srgb, var(--spacetica-ui-butter) 72%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 72%, transparent);
+  background: linear-gradient(
+    100deg,
+    rgba(231, 223, 206, 0.60) 0%,
+    rgba(248, 243, 231, 0.78) 14%,
+    rgba(228, 232, 220, 0.68) 50%,
+    rgba(248, 243, 231, 0.78) 86%,
+    rgba(231, 223, 206, 0.60) 100%
+  );
+  box-shadow:
+    0 -1px 13px rgba(139, 104, 38, 0.12),
+    0 1px 15px rgba(47, 113, 107, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -1px 0 rgba(47, 113, 107, 0.12);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-hologram::before {
+  background: linear-gradient(90deg, transparent, rgba(139, 104, 38, 0.84), transparent);
+  box-shadow: 0 0 8px rgba(139, 104, 38, 0.26);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-hologram::after {
+  background: linear-gradient(90deg, transparent, rgba(47, 113, 107, 0.84), transparent);
+  box-shadow: 0 0 8px rgba(47, 113, 107, 0.24);
+}
+
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__requirements li.is-complete,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__requirements li.is-complete strong,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__requirements li.is-complete svg,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__max,
+:root[data-spacetica-theme="light"] .crew-panel .crew-promotion__heading span {
+  color: var(--spacetica-ui-mineral);
+}
+
+/* Modal, global holograms and system notices. */
+:root[data-spacetica-theme="light"] .profile-dialog {
+  border-color: rgba(47, 113, 107, 0.38);
+  background: linear-gradient(138deg, rgba(228, 232, 220, 0.92), rgba(248, 243, 231, 0.98) 52%, rgba(231, 223, 206, 0.94));
+  color: var(--spacetica-ui-text);
+  box-shadow:
+    0 18px 65px rgba(57, 73, 63, 0.20),
+    0 0 0 1px rgba(139, 104, 38, 0.08),
+    0 0 22px rgba(47, 113, 107, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.70);
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog__backdrop {
+  background: rgba(41, 55, 47, 0.48);
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog__input {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(248, 243, 231, 0.90);
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog__primary {
+  border-color: var(--spacetica-ui-seafoam-strong);
+  background: var(--spacetica-ui-seafoam);
+  color: #FFF9EF;
+}
+
+:root[data-spacetica-theme="light"] .profile-dialog__secondary {
+  border-color: rgba(47, 113, 107, 0.38);
+  background: rgba(47, 113, 107, 0.08);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .data-hole-overlay {
+  background: rgba(41, 55, 47, 0.46);
+}
+
+:root[data-spacetica-theme="light"] .data-hole-overlay__hologram {
+  border-top-color: rgba(139, 104, 38, 0.62);
+  border-bottom-color: rgba(47, 113, 107, 0.58);
+  background: linear-gradient(
+    100deg,
+    rgba(231, 223, 206, 0.62),
+    rgba(248, 243, 231, 0.86) 16%,
+    rgba(228, 232, 220, 0.80) 50%,
+    rgba(248, 243, 231, 0.86) 84%,
+    rgba(231, 223, 206, 0.62)
+  );
+  box-shadow:
+    0 -1px 16px rgba(139, 104, 38, 0.16),
+    0 1px 18px rgba(47, 113, 107, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.60),
+    inset 0 -1px 0 rgba(47, 113, 107, 0.14);
+  -webkit-backdrop-filter: blur(16px) saturate(1.16);
+  backdrop-filter: blur(16px) saturate(1.16);
+}
+
+:root[data-spacetica-theme="light"] .data-hole-overlay__message,
+:root[data-spacetica-theme="light"] .data-hole-overlay__icon {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 5px rgba(47, 113, 107, 0.24));
+}
+
+:root[data-spacetica-theme="light"] .data-hole-overlay__title {
+  color: var(--spacetica-ui-text);
+  text-shadow: 0 0 7px rgba(47, 113, 107, 0.12);
+}
+
+:root[data-spacetica-theme="light"] .data-hole-overlay__instruction {
+  color: var(--spacetica-ui-text-secondary);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice,
+:root[data-spacetica-theme="light"] .supply-alert,
+:root[data-spacetica-theme="light"] .carrier-port-notice,
+:root[data-spacetica-theme="light"] .probe-ready-alert {
+  border-top-color: rgba(47, 113, 107, 0.56);
+  border-bottom-color: rgba(139, 104, 38, 0.50);
+  background: linear-gradient(
+    100deg,
+    rgba(231, 223, 206, 0.58),
+    rgba(248, 243, 231, 0.84) 16%,
+    rgba(228, 232, 220, 0.74) 50%,
+    rgba(248, 243, 231, 0.84) 84%,
+    rgba(231, 223, 206, 0.58)
+  );
+  color: var(--spacetica-ui-text);
+  box-shadow:
+    0 -1px 14px rgba(47, 113, 107, 0.14),
+    0 1px 16px rgba(139, 104, 38, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.56);
+  -webkit-backdrop-filter: blur(14px) saturate(1.12);
+  backdrop-filter: blur(14px) saturate(1.12);
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice__identity strong,
+:root[data-spacetica-theme="light"] .carrier-boarding-notice__countdown strong,
+:root[data-spacetica-theme="light"] .supply-alert__body strong,
+:root[data-spacetica-theme="light"] .carrier-port-notice__copy strong {
+  color: var(--spacetica-ui-text);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .carrier-boarding-notice__countdown span,
+:root[data-spacetica-theme="light"] .carrier-boarding-notice__actions small,
+:root[data-spacetica-theme="light"] .supply-alert__body > span,
+:root[data-spacetica-theme="light"] .carrier-port-notice__copy p {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .carrier-port-notice__icon,
+:root[data-spacetica-theme="light"] .supply-alert__icon {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 4px rgba(47, 113, 107, 0.22));
+}
+
+:root[data-spacetica-theme="light"] .carrier-port-notice.is-last-call .carrier-port-notice__icon,
+:root[data-spacetica-theme="light"] .carrier-boarding-notice__error,
+:root[data-spacetica-theme="light"] .supply-alert__error,
+:root[data-spacetica-theme="light"] .carrier-port-notice.is-last-call .carrier-port-notice__copy strong {
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .supply-alert__refill,
+:root[data-spacetica-theme="light"] .carrier-port-notice__accept {
+  border-color: rgba(47, 113, 107, 0.42);
+  background: rgba(47, 113, 107, 0.10);
+  color: var(--spacetica-ui-seafoam-strong);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .supply-alert__cancel {
+  border-color: var(--spacetica-ui-border);
+  background: rgba(57, 73, 63, 0.05);
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .carrier-port-notice.is-last-call .carrier-port-notice__accept {
+  border-color: rgba(164, 81, 69, 0.42);
+  background: rgba(164, 81, 69, 0.08);
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .probe-ready-alert__location,
+:root[data-spacetica-theme="light"] .engine-refueling-overlay__clarification {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .probe-ready-alert__confirm {
+  border-color: rgba(82, 119, 90, 0.42);
+  background: rgba(82, 119, 90, 0.10);
+  color: var(--spacetica-ui-mineral);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .engine-refueling-overlay__status {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .engine-refueling-overlay__status strong {
+  color: var(--spacetica-ui-text);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .interstellar-jump-screen__countdown svg,
+:root[data-spacetica-theme="light"] .interstellar-jump-screen__countdown strong {
+  color: var(--spacetica-ui-seafoam-strong);
+  text-shadow: none;
+  filter: drop-shadow(0 0 5px rgba(47, 113, 107, 0.20));
+}
+
+/* Empty, loading and error states keep the same contrast rules as content. */
+:root[data-spacetica-theme="light"] .market-panel--loading,
+:root[data-spacetica-theme="light"] .market-panel--locked,
+:root[data-spacetica-theme="light"] .missions-panel--loading,
+:root[data-spacetica-theme="light"] .missions-panel--empty,
+:root[data-spacetica-theme="light"] .finance-loading,
+:root[data-spacetica-theme="light"] .hangar-loading,
+:root[data-spacetica-theme="light"] .crew-panel__loading,
+:root[data-spacetica-theme="light"] .crew-panel__locked,
+:root[data-spacetica-theme="light"] .crew-panel__empty-roster {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .market-panel__error,
+:root[data-spacetica-theme="light"] .missions-panel__error,
+:root[data-spacetica-theme="light"] .finance-error,
+:root[data-spacetica-theme="light"] .crew-panel__feedback--error,
+:root[data-spacetica-theme="light"] .ship-loadout__error {
+  border-left-color: var(--spacetica-ui-coral);
+  background: rgba(164, 81, 69, 0.08);
+  color: var(--spacetica-ui-coral);
+}
+
+:root[data-spacetica-theme="light"] .market-panel__notice,
+:root[data-spacetica-theme="light"] .missions-panel__notice,
+:root[data-spacetica-theme="light"] .finance-notice,
+:root[data-spacetica-theme="light"] .crew-panel__feedback--success,
+:root[data-spacetica-theme="light"] .ship-loadout__notice {
+  border-left-color: var(--spacetica-ui-mineral);
+  background: rgba(82, 119, 90, 0.09);
+  color: var(--spacetica-ui-mineral);
+}
