@@ -1657,7 +1657,7 @@ export function DashboardPage() {
                   if (
                     (item.id === "crew" && !isAtJumpPort && !hasOwnedCrew)
                     || (item.id === "market" && !isDockedAtPlanet)
-                    || (item.id === "workshop" && (!isDockedAtPlanet || !hasFabricationModule))
+                    || (item.id === "workshop" && !isDockedAtPlanet)
                     || (item.id === "research" && !hasResearchModule)
                   ) return null;
                   const visibleItemLabel = item.id === "crew" && isAtJumpPort
