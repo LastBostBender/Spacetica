@@ -16278,4 +16278,106 @@ input:focus-visible {
   scrollbar-color: var(--spacetica-ui-outline) transparent;
 }
 
+/* FINAL INTERPLANETARY PALETTE PASS — remove legacy navy/lavender and define probes in daylight. */
+/* DARK THEME: the central planetary band and endpoints no longer use the
+   inherited navy, ice-blue and lavender values from the original palette. */
+:root[data-spacetica-theme="dark"] .hangar-zone-endpoint {
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="dark"] .hangar-zone-endpoint > strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="dark"] .hangar-zone-endpoint.is-sun {
+  color: var(--spacetica-ui-butter);
+}
+
+:root[data-spacetica-theme="dark"] .hangar-zone-endpoint.is-galaxy {
+  color: var(--spacetica-ui-blue-mineral);
+}
+
+:root[data-spacetica-theme="dark"] .hangar-zone-endpoint__trace {
+  background: linear-gradient(90deg, transparent, rgba(131, 198, 182, 0.34), transparent);
+}
+
+:root[data-spacetica-theme="dark"] .hangar-zone-center {
+  border-top-color: rgba(216, 182, 107, 0.46);
+  border-bottom-color: rgba(131, 198, 182, 0.46);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(32, 40, 36, 0.98) 18%,
+    rgba(43, 54, 48, 0.98) 50%,
+    rgba(32, 40, 36, 0.98) 82%,
+    transparent
+  );
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="dark"] .hangar-zone-center__orbit {
+  background: linear-gradient(90deg, transparent, rgba(131, 198, 182, 0.78));
+}
+
+:root[data-spacetica-theme="dark"] .hangar-zone-center__planet {
+  border-color: rgba(131, 198, 182, 0.54);
+  background: radial-gradient(circle at 42% 38%, rgba(131, 198, 182, 0.26), rgba(43, 54, 48, 0.98) 72%);
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 5px rgba(131, 198, 182, 0.30));
+  box-shadow: 0 0 10px rgba(131, 198, 182, 0.13), inset 0 0 8px rgba(131, 198, 182, 0.08);
+}
+
+:root[data-spacetica-theme="dark"] .hangar-zone-center > strong {
+  color: var(--spacetica-ui-text);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="dark"] .hangar-zone-return-button {
+  border-color: rgba(131, 198, 182, 0.44);
+  background: rgba(131, 198, 182, 0.10);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="dark"] .hangar-zone-cell.is-probed {
+  border-color: rgba(149, 198, 155, 0.54);
+  background-image: linear-gradient(145deg, rgba(149, 198, 155, 0.075), rgba(149, 198, 155, 0.025));
+}
+
+:root[data-spacetica-theme="dark"] .hangar-zone-cell__satellite {
+  color: var(--spacetica-ui-mineral);
+  stroke-width: 2.2px;
+  filter: drop-shadow(0 0 3px rgba(149, 198, 155, 0.32));
+}
+
+/* LIGHT THEME: dark mineral green gives each deployed probe a defined silhouette
+   against ivory cells; remove the high-luminance lime glow. */
+:root[data-spacetica-theme="light"] .hangar-zone-cell.is-probed {
+  border-color: rgba(72, 105, 79, 0.72);
+  background-image: linear-gradient(145deg, rgba(72, 105, 79, 0.085), rgba(72, 105, 79, 0.025));
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-cell__satellite {
+  color: #48694F;
+  stroke-width: 2.2px;
+  filter: drop-shadow(0 0 1px rgba(72, 105, 79, 0.24));
+}
+
+/* Probe-ready state and notifications use the same mineral-green accent,
+   rather than the old luminous lime reserved for the previous palette. */
+:root[data-spacetica-theme="light"] .port-sidebar__button.is-probe-ready-alert {
+  color: var(--spacetica-ui-mineral);
+  border-color: rgba(72, 105, 79, 0.58);
+  box-shadow: 0 0 8px rgba(72, 105, 79, 0.12), inset 0 0 6px rgba(72, 105, 79, 0.05);
+}
+
+:root[data-spacetica-theme="light"] .supply-alert--probe {
+  --supply-accent: var(--spacetica-ui-mineral);
+}
+
+:root[data-spacetica-theme="light"] .probe-ready-alert__confirm {
+  border-color: rgba(72, 105, 79, 0.48);
+  background: rgba(72, 105, 79, 0.10);
+  color: #48694F;
+}
+
 
