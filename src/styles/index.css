@@ -12140,19 +12140,19 @@ input:focus-visible {
   /* Typography and linework */
   --spacetica-ui-text: #29372F;
   --spacetica-ui-text-secondary: #536157;
-  --spacetica-ui-text-muted: #727D73;
+  --spacetica-ui-text-muted: #59645A;
   --spacetica-ui-border: rgba(57, 73, 63, 0.24);
   --spacetica-ui-outline: #39493F;
 
   /* Saturated tertiary identity colours */
-  --spacetica-ui-butter: #8B6826;
-  --spacetica-ui-seafoam: #2F716B;
-  --spacetica-ui-seafoam-strong: #285E59;
-  --spacetica-ui-coral: #A45145;
-  --spacetica-ui-amber: #945B2A;
-  --spacetica-ui-olive: #667545;
-  --spacetica-ui-mineral: #52775A;
-  --spacetica-ui-blue-mineral: #4A7B88;
+  --spacetica-ui-butter: #7D5C20;
+  --spacetica-ui-seafoam: #28645D;
+  --spacetica-ui-seafoam-strong: #22534E;
+  --spacetica-ui-coral: #9D493E;
+  --spacetica-ui-amber: #855022;
+  --spacetica-ui-olive: #5B683B;
+  --spacetica-ui-mineral: #48694F;
+  --spacetica-ui-blue-mineral: #3F6B78;
   --spacetica-ui-plum: #78576C;
 
   /* Legacy aliases retained so older module rules resolve to this palette. */
@@ -12161,23 +12161,23 @@ input:focus-visible {
   --spacetica-light-cream: #F0EBDD;
   --spacetica-light-paper: #F8F3E7;
   --spacetica-light-seafoam: #E4E8DC;
-  --spacetica-light-seafoam-line: #2F716B;
-  --spacetica-light-coral: #A45145;
-  --spacetica-light-amber: #945B2A;
+  --spacetica-light-seafoam-line: #28645D;
+  --spacetica-light-coral: #9D493E;
+  --spacetica-light-amber: #855022;
 
   /* Profile, crew and resource-specific roles. */
   --spacetica-profile-input-bg: #F8F3E7;
   --spacetica-profile-input-text: #29372F;
-  --spacetica-profile-hull: #A45145;
-  --spacetica-profile-fuel: #945B2A;
-  --spacetica-profile-food: #667545;
-  --spacetica-profile-water: #2F716B;
-  --spacetica-profile-success: #52775A;
-  --spacetica-crew-agriculture: #52775A;
-  --spacetica-crew-engineering: #945B2A;
-  --spacetica-crew-science: #8B6826;
-  --spacetica-crew-warfare: #A45145;
-  --spacetica-crew-defense: #4A7B88;
+  --spacetica-profile-hull: #9D493E;
+  --spacetica-profile-fuel: #855022;
+  --spacetica-profile-food: #5B683B;
+  --spacetica-profile-water: #28645D;
+  --spacetica-profile-success: #48694F;
+  --spacetica-crew-agriculture: #48694F;
+  --spacetica-crew-engineering: #855022;
+  --spacetica-crew-science: #7D5C20;
+  --spacetica-crew-warfare: #9D493E;
+  --spacetica-crew-defense: #3F6B78;
   --ship-resource-track: rgba(57, 73, 63, 0.22);
 
   /* Reusable translucent surfaces. */
@@ -12597,7 +12597,7 @@ input:focus-visible {
 }
 
 :root[data-spacetica-theme="light"] .hangar-orbit-map__sun {
-  border-color: #8B6826;
+  border-color: #7D5C20;
   background: #C99D50;
   box-shadow: 0 0 12px rgba(139, 104, 38, 0.30);
 }
@@ -13337,19 +13337,19 @@ input:focus-visible {
 
 :root[data-spacetica-theme="light"] .crew-research__rank--1,
 :root[data-spacetica-theme="light"] .crew-research__nodes--rank-1 {
-  --research-rank-color: #727D73;
+  --research-rank-color: #59645A;
   --research-rank-tint: rgba(114, 125, 115, 0.08);
 }
 
 :root[data-spacetica-theme="light"] .crew-research__rank--2,
 :root[data-spacetica-theme="light"] .crew-research__nodes--rank-2 {
-  --research-rank-color: #52775A;
+  --research-rank-color: #48694F;
   --research-rank-tint: rgba(82, 119, 90, 0.10);
 }
 
 :root[data-spacetica-theme="light"] .crew-research__rank--3,
 :root[data-spacetica-theme="light"] .crew-research__nodes--rank-3 {
-  --research-rank-color: #4A7B88;
+  --research-rank-color: #3F6B78;
   --research-rank-tint: rgba(74, 123, 136, 0.10);
 }
 
@@ -13361,13 +13361,13 @@ input:focus-visible {
 
 :root[data-spacetica-theme="light"] .crew-research__rank--5,
 :root[data-spacetica-theme="light"] .crew-research__nodes--rank-5 {
-  --research-rank-color: #A45145;
+  --research-rank-color: #9D493E;
   --research-rank-tint: rgba(164, 81, 69, 0.10);
 }
 
 :root[data-spacetica-theme="light"] .crew-research__rank--6,
 :root[data-spacetica-theme="light"] .crew-research__nodes--rank-6 {
-  --research-rank-color: #945B2A;
+  --research-rank-color: #855022;
   --research-rank-tint: rgba(148, 91, 42, 0.10);
 }
 
@@ -14390,4 +14390,241 @@ input:focus-visible {
 }
 :root[data-spacetica-theme="light"] .ship-loadout__state {
   color: var(--spacetica-ui-text-secondary);
+}
+
+
+/* ==========================================================================
+   LIGHT THEME — CONTRAST AND NEON DISCIPLINE
+   Text uses dark ink and saturated tertiary accents; no pale lavender on ivory.
+   Keep the luminous effect, but make it selective and colour-coherent.
+   ========================================================================== */
+:root[data-spacetica-theme="light"] {
+  --spacetica-ui-text-muted: #59645A;
+  --spacetica-ui-butter: #7D5C20;
+  --spacetica-ui-seafoam: #28645D;
+  --spacetica-ui-seafoam-strong: #22534E;
+  --spacetica-ui-coral: #9D493E;
+  --spacetica-ui-amber: #855022;
+  --spacetica-ui-olive: #5B683B;
+  --spacetica-ui-mineral: #48694F;
+  --spacetica-ui-blue-mineral: #3F6B78;
+  --spacetica-light-slate: #536157;
+  --spacetica-light-seafoam-line: #28645D;
+  --spacetica-light-coral: #9D493E;
+  --spacetica-light-amber: #855022;
+
+  --spacetica-ui-neon: #28645D;
+  --spacetica-ui-neon-warm: #7D5C20;
+  --spacetica-ui-neon-glow: rgba(40, 100, 93, 0.22);
+  --spacetica-ui-neon-warm-glow: rgba(125, 92, 32, 0.18);
+  --spacetica-ui-neon-soft: rgba(40, 100, 93, 0.075);
+}
+
+/* Travel tickets: the values, status and countdown are high-priority information. */
+:root[data-spacetica-theme="light"] .travel-agency__identity,
+:root[data-spacetica-theme="light"] .travel-agency__identity > svg {
+  color: var(--spacetica-ui-neon);
+  filter: drop-shadow(0 0 3px var(--spacetica-ui-neon-glow));
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__fare {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__fare strong,
+:root[data-spacetica-theme="light"] .travel-ticket__fare .finance-credit-amount {
+  color: var(--spacetica-ui-text);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__fare > svg {
+  color: var(--spacetica-ui-amber);
+  filter: none;
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__status-line,
+:root[data-spacetica-theme="light"] .travel-ticket__status-line strong {
+  color: var(--spacetica-ui-text);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__status-line > svg {
+  color: var(--spacetica-ui-neon);
+  filter: drop-shadow(0 0 3px var(--spacetica-ui-neon-glow));
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__status-line.is-travelling > svg {
+  color: var(--spacetica-ui-blue-mineral);
+  filter: drop-shadow(0 0 3px rgba(63, 107, 120, 0.20));
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__status-coordinate {
+  color: var(--spacetica-ui-blue-mineral);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__status-coordinate > svg {
+  color: var(--spacetica-ui-neon);
+  filter: none;
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__availability > span,
+:root[data-spacetica-theme="light"] .travel-ticket__countdown > span {
+  color: var(--spacetica-ui-text-secondary);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__availability > span > svg {
+  color: var(--spacetica-ui-blue-mineral);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__countdown {
+  border-top-color: rgba(40, 100, 93, 0.34);
+  border-bottom-color: rgba(40, 100, 93, 0.34);
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__countdown > span > svg {
+  color: var(--spacetica-ui-neon);
+  filter: drop-shadow(0 0 3px var(--spacetica-ui-neon-glow));
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__countdown > strong {
+  color: var(--spacetica-ui-text);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .travel-ticket__perforation {
+  border-top-color: rgba(57, 73, 63, 0.38);
+}
+
+/* Hangar: current position and route indicators use mineral teal, not lavender. */
+:root[data-spacetica-theme="light"] .hangar-view-heading__icon,
+:root[data-spacetica-theme="light"] .hangar-header__prefix,
+:root[data-spacetica-theme="light"] .hangar-header__identity-icon,
+:root[data-spacetica-theme="light"] .hangar-header__toggle,
+:root[data-spacetica-theme="light"] .hangar-travel-route > span,
+:root[data-spacetica-theme="light"] .hangar-transit-time,
+:root[data-spacetica-theme="light"] .hangar-resource-value,
+:root[data-spacetica-theme="light"] .hangar-zone-cell span:first-child,
+:root[data-spacetica-theme="light"] .hangar-zone-planet,
+:root[data-spacetica-theme="light"] .hangar-zone-endpoint.is-current {
+  color: var(--spacetica-ui-neon);
+  filter: none;
+}
+
+:root[data-spacetica-theme="light"] .hangar-header__toggle:hover:not(:disabled) {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 4px var(--spacetica-ui-neon-glow));
+}
+
+:root[data-spacetica-theme="light"] .hangar-transit-card h2 span,
+:root[data-spacetica-theme="light"] .hangar-travel-metric svg,
+:root[data-spacetica-theme="light"] .hangar-orbit-map__legend-planet.is-highlighted,
+:root[data-spacetica-theme="light"] .hangar-orbit-map__legend-ship {
+  color: var(--spacetica-ui-blue-mineral);
+  filter: none;
+}
+
+:root[data-spacetica-theme="light"] .hangar-resource-value strong {
+  color: var(--spacetica-ui-text);
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-cell.is-current.is-stranded {
+  border-color: rgba(157, 73, 62, 0.48);
+  background: rgba(157, 73, 62, 0.12);
+  color: var(--spacetica-ui-coral);
+  box-shadow: inset 0 0 0 1px rgba(157, 73, 62, 0.18), 0 0 8px rgba(157, 73, 62, 0.10);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-cell.is-current.is-stranded .hangar-zone-cell__current svg {
+  filter: none;
+}
+
+:root[data-spacetica-theme="light"] .hangar-drift-countdown__timer > svg {
+  color: var(--spacetica-ui-coral);
+  filter: none;
+}
+
+:root[data-spacetica-theme="light"] .hangar-drift-countdown__timer > strong {
+  color: var(--spacetica-ui-coral);
+  text-shadow: none;
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-center {
+  border-top-color: rgba(40, 100, 93, 0.38);
+  border-bottom-color: rgba(40, 100, 93, 0.38);
+  background: linear-gradient(90deg, transparent, rgba(231, 223, 206, 0.98) 18%, rgba(231, 223, 206, 0.98) 82%, transparent);
+  color: var(--spacetica-ui-seafoam-strong);
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-center__orbit {
+  background: linear-gradient(90deg, transparent, rgba(40, 100, 93, 0.60));
+}
+
+:root[data-spacetica-theme="light"] .hangar-zone-center__planet {
+  border-color: rgba(40, 100, 93, 0.42);
+  background: radial-gradient(circle at 42% 38%, rgba(40, 100, 93, 0.18), rgba(248, 243, 231, 0.96) 72%);
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 4px rgba(40, 100, 93, 0.20));
+}
+
+/* Finance and ship controls: active tracks and figures stay legible in daylight. */
+:root[data-spacetica-theme="light"] .finance-view-toggle:hover {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: drop-shadow(0 0 4px var(--spacetica-ui-neon-glow));
+}
+
+:root[data-spacetica-theme="light"] .finance-deposit-ticket__summary:hover,
+:root[data-spacetica-theme="light"] .finance-deposit-ticket.is-expanded .finance-deposit-ticket__summary {
+  background: rgba(40, 100, 93, 0.075);
+}
+
+:root[data-spacetica-theme="light"] .finance-range input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--spacetica-ui-neon) 0%,
+    var(--spacetica-ui-neon) var(--finance-range-progress, 0%),
+    rgba(57, 73, 63, 0.22) var(--finance-range-progress, 0%),
+    rgba(57, 73, 63, 0.22) 100%
+  );
+}
+
+:root[data-spacetica-theme="light"] .finance-range input[type="range"]::-moz-range-track {
+  background: rgba(57, 73, 63, 0.22);
+}
+
+:root[data-spacetica-theme="light"] .finance-range input[type="range"]::-moz-range-progress {
+  background: var(--spacetica-ui-neon);
+}
+
+:root[data-spacetica-theme="light"] .finance-range input[type="range"]::-webkit-slider-thumb,
+:root[data-spacetica-theme="light"] .finance-range input[type="range"]::-moz-range-thumb {
+  border-color: #FFF9EF;
+  background: var(--spacetica-ui-neon);
+  box-shadow: 0 0 3px 1px rgba(40, 100, 93, 0.24), 0 0 7px 2px rgba(40, 100, 93, 0.15);
+}
+
+:root[data-spacetica-theme="light"] .ship-loadout__section-head > strong,
+:root[data-spacetica-theme="light"] .ship-module > svg,
+:root[data-spacetica-theme="light"] .ship-loadout__mdas-heading > svg {
+  color: var(--spacetica-ui-seafoam-strong);
+  filter: none;
+}
+
+/* Other active controls use the same two neon families: mineral teal and warm ochre. */
+:root[data-spacetica-theme="light"] .hangar-confirm-button:hover:not(:disabled),
+:root[data-spacetica-theme="light"] .finance-primary-button:hover:not(:disabled),
+:root[data-spacetica-theme="light"] .profile-dialog__primary:hover:not(:disabled) {
+  border-color: var(--spacetica-ui-neon-warm);
+  background: var(--spacetica-ui-neon-warm);
+  color: #FFF9EF;
+  box-shadow: 0 0 10px var(--spacetica-ui-neon-warm-glow);
+  filter: none;
+}
+
+:root[data-spacetica-theme="light"] .travel-agency__view-toggle:focus-visible,
+:root[data-spacetica-theme="light"] .market-panel__view-toggle:focus-visible,
+:root[data-spacetica-theme="light"] .finance-view-toggle:focus-visible,
+:root[data-spacetica-theme="light"] .hangar-header__toggle:focus-visible {
+  outline-color: var(--spacetica-ui-neon);
+  box-shadow: 0 0 0 2px rgba(40, 100, 93, 0.12);
 }
