@@ -10695,20 +10695,22 @@ input:focus-visible {
 :root {
   --spacetica-profile-input-bg: #171720;
   --spacetica-profile-input-text: #F6E4B1;
-  --spacetica-profile-hull: #FFB0B7;
-  --spacetica-profile-fuel: #F5AE4E;
-  --spacetica-profile-food: #F4D995;
-  --spacetica-profile-water: #A8D0C6;
+  --ship-resource-track: #718595;
+  --spacetica-profile-hull: #FF7C89;
+  --spacetica-profile-fuel: #FFB443;
+  --spacetica-profile-food: #FFE16B;
+  --spacetica-profile-water: #64E1C9;
   --spacetica-profile-success: #A8D0C6;
 }
 
 :root[data-spacetica-theme="light"] {
   --spacetica-profile-input-bg: #FFF4D6;
   --spacetica-profile-input-text: #26364B;
-  --spacetica-profile-hull: #9C2632;
-  --spacetica-profile-fuel: #7A4700;
-  --spacetica-profile-food: #8A650A;
-  --spacetica-profile-water: #28584F;
+  --ship-resource-track: #8798A6;
+  --spacetica-profile-hull: #A51F30;
+  --spacetica-profile-fuel: #8A4A00;
+  --spacetica-profile-food: #785A00;
+  --spacetica-profile-water: #176B60;
   --spacetica-profile-success: #28584F;
 }
 
@@ -11162,4 +11164,20 @@ input:focus-visible {
 :root[data-spacetica-theme="light"] .ship-cargo-item__controls button:hover:not(:disabled),
 :root[data-spacetica-theme="light"] .ship-loadout__secondary:hover:not(:disabled) {
   color: var(--spacetica-ui-text);
+}
+
+
+/* Ship resource arcs — stronger separation between filled and remaining levels. */
+.ship-resource__tick {
+  stroke: var(--ship-resource-track);
+  stroke-width: 2.8;
+}
+
+.ship-resource__tick--active {
+  stroke: var(--ship-resource-accent);
+  stroke-width: 3.5;
+  opacity: 1;
+  filter: drop-shadow(
+    0 0 2.5px color-mix(in srgb, var(--ship-resource-accent) 72%, transparent)
+  );
 }
