@@ -1390,6 +1390,12 @@ export function DashboardPage() {
     && ship.local_zone_coordinate === null;
   const isAtJumpPort = isDockedAtPlanet && ship.planet_number === system.jump_port_planet;
 
+  useEffect(() => {
+    if (activeSection === "workshop" && (!isDockedAtPlanet || !hasFabricationModule)) {
+      setActiveSection("hangar");
+    }
+  }, [activeSection, isDockedAtPlanet, hasFabricationModule]);
+
   const referencePlanetNumber = rescuedShipPosition?.reference_planet_number ?? ship.planet_number;
   const currentPlanetName = planets.find((planet) => planet.planet_number === referencePlanetNumber)?.name
     ?? "Nombre desconocido";
@@ -1633,6 +1639,7 @@ export function DashboardPage() {
                   if (
                     (item.id === "crew" && !isAtJumpPort && !hasOwnedCrew)
                     || (item.id === "market" && !isDockedAtPlanet)
+                    || (item.id === "workshop" && (!isDockedAtPlanet || !hasFabricationModule))
                     || (item.id === "research" && !hasResearchModule)
                   ) return null;
                   const visibleItemLabel = item.id === "crew" && isAtJumpPort
