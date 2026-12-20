@@ -1889,6 +1889,7 @@ export function DashboardPage() {
               systemCoordinate={coordinate}
               onTransactionComplete={refresh}
               hasFabricationModule={hasFabricationModule}
+              isDockedAtPlanet={isDockedAtPlanet}
             />
           ) : null}
 
