@@ -327,10 +327,6 @@ export function DashboardPage() {
     writeNotificationPreferences(user.id, notificationPreferences);
   }, [user?.id, notificationPreferencesOwnerId, notificationPreferences]);
 
-  const notificationReadyProbeStatuses = deployedProbeStatuses.filter((probe) => (
-    probe.ready && isProbeNotificationEnabled(notificationPreferences.probes, probe.stop_reason)
-  ));
-
   const [installedModuleFamilies, setInstalledModuleFamilies] = useState<string[]>([]);
   const [moduleFamiliesLoadedForShipId, setModuleFamiliesLoadedForShipId] = useState<string | null>(null);
   const [activeCrewCount, setActiveCrewCount] = useState<number | null>(null);
@@ -376,6 +372,10 @@ export function DashboardPage() {
         : resources
     ));
   }, []);
+
+  const notificationReadyProbeStatuses = deployedProbeStatuses.filter((probe) => (
+    probe.ready && isProbeNotificationEnabled(notificationPreferences.probes, probe.stop_reason)
+  ));
   const hangarInitialized = useRef(false);
   const visibleCarrierPortSignals = carrierPortSignals.filter((signal) => (
     !dismissedCarrierSignalKeys.includes(carrierPortSignalKey(signal))
