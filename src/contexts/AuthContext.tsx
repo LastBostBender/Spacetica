@@ -1,7 +1,7 @@
 import { createContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { DataHoleOverlay } from "../components/DataHoleOverlay";
-import { supabase } from "../lib/supabase";
+import { logAuthDiagnostic, supabase } from "../lib/supabase";
 
 type AuthContextValue = {
   session: Session | null;
@@ -38,7 +38,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, [dataHoleActive]);
 
   useEffect(() => {
+    logAuthDiagnostic("auth_listener_subscribing");
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      logAuthDiagnostic("auth_state_changed", {
+        authEvent: event,
+        hasSession: nextSession !== null,
+        expiresAt: nextSession?.expires_at ?? null,
+        expiresInSeconds: nextSession?.expires_in ?? null,
+      });
+
       setSession(nextSession);
       setLoading(false);
 
@@ -52,6 +60,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     });
 
     return () => {
+      logAuthDiagnostic("auth_listener_unsubscribing");
       subscription.unsubscribe();
     };
   }, []);
