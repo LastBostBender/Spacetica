@@ -17,8 +17,6 @@ import {
   Settings,
   Shield,
   Siren,
-  Moon,
-  Sun,
   Store,
   Utensils,
   UserRound,
@@ -43,6 +41,7 @@ import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { InFlightSupplyAlerts, type SupplyResource } from "../components/ship/InFlightSupplyAlerts";
 import { ProbeReadyAlerts, type DeployedProbeStatus } from "../components/ship/ProbeReadyAlerts";
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
+import { SettingsDialog } from "../components/settings/SettingsDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { useServerClock } from "../hooks/useServerClock";
@@ -52,6 +51,13 @@ import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../lib/backendErrors";
 import type { Database, InterstellarCarrierReservation, Planet, Tables } from "../types/database";
+import {
+  DEFAULT_NOTIFICATION_PREFERENCES,
+  isProbeNotificationEnabled,
+  readNotificationPreferences,
+  writeNotificationPreferences,
+  type NotificationPreferences,
+} from "../lib/notificationPreferences";
 
 type SectionId = "carrier" | "hangar" | "market" | "bank" | "workshop" | "crew" | "missions" | "research" | "ship";
 type AppearanceTheme = "dark" | "light";
@@ -290,6 +296,10 @@ export function DashboardPage() {
   const [activeSection, setActiveSection] = useState<SectionId | null>("hangar");
   const [appearanceTheme, setAppearanceTheme] = useState<AppearanceTheme>(readAppearanceTheme);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [notificationPreferences, setNotificationPreferences] = useState<NotificationPreferences>(
+    DEFAULT_NOTIFICATION_PREFERENCES,
+  );
+  const [notificationPreferencesOwnerId, setNotificationPreferencesOwnerId] = useState<string | null>(null);
   const [hasOwnedCrew, setHasOwnedCrew] = useState(false);
 
   useEffect(() => {
@@ -301,6 +311,26 @@ export function DashboardPage() {
       // Keep the current in-memory theme when browser storage is unavailable.
     }
   }, [appearanceTheme]);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setNotificationPreferencesOwnerId(null);
+      setNotificationPreferences(DEFAULT_NOTIFICATION_PREFERENCES);
+      return;
+    }
+    setNotificationPreferences(readNotificationPreferences(user.id));
+    setNotificationPreferencesOwnerId(user.id);
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id || notificationPreferencesOwnerId !== user.id) return;
+    writeNotificationPreferences(user.id, notificationPreferences);
+  }, [user?.id, notificationPreferencesOwnerId, notificationPreferences]);
+
+  const notificationReadyProbeStatuses = deployedProbeStatuses.filter((probe) => (
+    probe.ready && isProbeNotificationEnabled(notificationPreferences.probes, probe.stop_reason)
+  ));
+
   const [installedModuleFamilies, setInstalledModuleFamilies] = useState<string[]>([]);
   const [moduleFamiliesLoadedForShipId, setModuleFamiliesLoadedForShipId] = useState<string | null>(null);
   const [activeCrewCount, setActiveCrewCount] = useState<number | null>(null);
@@ -1633,6 +1663,7 @@ export function DashboardPage() {
           activeTripId={activeFuelTrip?.id ?? null}
           refueling={activeFuelTrip?.status === "refueling"}
           carrierStatus={carrierReservation?.status ?? null}
+          notificationPreferences={notificationPreferences.supplies}
           expandSignal={supplyAlertExpandSignal}
           now={now}
           onNotificationChange={handleSupplyNotificationChange}
@@ -1640,6 +1671,7 @@ export function DashboardPage() {
         />
         <ProbeReadyAlerts
           shipId={ship.id}
+          notificationPreferences={notificationPreferences.probes}
           onProbeStatusChange={handleProbeStatusChange}
         />
       </div>
@@ -1664,7 +1696,7 @@ export function DashboardPage() {
                     ? "Agencia de contratación"
                     : item.label;
                   const rescueAlert = item.id === "missions" && hasUnseenRescueMissions;
-                  const probeReadyAlert = item.id === "ship" && deployedProbeStatuses.some((probe) => probe.ready);
+                  const probeReadyAlert = item.id === "ship" && notificationReadyProbeStatuses.length > 0;
                   const supplyAlert = item.id === "ship" && supplyNotificationResources.length > 0;
                   const carrierAlert = item.id === "carrier" && unreadCarrierPortSignals.length > 0;
                   const carrierLastCall = unreadCarrierPortSignals.some((signal) => signal.phase === "last_call");
@@ -1675,7 +1707,7 @@ export function DashboardPage() {
                     ))
                     .join(" / ");
                   const sidebarTitle = probeReadyAlert
-                    ? `${group.label} · ${visibleItemLabel} · ${deployedProbeStatuses.filter((probe) => probe.ready).length} sonda(s) lista(s) para recoger`
+                    ? `${group.label} · ${visibleItemLabel} · ${notificationReadyProbeStatuses.length} sonda(s) lista(s) para recoger`
                     : carrierAlert
                       ? `${group.label} · ${visibleItemLabel} · ${carrierAlertLabel}`
                       : `${group.label} · ${visibleItemLabel}`;
@@ -1724,35 +1756,13 @@ export function DashboardPage() {
 
           <div className="port-sidebar__footer">
             <div className="port-sidebar__settings-wrap">
-              {settingsOpen ? (
-                <div
-                  className="port-sidebar__settings-menu"
-                  id="port-sidebar-settings-menu"
-                  role="group"
-                  aria-label="Ajustes de apariencia"
-                >
-                  <span className="port-sidebar__settings-kicker">Apariencia</span>
-                  <button
-                    type="button"
-                    className="port-sidebar__settings-theme"
-                    aria-label={appearanceTheme === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
-                    onClick={() => setAppearanceTheme((current) => current === "dark" ? "light" : "dark")}
-                  >
-                    {appearanceTheme === "dark"
-                      ? <Sun size={16} strokeWidth={1.8} />
-                      : <Moon size={16} strokeWidth={1.8} />}
-                    <span>{appearanceTheme === "dark" ? "Tema claro" : "Tema oscuro"}</span>
-                    <small>{appearanceTheme === "light" ? "Activo" : "Cambiar"}</small>
-                  </button>
-                </div>
-              ) : null}
               <button
                 type="button"
                 className={"port-sidebar__button" + (settingsOpen ? " is-active" : "")}
                 aria-label="Ajustes"
-                aria-controls="port-sidebar-settings-menu"
+                aria-controls="settings-dialog"
                 aria-expanded={settingsOpen}
-                title="Ajustes de apariencia"
+                title="Ajustes"
                 onClick={() => setSettingsOpen((current) => !current)}
               >
                 <Settings size={18} strokeWidth={1.7} />
@@ -1952,6 +1962,15 @@ export function DashboardPage() {
         </section>
       </div>
 
+
+      <SettingsDialog
+        open={settingsOpen}
+        theme={appearanceTheme}
+        preferences={notificationPreferences}
+        onThemeChange={setAppearanceTheme}
+        onPreferencesChange={setNotificationPreferences}
+        onClose={() => setSettingsOpen(false)}
+      />
 
       {user ? (
         <EditProfileDialog
