@@ -12,7 +12,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
 }
 
 const dataHoleEvent = "spacetica:data-hole";
-const supabaseBaseUrl = supabaseUrl.replace(/\\/+$/, "");
+const supabaseBaseUrl = supabaseUrl.replace(/\/+$/, "");
 const diagnosticPrefix = "[Spacetica Auth Diagnostics]";
 const diagnosticClientInstanceId =
   typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
