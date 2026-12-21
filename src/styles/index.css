@@ -8880,10 +8880,36 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .crew-research__reward-icons{
   display:flex;
   min-height:14px;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:7px;
+  color:var(--spacetica-ui-text);
+}
+.crew-research__reward-line{
+  display:flex;
+  min-width:0;
+  min-height:18px;
   align-items:center;
-  justify-content:flex-end;
-  gap:11px;
-  color:#BFECE6;
+  gap:6px;
+  color:var(--spacetica-ui-text);
+  font-size:10px;
+  font-weight:600;
+  line-height:1.25;
+}
+.crew-research__reward-line > span{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.crew-research__reward-plus{
+  flex:none;
+  color:var(--spacetica-ui-seafoam-strong);
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--spacetica-ui-seafoam-strong) 22%,transparent));
+}
+.crew-research__reward-anvil{
+  flex:none;
+  color:var(--spacetica-ui-mineral);
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--spacetica-ui-mineral) 22%,transparent));
 }
 .crew-research__reward-icons > span{
   display:inline-flex;
