@@ -236,7 +236,12 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
     try {
       const { data, error: rpcError } = await supabase.rpc("get_ship_fabrication");
       if (rpcError) throw rpcError;
-      setFabrication(data as unknown as FabricationPayload);
+      const payload = data as unknown as FabricationPayload;
+      const localNow = Date.now();
+      const serverTime = Date.parse(payload.server_now);
+      if (Number.isFinite(serverTime)) setServerOffsetMs(serverTime - localNow);
+      setClockNow(localNow);
+      setFabrication(payload);
     } catch (rpcError) {
       setError(fabricationErrorMessage(rpcError));
     } finally {
