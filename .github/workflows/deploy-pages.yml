@@ -44,13 +44,14 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: ./dist
       - name: Wait for Pages artifact indexing
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in $(seq 1 10); do
-            artifact_count="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length')"
+            artifact_count="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '[.artifacts[] | select(.name == "github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" and .expired == false)] | length')"
             if [ "$artifact_count" -gt 0 ]; then
               echo "GitHub Pages artifact is available."
               exit 0
@@ -63,3 +64,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
