@@ -44,7 +44,6 @@ type CrewMember = {
   professional_title: string;
   personal_name: string;
   level: number;
-  experience_points: number;
   status: "reserve" | "onboard";
   assigned_ship_id: string | null;
   hiring_cost_credits: number;
