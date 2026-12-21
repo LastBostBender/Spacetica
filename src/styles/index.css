@@ -16950,7 +16950,11 @@ input:focus-visible {
 }
 
 
-/* One compact progress line for the single active fabrication job. */
+/* Compact progress lines for the active fabrication jobs. */
+.fabrication-workshop__active-jobs {
+  display: flex;
+  flex-direction: column;
+}
 .fabrication-job {
   margin: 5px 0 9px;
   padding: 8px 0;
