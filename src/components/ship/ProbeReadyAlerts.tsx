@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { Check, Earth, LandPlot, Orbit, Satellite } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { isProbeNotificationEnabled, resolveProbeNotificationReason, type ProbeNotificationPreferences, type ProbeStopReason } from "../../lib/notificationPreferences";
 
 export type DeployedProbeStatus = {
   id: string;
   probe_name: string;
   status: "deployed";
   ready: boolean;
-  stop_reason: "capacity_full" | "life_exhausted" | "planned_cycles_complete" | null;
+  stop_reason: ProbeStopReason | null;
   deployed_system_x: number;
   deployed_system_y: number;
   deployed_system_z: number;
@@ -29,11 +30,13 @@ function formatAxisCoordinate(value: number): string {
 type ProbeReadyAlertsProps = {
   shipId: string | null;
   onProbeStatusChange: (probes: DeployedProbeStatus[]) => void;
+  notificationPreferences: ProbeNotificationPreferences;
 };
 
 export function ProbeReadyAlerts({
   shipId,
   onProbeStatusChange,
+  notificationPreferences,
 }: ProbeReadyAlertsProps) {
   const [probes, setProbes] = useState<DeployedProbeStatus[]>([]);
   const [dismissedProbeIds, setDismissedProbeIds] = useState<Set<string>>(() => new Set());
@@ -79,7 +82,11 @@ export function ProbeReadyAlerts({
     };
   }, [shipId, onProbeStatusChange]);
 
-  const readyProbes = probes.filter((probe) => probe.ready && !dismissedProbeIds.has(probe.id));
+  const readyProbes = probes.filter((probe) => (
+    probe.ready
+    && !dismissedProbeIds.has(probe.id)
+    && isProbeNotificationEnabled(notificationPreferences, probe.stop_reason)
+  ));
 
   if (readyProbes.length === 0) return null;
 
@@ -89,7 +96,12 @@ export function ProbeReadyAlerts({
         <article className="supply-alert supply-alert--probe" key={probe.id} role="status">
           <Satellite className="supply-alert__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
           <div className="supply-alert__body">
-            <strong>{probe.probe_name} está lista para ser recogida.</strong>
+            <strong>{probe.probe_name}: {({
+              capacity_full: "capacidad de carga completa; lista para ser recogida.",
+              life_exhausted: "vida útil agotada; lista para ser recogida.",
+              planned_cycles_complete: "ciclos programados completados; lista para ser recogida.",
+              other: "lista para ser recogida.",
+            })[resolveProbeNotificationReason(probe.stop_reason)]}</strong>
             <div className="probe-ready-alert__location">
               <span>
                 <Orbit size={10} strokeWidth={1.8} aria-hidden="true" />
