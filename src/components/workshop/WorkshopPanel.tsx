@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Anvil, Crosshair, FlaskConical, Fuel, Layers, Radar, TagPlus, TagX, Wrench } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
@@ -49,7 +49,24 @@ type FabricationRecipe = {
   ingredients: FabricationIngredient[];
   max_batches: number;
 };
-type FabricationPayload = { recipes: FabricationRecipe[] };
+type FabricationJob = {
+  job_id: string;
+  recipe_code: string;
+  output_name: string;
+  total_units: number;
+  produced_units: number;
+  remaining_units: number;
+  output_quantity: number;
+  output_quantity_unit: string;
+  seconds_per_unit: number;
+  started_at: string;
+  next_unit_at: string;
+};
+type FabricationPayload = {
+  recipes: FabricationRecipe[];
+  active_job: FabricationJob | null;
+  server_now: string;
+};
 
 type SellGood = {
   code: string;
@@ -223,12 +240,16 @@ function workshopErrorMessage(error: unknown): string {
 }
 
 
+
 function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionComplete: () => void }) {
   const [fabrication, setFabrication] = useState<FabricationPayload | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [serverOffsetMs, setServerOffsetMs] = useState(0);
+  const [clockNow, setClockNow] = useState(() => Date.now());
+  const lastJobProgressRef = useRef<{ jobId: string; producedUnits: number } | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -251,8 +272,48 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
 
   useEffect(() => { void refresh(); }, [refresh]);
 
+  const activeJob = fabrication?.active_job ?? null;
+  const activeJobId = activeJob?.job_id ?? null;
+
+  useEffect(() => {
+    if (!activeJobId) return;
+    const clockTimer = window.setInterval(() => setClockNow(Date.now()), 200);
+    const refreshTimer = window.setInterval(() => void refresh(), 1000);
+    return () => {
+      window.clearInterval(clockTimer);
+      window.clearInterval(refreshTimer);
+    };
+  }, [activeJobId, refresh]);
+
+  useEffect(() => {
+    const previous = lastJobProgressRef.current;
+    if (activeJob) {
+      if (
+        previous
+        && previous.jobId === activeJob.job_id
+        && activeJob.produced_units > previous.producedUnits
+      ) {
+        onTransactionComplete();
+      }
+      lastJobProgressRef.current = {
+        jobId: activeJob.job_id,
+        producedUnits: activeJob.produced_units,
+      };
+    } else if (previous) {
+      lastJobProgressRef.current = null;
+      onTransactionComplete();
+    }
+  }, [activeJob?.job_id, activeJob?.produced_units, onTransactionComplete]);
+
   async function manufacture(recipe: FabricationRecipe, quantity: number) {
-    if (busy || !recipe.unlocked || quantity < 1 || quantity > recipe.max_batches) return;
+    if (
+      busy
+      || activeJob
+      || !recipe.unlocked
+      || quantity < 1
+      || quantity > recipe.max_batches
+    ) return;
+
     setBusy(recipe.recipe_code);
     setError(null);
     try {
@@ -271,6 +332,14 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
     }
   }
 
+  const remainingMs = activeJob
+    ? Math.max(0, Date.parse(activeJob.next_unit_at) - (clockNow + serverOffsetMs))
+    : 0;
+  const unitProgress = activeJob
+    ? Math.max(0, Math.min(100, (1 - remainingMs / (activeJob.seconds_per_unit * 1000)) * 100))
+    : 0;
+  const remainingSeconds = Math.ceil(remainingMs / 1000);
+
   return (
     <section className="ship-loadout__section ship-loadout__crafting">
       <div className="ship-loadout__section-head">
@@ -278,12 +347,56 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
         <Anvil size={19} strokeWidth={1.7} aria-hidden="true" />
       </div>
       {error ? <p className="fabrication-workshop__error" role="alert">{error}</p> : null}
-      {loading && !fabrication ? <p className="fabrication-workshop__state">Consultando recetas y reservas…</p> : null}
+      {loading && !fabrication ? (
+        <p className="fabrication-workshop__state">Consultando recetas y reservas…</p>
+      ) : null}
+
+      {activeJob ? (
+        <div className="fabrication-job" aria-live="polite">
+          <div className="fabrication-job__heading">
+            <div>
+              <span className="fabrication-job__eyebrow">Fabricación en curso</span>
+              <strong>{activeJob.output_name}</strong>
+            </div>
+            <span className="fabrication-job__rate">{activeJob.seconds_per_unit} s / unidad</span>
+          </div>
+          <div className="fabrication-job__quantity">
+            <strong>
+              {format(activeJob.produced_units * activeJob.output_quantity)}
+              {" / "}
+              {format(activeJob.total_units * activeJob.output_quantity)}
+              {" "}{quantityUnitLabel(activeJob.output_quantity_unit)}
+            </strong>
+            <span>
+              {remainingMs <= 0
+                ? "Entregando unidad…"
+                : "Siguiente unidad en " + remainingSeconds + " s"}
+            </span>
+          </div>
+          <div
+            className="fabrication-job__track"
+            role="progressbar"
+            aria-label={"Progreso de fabricación de " + activeJob.output_name}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(unitProgress)}
+          >
+            <span style={{ width: unitProgress + "%" }} />
+          </div>
+          <p className="fabrication-job__remaining">
+            {activeJob.remaining_units}
+            {" "}{activeJob.remaining_units === 1 ? "unidad pendiente" : "unidades pendientes"}
+          </p>
+        </div>
+      ) : null}
+
       {fabrication ? (
         <div className="fabrication-workshop__recipes">
           {fabrication.recipes.map((recipe) => {
             const maximum = Math.max(0, recipe.max_batches);
-            const quantity = maximum ? Math.min(maximum, Math.max(1, quantities[recipe.recipe_code] ?? 1)) : 0;
+            const quantity = maximum
+              ? Math.min(maximum, Math.max(1, quantities[recipe.recipe_code] ?? 1))
+              : 0;
             const progress = maximum > 1 ? ((quantity - 1) / (maximum - 1)) * 100 : 0;
             const rangeStyle = { "--fabrication-range-progress": progress + "%" } as CSSProperties;
             return (
@@ -292,15 +405,25 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                   <div className="fabrication-recipe__identity">
                     <h4>{recipe.output_name}</h4>
                     <span>{recipe.unlocked
-                      ? recipe.specialist_name ? "Especialista · " + recipe.specialist_name : "Conocimiento disponible"
+                      ? recipe.specialist_name
+                        ? "Especialista · " + recipe.specialist_name
+                        : "Conocimiento disponible"
                       : "Conocimiento no disponible a bordo"}</span>
                   </div>
                   <div className="fabrication-recipe__yield">
                     <strong>{format(recipe.output_quantity)} {quantityUnitLabel(recipe.output_quantity_unit)}</strong>
-                    <span>Precio <CreditAmount value={recipe.output_reference_price_credits} iconSize={10} /></span>
+                    <span>
+                      Precio / {quantityUnitLabel(recipe.output_quantity_unit)}
+                      {" "}<CreditAmount value={recipe.output_reference_price_credits} iconSize={10} />
+                    </span>
                   </div>
                 </div>
                 <p className="fabrication-recipe__description">{recipe.description}</p>
+                <p className="fabrication-recipe__time">
+                  {activeJob
+                    ? "Otra receta estará disponible al terminar el lote."
+                    : "Tiempo de fabricación: 6 s por unidad."}
+                </p>
                 <div className="fabrication-recipe__ingredients">
                   {recipe.ingredients.map((ingredient) => (
                     <div className="fabrication-ingredient" key={ingredient.good_code}>
@@ -309,29 +432,47 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                         <span>{ingredient.storage_source === "cargo" ? "Bodega" : "Tanque de reserva"}</span>
                       </div>
                       <div className="fabrication-ingredient__amount">
-                        <strong>{format(ingredient.quantity_required * Math.max(1, quantity))} {quantityUnitLabel(ingredient.quantity_unit)}</strong>
-                        <span>{format(ingredient.available_quantity)} {quantityUnitLabel(ingredient.quantity_unit)} disponibles</span>
+                        <strong>
+                          {format(ingredient.quantity_required * Math.max(1, quantity))}
+                          {" "}{quantityUnitLabel(ingredient.quantity_unit)}
+                        </strong>
+                        <span>
+                          {format(ingredient.available_quantity)}
+                          {" "}{quantityUnitLabel(ingredient.quantity_unit)} disponibles
+                        </span>
                       </div>
                     </div>
                   ))}
                 </div>
                 <div className="fabrication-recipe__controls">
                   <label className="fabrication-recipe__slider">
-                    <span><span>Ciclos</span><strong>{quantity} / {maximum}</strong></span>
+                    <span><span>Unidades</span><strong>{quantity} / {maximum}</strong></span>
                     <input
-                      type="range" min={maximum ? 1 : 0} max={Math.max(1, maximum)} step="1"
-                      value={quantity} disabled={!recipe.unlocked || maximum <= 1 || busy !== null}
-                      aria-label={"Ciclos de fabricación: " + recipe.output_name}
+                      type="range"
+                      min={maximum ? 1 : 0}
+                      max={Math.max(1, maximum)}
+                      step="1"
+                      value={quantity}
+                      disabled={!recipe.unlocked || maximum <= 1 || busy !== null || activeJob !== null}
+                      aria-label={"Unidades de fabricación: " + recipe.output_name}
                       style={rangeStyle}
-                      onChange={(event) => setQuantities((current) => ({ ...current, [recipe.recipe_code]: Number(event.target.value) }))}
+                      onChange={(event) => setQuantities((current) => ({
+                        ...current,
+                        [recipe.recipe_code]: Number(event.target.value),
+                      }))}
                     />
                   </label>
                   <button
-                    type="button" className="fabrication-recipe__button"
-                    disabled={!recipe.unlocked || maximum === 0 || busy !== null || quantity === 0}
+                    type="button"
+                    className="fabrication-recipe__button"
+                    disabled={!recipe.unlocked || maximum === 0 || busy !== null || activeJob !== null || quantity === 0}
                     onClick={() => void manufacture(recipe, quantity)}
                   >
-                    {busy === recipe.recipe_code ? "Fabricando…" : "Fabricar ×" + quantity}
+                    {busy === recipe.recipe_code
+                      ? "Iniciando…"
+                      : activeJob
+                        ? "En fabricación"
+                        : "Crear ×" + quantity}
                   </button>
                 </div>
               </article>
@@ -339,7 +480,9 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
           })}
         </div>
       ) : null}
-      {!loading && !fabrication && !error ? <p className="fabrication-workshop__state">No hay recetas disponibles.</p> : null}
+      {!loading && !fabrication && !error ? (
+        <p className="fabrication-workshop__state">No hay recetas disponibles.</p>
+      ) : null}
     </section>
   );
 }
