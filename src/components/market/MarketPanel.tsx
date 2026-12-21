@@ -4,7 +4,6 @@ import {
   FlaskConical,
   Leaf,
   Layers,
-  Mountain,
   Package,
   Store,
   TagPlus,
@@ -43,14 +42,12 @@ type MarketState = {
 };
 const branchLabels: Record<string, string> = {
   agriculture: "Agricultura",
-  mining: "Minería",
   engineering: "Ingeniería",
   science: "Ciencia",
 };
 
 function MarketBranchIcon({ branch, size = 14 }: { branch: string; size?: number }) {
   if (branch === "agriculture") return <Leaf size={size} />;
-  if (branch === "mining") return <Mountain size={size} />;
   if (branch === "engineering") return <Cog size={size} />;
   if (branch === "science") return <FlaskConical size={size} />;
   return <Package size={size} />;
