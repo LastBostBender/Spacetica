@@ -60,14 +60,10 @@ const crossTabAuthLock =
     ? navigatorLock
     : undefined;
 
-const hasCrossTabLocks = crossTabAuthLock !== undefined;
-
 export const supabase = createClient<Database>(supabaseUrl, supabasePublishableKey, {
   auth: {
     lock: crossTabAuthLock,
-    // Only the visible tab holding this lock runs the refresh timer.
-    // This prevents multiple tabs rotating the same persisted refresh token.
-    autoRefreshToken: !hasCrossTabLocks,
+    autoRefreshToken: true,
     detectSessionInUrl: true,
     persistSession: true,
   },
@@ -75,68 +71,6 @@ export const supabase = createClient<Database>(supabaseUrl, supabasePublishableK
     fetch: sessionAwareFetch,
   },
 });
-
-let releaseRefreshLeadership: (() => void) | null = null;
-let refreshLeadershipRequestPending = false;
-
-function releaseRefreshLeader(): void {
-  const release = releaseRefreshLeadership;
-  releaseRefreshLeadership = null;
-  release?.();
-}
-
-function acquireRefreshLeadership(): void {
-  if (
-    !hasCrossTabLocks ||
-    typeof document === "undefined" ||
-    document.visibilityState !== "visible" ||
-    refreshLeadershipRequestPending ||
-    releaseRefreshLeadership
-  ) return;
-
-  refreshLeadershipRequestPending = true;
-
-  void navigator.locks.request(
-    "spacetica:supabase-auth-refresh-leader",
-    { mode: "exclusive" },
-    async (lock) => {
-      refreshLeadershipRequestPending = false;
-      if (!lock || document.visibilityState !== "visible") return;
-
-      supabase.auth.startAutoRefresh();
-      await new Promise<void>((resolve) => {
-        releaseRefreshLeadership = resolve;
-      });
-      await supabase.auth.stopAutoRefresh();
-    },
-  ).catch(() => {
-    refreshLeadershipRequestPending = false;
-    // Preserve authentication if Web Locks becomes unavailable at runtime.
-    supabase.auth.startAutoRefresh();
-  });
-}
-
-if (hasCrossTabLocks && typeof document !== "undefined") {
-  const handleVisibilityChange = () => {
-    if (document.visibilityState === "visible") {
-      acquireRefreshLeadership();
-    } else {
-      releaseRefreshLeader();
-    }
-  };
-
-  document.addEventListener("visibilitychange", handleVisibilityChange);
-  window.addEventListener("pagehide", releaseRefreshLeader);
-  acquireRefreshLeadership();
-
-  if (import.meta.hot) {
-    import.meta.hot.dispose(() => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("pagehide", releaseRefreshLeader);
-      releaseRefreshLeader();
-    });
-  }
-}
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
