@@ -51,7 +51,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in $(seq 1 10); do
-            artifact_count="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '[.artifacts[] | select(.name == "github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" and .expired == false)] | length')"
+            artifact_count="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq "[.artifacts[] | select(.name == \"github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}\" and .expired == false)] | length")"
             if [ "$artifact_count" -gt 0 ]; then
               echo "GitHub Pages artifact is available."
               exit 0
