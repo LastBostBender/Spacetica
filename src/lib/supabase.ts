@@ -98,7 +98,7 @@ function acquireRefreshLeadership(): void {
 
   void navigator.locks.request(
     "spacetica:supabase-auth-refresh-leader",
-    { mode: "exclusive", ifAvailable: true },
+    { mode: "exclusive" },
     async (lock) => {
       refreshLeadershipRequestPending = false;
       if (!lock || document.visibilityState !== "visible") return;
