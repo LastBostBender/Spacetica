@@ -675,7 +675,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                       step="1"
                       value={quantity}
                       disabled={maximum <= 1 || busy !== null || activeJob !== null}
-                      aria-label={"Unidades de fabricación: " + recipe.output_name}
+                      aria-label={(recipe.output_quantity > 1 ? "Lotes de fabricación: " : "Unidades de fabricación: ") + recipe.output_name}
                       style={rangeStyle}
                       onChange={(event) => setQuantities((current) => ({
                         ...current,
