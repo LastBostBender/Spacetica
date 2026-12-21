@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Anvil,
   Asterisk,
   BookOpen,
   ChevronDown,
@@ -98,6 +99,33 @@ function nodeAddsKnowledge(reward: Record<string, unknown>): boolean {
 
 function nodeUpdatesKnowledge(reward: Record<string, unknown>): boolean {
   return ["updates", "upgrades"].some((key) => hasRewardEntries(reward[key]));
+}
+
+const researchRewardLabels: Record<string, string> = {
+  freeze_dried_protein: "Proteína liofilizada",
+  cobrelite_ammunition: "Munición de cobrelita",
+  cobrelite_patch: "Parche de cobrelita",
+  cobrelite_bar: "Barra de cobrelita",
+  engine_leak_patch: "Actualización de motor «Parche anti-fuga»",
+};
+
+function rewardCodes(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((code): code is string => typeof code === "string" && code.length > 0)
+    : [];
+}
+
+function nodeAnvilRewards(reward: Record<string, unknown>): { code: string; label: string }[] {
+  const codes = [
+    ...rewardCodes(reward.recipes),
+    ...rewardCodes(reward.blueprints),
+    ...rewardCodes(reward.upgrades),
+  ];
+
+  return codes.map((code) => ({
+    code,
+    label: researchRewardLabels[code] ?? code.replaceAll("_", " "),
+  }));
 }
 
 export function ResearchPanel({ now }: { now: number }) {
@@ -308,8 +336,9 @@ export function ResearchPanel({ now }: { now: number }) {
                           const expanded = expandedNodeCode === node.node_code;
                           const reward = node.reward_definition ?? {};
                           const BranchIcon = branchPresentation[member.class_code].icon;
-                          const addsKnowledge = nodeAddsKnowledge(reward);
-                          const updatesKnowledge = nodeUpdatesKnowledge(reward);
+                          const anvilRewards = nodeAnvilRewards(reward);
+                          const addsKnowledge = anvilRewards.length === 0 && nodeAddsKnowledge(reward);
+                          const updatesKnowledge = anvilRewards.length === 0 && nodeUpdatesKnowledge(reward);
                           const workProduct = node.work_products[0] ?? null;
                           const workUnitsPerItem = Math.max(1, workProduct?.work_units_per_item ?? 1);
                           const quantityRequired = workProduct
@@ -374,6 +403,13 @@ export function ResearchPanel({ now }: { now: number }) {
                                       <p>{node.summary}</p>
                                       <div className="crew-research__node-rule" aria-hidden="true" />
                                       <div className="crew-research__reward-icons">
+                                        {anvilRewards.map((item) => (
+                                          <div className="crew-research__reward-line" key={item.code}>
+                                            <Plus className="crew-research__reward-plus" size={13} strokeWidth={2.2} aria-hidden="true" />
+                                            <Anvil className="crew-research__reward-anvil" size={14} strokeWidth={1.8} aria-hidden="true" />
+                                            <span>{item.label}</span>
+                                          </div>
+                                        ))}
                                         {addsKnowledge ? (
                                           <span title="Añade conocimiento" aria-label="Añade conocimiento">
                                             <Plus size={13} strokeWidth={2.2} />
