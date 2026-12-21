@@ -660,12 +660,12 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
               <article className="fabrication-recipe" key={recipe.recipe_code}>
                 <div className="fabrication-recipe__compact">
                   <div className="fabrication-recipe__identity">
-                    <h4>{recipe.output_name}</h4>
+                    <h4>{recipe.output_name}{recipe.output_quantity > 1 ? " × " + recipe.output_quantity : ""}</h4>
                     <span>{ingredients}</span>
                   </div>
                   <label className="fabrication-recipe__slider">
                     <span>
-                      <span>Unidades</span>
+                      <span>{recipe.output_quantity > 1 ? "Lotes" : "Unidades"}</span>
                       <strong>{quantity} / {maximum}</strong>
                     </span>
                     <input
