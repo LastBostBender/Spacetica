@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Droplets,
   Fuel,
@@ -308,18 +308,47 @@ export function ShipLoadoutPanel({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<"modules" | "storage">("modules");
+  const loadRequestId = useRef(0);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      loadRequestId.current += 1;
+    };
+  }, []);
 
   const load = useCallback(async (showLoading = true) => {
-    if (showLoading) setLoading(true);
-    const { data, error: loadError } = await supabase.rpc("get_ship_loadout");
-    if (loadError) {
+    const requestId = ++loadRequestId.current;
+    if (showLoading && mountedRef.current) setLoading(true);
+
+    try {
+      const { data, error: loadError } = await supabase.rpc("get_ship_loadout");
+      if (!mountedRef.current || requestId !== loadRequestId.current) return;
+
+      if (loadError) {
+        setLoadout(null);
+        setError(backendErrorMessage(loadError, "No se pudo consultar la configuración de la nave."));
+      } else if (data === null) {
+        setLoadout(null);
+        setError("No se encontró una configuración de nave disponible.");
+      } else {
+        setLoadout(data as unknown as Loadout);
+        setError(null);
+      }
+    } catch (loadException) {
+      if (!mountedRef.current || requestId !== loadRequestId.current) return;
       setLoadout(null);
-      setError(backendErrorMessage(loadError, "No se pudo consultar la configuración de la nave."));
-    } else {
-      setLoadout(data as unknown as Loadout);
-      setError(null);
+      setError(backendErrorMessage(
+        loadException,
+        "No se pudo consultar la configuración de la nave. Comprueba la conexión e inténtalo de nuevo.",
+      ));
+    } finally {
+      if (mountedRef.current && requestId === loadRequestId.current && showLoading) {
+        setLoading(false);
+      }
     }
-    if (showLoading) setLoading(false);
   }, []);
 
   useEffect(() => {
