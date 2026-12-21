@@ -43,9 +43,6 @@ type R = {
   rank: number;
   node_count: number;
   status: string;
-  qualifying_work_units_completed: number;
-  qualification_work_units_required: number | null;
-  qualification_configured?: boolean;
 };
 
 type M = {
@@ -54,7 +51,6 @@ type M = {
   professional_title: string;
   personal_name: string;
   level: number;
-  experience_points: number;
   personal_credits: number;
   promotion_cost_credits: number | null;
   is_active: boolean;
@@ -304,19 +300,7 @@ export function ResearchPanel({ now }: { now: number }) {
               {visibleRanks.map((rankItem) => {
                 const rankNodes = member.nodes.filter((node) => node.rank === rankItem.rank);
                 const rankIsUnlocked = rankItem.status === "active" || rankItem.status === "mastered";
-                const rankIsQualifying = rankItem.status === "qualifying";
-                const rankTaskRequired = rankItem.qualification_work_units_required ?? 0;
-                const rankTaskCompleted = Math.min(
-                  rankTaskRequired,
-                  rankItem.qualifying_work_units_completed ?? 0,
-                );
-                const rankTaskConfigured = Boolean(rankItem.qualification_configured && rankTaskRequired > 0);
-                const showRankTask = !rankIsUnlocked && (
-                  rankIsQualifying || rankTaskConfigured || rankItem.rank === nextRank
-                );
-                const rankTaskProgress = rankTaskRequired > 0
-                  ? Math.max(0, Math.min(100, (rankTaskCompleted / rankTaskRequired) * 100))
-                  : 0;
+                const showRankGate = !rankIsUnlocked;
                 return (
                   <section
                     className={"crew-research__rank-group crew-research__nodes--rank-" + rankItem.rank}
@@ -493,36 +477,17 @@ export function ResearchPanel({ now }: { now: number }) {
                           <p className="crew-research__empty">No hay nodos registrados en esta generación.</p>
                         ) : null}
                         </div>
-                      ) : showRankTask ? (
+                      ) : showRankGate ? (
                         <div className="crew-research__rank-task">
                           <div className="crew-research__rank-task-heading">
-                            <strong>Acreditación de la generación</strong>
-                            <span>{rankIsQualifying ? "En curso" : "Requisito"}</span>
+                            <strong>Generación bloqueada</strong>
+                            <span>{rankItem.rank > member.level ? "Nivel requerido" : "En espera"}</span>
                           </div>
-                          {rankTaskConfigured ? (
-                            <>
-                              <div className="crew-research__rank-task-progress">
-                                <span>Trabajo registrado</span>
-                                <strong>
-                                  {formatResearchQuantity(rankTaskCompleted)}
-                                  {" / "}
-                                  {formatResearchQuantity(rankTaskRequired)}
-                                </strong>
-                              </div>
-                              <div
-                                className="crew-research__progress"
-                                role="progressbar"
-                                aria-label={"Progreso de acreditación de la generación " + generationRoman(rankItem.rank)}
-                                aria-valuemin={0}
-                                aria-valuemax={100}
-                                aria-valuenow={Math.round(rankTaskProgress)}
-                              >
-                                <span style={{ width: rankTaskProgress + "%" }} />
-                              </div>
-                            </>
-                          ) : (
-                            <p>La tarea de acreditación de esta generación aún no está configurada.</p>
-                          )}
+                          <p>
+                            {rankItem.rank > member.level
+                              ? "Alcanza la generación " + generationRoman(rankItem.rank) + " para acceder."
+                              : "Desbloquea todos los nodos de la generación anterior para acceder."}
+                          </p>
                         </div>
                       ) : null}
                     </div>
