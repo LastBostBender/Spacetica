@@ -80,14 +80,12 @@ type FabricationJob = {
   paused?: boolean;
   paused_remaining_seconds?: number | null;
 };
-type FabricationPauseState = {
-  job_id: string;
-  paused: boolean;
-  paused_remaining_seconds: number;
-};
 type FabricationPayload = {
   recipes: FabricationRecipe[];
+  active_jobs: FabricationJob[];
   active_job: FabricationJob | null;
+  active_job_count: number;
+  max_concurrent_jobs: number;
   server_now: string;
 };
 type LearnedFabricationRecipe = {
@@ -329,9 +327,9 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
   const [error, setError] = useState<string | null>(null);
   const [serverOffsetMs, setServerOffsetMs] = useState(0);
   const [clockNow, setClockNow] = useState(() => Date.now());
-  const lastJobProgressRef = useRef<{ jobId: string; producedUnits: number } | null>(null);
+  const lastJobProgressRef = useRef<Record<string, number>>({});
 
-  const refresh = useCallback(async (includeCrewResearch = false, includePauseState = false) => {
+  const refresh = useCallback(async (includeCrewResearch = false) => {
     setLoading(true);
     setError(null);
     try {
@@ -339,35 +337,37 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
       const crewResearchRequest = includeCrewResearch
         ? supabase.rpc("get_crew_research")
         : Promise.resolve(null);
-      const pauseStateRequest = includePauseState
-        ? supabase.rpc("get_ship_fabrication_pause_state")
-        : Promise.resolve(null);
-      const [fabricationResponse, crewResearchResponse, pauseStateResponse] = await Promise.all([
+      const [fabricationResponse, crewResearchResponse] = await Promise.all([
         fabricationRequest,
         crewResearchRequest,
-        pauseStateRequest,
       ]);
 
       if (fabricationResponse.error) throw fabricationResponse.error;
       if (crewResearchResponse?.error) throw crewResearchResponse.error;
-      if (pauseStateResponse?.error) throw pauseStateResponse.error;
 
       const payload = fabricationResponse.data as unknown as FabricationPayload;
-      const pauseState = pauseStateResponse?.data as unknown as FabricationPauseState | null;
-      const activeJob = payload.active_job
-        ? {
-            ...payload.active_job,
-            paused: pauseState?.job_id === payload.active_job.job_id,
-            paused_remaining_seconds: pauseState?.job_id === payload.active_job.job_id
-              ? Number(pauseState.paused_remaining_seconds)
-              : null,
-          }
-        : null;
+      const activeJobs = Array.isArray(payload.active_jobs)
+        ? payload.active_jobs
+        : payload.active_job ? [payload.active_job] : [];
+      const normalizedPayload: FabricationPayload = {
+        ...payload,
+        active_jobs: activeJobs.map((job) => ({
+          ...job,
+          paused: Boolean(job.paused),
+          paused_remaining_seconds: job.paused_remaining_seconds === null
+            || job.paused_remaining_seconds === undefined
+            ? null
+            : Number(job.paused_remaining_seconds),
+        })),
+        active_job: activeJobs[0] ?? null,
+        active_job_count: activeJobs.length,
+        max_concurrent_jobs: Math.max(1, Number(payload.max_concurrent_jobs ?? 1)),
+      };
       const localNow = Date.now();
       const serverTime = Date.parse(payload.server_now);
       if (Number.isFinite(serverTime)) setServerOffsetMs(serverTime - localNow);
       setClockNow(localNow);
-      setFabrication({ ...payload, active_job: activeJob });
+      setFabrication(normalizedPayload);
 
       if (crewResearchResponse?.data) {
         setCrewResearch(crewResearchResponse.data as unknown as CrewResearchPayload);
@@ -379,40 +379,45 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
     }
   }, []);
 
-  useEffect(() => { void refresh(true, true); }, [refresh]);
+  useEffect(() => { void refresh(true); }, [refresh]);
 
-  const activeJob = fabrication?.active_job ?? null;
-  const activeJobId = activeJob?.job_id ?? null;
+  const activeJobs = fabrication?.active_jobs ?? [];
+  const activeJobCount = activeJobs.length;
+  const maxConcurrentJobs = Math.max(1, fabrication?.max_concurrent_jobs ?? 1);
+  const hasAvailableJobSlot = activeJobCount < maxConcurrentJobs;
+  const activeJobIds = activeJobs.map((job) => job.job_id).join("|");
+  const hasUnpausedJobs = activeJobs.some((job) => !job.paused);
 
   useEffect(() => {
-    if (!activeJobId || activeJob?.paused) return;
+    if (!activeJobIds || !hasUnpausedJobs) return;
     const clockTimer = window.setInterval(() => setClockNow(Date.now()), 200);
     const refreshTimer = window.setInterval(() => void refresh(), 1000);
     return () => {
       window.clearInterval(clockTimer);
       window.clearInterval(refreshTimer);
     };
-  }, [activeJobId, activeJob?.paused, refresh]);
+  }, [activeJobIds, hasUnpausedJobs, refresh]);
 
   useEffect(() => {
     const previous = lastJobProgressRef.current;
-    if (activeJob) {
-      if (
-        previous
-        && previous.jobId === activeJob.job_id
-        && activeJob.produced_units > previous.producedUnits
-      ) {
-        onTransactionComplete();
+    const next: Record<string, number> = {};
+    let progressChanged = false;
+
+    for (const job of activeJobs) {
+      const previousUnits = previous[job.job_id];
+      if (previousUnits !== undefined && job.produced_units > previousUnits) {
+        progressChanged = true;
       }
-      lastJobProgressRef.current = {
-        jobId: activeJob.job_id,
-        producedUnits: activeJob.produced_units,
-      };
-    } else if (previous) {
-      lastJobProgressRef.current = null;
-      onTransactionComplete();
+      next[job.job_id] = job.produced_units;
     }
-  }, [activeJob?.job_id, activeJob?.produced_units, onTransactionComplete]);
+
+    if (Object.keys(previous).some((jobId) => next[jobId] === undefined)) {
+      progressChanged = true;
+    }
+
+    lastJobProgressRef.current = next;
+    if (progressChanged) onTransactionComplete();
+  }, [activeJobs, onTransactionComplete]);
 
   const onboardCrew = useMemo(
     () => (crewResearch?.crew_members ?? []).filter((member) => member.is_active),
@@ -494,7 +499,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
   async function manufacture(recipe: FabricationRecipe, quantity: number) {
     if (
       busy
-      || activeJob
+      || activeJobCount >= maxConcurrentJobs
       || !recipe.unlocked
       || quantity < 1
       || quantity > recipe.max_batches
@@ -518,36 +523,23 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
     }
   }
 
-  async function toggleFabricationPause() {
-    if (!activeJob || busy !== null) return;
+  async function toggleFabricationPause(job: FabricationJob) {
+    if (busy !== null) return;
 
     setBusy("fabrication-control");
     setError(null);
     try {
-      const controlResponse = activeJob.paused
-        ? await supabase.rpc("resume_ship_fabrication")
-        : await supabase.rpc("pause_ship_fabrication");
+      const controlResponse = job.paused
+        ? await supabase.rpc("resume_ship_fabrication", { p_job_id: job.job_id })
+        : await supabase.rpc("pause_ship_fabrication", { p_job_id: job.job_id });
       if (controlResponse.error) throw controlResponse.error;
-      await refresh(false, true);
+      await refresh();
     } catch (rpcError) {
       setError(fabricationErrorMessage(rpcError));
     } finally {
       setBusy(null);
     }
   }
-
-  const remainingMs = activeJob
-    ? activeJob.paused
-      ? Math.max(0, (activeJob.paused_remaining_seconds ?? 0) * 1000)
-      : Math.max(0, Date.parse(activeJob.next_unit_at) - (clockNow + serverOffsetMs))
-    : 0;
-  const unitProgress = activeJob
-    ? Math.max(0, Math.min(100, (1 - remainingMs / (activeJob.seconds_per_unit * 1000)) * 100))
-    : 0;
-  const overallProgress = activeJob
-    ? Math.min(100, ((activeJob.produced_units + unitProgress / 100) / activeJob.total_units) * 100)
-    : 0;
-  const remainingSeconds = Math.ceil(remainingMs / 1000);
 
   return (
     <section className="ship-loadout__section ship-loadout__crafting fabrication-workshop">
@@ -557,43 +549,62 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
         <p className="fabrication-workshop__state">Consultando recetas…</p>
       ) : null}
 
-      {activeJob ? (
-        <div className="fabrication-job" aria-live="polite">
-          <div className="fabrication-job__heading">
-            <strong>{activeJob.output_name}</strong>
-            <div className="fabrication-job__actions">
-              <span className="fabrication-job__rate">
-                {activeJob.paused ? "Pausada" : remainingMs <= 0 ? "Entregando…" : remainingSeconds + " s"}
-              </span>
-              <button
-                type="button"
-                className="fabrication-job__control"
-                disabled={busy !== null}
-                onClick={() => void toggleFabricationPause()}
-              >
-                {busy === "fabrication-control" ? "…" : activeJob.paused ? "Reanudar" : "Pausar"}
-              </button>
-            </div>
-          </div>
-          <div className="fabrication-job__quantity">
-            <strong>
-              {format(activeJob.produced_units * activeJob.output_quantity)}
-              {" / "}
-              {format(activeJob.total_units * activeJob.output_quantity)}
-              {" "}{quantityUnitLabel(activeJob.output_quantity_unit)}
-            </strong>
-            <span>{activeJob.remaining_units} {activeJob.remaining_units === 1 ? "pendiente" : "pendientes"}</span>
-          </div>
-          <div
-            className="fabrication-job__track"
-            role="progressbar"
-            aria-label={"Progreso de fabricación de " + activeJob.output_name}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(overallProgress)}
-          >
-            <span style={{ width: overallProgress + "%" }} />
-          </div>
+      {activeJobs.length > 0 ? (
+        <div className="fabrication-workshop__active-jobs" aria-live="polite">
+          {activeJobs.map((job) => {
+            const remainingMs = job.paused
+              ? Math.max(0, Number(job.paused_remaining_seconds ?? 0) * 1000)
+              : Math.max(0, Date.parse(job.next_unit_at) - (clockNow + serverOffsetMs));
+            const unitProgress = Math.max(
+              0,
+              Math.min(100, (1 - remainingMs / (job.seconds_per_unit * 1000)) * 100),
+            );
+            const overallProgress = Math.min(
+              100,
+              ((job.produced_units + unitProgress / 100) / job.total_units) * 100,
+            );
+            const remainingSeconds = Math.ceil(remainingMs / 1000);
+
+            return (
+              <div className="fabrication-job" key={job.job_id}>
+                <div className="fabrication-job__heading">
+                  <strong>{job.output_name}</strong>
+                  <div className="fabrication-job__actions">
+                    <span className="fabrication-job__rate">
+                      {job.paused ? "Pausada" : remainingMs <= 0 ? "Entregando…" : remainingSeconds + " s"}
+                    </span>
+                    <button
+                      type="button"
+                      className="fabrication-job__control"
+                      disabled={busy !== null}
+                      onClick={() => void toggleFabricationPause(job)}
+                    >
+                      {busy === "fabrication-control" ? "…" : job.paused ? "Reanudar" : "Pausar"}
+                    </button>
+                  </div>
+                </div>
+                <div className="fabrication-job__quantity">
+                  <strong>
+                    {format(job.produced_units * job.output_quantity)}
+                    {" / "}
+                    {format(job.total_units * job.output_quantity)}
+                    {" "}{quantityUnitLabel(job.output_quantity_unit)}
+                  </strong>
+                  <span>{job.remaining_units} {job.remaining_units === 1 ? "pendiente" : "pendientes"}</span>
+                </div>
+                <div
+                  className="fabrication-job__track"
+                  role="progressbar"
+                  aria-label={"Progreso de fabricación de " + job.output_name}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(overallProgress)}
+                >
+                  <span style={{ width: overallProgress + "%" }} />
+                </div>
+              </div>
+            );
+          })}
         </div>
       ) : null}
 
@@ -675,7 +686,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                       max={Math.max(1, maximum)}
                       step="1"
                       value={quantity}
-                      disabled={maximum <= 1 || busy !== null || activeJob !== null}
+                      disabled={maximum <= 1 || busy !== null || !hasAvailableJobSlot}
                       aria-label={(recipe.output_quantity > 1 ? "Lotes de fabricación: " : "Unidades de fabricación: ") + recipe.output_name}
                       style={rangeStyle}
                       onChange={(event) => setQuantities((current) => ({
@@ -687,14 +698,14 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                   <button
                     type="button"
                     className="fabrication-recipe__button"
-                    disabled={maximum === 0 || busy !== null || activeJob !== null || quantity === 0}
+                    disabled={maximum === 0 || busy !== null || !hasAvailableJobSlot || quantity === 0}
                     onClick={() => void manufacture(recipe, quantity)}
                   >
                     <span>
                       {busy === recipe.recipe_code
                         ? "Iniciando…"
-                        : activeJob?.recipe_code === recipe.recipe_code
-                          ? "En curso"
+                        : !hasAvailableJobSlot
+                          ? (activeJobs.some((job) => job.recipe_code === recipe.recipe_code) ? "En curso" : "Ocupado")
                           : "Crear"}
                     </span>
                     <small>{formatFabricationDuration(recipe.seconds_per_unit * quantity)}</small>
