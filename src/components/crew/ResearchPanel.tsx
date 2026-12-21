@@ -100,9 +100,13 @@ function nodeUpdatesKnowledge(reward: Record<string, unknown>): boolean {
 const researchRewardLabels: Record<string, string> = {
   freeze_dried_protein: "Proteína liofilizada",
   cobrelite_ammunition: "Munición de cobrelita",
-  cobrelite_patch: "Parche de cobrelita",
+  cobrelite_patch: "Placa de cobrelita",
   cobrelite_bar: "Barra de cobrelita",
-  engine_leak_patch: "Actualización de motor «Parche anti-fuga»",
+  cobrelite_pipe: "Tuberías de cobrelita",
+  cobrelite_screw: "Tornillos de cobrelita",
+  cobrelite_plate: "Placa de cobrelita",
+  engine_drip_retrofeeder: "Retroalimentador de goteras",
+  engine_leak_patch: "Retroalimentador de goteras",
 };
 
 function rewardCodes(value: unknown): string[] {
