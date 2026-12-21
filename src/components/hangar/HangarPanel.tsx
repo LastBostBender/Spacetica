@@ -1253,7 +1253,7 @@ function InterplanetaryZonesView({
             </div>
 
             {!activeTrip && !hasFoodToDepart ? (
-              <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
+              <p className="hangar-travel-warning">La reserva de alimentos está agotada. El viaje puede realizarse, pero el salario de la tripulación se duplicará mientras no haya alimentos.</p>
             ) : null}
           </>
         )}
