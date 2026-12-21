@@ -170,10 +170,17 @@ function formatPercent(value: number): string {
   });
 }
 
-function teamMemberNames(members: FabricationTeamMember[]): string {
+function teamMemberContributionSummary(members: FabricationTeamMember[]): string {
   return (members ?? [])
-    .map((member) => member.personal_name + " · " + crewGenerationLabel(member.level))
-    .join(" · ");
+    .map((member) => {
+      const time = Number(member.time_contribution_percent ?? 0);
+      const resources = Number(member.resource_contribution_percent ?? 0);
+      const contribution = time > 0 || resources > 0
+        ? "−" + formatPercent(time) + "% tiempo / −" + formatPercent(resources) + "% recursos"
+        : "base";
+      return member.personal_name + " · " + crewGenerationLabel(member.level) + " · " + contribution;
+    })
+    .join(" | ");
 }
 
 function teamLevelGapLabel(
@@ -431,7 +438,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                 ? "Equipo de " + crewClassLabel(activeJob.team_class_code) + " · " + activeJob.team_size
                 : "Especialista · " + (activeJob.team_members?.[0]?.personal_name ?? "Tripulante")}
             </strong>
-            <span>{teamMemberNames(activeJob.team_members ?? [])}</span>
+            <span>{teamMemberContributionSummary(activeJob.team_members ?? [])}</span>
             {teamLevelGapLabel(
               activeJob.team_size,
               activeJob.team_highest_level,
@@ -503,7 +510,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                             ? "Equipo de " + crewClassLabel(recipe.team_class_code) + " · " + recipe.team_size
                             : "Especialista · " + (recipe.specialist_name ?? "Tripulante")}
                         </strong>
-                        <span>{teamMemberNames(recipe.team_members ?? [])}</span>
+                        <span>{teamMemberContributionSummary(recipe.team_members ?? [])}</span>
                         {teamLevelGapLabel(
                           recipe.team_size,
                           recipe.team_highest_level,
