@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Anvil, Crosshair, FlaskConical, Fuel, Layers, Radar, TagPlus, TagX, Wrench } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Anvil, Crosshair, FlaskConical, Fuel, Layers, Leaf, Radar, Shield, TagPlus, TagX, Wrench } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
@@ -36,13 +36,23 @@ type FabricationIngredient = {
   storage_source: "cargo" | "reserve_tank";
   available_quantity: number;
 };
-type FabricationTeamMember = {
+type CrewClass = "agriculture" | "engineering" | "science" | "warfare" | "defense";
+type CrewKnowledge = {
+  knowledge_type: string;
+  knowledge_code: string;
+  source_rank: number;
+  source_node_index: number;
+  learned_at: string;
+};
+type CrewResearchMember = {
   id: string;
-  personal_name: string;
+  class_code: CrewClass;
   level: number;
-  position: number;
-  time_contribution_percent?: number;
-  resource_contribution_percent?: number;
+  is_active: boolean;
+  knowledge: CrewKnowledge[];
+};
+type CrewResearchPayload = {
+  crew_members: CrewResearchMember[];
 };
 type FabricationRecipe = {
   recipe_code: string;
@@ -50,18 +60,8 @@ type FabricationRecipe = {
   output_name: string;
   output_quantity: number;
   output_quantity_unit: string;
-  output_reference_price_credits: number;
-  description: string;
   unlocked: boolean;
-  specialist_name: string | null;
-  team_class_code: string | null;
-  team_size: number;
-  team_highest_level: number | null;
-  team_lowest_level: number | null;
-  team_level_gap: number;
-  time_reduction_percent: number;
-  resource_reduction_percent: number;
-  team_members: FabricationTeamMember[];
+  team_class_code: CrewClass | null;
   seconds_per_unit: number;
   ingredients: FabricationIngredient[];
   max_batches: number;
@@ -76,21 +76,19 @@ type FabricationJob = {
   output_quantity: number;
   output_quantity_unit: string;
   seconds_per_unit: number;
-  started_at: string;
   next_unit_at: string;
-  team_class_code: string | null;
-  team_size: number;
-  team_highest_level: number | null;
-  team_lowest_level: number | null;
-  team_level_gap: number;
-  time_reduction_percent: number;
-  resource_reduction_percent: number;
-  team_members: FabricationTeamMember[];
 };
 type FabricationPayload = {
   recipes: FabricationRecipe[];
   active_job: FabricationJob | null;
   server_now: string;
+};
+type LearnedFabricationRecipe = {
+  recipe: FabricationRecipe;
+  profession: CrewClass;
+  generation: number;
+  nodeIndex: number;
+  learnedAt: string;
 };
 
 type SellGood = {
@@ -148,51 +146,32 @@ type WorkshopState = {
 
 const format = formatDisplayNumber;
 
-function crewClassLabel(classCode: string | null): string {
-  const labels: Record<string, string> = {
-    agriculture: "agricultura",
-    warfare: "guerra",
-    defense: "defensa",
-    science: "ciencia",
-    engineering: "ingeniería",
-  };
-  return classCode ? labels[classCode] ?? classCode.replaceAll("_", " ") : "profesión";
-}
+const crewClassOrder: CrewClass[] = ["agriculture", "engineering", "science", "warfare", "defense"];
+
+const crewClassLabels: Record<CrewClass, string> = {
+  agriculture: "Agricultura",
+  engineering: "Ingeniería",
+  science: "Ciencia",
+  warfare: "Guerra",
+  defense: "Defensa",
+};
+
+const crewClassIcons: Record<CrewClass, typeof Leaf> = {
+  agriculture: Leaf,
+  engineering: Wrench,
+  science: FlaskConical,
+  warfare: Crosshair,
+  defense: Shield,
+};
 
 function crewGenerationLabel(level: number): string {
   const roman = ["", "I", "II", "III", "IV", "V", "VI"];
-  return "G" + (roman[level] ?? String(level));
+  return "G " + (roman[level] ?? String(level));
 }
 
-function formatPercent(value: number): string {
-  return Number(value ?? 0).toLocaleString("es-ES", {
-    maximumFractionDigits: 2,
-  });
-}
-
-function teamMemberContributionSummary(members: FabricationTeamMember[]): string {
-  return (members ?? [])
-    .map((member) => {
-      const time = Number(member.time_contribution_percent ?? 0);
-      const resources = Number(member.resource_contribution_percent ?? 0);
-      const contribution = time > 0 || resources > 0
-        ? "−" + formatPercent(time) + "% tiempo / −" + formatPercent(resources) + "% recursos"
-        : "base";
-      return member.personal_name + " · " + crewGenerationLabel(member.level) + " · " + contribution;
-    })
-    .join(" | ");
-}
-
-function teamLevelGapLabel(
-  teamSize: number,
-  highestLevel: number | null,
-  lowestLevel: number | null,
-  gap: number,
-): string | null {
-  if (teamSize <= 2 || highestLevel === null || lowestLevel === null) return null;
-  return "Brecha de nivel: " + crewGenerationLabel(highestLevel)
-    + "–" + crewGenerationLabel(lowestLevel)
-    + " · " + gap + (gap === 1 ? " generación" : " generaciones");
+function learnedAtValue(value: string): number {
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : Number.MAX_SAFE_INTEGER;
 }
 
 function quantityUnitLabel(unit: string): string {
@@ -313,8 +292,12 @@ function workshopErrorMessage(error: unknown): string {
 
 
 
+
 function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionComplete: () => void }) {
   const [fabrication, setFabrication] = useState<FabricationPayload | null>(null);
+  const [crewResearch, setCrewResearch] = useState<CrewResearchPayload | null>(null);
+  const [selectedProfession, setSelectedProfession] = useState<CrewClass | null>(null);
+  const [selectedGeneration, setSelectedGeneration] = useState<number | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -323,18 +306,32 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
   const [clockNow, setClockNow] = useState(() => Date.now());
   const lastJobProgressRef = useRef<{ jobId: string; producedUnits: number } | null>(null);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (includeCrewResearch = false) => {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: rpcError } = await supabase.rpc("get_ship_fabrication");
-      if (rpcError) throw rpcError;
-      const payload = data as unknown as FabricationPayload;
+      const fabricationRequest = supabase.rpc("get_ship_fabrication");
+      const crewResearchRequest = includeCrewResearch
+        ? supabase.rpc("get_crew_research")
+        : Promise.resolve(null);
+      const [fabricationResponse, crewResearchResponse] = await Promise.all([
+        fabricationRequest,
+        crewResearchRequest,
+      ]);
+
+      if (fabricationResponse.error) throw fabricationResponse.error;
+      if (crewResearchResponse?.error) throw crewResearchResponse.error;
+
+      const payload = fabricationResponse.data as unknown as FabricationPayload;
       const localNow = Date.now();
       const serverTime = Date.parse(payload.server_now);
       if (Number.isFinite(serverTime)) setServerOffsetMs(serverTime - localNow);
       setClockNow(localNow);
       setFabrication(payload);
+
+      if (crewResearchResponse?.data) {
+        setCrewResearch(crewResearchResponse.data as unknown as CrewResearchPayload);
+      }
     } catch (rpcError) {
       setError(fabricationErrorMessage(rpcError));
     } finally {
@@ -342,7 +339,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
     }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { void refresh(true); }, [refresh]);
 
   const activeJob = fabrication?.active_job ?? null;
   const activeJobId = activeJob?.job_id ?? null;
@@ -376,6 +373,83 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
       onTransactionComplete();
     }
   }, [activeJob?.job_id, activeJob?.produced_units, onTransactionComplete]);
+
+  const onboardCrew = useMemo(
+    () => (crewResearch?.crew_members ?? []).filter((member) => member.is_active),
+    [crewResearch],
+  );
+
+  const availableProfessions = useMemo(
+    () => crewClassOrder.filter((classCode) => onboardCrew.some((member) => member.class_code === classCode)),
+    [onboardCrew],
+  );
+
+  const learnedRecipes = useMemo(() => {
+    if (!fabrication || !crewResearch) return [];
+
+    return fabrication.recipes.flatMap((recipe): LearnedFabricationRecipe[] => {
+      if (!recipe.unlocked || !recipe.team_class_code) return [];
+
+      const sources = onboardCrew
+        .filter((member) => member.class_code === recipe.team_class_code)
+        .flatMap((member) => member.knowledge
+          .filter((knowledge) => (
+            knowledge.knowledge_type === "recipe"
+            && knowledge.knowledge_code === recipe.recipe_code
+          ))
+          .map((knowledge) => ({
+            source: knowledge,
+            memberLevel: member.level,
+          })))
+        .sort((a, b) => (
+          learnedAtValue(a.source.learned_at) - learnedAtValue(b.source.learned_at)
+          || a.source.source_rank - b.source.source_rank
+          || a.source.source_node_index - b.source.source_node_index
+          || b.memberLevel - a.memberLevel
+        ));
+
+      const firstSource = sources[0]?.source;
+      if (!firstSource || firstSource.source_rank < 1 || firstSource.source_rank > 6) return [];
+
+      return [{
+        recipe,
+        profession: recipe.team_class_code,
+        generation: firstSource.source_rank,
+        nodeIndex: firstSource.source_node_index,
+        learnedAt: firstSource.learned_at,
+      }];
+    });
+  }, [fabrication, crewResearch, onboardCrew]);
+
+  const activeProfession = selectedProfession && availableProfessions.includes(selectedProfession)
+    ? selectedProfession
+    : availableProfessions[0] ?? null;
+
+  const professionRecipes = useMemo(
+    () => learnedRecipes.filter((entry) => entry.profession === activeProfession),
+    [learnedRecipes, activeProfession],
+  );
+
+  const availableGenerations = useMemo(
+    () => [...new Set(professionRecipes.map((entry) => entry.generation))]
+      .sort((a, b) => a - b),
+    [professionRecipes],
+  );
+
+  const activeGeneration = selectedGeneration !== null && availableGenerations.includes(selectedGeneration)
+    ? selectedGeneration
+    : availableGenerations[0] ?? null;
+
+  const visibleRecipes = useMemo(
+    () => professionRecipes
+      .filter((entry) => entry.generation === activeGeneration)
+      .sort((a, b) => (
+        learnedAtValue(a.learnedAt) - learnedAtValue(b.learnedAt)
+        || a.nodeIndex - b.nodeIndex
+        || a.recipe.output_name.localeCompare(b.recipe.output_name, "es")
+      )),
+    [professionRecipes, activeGeneration],
+  );
 
   async function manufacture(recipe: FabricationRecipe, quantity: number) {
     if (
@@ -413,51 +487,20 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
   const remainingSeconds = Math.ceil(remainingMs / 1000);
 
   return (
-    <section className="ship-loadout__section ship-loadout__crafting">
-      <div className="ship-loadout__section-head">
-        <div><p className="ship-loadout__eyebrow">Fabricación</p><h3>Mesa de creación</h3></div>
-        <Anvil size={19} strokeWidth={1.7} aria-hidden="true" />
-      </div>
+    <section className="ship-loadout__section ship-loadout__crafting fabrication-workshop">
       {error ? <p className="fabrication-workshop__error" role="alert">{error}</p> : null}
+
       {loading && !fabrication ? (
-        <p className="fabrication-workshop__state">Consultando recetas y reservas…</p>
+        <p className="fabrication-workshop__state">Consultando recetas…</p>
       ) : null}
 
       {activeJob ? (
         <div className="fabrication-job" aria-live="polite">
           <div className="fabrication-job__heading">
-            <div>
-              <span className="fabrication-job__eyebrow">Fabricación en curso</span>
-              <strong>{activeJob.output_name}</strong>
-            </div>
-            <span className="fabrication-job__rate">{format(activeJob.seconds_per_unit)} s / unidad</span>
-          </div>
-          <div className="fabrication-job__team">
-            <strong>
-              {activeJob.team_size > 1
-                ? "Equipo de " + crewClassLabel(activeJob.team_class_code) + " · " + activeJob.team_size
-                : "Especialista · " + (activeJob.team_members?.[0]?.personal_name ?? "Tripulante")}
-            </strong>
-            <span>{teamMemberContributionSummary(activeJob.team_members ?? [])}</span>
-            {teamLevelGapLabel(
-              activeJob.team_size,
-              activeJob.team_highest_level,
-              activeJob.team_lowest_level,
-              activeJob.team_level_gap,
-            ) ? (
-              <span>{teamLevelGapLabel(
-                activeJob.team_size,
-                activeJob.team_highest_level,
-                activeJob.team_lowest_level,
-                activeJob.team_level_gap,
-              )}</span>
-            ) : null}
-            {activeJob.team_size > 1 ? (
-              <span>
-                −{formatPercent(activeJob.time_reduction_percent)}% tiempo
-                {" · "}−{formatPercent(activeJob.resource_reduction_percent)}% recursos
-              </span>
-            ) : null}
+            <strong>{activeJob.output_name}</strong>
+            <span className="fabrication-job__rate">
+              {remainingMs <= 0 ? "Entregando…" : remainingSeconds + " s"}
+            </span>
           </div>
           <div className="fabrication-job__quantity">
             <strong>
@@ -466,11 +509,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
               {format(activeJob.total_units * activeJob.output_quantity)}
               {" "}{quantityUnitLabel(activeJob.output_quantity_unit)}
             </strong>
-            <span>
-              {remainingMs <= 0
-                ? "Entregando unidad…"
-                : "Siguiente unidad en " + remainingSeconds + " s"}
-            </span>
+            <span>{activeJob.remaining_units} {activeJob.remaining_units === 1 ? "pendiente" : "pendientes"}</span>
           </div>
           <div
             className="fabrication-job__track"
@@ -482,101 +521,88 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
           >
             <span style={{ width: unitProgress + "%" }} />
           </div>
-          <p className="fabrication-job__remaining">
-            {activeJob.remaining_units}
-            {" "}{activeJob.remaining_units === 1 ? "unidad pendiente" : "unidades pendientes"}
-          </p>
         </div>
       ) : null}
 
-      {fabrication ? (
+      {availableProfessions.length > 1 ? (
+        <nav className="crew-research__branches fabrication-workshop__branches" aria-label="Profesiones de fabricación">
+          {availableProfessions.map((classCode) => {
+            const Icon = crewClassIcons[classCode];
+            return (
+              <button
+                key={classCode}
+                type="button"
+                className={activeProfession === classCode ? "is-selected" : ""}
+                aria-label={crewClassLabels[classCode]}
+                aria-pressed={activeProfession === classCode}
+                title={crewClassLabels[classCode]}
+                onClick={() => {
+                  setSelectedProfession(classCode);
+                  setSelectedGeneration(null);
+                }}
+              >
+                <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
+              </button>
+            );
+          })}
+        </nav>
+      ) : null}
+
+      {availableGenerations.length > 0 ? (
+        <nav className="fabrication-workshop__generations" aria-label="Generaciones aprendidas">
+          {availableGenerations.map((generation) => (
+            <button
+              key={generation}
+              type="button"
+              className={
+                "fabrication-workshop__generation-button fabrication-workshop__generation-button--" + generation
+                + (activeGeneration === generation ? " is-selected" : "")
+              }
+              aria-pressed={activeGeneration === generation}
+              onClick={() => setSelectedGeneration(generation)}
+            >
+              {crewGenerationLabel(generation)}
+            </button>
+          ))}
+        </nav>
+      ) : null}
+
+      {visibleRecipes.length > 0 ? (
         <div className="fabrication-workshop__recipes">
-          {fabrication.recipes.map((recipe) => {
+          {visibleRecipes.map(({ recipe }) => {
             const maximum = Math.max(0, recipe.max_batches);
             const quantity = maximum
               ? Math.min(maximum, Math.max(1, quantities[recipe.recipe_code] ?? 1))
               : 0;
             const progress = maximum > 1 ? ((quantity - 1) / (maximum - 1)) * 100 : 0;
             const rangeStyle = { "--fabrication-range-progress": progress + "%" } as CSSProperties;
+            const ingredients = recipe.ingredients
+              .map((ingredient) => (
+                format(ingredient.quantity_required * Math.max(1, quantity))
+                + " " + quantityUnitLabel(ingredient.quantity_unit)
+                + " " + ingredient.name
+              ))
+              .join(" · ");
+
             return (
               <article className="fabrication-recipe" key={recipe.recipe_code}>
-                <div className="fabrication-recipe__heading">
+                <div className="fabrication-recipe__compact">
                   <div className="fabrication-recipe__identity">
                     <h4>{recipe.output_name}</h4>
-                    {recipe.unlocked ? (
-                      <div className="fabrication-recipe__team">
-                        <strong>
-                          {recipe.team_size > 1
-                            ? "Equipo de " + crewClassLabel(recipe.team_class_code) + " · " + recipe.team_size
-                            : "Especialista · " + (recipe.specialist_name ?? "Tripulante")}
-                        </strong>
-                        <span>{teamMemberContributionSummary(recipe.team_members ?? [])}</span>
-                        {teamLevelGapLabel(
-                          recipe.team_size,
-                          recipe.team_highest_level,
-                          recipe.team_lowest_level,
-                          recipe.team_level_gap,
-                        ) ? (
-                          <span>{teamLevelGapLabel(
-                            recipe.team_size,
-                            recipe.team_highest_level,
-                            recipe.team_lowest_level,
-                            recipe.team_level_gap,
-                          )}</span>
-                        ) : null}
-                        {recipe.team_size > 1 ? (
-                          <span>
-                            −{formatPercent(recipe.time_reduction_percent)}% tiempo
-                            {" · "}−{formatPercent(recipe.resource_reduction_percent)}% recursos
-                          </span>
-                        ) : null}
-                      </div>
-                    ) : (
-                      <span>Conocimiento no disponible a bordo</span>
-                    )}
+                    <span>{ingredients}</span>
                   </div>
-                  <div className="fabrication-recipe__yield">
-                    <strong>{format(recipe.output_quantity)} {quantityUnitLabel(recipe.output_quantity_unit)}</strong>
-                    <span>
-                      Precio / {quantityUnitLabel(recipe.output_quantity_unit)}
-                      {" "}<CreditAmount value={recipe.output_reference_price_credits} iconSize={10} />
-                    </span>
-                  </div>
-                </div>
-                <p className="fabrication-recipe__description">{recipe.description}</p>
-                <p className="fabrication-recipe__time">
-                  Tiempo de fabricación: {format(recipe.seconds_per_unit)} s por unidad.
-                </p>
-                <div className="fabrication-recipe__ingredients">
-                  {recipe.ingredients.map((ingredient) => (
-                    <div className="fabrication-ingredient" key={ingredient.good_code}>
-                      <div className="fabrication-ingredient__main">
-                        <strong>{ingredient.name}</strong>
-                        <span>{ingredient.storage_source === "cargo" ? "Bodega" : "Tanque de reserva"}</span>
-                      </div>
-                      <div className="fabrication-ingredient__amount">
-                        <strong>
-                          {format(ingredient.quantity_required * Math.max(1, quantity))}
-                          {" "}{quantityUnitLabel(ingredient.quantity_unit)}
-                        </strong>
-                        <span>
-                          {format(ingredient.available_quantity)}
-                          {" "}{quantityUnitLabel(ingredient.quantity_unit)} disponibles
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="fabrication-recipe__controls">
                   <label className="fabrication-recipe__slider">
-                    <span><span>Unidades</span><strong>{quantity} / {maximum}</strong></span>
+                    <span>
+                      <span>Unidades</span>
+                      <strong>{quantity} / {maximum}</strong>
+                    </span>
                     <input
                       type="range"
                       min={maximum ? 1 : 0}
                       max={Math.max(1, maximum)}
                       step="1"
                       value={quantity}
-                      disabled={!recipe.unlocked || maximum <= 1 || busy !== null || activeJob !== null}
+                      disabled={maximum <= 1 || busy !== null || activeJob !== null}
                       aria-label={"Unidades de fabricación: " + recipe.output_name}
                       style={rangeStyle}
                       onChange={(event) => setQuantities((current) => ({
@@ -588,14 +614,14 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                   <button
                     type="button"
                     className="fabrication-recipe__button"
-                    disabled={!recipe.unlocked || maximum === 0 || busy !== null || activeJob !== null || quantity === 0}
+                    disabled={maximum === 0 || busy !== null || activeJob !== null || quantity === 0}
                     onClick={() => void manufacture(recipe, quantity)}
                   >
                     {busy === recipe.recipe_code
                       ? "Iniciando…"
-                      : activeJob
-                        ? "En fabricación"
-                        : "Crear ×" + quantity}
+                      : activeJob?.recipe_code === recipe.recipe_code
+                        ? "En curso"
+                        : "Crear"}
                   </button>
                 </div>
               </article>
@@ -603,8 +629,9 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
           })}
         </div>
       ) : null}
-      {!loading && !fabrication && !error ? (
-        <p className="fabrication-workshop__state">No hay recetas disponibles.</p>
+
+      {!loading && fabrication && activeProfession && availableGenerations.length === 0 ? (
+        <p className="fabrication-workshop__state">Sin tecnologías aprendidas.</p>
       ) : null}
     </section>
   );
