@@ -16575,7 +16575,7 @@ input:focus-visible {
 
 .settings-dialog__option-copy small {
   color: var(--spacetica-ui-text-muted);
-  font-size: 8px;
+  font-size: 9px;
   line-height: 1.4;
 }
 
@@ -16675,7 +16675,7 @@ input:focus-visible {
 
 .settings-dialog__threshold-limits {
   color: var(--spacetica-ui-text-muted);
-  font-size: 8px;
+  font-size: 9px;
   font-variant-numeric: tabular-nums;
 }
 
