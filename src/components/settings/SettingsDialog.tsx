@@ -145,6 +145,7 @@ export function SettingsDialog({
       }}
     >
       <section
+        id="settings-dialog"
         className="settings-dialog"
         role="dialog"
         aria-modal="true"
