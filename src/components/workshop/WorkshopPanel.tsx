@@ -77,6 +77,13 @@ type FabricationJob = {
   output_quantity_unit: string;
   seconds_per_unit: number;
   next_unit_at: string;
+  paused?: boolean;
+  paused_remaining_seconds?: number | null;
+};
+type FabricationPauseState = {
+  job_id: string;
+  paused: boolean;
+  paused_remaining_seconds: number;
 };
 type FabricationPayload = {
   recipes: FabricationRecipe[];
@@ -172,6 +179,23 @@ function crewGenerationLabel(level: number): string {
 function learnedAtValue(value: string): number {
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? parsed : Number.MAX_SAFE_INTEGER;
+}
+
+function formatFabricationDuration(seconds: number): string {
+  const totalSeconds = Math.max(0, Math.ceil(seconds));
+  if (totalSeconds < 60) return totalSeconds + " s";
+
+  const totalMinutes = Math.floor(totalSeconds / 60);
+  const remainingSeconds = totalSeconds % 60;
+  if (totalMinutes < 60) {
+    return remainingSeconds
+      ? totalMinutes + " min " + remainingSeconds + " s"
+      : totalMinutes + " min";
+  }
+
+  const hours = Math.floor(totalMinutes / 60);
+  const remainingMinutes = totalMinutes % 60;
+  return remainingMinutes ? hours + " h " + remainingMinutes + " min" : hours + " h";
 }
 
 function quantityUnitLabel(unit: string): string {
@@ -306,7 +330,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
   const [clockNow, setClockNow] = useState(() => Date.now());
   const lastJobProgressRef = useRef<{ jobId: string; producedUnits: number } | null>(null);
 
-  const refresh = useCallback(async (includeCrewResearch = false) => {
+  const refresh = useCallback(async (includeCrewResearch = false, includePauseState = false) => {
     setLoading(true);
     setError(null);
     try {
@@ -314,20 +338,35 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
       const crewResearchRequest = includeCrewResearch
         ? supabase.rpc("get_crew_research")
         : Promise.resolve(null);
-      const [fabricationResponse, crewResearchResponse] = await Promise.all([
+      const pauseStateRequest = includePauseState
+        ? supabase.rpc("get_ship_fabrication_pause_state")
+        : Promise.resolve(null);
+      const [fabricationResponse, crewResearchResponse, pauseStateResponse] = await Promise.all([
         fabricationRequest,
         crewResearchRequest,
+        pauseStateRequest,
       ]);
 
       if (fabricationResponse.error) throw fabricationResponse.error;
       if (crewResearchResponse?.error) throw crewResearchResponse.error;
+      if (pauseStateResponse?.error) throw pauseStateResponse.error;
 
       const payload = fabricationResponse.data as unknown as FabricationPayload;
+      const pauseState = pauseStateResponse?.data as unknown as FabricationPauseState | null;
+      const activeJob = payload.active_job
+        ? {
+            ...payload.active_job,
+            paused: pauseState?.job_id === payload.active_job.job_id,
+            paused_remaining_seconds: pauseState?.job_id === payload.active_job.job_id
+              ? Number(pauseState.paused_remaining_seconds)
+              : null,
+          }
+        : null;
       const localNow = Date.now();
       const serverTime = Date.parse(payload.server_now);
       if (Number.isFinite(serverTime)) setServerOffsetMs(serverTime - localNow);
       setClockNow(localNow);
-      setFabrication(payload);
+      setFabrication({ ...payload, active_job: activeJob });
 
       if (crewResearchResponse?.data) {
         setCrewResearch(crewResearchResponse.data as unknown as CrewResearchPayload);
@@ -339,20 +378,20 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
     }
   }, []);
 
-  useEffect(() => { void refresh(true); }, [refresh]);
+  useEffect(() => { void refresh(true, true); }, [refresh]);
 
   const activeJob = fabrication?.active_job ?? null;
   const activeJobId = activeJob?.job_id ?? null;
 
   useEffect(() => {
-    if (!activeJobId) return;
+    if (!activeJobId || activeJob?.paused) return;
     const clockTimer = window.setInterval(() => setClockNow(Date.now()), 200);
     const refreshTimer = window.setInterval(() => void refresh(), 1000);
     return () => {
       window.clearInterval(clockTimer);
       window.clearInterval(refreshTimer);
     };
-  }, [activeJobId, refresh]);
+  }, [activeJobId, activeJob?.paused, refresh]);
 
   useEffect(() => {
     const previous = lastJobProgressRef.current;
@@ -478,11 +517,34 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
     }
   }
 
+  async function toggleFabricationPause() {
+    if (!activeJob || busy !== null) return;
+
+    setBusy("fabrication-control");
+    setError(null);
+    try {
+      const controlResponse = activeJob.paused
+        ? await supabase.rpc("resume_ship_fabrication")
+        : await supabase.rpc("pause_ship_fabrication");
+      if (controlResponse.error) throw controlResponse.error;
+      await refresh(false, true);
+    } catch (rpcError) {
+      setError(fabricationErrorMessage(rpcError));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   const remainingMs = activeJob
-    ? Math.max(0, Date.parse(activeJob.next_unit_at) - (clockNow + serverOffsetMs))
+    ? activeJob.paused
+      ? Math.max(0, (activeJob.paused_remaining_seconds ?? 0) * 1000)
+      : Math.max(0, Date.parse(activeJob.next_unit_at) - (clockNow + serverOffsetMs))
     : 0;
   const unitProgress = activeJob
     ? Math.max(0, Math.min(100, (1 - remainingMs / (activeJob.seconds_per_unit * 1000)) * 100))
+    : 0;
+  const overallProgress = activeJob
+    ? Math.min(100, ((activeJob.produced_units + unitProgress / 100) / activeJob.total_units) * 100)
     : 0;
   const remainingSeconds = Math.ceil(remainingMs / 1000);
 
@@ -498,9 +560,19 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
         <div className="fabrication-job" aria-live="polite">
           <div className="fabrication-job__heading">
             <strong>{activeJob.output_name}</strong>
-            <span className="fabrication-job__rate">
-              {remainingMs <= 0 ? "Entregando…" : remainingSeconds + " s"}
-            </span>
+            <div className="fabrication-job__actions">
+              <span className="fabrication-job__rate">
+                {activeJob.paused ? "Pausada" : remainingMs <= 0 ? "Entregando…" : remainingSeconds + " s"}
+              </span>
+              <button
+                type="button"
+                className="fabrication-job__control"
+                disabled={busy !== null}
+                onClick={() => void toggleFabricationPause()}
+              >
+                {busy === "fabrication-control" ? "…" : activeJob.paused ? "Reanudar" : "Pausar"}
+              </button>
+            </div>
           </div>
           <div className="fabrication-job__quantity">
             <strong>
@@ -517,9 +589,9 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
             aria-label={"Progreso de fabricación de " + activeJob.output_name}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={Math.round(unitProgress)}
+            aria-valuenow={Math.round(overallProgress)}
           >
-            <span style={{ width: unitProgress + "%" }} />
+            <span style={{ width: overallProgress + "%" }} />
           </div>
         </div>
       ) : null}
@@ -570,7 +642,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
       {visibleRecipes.length > 0 ? (
         <div className="fabrication-workshop__recipes">
           {visibleRecipes.map(({ recipe }) => {
-            const maximum = Math.max(0, recipe.max_batches);
+            const maximum = Math.min(10000, Math.max(0, recipe.max_batches));
             const quantity = maximum
               ? Math.min(maximum, Math.max(1, quantities[recipe.recipe_code] ?? 1))
               : 0;
@@ -617,11 +689,14 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                     disabled={maximum === 0 || busy !== null || activeJob !== null || quantity === 0}
                     onClick={() => void manufacture(recipe, quantity)}
                   >
-                    {busy === recipe.recipe_code
-                      ? "Iniciando…"
-                      : activeJob?.recipe_code === recipe.recipe_code
-                        ? "En curso"
-                        : "Crear"}
+                    <span>
+                      {busy === recipe.recipe_code
+                        ? "Iniciando…"
+                        : activeJob?.recipe_code === recipe.recipe_code
+                          ? "En curso"
+                          : "Crear"}
+                    </span>
+                    <small>{formatFabricationDuration(recipe.seconds_per_unit * quantity)}</small>
                   </button>
                 </div>
               </article>
