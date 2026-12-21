@@ -36,6 +36,14 @@ type FabricationIngredient = {
   storage_source: "cargo" | "reserve_tank";
   available_quantity: number;
 };
+type FabricationTeamMember = {
+  id: string;
+  personal_name: string;
+  level: number;
+  position: number;
+  time_contribution_percent?: number;
+  resource_contribution_percent?: number;
+};
 type FabricationRecipe = {
   recipe_code: string;
   output_good_code: string;
@@ -46,6 +54,15 @@ type FabricationRecipe = {
   description: string;
   unlocked: boolean;
   specialist_name: string | null;
+  team_class_code: string | null;
+  team_size: number;
+  team_highest_level: number | null;
+  team_lowest_level: number | null;
+  team_level_gap: number;
+  time_reduction_percent: number;
+  resource_reduction_percent: number;
+  team_members: FabricationTeamMember[];
+  seconds_per_unit: number;
   ingredients: FabricationIngredient[];
   max_batches: number;
 };
@@ -61,6 +78,14 @@ type FabricationJob = {
   seconds_per_unit: number;
   started_at: string;
   next_unit_at: string;
+  team_class_code: string | null;
+  team_size: number;
+  team_highest_level: number | null;
+  team_lowest_level: number | null;
+  team_level_gap: number;
+  time_reduction_percent: number;
+  resource_reduction_percent: number;
+  team_members: FabricationTeamMember[];
 };
 type FabricationPayload = {
   recipes: FabricationRecipe[];
@@ -123,6 +148,46 @@ type WorkshopState = {
 
 const format = formatDisplayNumber;
 
+function crewClassLabel(classCode: string | null): string {
+  const labels: Record<string, string> = {
+    agriculture: "agricultura",
+    warfare: "guerra",
+    defense: "defensa",
+    science: "ciencia",
+    engineering: "ingeniería",
+  };
+  return classCode ? labels[classCode] ?? classCode.replaceAll("_", " ") : "profesión";
+}
+
+function crewGenerationLabel(level: number): string {
+  const roman = ["", "I", "II", "III", "IV", "V", "VI"];
+  return "G" + (roman[level] ?? String(level));
+}
+
+function formatPercent(value: number): string {
+  return Number(value ?? 0).toLocaleString("es-ES", {
+    maximumFractionDigits: 2,
+  });
+}
+
+function teamMemberNames(members: FabricationTeamMember[]): string {
+  return (members ?? [])
+    .map((member) => member.personal_name + " · " + crewGenerationLabel(member.level))
+    .join(" · ");
+}
+
+function teamLevelGapLabel(
+  teamSize: number,
+  highestLevel: number | null,
+  lowestLevel: number | null,
+  gap: number,
+): string | null {
+  if (teamSize <= 2 || highestLevel === null || lowestLevel === null) return null;
+  return "Brecha de nivel: " + crewGenerationLabel(highestLevel)
+    + "–" + crewGenerationLabel(lowestLevel)
+    + " · " + gap + (gap === 1 ? " generación" : " generaciones");
+}
+
 function quantityUnitLabel(unit: string): string {
   if (unit === "kg") return "kg";
   if (unit === "L") return "L";
@@ -139,7 +204,7 @@ function fabricationErrorMessage(error: unknown): string {
   const message = error && typeof error === "object" && "message" in error
     ? String((error as { message?: unknown }).message ?? "")
     : typeof error === "string" ? error : "";
-  if (message.includes("FABRICATION_RECIPE_NOT_UNLOCKED")) return "La receta requiere un especialista con ese conocimiento a bordo.";
+  if (message.includes("FABRICATION_RECIPE_NOT_UNLOCKED")) return "La receta requiere un equipo de la profesión correspondiente con ese conocimiento a bordo.";
   if (message.includes("INSUFFICIENT_RECIPE_INGREDIENT")) return "No hay suficientes ingredientes en la bodega o en los tanques de reserva.";
   if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "No hay espacio libre suficiente en la bodega.";
   if (message.includes("FABRICATION_MODULE_NOT_INSTALLED")) return "El Taller de fabricación no está instalado.";
@@ -358,7 +423,34 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
               <span className="fabrication-job__eyebrow">Fabricación en curso</span>
               <strong>{activeJob.output_name}</strong>
             </div>
-            <span className="fabrication-job__rate">{activeJob.seconds_per_unit} s / unidad</span>
+            <span className="fabrication-job__rate">{format(activeJob.seconds_per_unit)} s / unidad</span>
+          </div>
+          <div className="fabrication-job__team">
+            <strong>
+              {activeJob.team_size > 1
+                ? "Equipo de " + crewClassLabel(activeJob.team_class_code) + " · " + activeJob.team_size
+                : "Especialista · " + (activeJob.team_members?.[0]?.personal_name ?? "Tripulante")}
+            </strong>
+            <span>{teamMemberNames(activeJob.team_members ?? [])}</span>
+            {teamLevelGapLabel(
+              activeJob.team_size,
+              activeJob.team_highest_level,
+              activeJob.team_lowest_level,
+              activeJob.team_level_gap,
+            ) ? (
+              <span>{teamLevelGapLabel(
+                activeJob.team_size,
+                activeJob.team_highest_level,
+                activeJob.team_lowest_level,
+                activeJob.team_level_gap,
+              )}</span>
+            ) : null}
+            {activeJob.team_size > 1 ? (
+              <span>
+                −{formatPercent(activeJob.time_reduction_percent)}% tiempo
+                {" · "}−{formatPercent(activeJob.resource_reduction_percent)}% recursos
+              </span>
+            ) : null}
           </div>
           <div className="fabrication-job__quantity">
             <strong>
@@ -404,11 +496,37 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                 <div className="fabrication-recipe__heading">
                   <div className="fabrication-recipe__identity">
                     <h4>{recipe.output_name}</h4>
-                    <span>{recipe.unlocked
-                      ? recipe.specialist_name
-                        ? "Especialista · " + recipe.specialist_name
-                        : "Conocimiento disponible"
-                      : "Conocimiento no disponible a bordo"}</span>
+                    {recipe.unlocked ? (
+                      <div className="fabrication-recipe__team">
+                        <strong>
+                          {recipe.team_size > 1
+                            ? "Equipo de " + crewClassLabel(recipe.team_class_code) + " · " + recipe.team_size
+                            : "Especialista · " + (recipe.specialist_name ?? "Tripulante")}
+                        </strong>
+                        <span>{teamMemberNames(recipe.team_members ?? [])}</span>
+                        {teamLevelGapLabel(
+                          recipe.team_size,
+                          recipe.team_highest_level,
+                          recipe.team_lowest_level,
+                          recipe.team_level_gap,
+                        ) ? (
+                          <span>{teamLevelGapLabel(
+                            recipe.team_size,
+                            recipe.team_highest_level,
+                            recipe.team_lowest_level,
+                            recipe.team_level_gap,
+                          )}</span>
+                        ) : null}
+                        {recipe.team_size > 1 ? (
+                          <span>
+                            −{formatPercent(recipe.time_reduction_percent)}% tiempo
+                            {" · "}−{formatPercent(recipe.resource_reduction_percent)}% recursos
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : (
+                      <span>Conocimiento no disponible a bordo</span>
+                    )}
                   </div>
                   <div className="fabrication-recipe__yield">
                     <strong>{format(recipe.output_quantity)} {quantityUnitLabel(recipe.output_quantity_unit)}</strong>
@@ -420,9 +538,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                 </div>
                 <p className="fabrication-recipe__description">{recipe.description}</p>
                 <p className="fabrication-recipe__time">
-                  {activeJob
-                    ? "Otra receta estará disponible al terminar el lote."
-                    : "Tiempo de fabricación: 6 s por unidad."}
+                  Tiempo de fabricación: {format(recipe.seconds_per_unit)} s por unidad.
                 </p>
                 <div className="fabrication-recipe__ingredients">
                   {recipe.ingredients.map((ingredient) => (
