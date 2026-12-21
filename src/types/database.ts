@@ -2175,6 +2175,8 @@ export type Database = {
         }[]
       }
       get_planet_market: { Args: Record<PropertyKey, never>; Returns: Json }
+      fabricate_ship_good: { Args: { p_quantity: number; p_recipe_code: string }; Returns: Json }
+      get_ship_fabrication: { Args: Record<PropertyKey, never>; Returns: Json }
       get_planet_workshop: { Args: Record<PropertyKey, never>; Returns: Json }
       get_planetary_demand_board: {
         Args: Record<PropertyKey, never>

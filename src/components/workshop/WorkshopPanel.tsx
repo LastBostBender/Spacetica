@@ -27,6 +27,30 @@ type WorkshopGood = {
   inventory_quantity: number;
 };
 
+
+type FabricationIngredient = {
+  good_code: string;
+  name: string;
+  quantity_required: number;
+  quantity_unit: string;
+  storage_source: "cargo" | "reserve_tank";
+  available_quantity: number;
+};
+type FabricationRecipe = {
+  recipe_code: string;
+  output_good_code: string;
+  output_name: string;
+  output_quantity: number;
+  output_quantity_unit: string;
+  output_reference_price_credits: number;
+  description: string;
+  unlocked: boolean;
+  specialist_name: string | null;
+  ingredients: FabricationIngredient[];
+  max_batches: number;
+};
+type FabricationPayload = { recipes: FabricationRecipe[] };
+
 type SellGood = {
   code: string;
   name: string;
@@ -91,6 +115,18 @@ function quantityUnitLabel(unit: string): string {
 
 function formatGoodQuantity(good: WorkshopGood | SellGood, quantity: number): string {
   return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit);
+}
+
+
+function fabricationErrorMessage(error: unknown): string {
+  const message = error && typeof error === "object" && "message" in error
+    ? String((error as { message?: unknown }).message ?? "")
+    : typeof error === "string" ? error : "";
+  if (message.includes("FABRICATION_RECIPE_NOT_UNLOCKED")) return "La receta requiere un especialista con ese conocimiento a bordo.";
+  if (message.includes("INSUFFICIENT_RECIPE_INGREDIENT")) return "No hay suficientes ingredientes en la bodega o en los tanques de reserva.";
+  if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "No hay espacio libre suficiente en la bodega.";
+  if (message.includes("FABRICATION_MODULE_NOT_INSTALLED")) return "El Taller de fabricación no está instalado.";
+  return backendErrorMessage(error, "No se pudo completar la fabricación.");
 }
 
 function moduleCapacitySummary(module: WorkshopModule): string[] {
@@ -186,16 +222,119 @@ function workshopErrorMessage(error: unknown): string {
   return backendErrorMessage(error, "No se pudo completar la operación. Vuelve a intentarlo.");
 }
 
-function ProductionWorkshopContent() {
+
+function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionComplete: () => void }) {
+  const [fabrication, setFabrication] = useState<FabricationPayload | null>(null);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data, error: rpcError } = await supabase.rpc("get_ship_fabrication");
+      if (rpcError) throw rpcError;
+      setFabrication(data as unknown as FabricationPayload);
+    } catch (rpcError) {
+      setError(fabricationErrorMessage(rpcError));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  async function manufacture(recipe: FabricationRecipe, quantity: number) {
+    if (busy || !recipe.unlocked || quantity < 1 || quantity > recipe.max_batches) return;
+    setBusy(recipe.recipe_code);
+    setError(null);
+    try {
+      const { error: rpcError } = await supabase.rpc("fabricate_ship_good", {
+        p_recipe_code: recipe.recipe_code,
+        p_quantity: quantity,
+      });
+      if (rpcError) throw rpcError;
+      setQuantities((current) => ({ ...current, [recipe.recipe_code]: 1 }));
+      await refresh();
+      onTransactionComplete();
+    } catch (rpcError) {
+      setError(fabricationErrorMessage(rpcError));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <section className="ship-loadout__section ship-loadout__crafting">
       <div className="ship-loadout__section-head">
-        <div>
-          <p className="ship-loadout__eyebrow">Fabricación</p>
-          <h3>Mesa de creación</h3>
-        </div>
+        <div><p className="ship-loadout__eyebrow">Fabricación</p><h3>Mesa de creación</h3></div>
         <Anvil size={19} strokeWidth={1.7} aria-hidden="true" />
       </div>
+      {error ? <p className="fabrication-workshop__error" role="alert">{error}</p> : null}
+      {loading && !fabrication ? <p className="fabrication-workshop__state">Consultando recetas y reservas…</p> : null}
+      {fabrication ? (
+        <div className="fabrication-workshop__recipes">
+          {fabrication.recipes.map((recipe) => {
+            const maximum = Math.max(0, recipe.max_batches);
+            const quantity = maximum ? Math.min(maximum, Math.max(1, quantities[recipe.recipe_code] ?? 1)) : 0;
+            const progress = maximum > 1 ? ((quantity - 1) / (maximum - 1)) * 100 : 0;
+            const rangeStyle = { "--fabrication-range-progress": progress + "%" } as CSSProperties;
+            return (
+              <article className="fabrication-recipe" key={recipe.recipe_code}>
+                <div className="fabrication-recipe__heading">
+                  <div className="fabrication-recipe__identity">
+                    <h4>{recipe.output_name}</h4>
+                    <span>{recipe.unlocked
+                      ? recipe.specialist_name ? "Especialista · " + recipe.specialist_name : "Conocimiento disponible"
+                      : "Conocimiento no disponible a bordo"}</span>
+                  </div>
+                  <div className="fabrication-recipe__yield">
+                    <strong>{format(recipe.output_quantity)} {quantityUnitLabel(recipe.output_quantity_unit)}</strong>
+                    <span>Precio <CreditAmount value={recipe.output_reference_price_credits} iconSize={10} /></span>
+                  </div>
+                </div>
+                <p className="fabrication-recipe__description">{recipe.description}</p>
+                <div className="fabrication-recipe__ingredients">
+                  {recipe.ingredients.map((ingredient) => (
+                    <div className="fabrication-ingredient" key={ingredient.good_code}>
+                      <div className="fabrication-ingredient__main">
+                        <strong>{ingredient.name}</strong>
+                        <span>{ingredient.storage_source === "cargo" ? "Bodega" : "Tanque de reserva"}</span>
+                      </div>
+                      <div className="fabrication-ingredient__amount">
+                        <strong>{format(ingredient.quantity_required * Math.max(1, quantity))} {quantityUnitLabel(ingredient.quantity_unit)}</strong>
+                        <span>{format(ingredient.available_quantity)} {quantityUnitLabel(ingredient.quantity_unit)} disponibles</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="fabrication-recipe__controls">
+                  <label className="fabrication-recipe__slider">
+                    <span><span>Ciclos</span><strong>{quantity} / {maximum}</strong></span>
+                    <input
+                      type="range" min={maximum ? 1 : 0} max={Math.max(1, maximum)} step="1"
+                      value={quantity} disabled={!recipe.unlocked || maximum <= 1 || busy !== null}
+                      aria-label={"Ciclos de fabricación: " + recipe.output_name}
+                      style={rangeStyle}
+                      onChange={(event) => setQuantities((current) => ({ ...current, [recipe.recipe_code]: Number(event.target.value) }))}
+                    />
+                  </label>
+                  <button
+                    type="button" className="fabrication-recipe__button"
+                    disabled={!recipe.unlocked || maximum === 0 || busy !== null || quantity === 0}
+                    onClick={() => void manufacture(recipe, quantity)}
+                  >
+                    {busy === recipe.recipe_code ? "Fabricando…" : "Fabricar ×" + quantity}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : null}
+      {!loading && !fabrication && !error ? <p className="fabrication-workshop__state">No hay recetas disponibles.</p> : null}
     </section>
   );
 }
@@ -349,7 +488,7 @@ export function WorkshopPanel({
     return (
       <section className="market-panel market-panel--production">
         {header}
-        {hasFabricationModule ? <ProductionWorkshopContent /> : null}
+        {hasFabricationModule ? <ProductionWorkshopContent onTransactionComplete={onTransactionComplete} /> : null}
       </section>
     );
   }
