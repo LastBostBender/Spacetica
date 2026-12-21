@@ -16754,6 +16754,25 @@ input:focus-visible {
 .fabrication-recipe__controls,
 .fabrication-ingredient { align-items: center; justify-content: space-between; gap: 10px; }
 .fabrication-recipe__identity { min-width: 0; flex-direction: column; gap: 3px; }
+.fabrication-recipe__team,
+.fabrication-job__team {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fabrication-recipe__team > strong,
+.fabrication-job__team > strong {
+  color: #81C4B7;
+  font-size: calc(9px * var(--spacetica-font-scale, 1));
+  font-weight: 650;
+}
+.fabrication-recipe__team > span,
+.fabrication-job__team > span {
+  color: #A3B0A4;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  line-height: 1.35;
+}
 .fabrication-recipe__identity h4 {
   margin: 0; color: #F2EBDD; font-size: calc(12px * var(--spacetica-font-scale, 1)); font-weight: 650;
 }
@@ -16937,8 +16956,14 @@ input:focus-visible {
   border-color: rgba(41, 55, 47, .2);
 }
 :root[data-spacetica-theme="light"] .fabrication-job__eyebrow,
-:root[data-spacetica-theme="light"] .fabrication-recipe__time {
+:root[data-spacetica-theme="light"] .fabrication-recipe__time,
+:root[data-spacetica-theme="light"] .fabrication-recipe__team > strong,
+:root[data-spacetica-theme="light"] .fabrication-job__team > strong {
   color: #28645D;
+}
+:root[data-spacetica-theme="light"] .fabrication-recipe__team > span,
+:root[data-spacetica-theme="light"] .fabrication-job__team > span {
+  color: #536157;
 }
 :root[data-spacetica-theme="light"] .fabrication-job__heading strong,
 :root[data-spacetica-theme="light"] .fabrication-job__quantity strong {
