@@ -608,7 +608,7 @@ function PlanetaryTravelView({
               ) : null}
 
               {destination && !hasFoodToDepart ? (
-                <p className="hangar-travel-warning">No hay alimentos en la expendedora. No es posible iniciar el viaje.</p>
+                <p className="hangar-travel-warning">La reserva de alimentos está agotada. El viaje puede realizarse, pero el salario de la tripulación se duplicará mientras no haya alimentos.</p>
               ) : null}
 
               {destination && !hasWaterToDepart ? (
@@ -1088,7 +1088,6 @@ function InterplanetaryZonesView({
     || selectionIsCurrent
     || previewDurationSeconds === null
     || previewFuel === null
-    || !hasFoodToDepart
     || !hasFuelToNavigate,
   );
   const returnDisabled = Boolean(
@@ -1098,7 +1097,6 @@ function InterplanetaryZonesView({
     || returningInterplanetaryTravel
     || returnDurationSeconds === null
     || returnFuel === null
-    || !hasFoodToDepart
     || !hasFuelToNavigate,
   );
 
