@@ -17011,3 +17011,48 @@ input:focus-visible {
 :root[data-spacetica-theme="light"] .fabrication-job__track {
   background: rgba(83,97,87,.2);
 }
+
+
+/* Fabrication duration label and pause/resume control. */
+.fabrication-recipe__button {
+  display: inline-flex;
+  min-height: 36px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.fabrication-recipe__button > small {
+  color: inherit;
+  font-size: calc(7px * var(--spacetica-font-scale, 1));
+  font-weight: 500;
+  line-height: 1;
+  opacity: .78;
+}
+.fabrication-job__actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+.fabrication-job__control {
+  min-height: 23px;
+  padding: 3px 7px;
+  border: 1px solid #559C90;
+  border-radius: 2px;
+  background: rgba(40,100,93,.12);
+  color: #C9EEE4;
+  font: inherit;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  font-weight: 650;
+  cursor: pointer;
+}
+.fabrication-job__control:disabled {
+  cursor: default;
+  opacity: .55;
+}
+:root[data-spacetica-theme="light"] .fabrication-job__control {
+  border-color: #28645D;
+  background: rgba(40,100,93,.06);
+  color: #22534E;
+}
