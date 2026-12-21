@@ -3,8 +3,9 @@ import { Droplets, Fuel, LoaderCircle, Utensils, X } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { formatDisplayNumber } from "../../lib/numberFormat";
+import { isSupplyNotificationEnabled, type SupplyNotificationPreferences, type SupplyResource } from "../../lib/notificationPreferences";
 
-export type SupplyResource = "fuel" | "food" | "water";
+export type { SupplyResource } from "../../lib/notificationPreferences";
 
 type ShipSupply = {
   id: string;
@@ -172,6 +173,7 @@ export function InFlightSupplyAlerts({
   carrierStatus,
   expandSignal,
   now,
+  notificationPreferences,
   onNotificationChange,
   onShipUpdated,
 }: {
@@ -182,6 +184,7 @@ export function InFlightSupplyAlerts({
   carrierStatus: string | null;
   expandSignal: number;
   now: number;
+  notificationPreferences: SupplyNotificationPreferences;
   onNotificationChange: (collapsedResources: SupplyResource[]) => void;
   onShipUpdated: () => void;
 }) {
@@ -258,7 +261,8 @@ export function InFlightSupplyAlerts({
     if (
       !isLocalFlight
       || maximum <= 0
-      || current > maximum * 0.1
+      || !isSupplyNotificationEnabled(notificationPreferences, resource)
+      || current > maximum * (notificationPreferences.resources[resource].threshold / 100)
       || dismissedAlerts.includes(alertKey)
     ) return [];
 
