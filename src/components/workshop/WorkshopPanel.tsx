@@ -218,6 +218,7 @@ function fabricationErrorMessage(error: unknown): string {
   if (message.includes("INSUFFICIENT_RECIPE_INGREDIENT")) return "No hay suficientes ingredientes en la bodega o en los tanques de reserva.";
   if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "No hay espacio libre suficiente en la bodega.";
   if (message.includes("FABRICATION_MODULE_NOT_INSTALLED")) return "El Taller de fabricación no está instalado.";
+  if (message.includes("FABRICATION_CAPACITY_REACHED")) return "El taller ya tiene ocupados todos sus puestos de fabricación.";
   return backendErrorMessage(error, "No se pudo completar la fabricación.");
 }
 
