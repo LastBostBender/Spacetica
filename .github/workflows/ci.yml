@@ -25,6 +25,8 @@ jobs:
           node-version-file: .nvmrc
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Interplanetary coordinate tests
+        run: npm test
       - name: TypeScript validation
         run: npm run typecheck
       - name: Production build

@@ -9,6 +9,8 @@ import {
 import type { Planet, Ship, System, Tables } from "../../types/database";
 import { formatFuelQuantity } from "../../lib/shipResources";
 import { formatDisplayNumber } from "../../lib/numberFormat";
+import { getZoneCellTravelTier, parseZoneCoordinate } from "../../lib/interplanetaryZones";
+import type { ZonePoint } from "../../lib/interplanetaryZones";
 
 export type HangarView = "planetary" | "zones";
 type TravelConfig = Tables<"planetary_travel_config">;
@@ -733,41 +735,10 @@ function TransitView({
 
 type ZoneSide = "inner" | "outer";
 
-type ZonePoint = {
-  coordinate: string;
-  row: number;
-  column: number;
-};
-
 type ZoneCellSelection = ZonePoint & {
   steps: number;
   percentage: number;
 };
-
-function getZoneCellTravelTier(
-  row: number,
-  column: number,
-  origin: ZonePoint | null = null,
-) {
-  const steps = origin
-    ? Math.abs(row - origin.row) + Math.abs(column - origin.column)
-    : 1
-      + Math.min(Math.abs(row - 6), Math.abs(row - 7))
-      + Math.min(Math.abs(column - 3), Math.abs(column - 4));
-  const percentage = steps <= 1 ? 15 : steps === 2 ? 25 : steps === 3 ? 50 : 75;
-
-  return { steps, percentage, fraction: percentage / 100 };
-}
-
-function parseZoneCoordinate(coordinate: string | null): ZonePoint | null {
-  if (!coordinate || !/^[A-F]([1-9]|1[0-2])$/.test(coordinate)) return null;
-
-  return {
-    coordinate,
-    row: Number(coordinate.slice(1)),
-    column: coordinate.charCodeAt(0) - 65,
-  };
-}
 
 function getZoneSide(row: number): ZoneSide {
   return row <= 6 ? "inner" : "outer";
@@ -837,7 +808,7 @@ function GlobalZoneGrid({
 
           return Array.from({ length: 6 }, (_, column) => {
             const coordinate = String.fromCharCode(65 + column) + row;
-            const tier = getZoneCellTravelTier(row, column, currentPoint);
+            const tier = getZoneCellTravelTier(row, column + 1, currentPoint);
             const isSelected = selection?.coordinate === coordinate;
             const isCurrent = currentCoordinate === coordinate;
             const isStranded = stranded && isCurrent;
@@ -1090,13 +1061,18 @@ function InterplanetaryZonesView({
     || previewFuel === null
     || !hasFuelToNavigate,
   );
+  const hasPersistedReturnOrigin = Boolean(
+    ship.local_zone_trip_id
+    && ship.local_zone_side
+    && currentPoint
+    && interplanetaryTravel,
+  );
   const returnDisabled = Boolean(
     !isInLocalZone
+    || !hasPersistedReturnOrigin
     || activeTrip
     || startingInterplanetaryTravel
     || returningInterplanetaryTravel
-    || returnDurationSeconds === null
-    || returnFuel === null
     || !hasFuelToNavigate,
   );
 
@@ -1229,6 +1205,11 @@ function InterplanetaryZonesView({
                         : "—"}
                     />
                   </div>
+                  {showingReturnEstimate && (returnDurationSeconds === null || returnFuel === null) ? (
+                    <p className="hangar-travel-estimate-note" role="status">
+                      Estimación no disponible. El servidor calculará el regreso al iniciar la maniobra.
+                    </p>
+                  ) : null}
                 </>
               )}
 

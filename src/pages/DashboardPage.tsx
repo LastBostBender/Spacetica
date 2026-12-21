@@ -376,7 +376,6 @@ export function DashboardPage() {
   const notificationReadyProbeStatuses = deployedProbeStatuses.filter((probe) => (
     probe.ready && isProbeNotificationEnabled(notificationPreferences.probes, probe.stop_reason)
   ));
-  const hangarInitialized = useRef(false);
   const visibleCarrierPortSignals = carrierPortSignals.filter((signal) => (
     !dismissedCarrierSignalKeys.includes(carrierPortSignalKey(signal))
   ));
@@ -913,8 +912,8 @@ export function DashboardPage() {
     async function loadHangarState() {
       if (!ship || !system) return;
 
-      if (!hangarInitialized.current) setHangarLoading(true);
-      if (!hangarInitialized.current) setHangarLoading(true);
+      setHangarLoading(true);
+      setTravelError(null);
       void syncServerClock();
 
       const [planetResult, configResult, travelResult, localTravelResult, shipZoneResult, planetaryDriftResult, interplanetaryDriftResult] = await Promise.all([
@@ -970,6 +969,14 @@ export function DashboardPage() {
 
       if (planetResult.error
         || configResult.error || travelResult.error || localTravelResult.error || shipZoneResult.error) {
+        setPlanets([]);
+        setTravelConfig(null);
+        setPlanetaryDriftStartedAt(null);
+        setInterplanetaryDriftStartedAt(null);
+        setInterplanetaryDriftCoordinate(null);
+        setInterplanetaryDriftSide(null);
+        setActiveTravel(null);
+        setInterplanetaryTravel(null);
         setTravelError(
           planetResult.error?.message
             ?? configResult.error?.message
@@ -986,8 +993,15 @@ export function DashboardPage() {
             .select("*")
             .eq("id", shipZoneResult.data.local_zone_trip_id)
             .maybeSingle();
-          if (storedTripError) setTravelError(storedTripError.message);
-          savedZoneTrip = storedTrip;
+          if (!active) return;
+          if (storedTripError || !storedTrip) {
+            setTravelError(
+              storedTripError?.message ?? "No se pudo recuperar el registro del desplazamiento interplanetario.",
+            );
+            savedZoneTrip = null;
+          } else {
+            savedZoneTrip = storedTrip;
+          }
         }
 
         setPlanets(planetResult.data ?? []);
@@ -1032,10 +1046,11 @@ export function DashboardPage() {
         ) {
           setHangarView("zones");
         }
-        setTravelError(null);
+        if (!shipZoneResult.data?.local_zone_trip_id || savedZoneTrip) {
+          setTravelError(null);
+        }
       }
 
-      hangarInitialized.current = true;
       setHangarLoading(false);
     }
 
