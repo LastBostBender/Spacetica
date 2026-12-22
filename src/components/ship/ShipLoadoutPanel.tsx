@@ -582,7 +582,7 @@ export function ShipLoadoutPanel({
 
   async function reloadFood(item?: CargoItem) {
     if (busyGood || !canUnpack) return;
-    setBusyGood(item.good_code);
+    setBusyGood(item?.good_code ?? "food");
     setError(null);
     setNotice(null);
     const { data, error: operationError } = await supabase.rpc("reload_ship_food");
@@ -935,6 +935,7 @@ export function ShipLoadoutPanel({
                       ? "Reduce el agua antes de retirar este módulo."
                       : null;
             return (
+              <>
               <article className="ship-module" key={module.id}>
                 <Icon size={16} strokeWidth={1.7} />
                 <div className="ship-module__identity">
@@ -994,6 +995,7 @@ export function ShipLoadoutPanel({
                   ) : null}
                 </div>
               ) : null}
+              </>
             );
           })}
         </div>
