@@ -96,13 +96,13 @@ function StorageMeter({
   occupied,
   capacity,
   unit,
-  upgradeIcon: UpgradeIcon,
+  upgradeIcons,
 }: {
   name: string;
   occupied: number;
   capacity: number;
   unit: string;
-  upgradeIcon: LucideIcon;
+  upgradeIcons: LucideIcon[];
 }) {
   const percentage = capacity > 0 ? Math.min(100, Math.max(0, occupied / capacity * 100)) : 0;
   return (
@@ -115,7 +115,7 @@ function StorageMeter({
         <span style={{ width: percentage + "%" }} />
       </div>
       <div className="ship-integrity__storage-upgrade">
-        <UpgradeIcon size={15} strokeWidth={1.7} />
+        {upgradeIcons.map((Icon, index) => <Icon key={index} size={15} strokeWidth={1.7} />)}
       </div>
     </div>
   );
@@ -198,7 +198,7 @@ function IntegrityBar({
                   occupied={storage.cargo.used_m3}
                   capacity={storage.cargo.capacity_m3}
                   unit="m³"
-                  upgradeIcon={entry.modules[0].installed_upgrade ? SquareChevronsUp : SquareDashedPlus}
+                  upgradeIcons={entry.modules.map((module) => module.installed_upgrade ? SquareChevronsUp : SquareDashedPlus)}
                 />
               ) : (
                 entry.modules.map((module) => {
@@ -212,7 +212,7 @@ function IntegrityBar({
                       occupied={occupied}
                       capacity={capacity}
                       unit="L"
-                      upgradeIcon={module.installed_upgrade ? SquareChevronsUp : SquareDashedPlus}
+                      upgradeIcons={[module.installed_upgrade ? SquareChevronsUp : SquareDashedPlus]}
                     />
                   );
                 })
