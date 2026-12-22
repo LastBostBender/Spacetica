@@ -17457,9 +17457,10 @@ input:focus-visible {
 .ship-integrity__track { display:block; height:4px; overflow:hidden; background:color-mix(in srgb,var(--spacetica-ui-text-secondary) 22%,transparent); }
 .ship-integrity__track > span { display:block; height:100%; background:var(--spacetica-ui-seafoam); box-shadow:0 0 5px color-mix(in srgb,var(--spacetica-ui-seafoam) 48%,transparent); transition:width 160ms ease; }
 .ship-integrity__hologram {
-  position:relative; margin-top:7px; padding:9px 8px 29px; border:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 42%,transparent);
-  background:linear-gradient(135deg,color-mix(in srgb,var(--spacetica-ui-neon) 10%,transparent),color-mix(in srgb,var(--spacetica-ui-panel) 30%,transparent));
-  box-shadow:inset 0 0 16px color-mix(in srgb,var(--spacetica-ui-neon) 8%,transparent),0 0 9px color-mix(in srgb,var(--spacetica-ui-neon) 9%,transparent);
+  position:relative; margin-top:0; padding:9px 8px 29px;
+  border:0; border-bottom:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 34%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--spacetica-ui-neon) 12%,transparent),color-mix(in srgb,var(--spacetica-ui-neon) 5%,transparent) 48%,color-mix(in srgb,var(--spacetica-ui-panel) 24%,transparent));
+  box-shadow:inset 0 8px 14px -12px color-mix(in srgb,var(--spacetica-ui-neon) 48%,transparent),inset 0 0 16px color-mix(in srgb,var(--spacetica-ui-neon) 7%,transparent);
   backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
 }
 .ship-integrity__berths { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px 5px; }
