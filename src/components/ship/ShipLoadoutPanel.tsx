@@ -156,6 +156,8 @@ type UnpackFoodResult = {
   max_food: number;
 };
 
+export type ShipRefillResource = "fuel" | "water";
+
 const format = formatDisplayNumber;
 const volumeNumberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 6 });
 const formatVolume = (value: number) => value > 0 && value < 0.01
@@ -286,6 +288,7 @@ export function ShipLoadoutPanel({
   onShipUpdated,
   onModulesChange,
   onStorageDetailsChange,
+  onRegisterRefillHandler,
 }: {
   canUnpack: boolean;
   canManageModules: boolean;
@@ -300,6 +303,7 @@ export function ShipLoadoutPanel({
   onShipUpdated: () => void;
   onModulesChange: (modules: ShipModule[]) => void;
   onStorageDetailsChange: (details: { cargo: { used_m3: number; capacity_m3: number }; liquid_tanks: LiquidTank[] }) => void;
+  onRegisterRefillHandler: (handler: ((resource: ShipRefillResource) => Promise<string>) | null) => void;
 }) {
   const [loadout, setLoadout] = useState<Loadout | null>(null);
   const [loading, setLoading] = useState(true);
@@ -612,6 +616,110 @@ export function ShipLoadoutPanel({
     }
     setBusyGood(null);
   }
+
+  const refillResource = useCallback(async (resource: ShipRefillResource): Promise<string> => {
+    if (!loadout) throw new Error("No se ha cargado la configuración de la nave.");
+    if (busyGood) throw new Error("Hay otra operación de suministros en curso.");
+    if (!canUnpack) throw new Error("La nave no está en una ubicación donde pueda transferir suministros.");
+    if (resource === "fuel" && !canManageModules) {
+      throw new Error("El combustible solo puede transferirse durante una parada de recarga en un planeta.");
+    }
+
+    setBusyGood("refill:" + resource);
+    setError(null);
+    setNotice(null);
+
+    try {
+      let transferred = 0;
+      if (resource === "fuel") {
+        const engine = loadout.modules.find((module) => module.family === "engine");
+        if (!engine) throw new Error("No hay un motor instalado.");
+        const acceptedFuelTypes = engine.accepted_fuel_types ?? [];
+        let current = Number(loadout.fuel.current);
+        const maximum = Number(loadout.fuel.maximum);
+        let currentFuelType = loadout.fuel.fuel_type;
+
+        for (const tank of loadout.liquid_tanks) {
+          const remainingCapacity = maximum - current;
+          if (remainingCapacity <= 0) break;
+          if (tank.functional_type !== "fuel" || !tank.fuel_type || tank.quantity_l <= 0) continue;
+          if (!acceptedFuelTypes.includes(tank.fuel_type)) continue;
+          if (current > 0 && (!currentFuelType || currentFuelType !== tank.fuel_type)) continue;
+
+          const quantity = Math.floor((Math.min(tank.quantity_l, remainingCapacity) + 1e-9) * 1000) / 1000;
+          if (quantity <= 0) continue;
+
+          const { data, error: operationError } = await supabase.rpc("transfer_liquid_tank_to_engine", {
+            p_module_id: tank.id,
+            p_quantity: quantity,
+          });
+          if (operationError) throw new Error(backendErrorMessage(operationError, unpackErrorMessage(operationError.message)));
+          const resultError = rpcErrorMessage(data);
+          if (resultError) throw new Error(unpackErrorMessage(resultError));
+
+          const result = data as { fuel?: number; fuel_added_l?: number };
+          current = Number(result.fuel ?? current + quantity);
+          currentFuelType = tank.fuel_type;
+          transferred += Number(result.fuel_added_l ?? quantity);
+        }
+
+        if (transferred <= 0) {
+          throw new Error("No hay combustible compatible disponible en los depósitos de reserva o el motor ya está lleno.");
+        }
+      } else {
+        if (!loadout.modules.some((module) => module.family === "water_tank")) {
+          throw new Error("No hay un módulo de agua instalado.");
+        }
+        let current = Number(loadout.water.current);
+        const maximum = Number(loadout.water.maximum);
+
+        for (const tank of loadout.liquid_tanks) {
+          const remainingCapacity = maximum - current;
+          if (remainingCapacity <= 0) break;
+          if (tank.functional_type !== "water" || tank.good_code !== "water" || tank.quantity_l <= 0) continue;
+
+          // The only water good currently configured is 1.00 water units per litre.
+          const quantity = Math.floor((Math.min(tank.quantity_l, remainingCapacity) + 1e-9) * 1000) / 1000;
+          if (quantity <= 0) continue;
+
+          const { data, error: operationError } = await supabase.rpc("transfer_liquid_tank_to_water", {
+            p_module_id: tank.id,
+            p_quantity: quantity,
+          });
+          if (operationError) throw new Error(backendErrorMessage(operationError, unpackErrorMessage(operationError.message)));
+          const resultError = rpcErrorMessage(data);
+          if (resultError) throw new Error(unpackErrorMessage(resultError));
+
+          const result = data as { water?: number; water_added_l?: number };
+          current = Number(result.water ?? current + quantity);
+          transferred += Number(result.water_added_l ?? quantity);
+        }
+
+        if (transferred <= 0) {
+          throw new Error("No hay agua disponible en los depósitos de reserva o el depósito de agua ya está lleno.");
+        }
+      }
+
+      const message = resource === "fuel"
+        ? formatLitres(transferred) + " L de combustible transferidos al motor."
+        : formatLitres(transferred) + " L de agua transferidos al depósito de agua.";
+      setNotice(message);
+      await load(false);
+      onShipUpdated();
+      return message;
+    } catch (refillError) {
+      const message = refillError instanceof Error ? refillError.message : String(refillError);
+      setError(message);
+      throw refillError;
+    } finally {
+      setBusyGood(null);
+    }
+  }, [loadout, busyGood, canUnpack, canManageModules, load, onShipUpdated]);
+
+  useEffect(() => {
+    onRegisterRefillHandler(refillResource);
+    return () => onRegisterRefillHandler(null);
+  }, [onRegisterRefillHandler, refillResource]);
 
   if (loading && !loadout) {
     return <section className="ship-loadout"><p className="ship-loadout__state">Consultando módulos y bodega…</p></section>;
