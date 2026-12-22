@@ -170,6 +170,22 @@ type FoodOperationResult = {
 
 export type ShipRefillResource = "fuel" | "water";
 export type ShipRefillAvailability = { fuel: boolean; water: boolean };
+export type ShipFoodControls = {
+  mountedGoodCode: string | null;
+  mountedGoodName: string | null;
+  mountedItemQuantity: number;
+  mountedFoodUnits: number;
+  current: number;
+  maximum: number;
+  legacyFoodUnits: number;
+  options: Array<{ good_code: string; name: string; quantity: number; quantity_unit: string }>;
+  busy: boolean;
+  canOperate: boolean;
+  feedback: { message: string; error: boolean } | null;
+  reload: () => void;
+  mount: (goodCode: string) => void;
+  unmount: () => void;
+};
 
 const format = formatDisplayNumber;
 const volumeNumberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 6 });
@@ -307,6 +323,7 @@ export function ShipLoadoutPanel({
   onStorageDetailsChange,
   onRegisterRefillHandler,
   onRegisterRefillAvailability,
+  onFoodControlsChange,
 }: {
   canUnpack: boolean;
   canManageModules: boolean;
@@ -324,6 +341,7 @@ export function ShipLoadoutPanel({
   onStorageDetailsChange: (details: { cargo: { used_m3: number; capacity_m3: number }; liquid_tanks: LiquidTank[] }) => void;
   onRegisterRefillHandler: (handler: ((resource: ShipRefillResource) => Promise<string>) | null) => void;
   onRegisterRefillAvailability: (availability: ShipRefillAvailability) => void;
+  onFoodControlsChange: (controls: ShipFoodControls | null) => void;
 }) {
   const [loadout, setLoadout] = useState<Loadout | null>(null);
   const [loading, setLoading] = useState(true);
@@ -623,6 +641,44 @@ export function ShipLoadoutPanel({
     setBusyGood(null);
   }
 
+
+  useEffect(() => {
+    if (!loadout) {
+      onFoodControlsChange(null);
+      return;
+    }
+
+    const options = loadout.cargo.items
+      .filter((item) => item.category === "food" && item.food_units_per_item !== null && item.quantity > 0)
+      .map((item) => ({
+        good_code: item.good_code,
+        name: item.name,
+        quantity: item.quantity,
+        quantity_unit: item.quantity_unit,
+      }));
+
+    onFoodControlsChange({
+      mountedGoodCode: loadout.food_storage.mounted_good_code,
+      mountedGoodName: loadout.food_storage.mounted_good_name,
+      mountedItemQuantity: loadout.food_storage.mounted_item_quantity,
+      mountedFoodUnits: loadout.food_storage.mounted_food_units,
+      current: loadout.food.current,
+      maximum: loadout.food.maximum,
+      legacyFoodUnits: loadout.food_storage.legacy_food_units,
+      options,
+      busy: busyGood !== null,
+      canOperate: canUnpack,
+      feedback: error ? { message: error, error: true } : notice ? { message: notice, error: false } : null,
+      reload: () => { void reloadFood(); },
+      mount: (goodCode) => {
+        const item = loadout.cargo.items.find((candidate) => candidate.good_code === goodCode);
+        if (item) void mountFood(item);
+      },
+      unmount: () => { void unmountFood(); },
+    });
+  }, [loadout, busyGood, canUnpack, error, notice, onFoodControlsChange]);
+
+  useEffect(() => () => onFoodControlsChange(null), [onFoodControlsChange]);
 
   async function storeLiquid(item: CargoItem, tank: LiquidTank, quantity: number) {
     if (quantity <= 0 || busyGood || !canUnpack) return;
