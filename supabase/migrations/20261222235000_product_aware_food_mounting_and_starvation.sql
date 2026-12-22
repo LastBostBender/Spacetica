@@ -96,7 +96,7 @@ BEGIN
   END IF;
 
   IF v_ship.mounted_food_good_code IS NOT NULL
-     OR v_ship.mounted_food_items > 0 THEN
+     AND v_ship.mounted_food_good_code IS DISTINCT FROM p_good_code THEN
     RAISE EXCEPTION 'FOOD_PRODUCT_ALREADY_MOUNTED' USING ERRCODE = '55000';
   END IF;
 
@@ -111,7 +111,7 @@ BEGIN
     RAISE EXCEPTION 'GOOD_IS_NOT_CONSUMABLE_FOOD' USING ERRCODE = '22023';
   END IF;
 
-  v_free_units := GREATEST(0, v_ship.max_food - v_ship.food_legacy);
+  v_free_units := GREATEST(0, v_ship.max_food - v_ship.food);
   IF v_free_units <= 0 THEN
     RETURN 0;
   END IF;
@@ -148,8 +148,8 @@ BEGIN
 
   UPDATE public.ships
   SET mounted_food_good_code = p_good_code,
-      mounted_food_items = v_items,
-      food = food_legacy + v_items * v_good.food_units_per_item
+      mounted_food_items = mounted_food_items + v_items,
+      food = food + v_items * v_good.food_units_per_item
   WHERE id = p_ship_id;
 
   UPDATE private.ship_food_starvation_periods
@@ -434,6 +434,28 @@ BEGIN
     END IF;
   END LOOP;
 
+  SELECT s.* INTO v_ship
+  FROM public.ships AS s
+  WHERE s.id=p_ship_id;
+
+  IF v_ship.food_legacy<=0
+     AND (v_ship.mounted_food_good_code IS NULL OR v_ship.mounted_food_items<=0)
+     AND NOT private.load_next_ship_food(p_ship_id,v_cursor) THEN
+    SELECT EXISTS (
+      SELECT 1 FROM private.ship_food_starvation_periods AS p
+      WHERE p.ship_id=p_ship_id
+        AND p.travel_type=p_travel_type
+        AND p.travel_id=p_trip_id
+        AND p.ended_at IS NULL
+    ) INTO v_has_open_starvation;
+
+    IF NOT v_has_open_starvation THEN
+      INSERT INTO private.ship_food_starvation_periods(
+        ship_id,travel_type,travel_id,started_at
+      ) VALUES (p_ship_id,p_travel_type,p_trip_id,v_cursor);
+    END IF;
+  END IF;
+
   RETURN v_consumed;
 END;
 $function$;
@@ -702,6 +724,7 @@ BEGIN
 
   IF v_ship.food<=0 THEN
     PERFORM private.load_next_ship_food(v_ship.id,NEW.departed_at);
+    SELECT s.* INTO v_ship FROM public.ships AS s WHERE s.id=NEW.ship_id;
   END IF;
 
   v_crew_count := GREATEST(1,private.get_active_ship_crew_count(v_ship.id));
