@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Anvil, Crosshair, FlaskConical, Fuel, Layers, Leaf, Radar, Shield, TagPlus, TagX, Wrench } from "lucide-react";
+import { Anvil, Cog, Crosshair, FlaskConical, Fuel, Layers, Leaf, Radar, Shield, TagPlus, TagX, Wrench } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
@@ -164,7 +164,7 @@ const crewClassLabels: Record<CrewClass, string> = {
 
 const crewClassIcons: Record<CrewClass, typeof Leaf> = {
   agriculture: Leaf,
-  engineering: Wrench,
+  engineering: Cog,
   science: FlaskConical,
   warfare: Crosshair,
   defense: Shield,
