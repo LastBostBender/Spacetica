@@ -36,7 +36,7 @@ import { CrewPanel } from "../components/crew/CrewPanel";
 import { ResearchPanel } from "../components/crew/ResearchPanel";
 import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel, type RescueMissionBoard } from "../components/missions/MissionsPanel";
-import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
+import { ShipLoadoutPanel, type ShipRefillResource } from "../components/ship/ShipLoadoutPanel";
 import { EngineRefuelingOverlay } from "../components/ship/EngineRefuelingOverlay";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { ShipIntegrityPanel, type ShipIntegrityModule, type ShipStorageDetails, type ShipCrewBerth } from "../components/ship/ShipIntegrityPanel";
@@ -333,6 +333,15 @@ export function DashboardPage() {
     cargo: { used_m3: 0, capacity_m3: 0 },
     liquid_tanks: [],
   });
+  const shipRefillHandlerRef = useRef<((resource: ShipRefillResource) => Promise<string>) | null>(null);
+  const registerShipRefillHandler = useCallback((handler: ((resource: ShipRefillResource) => Promise<string>) | null) => {
+    shipRefillHandlerRef.current = handler;
+  }, []);
+  const handleShipRefill = useCallback((resource: ShipRefillResource) => {
+    const handler = shipRefillHandlerRef.current;
+    if (!handler) return Promise.reject(new Error("La configuración de recarga aún no está disponible."));
+    return handler(resource);
+  }, []);
   const [shipCrewRoster, setShipCrewRoster] = useState<ShipCrewBerth[]>([]);
   const handleShipStorageDetailsChange = useCallback((details: ShipStorageDetails) => {
     setShipStorageDetails((current) => JSON.stringify(current) === JSON.stringify(details) ? current : details);
@@ -1993,7 +2002,16 @@ export function DashboardPage() {
               <div className="port-ship-profile__resources">
                 <ShipResourceGrid ship={displayShip} />
               </div>
-              <ShipIntegrityPanel modules={shipIntegrityModules} storage={shipStorageDetails} crew={shipCrewRoster} />
+              <ShipIntegrityPanel
+                modules={shipIntegrityModules}
+                storage={shipStorageDetails}
+                crew={shipCrewRoster}
+                canRefillFuel={isDockedAtPlanet}
+                canRefillWater={isDockedAtPlanet || Boolean(activeFuelTrip)}
+                fuelSpace={Math.max(0, Number(ship.max_fuel) - Number(ship.fuel))}
+                waterSpace={Math.max(0, Number(ship.max_water) - Number(ship.water))}
+                onRefill={handleShipRefill}
+              />
             </div>
             {activeSection === "ship" ? (
               <ShipLoadoutPanel
@@ -2003,6 +2021,7 @@ export function DashboardPage() {
                 onShipUpdated={handleShipLoadoutUpdated}
                 onModulesChange={handleShipModulesChange}
                 onStorageDetailsChange={handleShipStorageDetailsChange}
+                onRegisterRefillHandler={registerShipRefillHandler}
               />
             ) : null}
           </div>
