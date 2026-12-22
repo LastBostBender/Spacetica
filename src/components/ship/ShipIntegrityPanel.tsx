@@ -125,12 +125,15 @@ function IntegrityBar({
   entry,
   storage,
   crew,
+  expanded,
+  onToggle,
 }: {
   entry: IntegrityEntry;
   storage: ShipStorageDetails;
   crew: ShipCrewBerth[];
+  expanded: boolean;
+  onToggle: () => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
   const current = Math.max(0, Math.min(100, entry.integrity));
   const hasUpgrade = entry.modules.some((module) => Boolean(module.installed_upgrade));
   const UpgradeIcon = hasUpgrade ? SquareChevronsUp : SquareDashedPlus;
@@ -160,10 +163,10 @@ function IntegrityBar({
         type="button"
         className="ship-integrity__toggle"
         aria-expanded={expanded}
-        onClick={() => setExpanded((value) => !value)}
+        onClick={onToggle}
       >
         <span className="ship-integrity__heading">
-          <strong>{entry.name}{entry.modules.length > 1 ? " × " + entry.modules.length : ""}</strong>
+          <strong>{entry.family === "cargo_bay" ? "Contenedores" : entry.family === "liquid_tank" ? "Depósitos" : entry.name}{entry.modules.length > 1 ? " × " + entry.modules.length : ""}</strong>
           <span>{formatDisplayNumber(current)} / 100</span>
         </span>
         <span className="ship-integrity__track">
@@ -195,7 +198,7 @@ function IntegrityBar({
                   occupied={storage.cargo.used_m3}
                   capacity={storage.cargo.capacity_m3}
                   unit="m³"
-                  upgradeIcon={UpgradeIcon}
+                  upgradeIcon={entry.modules[0].installed_upgrade ? SquareChevronsUp : SquareDashedPlus}
                 />
               ) : (
                 entry.modules.map((module) => {
@@ -223,9 +226,11 @@ function IntegrityBar({
             </p>
           ) : null}
 
-          <div className="ship-integrity__upgrade" title={hasUpgrade ? "Actualización instalada" : "Se puede agregar una actualización"}>
-            <UpgradeIcon size={17} strokeWidth={1.7} />
-          </div>
+          {!isStorage ? (
+            <div className="ship-integrity__upgrade" title={hasUpgrade ? "Actualización instalada" : "Se puede agregar una actualización"}>
+              <UpgradeIcon size={17} strokeWidth={1.7} />
+            </div>
+          ) : null}
         </div>
       ) : null}
     </article>
@@ -247,6 +252,7 @@ export function ShipIntegrityPanel({
     buildEntries(modules, storageFamilies),
   ].filter((entries) => entries.length > 0);
 
+  const [expandedEntryKey, setExpandedEntryKey] = useState<string | null>(null);
   let crewOffset = 0;
   const crewByEntry = new Map<string, ShipCrewBerth[]>();
   for (const entry of groups.flat()) {
@@ -267,6 +273,8 @@ export function ShipIntegrityPanel({
               entry={entry}
               storage={storage}
               crew={crewByEntry.get(entry.key) ?? []}
+              expanded={expandedEntryKey === entry.key}
+              onToggle={() => setExpandedEntryKey((current) => current === entry.key ? null : entry.key)}
             />
           ))}
         </div>
