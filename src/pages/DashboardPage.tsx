@@ -36,7 +36,7 @@ import { CrewPanel } from "../components/crew/CrewPanel";
 import { ResearchPanel } from "../components/crew/ResearchPanel";
 import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel, type RescueMissionBoard } from "../components/missions/MissionsPanel";
-import { ShipLoadoutPanel, type ShipRefillResource } from "../components/ship/ShipLoadoutPanel";
+import { ShipLoadoutPanel, type ShipRefillResource, type ShipRefillAvailability } from "../components/ship/ShipLoadoutPanel";
 import { EngineRefuelingOverlay } from "../components/ship/EngineRefuelingOverlay";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { ShipIntegrityPanel, type ShipIntegrityModule, type ShipStorageDetails, type ShipCrewBerth } from "../components/ship/ShipIntegrityPanel";
@@ -333,6 +333,10 @@ export function DashboardPage() {
     cargo: { used_m3: 0, capacity_m3: 0 },
     liquid_tanks: [],
   });
+  const [shipRefillAvailability, setShipRefillAvailability] = useState<ShipRefillAvailability>({ fuel: false, water: false });
+  const registerShipRefillAvailability = useCallback((availability: ShipRefillAvailability) => {
+    setShipRefillAvailability((current) => current.fuel === availability.fuel && current.water === availability.water ? current : availability);
+  }, []);
   const shipRefillHandlerRef = useRef<((resource: ShipRefillResource) => Promise<string>) | null>(null);
   const registerShipRefillHandler = useCallback((handler: ((resource: ShipRefillResource) => Promise<string>) | null) => {
     shipRefillHandlerRef.current = handler;
@@ -2006,8 +2010,8 @@ export function DashboardPage() {
                 modules={shipIntegrityModules}
                 storage={shipStorageDetails}
                 crew={shipCrewRoster}
-                canRefillFuel={isDockedAtPlanet}
-                canRefillWater={isDockedAtPlanet || Boolean(activeFuelTrip)}
+                canRefillFuel={shipRefillAvailability.fuel}
+                canRefillWater={shipRefillAvailability.water}
                 fuelSpace={Math.max(0, Number(ship.max_fuel) - Number(ship.fuel))}
                 waterSpace={Math.max(0, Number(ship.max_water) - Number(ship.water))}
                 onRefill={handleShipRefill}
@@ -2022,6 +2026,7 @@ export function DashboardPage() {
                 onModulesChange={handleShipModulesChange}
                 onStorageDetailsChange={handleShipStorageDetailsChange}
                 onRegisterRefillHandler={registerShipRefillHandler}
+                onRegisterRefillAvailability={registerShipRefillAvailability}
               />
             ) : null}
           </div>
