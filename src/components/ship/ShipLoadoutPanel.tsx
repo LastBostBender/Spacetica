@@ -285,6 +285,7 @@ export function ShipLoadoutPanel({
   currentProbeLocation,
   onShipUpdated,
   onModulesChange,
+  onStorageDetailsChange,
 }: {
   canUnpack: boolean;
   canManageModules: boolean;
@@ -298,6 +299,7 @@ export function ShipLoadoutPanel({
   } | null;
   onShipUpdated: () => void;
   onModulesChange: (modules: ShipModule[]) => void;
+  onStorageDetailsChange: (details: { cargo: { used_m3: number; capacity_m3: number }; liquid_tanks: LiquidTank[] }) => void;
 }) {
   const [loadout, setLoadout] = useState<Loadout | null>(null);
   const [loading, setLoading] = useState(true);
@@ -333,15 +335,18 @@ export function ShipLoadoutPanel({
       if (loadError) {
         setLoadout(null);
         onModulesChange([]);
+        onStorageDetailsChange({ cargo: { used_m3: 0, capacity_m3: 0 }, liquid_tanks: [] });
         setError(backendErrorMessage(loadError, "No se pudo consultar la configuración de la nave."));
       } else if (data === null) {
         setLoadout(null);
         onModulesChange([]);
+        onStorageDetailsChange({ cargo: { used_m3: 0, capacity_m3: 0 }, liquid_tanks: [] });
         setError("No se encontró una configuración de nave disponible.");
       } else {
         const nextLoadout = data as unknown as Loadout;
         setLoadout(nextLoadout);
         onModulesChange(nextLoadout.modules);
+        onStorageDetailsChange({ cargo: nextLoadout.cargo, liquid_tanks: nextLoadout.liquid_tanks });
         setError(null);
       }
     } catch (loadException) {
@@ -357,7 +362,7 @@ export function ShipLoadoutPanel({
         setLoading(false);
       }
     }
-  }, [onModulesChange]);
+  }, [onModulesChange, onStorageDetailsChange]);
 
   useEffect(() => {
     void load();
