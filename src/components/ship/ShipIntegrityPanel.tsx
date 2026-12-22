@@ -423,7 +423,7 @@ export function ShipIntegrityPanel({
             <div className="ship-food-modal__list">
               {(foodControls?.options ?? []).map((item) => (
                 <button type="button" className="ship-food-option" key={item.good_code}
-                  disabled={!foodControls?.canOperate || foodControls.busy}
+                  disabled={!foodControls || !foodControls.canOperate || foodControls.busy}
                   onClick={() => { foodControls.mount(item.good_code); setFoodSelectorOpen(false); }}>
                   <span>
                     <strong>{item.name}</strong>
