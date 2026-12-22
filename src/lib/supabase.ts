@@ -11,7 +11,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
 }
 
 const dataHoleEvent = "spacetica:data-hole";
-const supabaseBaseUrl = supabaseUrl.replace(/\\/+$/, "");
+const supabaseBaseUrl = supabaseUrl.replace(/\/+$/, "");
 
 const sessionAwareFetch: typeof fetch = async (input, init) => {
   const response = await fetch(input, init);
