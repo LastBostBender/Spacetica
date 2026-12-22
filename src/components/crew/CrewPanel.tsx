@@ -17,6 +17,7 @@ import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { useAuth } from "../../hooks/useAuth";
 import { ModuleHeader } from "../ModuleHeader";
+import { ModuleLoadingState } from "../ModuleLoadingState";
 import { CreditAmount } from "../CreditAmount";
 
 type CrewClass = "agriculture" | "engineering" | "science" | "warfare" | "defense";
@@ -911,9 +912,7 @@ export function CrewPanel({
       {notice ? <p className="crew-panel__feedback crew-panel__feedback--success" role="status">{notice}</p> : null}
 
       {loading && !agency ? (
-        <div className="crew-panel__loading">
-          {isAtJumpPort ? "Sincronizando la agencia de contratación…" : "Sincronizando tripulación…"}
-        </div>
+        <ModuleLoadingState message={isAtJumpPort ? "Sincronizando la agencia de contratación…" : "Sincronizando tripulación…"} />
       ) : null}
 
       {!loading && !agency ? (
