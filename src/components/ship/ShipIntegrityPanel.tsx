@@ -8,6 +8,7 @@ import {
   Shield,
   SquareChevronsUp,
   SquareDashedPlus,
+  RotateCcwSquare,
   UserRoundPlus,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -24,6 +25,7 @@ export type ShipIntegrityModule = {
   liquid_capacity_l: number;
   crew_capacity?: number;
   installed_upgrade?: string | null;
+  accepted_fuel_types?: string[];
 };
 
 export type ShipStorageDetails = {
@@ -34,6 +36,9 @@ export type ShipStorageDetails = {
     capacity_l: number;
     quantity_l: number;
     free_l: number;
+    good_code: string | null;
+    functional_type: string | null;
+    fuel_type: string | null;
   }>;
 };
 
@@ -127,18 +132,27 @@ function IntegrityBar({
   crew,
   expanded,
   onToggle,
+  onRefill,
+  refillDisabled,
+  refillBusy,
+  refillFeedback,
 }: {
   entry: IntegrityEntry;
   storage: ShipStorageDetails;
   crew: ShipCrewBerth[];
   expanded: boolean;
   onToggle: () => void;
+  onRefill?: () => void;
+  refillDisabled?: boolean;
+  refillBusy?: boolean;
+  refillFeedback?: { message: string; error: boolean } | null;
 }) {
   const current = Math.max(0, Math.min(100, entry.integrity));
   const hasUpgrade = entry.modules.some((module) => Boolean(module.installed_upgrade));
   const UpgradeIcon = hasUpgrade ? SquareChevronsUp : SquareDashedPlus;
   const isRoom = entry.family === "room";
   const isStorage = storageFamilies.includes(entry.family);
+  const refillResource = entry.family === "engine" ? "fuel" : entry.family === "water_tank" ? "water" : null;
   const berthCapacity = entry.modules.reduce((sum, module) => sum + (module.crew_capacity ?? 0), 0);
   const freeBerths = Math.max(0, berthCapacity - 1 - crew.length);
   const roomSlots = isRoom
@@ -226,6 +240,24 @@ function IntegrityBar({
             </p>
           ) : null}
 
+          {refillResource && onRefill ? (
+            <button
+              type="button"
+              className="ship-integrity__refill"
+              title={refillResource === "fuel" ? "Recargar motor desde los depósitos compatibles" : "Recargar agua desde los depósitos de reserva"}
+              aria-label={refillResource === "fuel" ? "Recargar combustible" : "Recargar agua"}
+              aria-busy={Boolean(refillBusy)}
+              disabled={Boolean(refillDisabled || refillBusy)}
+              onClick={onRefill}
+            >
+              <RotateCcwSquare size={17} strokeWidth={1.7} />
+            </button>
+          ) : null}
+          {refillFeedback ? (
+            <p className={"ship-integrity__refill-feedback" + (refillFeedback.error ? " is-error" : "")} role={refillFeedback.error ? "alert" : "status"}>
+              {refillFeedback.message}
+            </p>
+          ) : null}
           {!isStorage ? (
             <div className="ship-integrity__upgrade" title={hasUpgrade ? "Actualización instalada" : "Se puede agregar una actualización"}>
               <UpgradeIcon size={17} strokeWidth={1.7} />
@@ -241,10 +273,20 @@ export function ShipIntegrityPanel({
   modules,
   storage,
   crew,
+  canRefillFuel,
+  canRefillWater,
+  fuelSpace,
+  waterSpace,
+  onRefill,
 }: {
   modules: ShipIntegrityModule[];
   storage: ShipStorageDetails;
   crew: ShipCrewBerth[];
+  canRefillFuel: boolean;
+  canRefillWater: boolean;
+  fuelSpace: number;
+  waterSpace: number;
+  onRefill: (resource: "fuel" | "water") => Promise<string>;
 }) {
   const groups = [
     buildEntries(modules, instanceFamilies),
@@ -253,6 +295,27 @@ export function ShipIntegrityPanel({
   ].filter((entries) => entries.length > 0);
 
   const [expandedEntryKey, setExpandedEntryKey] = useState<string | null>(null);
+  const [refillingResource, setRefillingResource] = useState<"fuel" | "water" | null>(null);
+  const [refillFeedback, setRefillFeedback] = useState<{ resource: "fuel" | "water"; message: string; error: boolean } | null>(null);
+
+  async function refill(resource: "fuel" | "water") {
+    if (refillingResource) return;
+    setRefillingResource(resource);
+    setRefillFeedback(null);
+    try {
+      const message = await onRefill(resource);
+      setRefillFeedback({ resource, message, error: false });
+    } catch (refillError) {
+      setRefillFeedback({
+        resource,
+        message: refillError instanceof Error ? refillError.message : "No se pudo completar la recarga.",
+        error: true,
+      });
+    } finally {
+      setRefillingResource(null);
+    }
+  }
+
   let crewOffset = 0;
   const crewByEntry = new Map<string, ShipCrewBerth[]>();
   for (const entry of groups.flat()) {
@@ -275,6 +338,24 @@ export function ShipIntegrityPanel({
               crew={crewByEntry.get(entry.key) ?? []}
               expanded={expandedEntryKey === entry.key}
               onToggle={() => setExpandedEntryKey((current) => current === entry.key ? null : entry.key)}
+              onRefill={entry.family === "engine"
+                ? () => void refill("fuel")
+                : entry.family === "water_tank" ? () => void refill("water") : undefined}
+              refillDisabled={entry.family === "engine"
+                ? !canRefillFuel || fuelSpace <= 0 || !entry.modules.some((module) =>
+                    storage.liquid_tanks.some((tank) => tank.functional_type === "fuel"
+                      && tank.quantity_l > 0 && Boolean(tank.fuel_type)
+                      && (module.accepted_fuel_types ?? []).includes(tank.fuel_type!)),
+                  )
+                : entry.family === "water_tank"
+                  ? !canRefillWater || waterSpace <= 0 || !storage.liquid_tanks.some((tank) =>
+                      tank.functional_type === "water" && tank.good_code === "water" && tank.quantity_l > 0,
+                    )
+                  : true}
+              refillBusy={Boolean(refillingResource)}
+              refillFeedback={refillFeedback?.resource === (entry.family === "engine" ? "fuel" : entry.family === "water_tank" ? "water" : null)
+                ? refillFeedback
+                : null}
             />
           ))}
         </div>
