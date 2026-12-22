@@ -17102,3 +17102,23 @@ input:focus-visible {
 :root[data-spacetica-theme="dark"] .module-loading-state {
   color: var(--spacetica-ui-text-secondary);
 }
+
+
+/* Crew and research use the same full-content loading geometry as the other modules. */
+.crew-panel.is-loading {
+  height: 100%;
+  min-height: 0;
+}
+.crew-panel.is-loading > .module-loading-state {
+  flex: 1 1 0;
+}
+.crew-research.is-loading {
+  height: 100%;
+  min-height: 0;
+}
+.crew-research.is-loading > .crew-research__sticky-controls {
+  flex: 0 0 auto;
+}
+.crew-research.is-loading > .module-loading-state {
+  flex: 1 1 0;
+}
