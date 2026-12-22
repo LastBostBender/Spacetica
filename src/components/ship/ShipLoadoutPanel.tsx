@@ -667,7 +667,8 @@ export function ShipLoadoutPanel({
         }
 
         if (transferred <= 0) {
-          throw new Error("No hay combustible compatible disponible en los depósitos de reserva o el motor ya está lleno.");
+          await load(false);
+          return "";
         }
       } else {
         if (!loadout.modules.some((module) => module.family === "water_tank")) {
@@ -699,7 +700,8 @@ export function ShipLoadoutPanel({
         }
 
         if (transferred <= 0) {
-          throw new Error("No hay agua disponible en los depósitos de reserva o el depósito de agua ya está lleno.");
+          await load(false);
+          return "";
         }
       }
 
@@ -735,7 +737,7 @@ export function ShipLoadoutPanel({
         && Boolean(tank.fuel_type)
         && acceptedFuelTypes.includes(tank.fuel_type!)
         && tank.quantity_l > 0
-        && (currentFuel <= 0 || currentFuelType === tank.fuel_type));
+        && (currentFuel <= 0 || currentFuelType === tank.fuel_type)));
     const hasWaterModule = Boolean(loadout?.modules.some((module) => module.family === "water_tank"));
     const hasWater = Boolean(loadout?.liquid_tanks.some((tank) =>
       tank.functional_type === "water" && tank.good_code === "water" && tank.quantity_l > 0,
