@@ -849,6 +849,11 @@ export function CrewPanel({
   }
 
   const ownedCrew = agency?.crew_members ?? [];
+  // Reserve members are managed from the recruitment agency at a jump port.
+  // Away from port, the roster represents only personnel currently aboard.
+  const visibleCrew = isAtJumpPort
+    ? ownedCrew
+    : ownedCrew.filter((member) => member.status === "onboard");
   const slotsByClass = new Map((agency?.slots ?? []).map((slot) => [slot.class_code, slot]));
   const recruitmentUnlocked = canRecruit && agency?.is_at_port === true;
   const hasFreeBerth = Boolean(
@@ -873,8 +878,8 @@ export function CrewPanel({
     .map((classCode) => slotsByClass.get(classCode)?.candidate_id ?? "")
     .filter(Boolean)
     .join("|");
-  const firstOwnedMemberId = ownedCrew[0]?.id ?? null;
-  const ownedMemberIds = ownedCrew.map((member) => member.id).join("|");
+  const firstOwnedMemberId = visibleCrew[0]?.id ?? null;
+  const ownedMemberIds = visibleCrew.map((member) => member.id).join("|");
 
   useEffect(() => {
     if (!firstAgencyCandidateId) return;
@@ -1040,13 +1045,15 @@ export function CrewPanel({
 
       {agency && showCrewView ? (
         <section className="crew-panel__roster">
-          {ownedCrew.length === 0 ? (
+          {visibleCrew.length === 0 ? (
             <div className="crew-panel__empty-roster">
-              Todavía no has contratado personal. Los candidatos que contrates se incorporarán aquí.
+              {ownedCrew.length === 0
+                ? "Todavía no has contratado personal. Los candidatos que contrates se incorporarán aquí."
+                : "No hay tripulantes embarcados. El personal en reserva solo está disponible en el planeta-puerto."}
             </div>
           ) : (
             <div className="crew-panel__roster-list">
-              {ownedCrew.map((member) => {
+              {visibleCrew.map((member) => {
                 const presentation = classPresentation[member.class_code];
                 const Icon = presentation.icon;
                 const expanded = expandedMemberId === member.id;
