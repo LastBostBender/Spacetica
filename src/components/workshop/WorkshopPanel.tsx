@@ -562,7 +562,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
   }
 
   return (
-    <section className="ship-loadout__section ship-loadout__crafting fabrication-workshop">
+    <section className="fabrication-workshop">
       {error ? <p className="fabrication-workshop__error" role="alert">{error}</p> : null}
 
       {activeJobs.length > 0 ? (
@@ -582,7 +582,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
             const remainingSeconds = Math.ceil(remainingMs / 1000);
 
             return (
-              <div className="fabrication-job" key={job.job_id}>
+              <article className="fabrication-job" key={job.job_id}>
                 <div className="fabrication-job__heading">
                   <strong>{job.output_name}</strong>
                   <div className="fabrication-job__actions">
@@ -618,7 +618,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                 >
                   <span style={{ width: overallProgress + "%" }} />
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
@@ -669,7 +669,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
 
       {visibleRecipes.length > 0 ? (
         <div className="fabrication-workshop__recipes">
-          {visibleRecipes.map(({ recipe }) => {
+          {visibleRecipes.map(({ recipe, generation }) => {
             const maximum = Math.min(10000, Math.max(0, recipe.max_batches));
             const quantity = maximum
               ? Math.min(maximum, Math.max(1, quantities[recipe.recipe_code] ?? 1))
@@ -680,7 +680,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
             const recipeId = "fabrication-recipe-details-" + recipe.recipe_code;
 
             return (
-              <article className={"fabrication-recipe" + (expanded ? " is-expanded" : "")} key={recipe.recipe_code}>
+              <article className={"fabrication-recipe fabrication-recipe--generation-" + generation + (expanded ? " is-expanded" : "")} key={recipe.recipe_code}>
                 <button
                   type="button"
                   className="fabrication-recipe__summary"
@@ -692,7 +692,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                   <ChevronDown className={expanded ? "is-expanded" : ""} size={15} aria-hidden="true" />
                 </button>
                 {expanded ? (
-                  <div className="fabrication-recipe__details" id={recipeId}>
+                  <div className="crew-hologram fabrication-recipe__details" id={recipeId}>
                     <p className="fabrication-recipe__description">{fabricationRecipeDescription(recipe)}</p>
                     <ul className="fabrication-recipe__ingredients" aria-label="Ingredientes necesarios">
                       {recipe.ingredients.map((ingredient) => {
