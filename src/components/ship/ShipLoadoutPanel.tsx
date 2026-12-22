@@ -733,7 +733,7 @@ export function ShipLoadoutPanel({
     const maximumFuel = Number(loadout?.fuel.maximum ?? 0);
     const currentFuelType = loadout?.fuel.fuel_type ?? null;
     const hasCompatibleFuel = Boolean(engine)
-      && loadout!.liquid_tanks.some((tank) => tank.functional_type === "fuel"
+      && Boolean(loadout?.liquid_tanks.some((tank) => tank.functional_type === "fuel"
         && Boolean(tank.fuel_type)
         && acceptedFuelTypes.includes(tank.fuel_type!)
         && tank.quantity_l > 0
