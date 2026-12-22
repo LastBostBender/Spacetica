@@ -17133,95 +17133,170 @@ input:focus-visible {
 }
 
 
-/* Recipe cards: folded state is only the recipe name; the open state mirrors
-   the crew hologram's translucent glass strip and checklist interaction. */
-.fabrication-recipe { min-width: 0; padding: 0; border: 0; }
-.fabrication-recipe + .fabrication-recipe { border-top: 1px solid color-mix(in srgb, var(--spacetica-ui-border) 65%, transparent); }
+/* Workshop and shipyard: transparent module surface; each item is an independent market-style card. */
+.market-panel--workshop,
+.market-panel--production { background: transparent; }
+.fabrication-workshop {
+  display:flex; min-width:0; min-height:0; flex:1 1 auto; flex-direction:column; gap:9px;
+  overflow-x:hidden; overflow-y:auto; padding:0 3px 8px 0; background:transparent;
+  scrollbar-color:#586D8F transparent; scrollbar-width:thin;
+}
+.market-panel--production .fabrication-workshop { padding-top:1px; }
+.fabrication-workshop__active-jobs { display:flex; min-width:0; flex-direction:column; gap:7px; }
+.fabrication-job {
+  min-width:0; margin:0; padding:9px; border:1px solid #53665A;
+  background:linear-gradient(115deg,rgba(42,59,94,.72),rgba(25,38,66,.8));
+}
+.fabrication-job__heading strong,.fabrication-job__quantity strong { color:var(--spacetica-ui-text); }
+:root[data-spacetica-theme="light"] .fabrication-job {
+  border-color:var(--spacetica-ui-border);
+  background:linear-gradient(115deg,rgba(248,243,231,.92),rgba(232,236,225,.88));
+}
+.fabrication-workshop__recipes { display:flex; min-width:0; flex-direction:column; gap:7px; }
+.fabrication-recipe {
+  --research-rank-color:#8DBBC6;
+  --research-rank-tint:rgba(141,187,198,.11);
+  min-width:0; padding:8px 9px; border:1px solid #53665A;
+  background:linear-gradient(115deg,rgba(42,59,94,.72),rgba(25,38,66,.8));
+}
+.fabrication-recipe--generation-1 { --research-rank-color:#F2EBDD; --research-rank-tint:rgba(242,235,221,.075); }
+.fabrication-recipe--generation-2 { --research-rank-color:#95C69B; --research-rank-tint:rgba(149,198,155,.11); }
+.fabrication-recipe--generation-3 { --research-rank-color:#8DBBC6; --research-rank-tint:rgba(141,187,198,.11); }
+.fabrication-recipe--generation-4 { --research-rank-color:#D4ADBD; --research-rank-tint:rgba(212,173,189,.12); }
+.fabrication-recipe--generation-5 { --research-rank-color:#F0A18E; --research-rank-tint:rgba(240,161,142,.11); }
+.fabrication-recipe--generation-6 { --research-rank-color:#E6B06B; --research-rank-tint:rgba(230,176,107,.11); }
 .fabrication-recipe__summary {
-  display: flex; width: 100%; min-height: 39px; align-items: center; justify-content: space-between;
-  gap: 10px; border: 0; background: transparent; padding: 8px 2px;
-  color: var(--spacetica-ui-text); text-align: left; font: inherit; cursor: pointer;
+  display:flex; width:100%; min-height:34px; align-items:center; justify-content:space-between;
+  gap:10px; border:0; background:transparent; padding:2px 1px; color:var(--spacetica-ui-text);
+  text-align:left; font:inherit; cursor:pointer;
 }
-.fabrication-recipe__summary strong { min-width: 0; font-size: calc(11px * var(--spacetica-font-scale, 1)); font-weight: 650; line-height: 1.3; }
-.fabrication-recipe__summary svg { flex: 0 0 auto; color: var(--spacetica-ui-seafoam); transition: transform 160ms ease; }
-.fabrication-recipe__summary svg.is-expanded { transform: rotate(180deg); }
-.fabrication-recipe__summary:focus-visible { outline: 1px solid var(--spacetica-ui-seafoam); outline-offset: 2px; }
+.fabrication-recipe__summary strong {
+  min-width:0; color:var(--spacetica-ui-text); font-size:calc(11px * var(--spacetica-font-scale,1));
+  font-weight:650; line-height:1.3;
+}
+.fabrication-recipe__summary svg { flex:0 0 auto; color:var(--research-rank-color); transition:transform 160ms ease; }
+.fabrication-recipe__summary svg.is-expanded { transform:rotate(180deg); }
+.fabrication-recipe__summary:focus-visible { outline:1px solid var(--research-rank-color); outline-offset:2px; }
 .fabrication-recipe__details {
-  display: flex; min-width: 0; flex-direction: column; gap: 9px;
-  border-top: 1px solid color-mix(in srgb, var(--spacetica-ui-seafoam) 58%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--spacetica-ui-seafoam) 48%, transparent);
-  background: linear-gradient(100deg,
-    color-mix(in srgb, var(--spacetica-ui-seafoam) 7%, transparent),
-    color-mix(in srgb, var(--spacetica-ui-card) 24%, transparent) 14%,
-    color-mix(in srgb, var(--spacetica-ui-card-raised) 30%, transparent) 50%,
-    color-mix(in srgb, var(--spacetica-ui-card) 24%, transparent) 86%,
-    color-mix(in srgb, var(--spacetica-ui-seafoam) 7%, transparent));
-  padding: 10px 11px 9px; -webkit-backdrop-filter: blur(16px) saturate(1.22); backdrop-filter: blur(16px) saturate(1.22);
-  box-shadow: 0 -1px 13px color-mix(in srgb, var(--spacetica-ui-seafoam) 13%, transparent),
-    0 1px 15px color-mix(in srgb, var(--spacetica-ui-seafoam) 11%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-seafoam) 10%, transparent);
-  animation: crew-hologram-enter 180ms ease-out both;
+  display:flex; min-width:0; flex-direction:column; gap:9px; margin:5px -9px -8px;
+  padding:9px 12px 8px; border:0;
+  border-top:1px solid color-mix(in srgb,var(--research-rank-color) 58%,transparent);
+  border-bottom:1px solid color-mix(in srgb,var(--research-rank-color) 48%,rgba(104,214,206,.28));
+  background:linear-gradient(90deg,rgba(16,25,49,.05) 0%,
+    color-mix(in srgb,var(--research-rank-tint) 74%,rgba(22,31,62,.76)) 12%,
+    rgba(27,37,72,.84) 50%,
+    color-mix(in srgb,var(--research-rank-tint) 74%,rgba(22,31,62,.76)) 88%,rgba(16,25,49,.05) 100%);
+  box-shadow:0 -1px 13px color-mix(in srgb,var(--research-rank-color) 16%,transparent),
+    0 1px 15px color-mix(in srgb,var(--research-rank-color) 12%,rgba(104,214,206,.1)),
+    inset 0 10px 20px -20px rgba(203,193,255,.55),
+    inset 0 -10px 20px -20px rgba(104,214,206,.55);
+  animation:crew-hologram-enter 180ms ease-out both;
 }
-.fabrication-recipe__description { margin: 0; color: var(--spacetica-ui-text-secondary); font-size: calc(9px * var(--spacetica-font-scale, 1)); line-height: 1.45; }
-.fabrication-recipe__ingredients { display: flex; min-width: 0; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fabrication-recipe__description { margin:0; color:var(--spacetica-ui-text-secondary); font-size:calc(9px * var(--spacetica-font-scale,1)); line-height:1.45; }
+.fabrication-recipe__ingredients { display:flex; min-width:0; flex-direction:column; gap:6px; margin:0; padding:0; list-style:none; }
 .fabrication-recipe__ingredients li {
-  display: grid; min-width: 0; grid-template-columns: 15px minmax(0, 1fr) auto;
-  align-items: center; gap: 3px 7px; color: var(--spacetica-ui-text-secondary); font-size: calc(9px * var(--spacetica-font-scale, 1));
+  display:grid; min-width:0; grid-template-columns:15px minmax(0,1fr) auto;
+  align-items:center; gap:3px 7px; color:var(--spacetica-ui-text-secondary); font-size:calc(9px * var(--spacetica-font-scale,1));
 }
-.fabrication-recipe__ingredients li > svg { grid-row: 1 / span 2; color: var(--spacetica-ui-coral); }
-.fabrication-recipe__ingredients li.is-complete > svg { color: var(--spacetica-ui-seafoam); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--spacetica-ui-seafoam) 38%, transparent)); }
-.fabrication-recipe__ingredient-name { min-width: 0; overflow-wrap: anywhere; }
-.fabrication-recipe__ingredients li strong { color: var(--spacetica-ui-text); font-size: calc(9px * var(--spacetica-font-scale, 1)); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.fabrication-recipe__ingredients li small { grid-column: 2 / -1; color: var(--spacetica-ui-text-muted); font-size: calc(8px * var(--spacetica-font-scale, 1)); }
-.fabrication-recipe__divider { height: 1px; background: color-mix(in srgb, var(--spacetica-ui-seafoam) 34%, var(--spacetica-ui-border)); }
-.fabrication-recipe__controls { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
-.fabrication-recipe__controls .fabrication-recipe__slider > span { color: var(--spacetica-ui-text-secondary); font-size: calc(8px * var(--spacetica-font-scale, 1)); }
-.fabrication-recipe__controls .fabrication-recipe__slider > span strong { color: var(--spacetica-ui-text); font-variant-numeric: tabular-nums; }
+.fabrication-recipe__ingredients li > svg { grid-row:1 / span 2; color:var(--spacetica-ui-coral); }
+.fabrication-recipe__ingredients li.is-complete > svg {
+  color:var(--spacetica-ui-seafoam);
+  filter:drop-shadow(0 0 4px color-mix(in srgb,var(--spacetica-ui-seafoam) 38%,transparent));
+}
+.fabrication-recipe__ingredient-name { min-width:0; overflow-wrap:anywhere; }
+.fabrication-recipe__ingredients li strong {
+  color:var(--spacetica-ui-text); font-size:calc(9px * var(--spacetica-font-scale,1));
+  font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.fabrication-recipe__ingredients li small { grid-column:2 / -1; color:var(--spacetica-ui-text-muted); font-size:calc(8px * var(--spacetica-font-scale,1)); }
+.fabrication-recipe__divider { height:1px; background:color-mix(in srgb,var(--research-rank-color) 38%,var(--spacetica-ui-border)); }
+.fabrication-recipe__controls { display:grid; min-width:0; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:10px; }
+.fabrication-recipe__controls .fabrication-recipe__slider > span { color:var(--spacetica-ui-text-secondary); font-size:calc(8px * var(--spacetica-font-scale,1)); }
+.fabrication-recipe__controls .fabrication-recipe__slider > span strong { color:var(--spacetica-ui-text); font-variant-numeric:tabular-nums; }
 .fabrication-recipe__controls .fabrication-recipe__slider input {
-  width: 100%; height: 4px; margin: 5px 0 2px; border-radius: 99px; appearance: none;
-  background: linear-gradient(to right, var(--spacetica-ui-seafoam) 0 var(--fabrication-range-progress),
-    color-mix(in srgb, var(--spacetica-ui-text-muted) 28%, transparent) var(--fabrication-range-progress) 100%); cursor: pointer;
+  width:100%; height:4px; margin:5px 0 2px; border-radius:99px; appearance:none;
+  background:linear-gradient(to right,var(--research-rank-color) 0 var(--fabrication-range-progress),
+    color-mix(in srgb,var(--spacetica-ui-text-muted) 28%,transparent) var(--fabrication-range-progress) 100%); cursor:pointer;
 }
 .fabrication-recipe__controls .fabrication-recipe__slider input::-webkit-slider-thumb {
-  width: 11px; height: 11px; border: 1px solid var(--spacetica-ui-seafoam); border-radius: 50%;
-  appearance: none; background: var(--spacetica-ui-card-raised);
+  width:11px; height:11px; border:1px solid var(--research-rank-color); border-radius:50%;
+  appearance:none; background:var(--spacetica-ui-card-raised);
 }
 .fabrication-recipe__controls .fabrication-recipe__slider input::-moz-range-thumb {
-  width: 11px; height: 11px; border: 1px solid var(--spacetica-ui-seafoam); border-radius: 50%;
-  background: var(--spacetica-ui-card-raised);
+  width:11px; height:11px; border:1px solid var(--research-rank-color); border-radius:50%; background:var(--spacetica-ui-card-raised);
 }
-.fabrication-recipe__controls .fabrication-recipe__button { min-width: 68px; min-height: 38px; }
+.fabrication-recipe__controls .fabrication-recipe__button { min-width:68px; min-height:38px; }
+:root[data-spacetica-theme="dark"] .fabrication-recipe {
+  border-color:color-mix(in srgb,var(--research-rank-color) 24%,var(--spacetica-ui-border));
+  background:linear-gradient(115deg,rgba(43,54,48,.72),rgba(32,40,36,.78));
+}
+:root[data-spacetica-theme="dark"] .fabrication-recipe__details {
+  background:linear-gradient(90deg,transparent,
+    color-mix(in srgb,var(--research-rank-tint) 64%,rgba(43,54,48,.76)) 12%,
+    rgba(53,68,58,.72) 50%,
+    color-mix(in srgb,var(--research-rank-tint) 64%,rgba(43,54,48,.76)) 88%,transparent);
+  box-shadow:0 -1px 11px color-mix(in srgb,var(--research-rank-color) 12%,transparent),0 1px 12px rgba(131,198,182,.08);
+}
+:root[data-spacetica-theme="light"] .fabrication-recipe {
+  border-color:color-mix(in srgb,var(--research-rank-color) 32%,var(--spacetica-ui-border));
+  background:linear-gradient(115deg,rgba(248,243,231,.94),rgba(232,236,225,.88));
+}
+:root[data-spacetica-theme="light"] .fabrication-recipe--generation-1 { --research-rank-color:#59645A; --research-rank-tint:rgba(89,100,90,.075); }
+:root[data-spacetica-theme="light"] .fabrication-recipe--generation-2 { --research-rank-color:#48694F; --research-rank-tint:rgba(72,105,79,.10); }
+:root[data-spacetica-theme="light"] .fabrication-recipe--generation-3 { --research-rank-color:#3F6B78; --research-rank-tint:rgba(63,107,120,.10); }
+:root[data-spacetica-theme="light"] .fabrication-recipe--generation-4 { --research-rank-color:#78576C; --research-rank-tint:rgba(120,87,108,.095); }
+:root[data-spacetica-theme="light"] .fabrication-recipe--generation-5 { --research-rank-color:#9D493E; --research-rank-tint:rgba(157,73,62,.095); }
+:root[data-spacetica-theme="light"] .fabrication-recipe--generation-6 { --research-rank-color:#855022; --research-rank-tint:rgba(133,80,34,.095); }
 :root[data-spacetica-theme="light"] .fabrication-recipe__details {
-  background: linear-gradient(100deg, color-mix(in srgb, var(--spacetica-ui-seafoam) 8%, transparent),
-    rgba(248, 243, 231, .22) 14%, rgba(228, 232, 220, .28) 50%,
-    rgba(248, 243, 231, .22) 86%, color-mix(in srgb, var(--spacetica-ui-seafoam) 8%, transparent));
+  background:linear-gradient(90deg,transparent,
+    color-mix(in srgb,var(--research-rank-tint) 65%,rgba(240,235,221,.62)) 12%,
+    rgba(248,243,231,.78) 50%,
+    color-mix(in srgb,var(--research-rank-tint) 65%,rgba(240,235,221,.62)) 88%,transparent);
+  box-shadow:0 -1px 9px color-mix(in srgb,var(--research-rank-color) 10%,transparent),0 1px 9px rgba(40,100,93,.07);
 }
-@media (max-width: 420px) {
-  .fabrication-recipe__details { padding: 9px 8px; }
-  .fabrication-recipe__controls { grid-template-columns: minmax(0, 1fr) 68px; gap: 7px; }
-  .fabrication-recipe__ingredients li { gap: 3px 5px; }
+:root[data-spacetica-theme="light"] .fabrication-recipe__description,
+:root[data-spacetica-theme="light"] .fabrication-recipe__ingredients li,
+:root[data-spacetica-theme="light"] .fabrication-recipe__ingredients li small { color:var(--spacetica-ui-text-secondary); }
+:root[data-spacetica-theme="light"] .fabrication-recipe__ingredients li strong,
+:root[data-spacetica-theme="light"] .fabrication-recipe__summary strong { color:var(--spacetica-ui-text); }
+:root[data-spacetica-theme="light"] .fabrication-recipe__controls .fabrication-recipe__button {
+  border-color:var(--research-rank-color);
+  background:color-mix(in srgb,var(--research-rank-tint) 55%,transparent);
+  color:var(--spacetica-ui-text);
+}
+@media(max-width:420px) {
+  .fabrication-recipe__details { padding:8px 9px 7px; }
+  .fabrication-recipe__controls { grid-template-columns:minmax(0,1fr) 68px; gap:7px; }
+  .fabrication-recipe__ingredients li { gap:3px 5px; }
 }
 
-/* Recruitment agency expansion: match the onboard roster's glass treatment. */
+/* Recruitment detail uses the Research node's rank-coloured holographic strip. */
 .crew-panel .crew-candidate .crew-hologram {
-  background: linear-gradient(100deg,
-    color-mix(in srgb, var(--crew-accent) 7%, transparent),
-    color-mix(in srgb, var(--spacetica-ui-card) 22%, transparent) 14%,
-    color-mix(in srgb, var(--spacetica-ui-card-raised) 28%, transparent) 50%,
-    color-mix(in srgb, var(--spacetica-ui-card) 22%, transparent) 86%,
-    color-mix(in srgb, var(--crew-accent) 7%, transparent));
-  border-top-color: color-mix(in srgb, var(--crew-accent) 58%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 54%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.22); backdrop-filter: blur(16px) saturate(1.22);
-  box-shadow: 0 -1px 13px color-mix(in srgb, var(--crew-accent) 13%, transparent),
-    0 1px 15px color-mix(in srgb, var(--spacetica-ui-seafoam) 11%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--crew-accent) 10%, transparent);
+  --research-rank-color:var(--crew-accent,var(--spacetica-ui-seafoam));
+  --research-rank-tint:var(--crew-glow,rgba(131,198,182,.10));
+  border:0;
+  border-top:1px solid color-mix(in srgb,var(--research-rank-color) 58%,transparent);
+  border-bottom:1px solid color-mix(in srgb,var(--research-rank-color) 48%,rgba(104,214,206,.28));
+  background:linear-gradient(90deg,rgba(16,25,49,.05) 0%,
+    color-mix(in srgb,var(--research-rank-tint) 74%,rgba(22,31,62,.76)) 12%,
+    rgba(27,37,72,.84) 50%,
+    color-mix(in srgb,var(--research-rank-tint) 74%,rgba(22,31,62,.76)) 88%,rgba(16,25,49,.05) 100%);
+  box-shadow:0 -1px 13px color-mix(in srgb,var(--research-rank-color) 16%,transparent),
+    0 1px 15px color-mix(in srgb,var(--research-rank-color) 12%,rgba(104,214,206,.1)),
+    inset 0 10px 20px -20px rgba(203,193,255,.55),
+    inset 0 -10px 20px -20px rgba(104,214,206,.55);
+}
+:root[data-spacetica-theme="dark"] .crew-panel .crew-candidate .crew-hologram {
+  background:linear-gradient(90deg,transparent,
+    color-mix(in srgb,var(--research-rank-tint) 64%,rgba(43,54,48,.76)) 12%,
+    rgba(53,68,58,.72) 50%,
+    color-mix(in srgb,var(--research-rank-tint) 64%,rgba(43,54,48,.76)) 88%,transparent);
+  box-shadow:0 -1px 11px color-mix(in srgb,var(--research-rank-color) 12%,transparent),0 1px 12px rgba(131,198,182,.08);
 }
 :root[data-spacetica-theme="light"] .crew-panel .crew-candidate .crew-hologram {
-  background: linear-gradient(100deg,
-    color-mix(in srgb, var(--crew-accent) 7%, transparent),
-    rgba(248, 243, 231, .22) 14%, rgba(228, 232, 220, .28) 50%,
-    rgba(248, 243, 231, .22) 86%, color-mix(in srgb, var(--crew-accent) 7%, transparent));
-  border-top-color: color-mix(in srgb, var(--crew-accent) 60%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 56%, transparent);
+  background:linear-gradient(90deg,transparent,
+    color-mix(in srgb,var(--research-rank-tint) 65%,rgba(240,235,221,.62)) 12%,
+    rgba(248,243,231,.78) 50%,
+    color-mix(in srgb,var(--research-rank-tint) 65%,rgba(240,235,221,.62)) 88%,transparent);
+  box-shadow:0 -1px 9px color-mix(in srgb,var(--research-rank-color) 10%,transparent),0 1px 9px rgba(40,100,93,.07);
 }
