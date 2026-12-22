@@ -3,6 +3,7 @@ import { Anvil, Crosshair, FlaskConical, Fuel, Layers, Leaf, Radar, Shield, TagP
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
+import { ModuleLoadingState } from "../ModuleLoadingState";
 import { CreditAmount } from "../CreditAmount";
 import { CargoCapacityIndicator } from "../CargoCapacityIndicator";
 import { generationClassName } from "../../lib/generation";
@@ -546,7 +547,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
       {error ? <p className="fabrication-workshop__error" role="alert">{error}</p> : null}
 
       {loading && !fabrication ? (
-        <p className="fabrication-workshop__state">Consultando recetas…</p>
+        <ModuleLoadingState message="Consultando recetas de fabricación…" />
       ) : null}
 
       {activeJobs.length > 0 ? (
@@ -744,7 +745,7 @@ export function WorkshopPanel({
   const [categoryFilter, setCategoryFilter] = useState<WorkshopCategory>("all");
   const [workshop, setWorkshop] = useState<WorkshopState | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -882,7 +883,7 @@ export function WorkshopPanel({
     return (
       <section className="market-panel market-panel--loading">
         {header}
-        <span className="loading-label">Consultando Astillero…</span>
+        <ModuleLoadingState message="Consultando astillero…" />
       </section>
     );
   }
