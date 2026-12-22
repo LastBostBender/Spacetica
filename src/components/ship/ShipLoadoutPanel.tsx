@@ -299,6 +299,7 @@ function rpcErrorMessage(data: unknown): string | null {
 export function ShipLoadoutPanel({
   canUnpack,
   canManageModules,
+  isInFlight,
   currentProbeLocation,
   onShipUpdated,
   onModulesChange,
@@ -308,6 +309,7 @@ export function ShipLoadoutPanel({
 }: {
   canUnpack: boolean;
   canManageModules: boolean;
+  isInFlight: boolean;
   currentProbeLocation: {
     system_x: number;
     system_y: number;
@@ -393,13 +395,12 @@ export function ShipLoadoutPanel({
     const hasDeployedProbes = loadout?.mdas_modules.some((mdas) =>
       mdas.slots.some((slot) => slot.instance.status === "deployed"),
     ) ?? false;
-    const hasFoodStorage = (loadout?.food.maximum ?? 0) > 0;
-    if (!hasDeployedProbes && !hasFoodStorage) return;
+    if (!hasDeployedProbes && !isInFlight) return;
     const refreshId = window.setInterval(() => {
       void load(false);
     }, 30_000);
     return () => window.clearInterval(refreshId);
-  }, [loadout, load]);
+  }, [loadout, load, isInFlight]);
 
   async function installModule(module: ShipModule) {
     if (!canManageModules || busyModule !== null) return;
