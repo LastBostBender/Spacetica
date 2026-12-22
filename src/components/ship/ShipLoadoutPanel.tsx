@@ -1607,7 +1607,9 @@ export function ShipLoadoutPanel({
                     const isMounted = loadout.food_storage.mounted_good_code === item.good_code;
                     const availableCapacity = Math.max(
                       0,
-                      loadout.food.maximum - loadout.food_storage.legacy_food_units,
+                      loadout.food.maximum - (isMounted
+                        ? loadout.food.current
+                        : loadout.food_storage.legacy_food_units),
                     );
                     const canLoad = availableCapacity > 0;
                     return (
