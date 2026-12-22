@@ -17428,3 +17428,18 @@ input:focus-visible {
 .port-ship-profile .ship-loadout {
   display: none !important;
 }
+
+/* Ship profile: module integrity column, grouped by function without visible category labels. */
+.port-ship-profile__columns { display:grid; min-width:0; grid-template-columns:minmax(116px,.9fr) minmax(0,1.1fr); align-items:start; gap:14px; padding:4px 2px 10px; }
+.port-ship-profile__resources { min-width:0; }
+.port-ship-profile__resources .ship-resource-grid { width:100%; padding:0; }
+.ship-integrity { display:flex; min-width:0; flex-direction:column; gap:9px; padding-top:5px; }
+.ship-integrity__group { display:flex; min-width:0; flex-direction:column; gap:10px; }
+.ship-integrity__group + .ship-integrity__group { border-top:1px solid color-mix(in srgb,var(--spacetica-ui-border) 72%,transparent); padding-top:9px; }
+.ship-integrity__item { min-width:0; }
+.ship-integrity__heading { display:flex; min-width:0; align-items:baseline; justify-content:space-between; gap:5px; margin-bottom:4px; }
+.ship-integrity__heading strong { min-width:0; color:var(--spacetica-ui-text); font-size:calc(8px * var(--spacetica-font-scale,1)); font-weight:600; line-height:1.25; overflow-wrap:anywhere; }
+.ship-integrity__heading span { flex:0 0 auto; color:var(--spacetica-ui-text-secondary); font-family:"Inter Tight","Helvetica Neue",Arial,sans-serif; font-size:calc(8px * var(--spacetica-font-scale,1)); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ship-integrity__track { height:4px; overflow:hidden; background:color-mix(in srgb,var(--spacetica-ui-text-secondary) 22%,transparent); }
+.ship-integrity__track > span { display:block; height:100%; background:var(--spacetica-ui-seafoam); box-shadow:0 0 5px color-mix(in srgb,var(--spacetica-ui-seafoam) 48%,transparent); transition:width 160ms ease; }
+@media(max-width:360px) { .port-ship-profile__columns { grid-template-columns:minmax(104px,.82fr) minmax(0,1.18fr); gap:9px; } .ship-integrity__heading { gap:3px; } .ship-integrity__heading strong,.ship-integrity__heading span { font-size:calc(7px * var(--spacetica-font-scale,1)); } }
