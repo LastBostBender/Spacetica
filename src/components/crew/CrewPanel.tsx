@@ -10,7 +10,7 @@ import {
   Shield,
   UserRoundGroup,
   Users,
-  Wrench,
+  Cog,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
@@ -147,7 +147,7 @@ const classPresentation: Record<CrewClass, {
   icon: LucideIcon;
 }> = {
   agriculture: { label: "Agricultura", icon: Leaf },
-  engineering: { label: "Ingeniería", icon: Wrench },
+  engineering: { label: "Ingeniería", icon: Cog },
   science: { label: "Ciencia", icon: FlaskConical },
   warfare: { label: "Guerra", icon: Crosshair },
   defense: { label: "Defensa", icon: Shield },
