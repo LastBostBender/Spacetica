@@ -17060,3 +17060,40 @@ input:focus-visible {
   background: rgba(40,100,93,.06);
   color: #22534E;
 }
+
+
+/* Shared initial loading state for modules and dashboard entry points.
+   Transparent by design; the same mineral/seafoam accent adapts to both themes. */
+.module-loading-state {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 10px;
+  background: transparent;
+  color: var(--spacetica-ui-text-secondary);
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  font-size: calc(10px * var(--spacetica-font-scale, 1));
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.015em;
+  text-align: center;
+}
+.module-loading-state__icon {
+  flex: 0 0 auto;
+  color: var(--spacetica-ui-neon);
+  animation: module-loading-rotate 1.15s linear infinite;
+}
+@keyframes module-loading-rotate {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .module-loading-state__icon { animation-duration: 3s; }
+}
+:root[data-spacetica-theme="light"] .module-loading-state,
+:root[data-spacetica-theme="dark"] .module-loading-state {
+  color: var(--spacetica-ui-text-secondary);
+}
