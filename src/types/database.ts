@@ -2502,6 +2502,18 @@ export type Database = {
         Args: { p_module_id: string; p_quantity: number }
         Returns: Json
       }
+      mount_ship_food: {
+        Args: { p_good_code: string }
+        Returns: Json
+      }
+      unmount_ship_food: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      reload_ship_food: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       unpack_ship_food: {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
