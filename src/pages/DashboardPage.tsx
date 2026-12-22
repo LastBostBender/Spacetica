@@ -2012,8 +2012,6 @@ export function DashboardPage() {
                 crew={shipCrewRoster}
                 canRefillFuel={shipRefillAvailability.fuel}
                 canRefillWater={shipRefillAvailability.water}
-                fuelSpace={Math.max(0, Number(ship.max_fuel) - Number(ship.fuel))}
-                waterSpace={Math.max(0, Number(ship.max_water) - Number(ship.water))}
                 onRefill={handleShipRefill}
               />
             </div>
