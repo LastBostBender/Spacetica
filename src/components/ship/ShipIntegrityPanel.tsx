@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import {
   Anchor,
+  Candy,
+  CandyOff,
   Cog,
   Crosshair,
   FlaskConical,
@@ -10,9 +12,11 @@ import {
   SquareDashedPlus,
   RotateCcwSquare,
   UserRoundPlus,
+  Warehouse,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { formatDisplayNumber } from "../../lib/numberFormat";
+import type { ShipFoodControls } from "./ShipLoadoutPanel";
 
 export type ShipIntegrityModule = {
   id: string;
@@ -136,6 +140,8 @@ function IntegrityBar({
   refillDisabled,
   refillBusy,
   refillFeedback,
+  foodControls,
+  onOpenFoodSelector,
 }: {
   entry: IntegrityEntry;
   storage: ShipStorageDetails;
@@ -146,12 +152,15 @@ function IntegrityBar({
   refillDisabled?: boolean;
   refillBusy?: boolean;
   refillFeedback?: { message: string; error: boolean } | null;
+  foodControls: ShipFoodControls | null;
+  onOpenFoodSelector: () => void;
 }) {
   const current = Math.max(0, Math.min(100, entry.integrity));
   const hasUpgrade = entry.modules.some((module) => Boolean(module.installed_upgrade));
   const UpgradeIcon = hasUpgrade ? SquareChevronsUp : SquareDashedPlus;
   const isRoom = entry.family === "room";
   const isStorage = storageFamilies.includes(entry.family);
+  const isVending = entry.family === "vending";
   const refillResource = entry.family === "engine" ? "fuel" : entry.family === "water_tank" ? "water" : null;
   const berthCapacity = entry.modules.reduce((sum, module) => sum + (module.crew_capacity ?? 0), 0);
   const freeBerths = Math.max(0, berthCapacity - 1 - crew.length);
@@ -252,6 +261,38 @@ function IntegrityBar({
               {refillFeedback.message}
             </p>
           ) : null}
+          {isVending ? (
+            <>
+              <div className="ship-integrity__food-controls">
+                <button
+                  type="button"
+                  className="ship-integrity__food-reload"
+                  disabled={!foodControls?.mountedGoodCode || !foodControls.canOperate || foodControls.busy || foodControls.current >= foodControls.maximum}
+                  onClick={() => foodControls?.reload()}
+                >
+                  <Warehouse size={14} strokeWidth={1.8} aria-hidden="true" />
+                  Recargar
+                </button>
+                <button
+                  type="button"
+                  className={"ship-integrity__food-select" + (foodControls?.mountedGoodCode ? " is-mounted" : " is-empty")}
+                  aria-label={foodControls?.mountedGoodCode ? "Gestionar alimento montado" : "Montar alimento"}
+                  title={foodControls?.mountedGoodCode ? "Gestionar alimento montado" : "Montar alimento"}
+                  onClick={onOpenFoodSelector}
+                >
+                  {foodControls?.mountedGoodCode ? <Candy size={19} /> : <CandyOff size={19} />}
+                </button>
+              </div>
+              {foodControls?.legacyFoodUnits ? (
+                <small className="ship-integrity__food-legacy">Reserva anterior · {formatDisplayNumber(foodControls.legacyFoodUnits)} UN</small>
+              ) : null}
+              {foodControls?.feedback ? (
+                <p className={"ship-integrity__refill-feedback" + (foodControls.feedback.error ? " is-error" : "")} role={foodControls.feedback.error ? "alert" : "status"}>
+                  {foodControls.feedback.message}
+                </p>
+              ) : null}
+            </>
+          ) : null}
           {!isStorage ? (
             <div className="ship-integrity__upgrade" title={hasUpgrade ? "Actualización instalada" : "Se puede agregar una actualización"}>
               <UpgradeIcon size={17} strokeWidth={1.7} />
@@ -270,6 +311,7 @@ export function ShipIntegrityPanel({
   canRefillFuel,
   canRefillWater,
   onRefill,
+  foodControls,
 }: {
   modules: ShipIntegrityModule[];
   storage: ShipStorageDetails;
@@ -277,6 +319,7 @@ export function ShipIntegrityPanel({
   canRefillFuel: boolean;
   canRefillWater: boolean;
   onRefill: (resource: "fuel" | "water") => Promise<string>;
+  foodControls: ShipFoodControls | null;
 }) {
   const groups = [
     buildEntries(modules, instanceFamilies),
@@ -285,6 +328,7 @@ export function ShipIntegrityPanel({
   ].filter((entries) => entries.length > 0);
 
   const [expandedEntryKey, setExpandedEntryKey] = useState<string | null>(null);
+  const [foodSelectorOpen, setFoodSelectorOpen] = useState(false);
   const [refillingResource, setRefillingResource] = useState<"fuel" | "water" | null>(null);
   const [refillFeedback, setRefillFeedback] = useState<{ resource: "fuel" | "water"; message: string; error: boolean } | null>(null);
 
@@ -351,10 +395,54 @@ export function ShipIntegrityPanel({
               refillFeedback={refillFeedback?.resource === (entry.family === "engine" ? "fuel" : entry.family === "water_tank" ? "water" : null)
                 ? refillFeedback
                 : null}
+              foodControls={entry.family === "vending" ? foodControls : null}
+              onOpenFoodSelector={() => setFoodSelectorOpen(true)}
             />
           ))}
         </div>
       ))}
+      {foodSelectorOpen ? (
+        <div className="ship-food-modal__backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFoodSelectorOpen(false); }}>
+          <section className="ship-food-modal" role="dialog" aria-modal="true" aria-labelledby="ship-food-modal-title">
+            <div className="ship-food-modal__heading">
+              <h3 id="ship-food-modal-title">Seleccione alimento</h3>
+              <button type="button" aria-label="Cerrar" onClick={() => setFoodSelectorOpen(false)}><span aria-hidden="true">×</span></button>
+            </div>
+            {foodControls?.mountedGoodCode ? (
+              <div className="ship-food-modal__mounted">
+                <span>Montado</span>
+                <strong>{foodControls.mountedGoodName ?? foodControls.mountedGoodCode}</strong>
+                <small>{formatDisplayNumber(foodControls.mountedItemQuantity)} unidades · {formatDisplayNumber(foodControls.mountedFoodUnits)} UN</small>
+                <button type="button" className="ship-loadout__secondary"
+                  disabled={!foodControls.canOperate || foodControls.busy}
+                  onClick={() => { foodControls.unmount(); setFoodSelectorOpen(false); }}>
+                  Desmontar
+                </button>
+              </div>
+            ) : null}
+            <div className="ship-food-modal__list">
+              {(foodControls?.options ?? []).map((item) => (
+                <button type="button" className="ship-food-option" key={item.good_code}
+                  disabled={!foodControls?.canOperate || foodControls.busy}
+                  onClick={() => { foodControls.mount(item.good_code); setFoodSelectorOpen(false); }}>
+                  <span>
+                    <strong>{item.name}</strong>
+                    <small>{formatDisplayNumber(item.quantity)} {item.quantity_unit} disponibles</small>
+                  </span>
+                  <span className="ship-food-option__action">{foodControls?.busy ? "Procesando…" : "Montar"}</span>
+                </button>
+              ))}
+              {foodControls && foodControls.options.length === 0 ? (
+                <p className="ship-loadout__empty">No hay alimentos disponibles en la bodega.</p>
+              ) : null}
+              {!foodControls ? <p className="ship-loadout__empty">Cargando configuración de alimentos…</p> : null}
+            </div>
+            {foodControls && !foodControls.canOperate ? (
+              <p className="ship-food-modal__hint">Disponible al acoplarse a un planeta o durante un vuelo local activo.</p>
+            ) : null}
+          </section>
+        </div>
+      ) : null}
     </section>
   );
 }
