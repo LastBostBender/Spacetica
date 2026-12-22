@@ -895,7 +895,7 @@ export function CrewPanel({
   }, [firstOwnedMemberId, ownedMemberIds]);
 
   return (
-    <section className="crew-panel">
+    <section className={"crew-panel" + (loading && !agency && !error ? " is-loading" : "")}>
       <ModuleHeader
         title={showAgencyView ? "Agencia de contratación" : "Tripulación"}
         titleIcon={HeaderIdentityIcon}
@@ -911,7 +911,7 @@ export function CrewPanel({
       {error ? <p className="crew-panel__feedback crew-panel__feedback--error" role="alert">{error}</p> : null}
       {notice ? <p className="crew-panel__feedback crew-panel__feedback--success" role="status">{notice}</p> : null}
 
-      {loading && !agency ? (
+      {loading && !agency && !error ? (
         <ModuleLoadingState message={isAtJumpPort ? "Sincronizando la agencia de contratación…" : "Sincronizando tripulación…"} />
       ) : null}
 
