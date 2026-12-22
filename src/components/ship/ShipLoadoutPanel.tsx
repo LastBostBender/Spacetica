@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Candy,
+  CandyOff,
   Droplets,
   Fuel,
   HandTruck,
@@ -337,6 +339,8 @@ export function ShipLoadoutPanel({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<"modules" | "storage">("modules");
+  const [expandedModuleId, setExpandedModuleId] = useState<string | null>(null);
+  const [foodSelectorOpen, setFoodSelectorOpen] = useState(false);
   const loadRequestId = useRef(0);
   const mountedRef = useRef(true);
 
@@ -568,6 +572,7 @@ export function ShipLoadoutPanel({
           item.name + " montado · " + format(result.quantity_loaded ?? 0) + " unidades cargadas"
           + (returned > 0 ? " · " + format(returned) + " unidades anteriores devueltas a bodega." : "."),
         );
+        setFoodSelectorOpen(false);
         await load();
         onShipUpdated();
       }
@@ -575,7 +580,7 @@ export function ShipLoadoutPanel({
     setBusyGood(null);
   }
 
-  async function reloadFood(item: CargoItem) {
+  async function reloadFood(item?: CargoItem) {
     if (busyGood || !canUnpack) return;
     setBusyGood(item.good_code);
     setError(null);
@@ -589,7 +594,7 @@ export function ShipLoadoutPanel({
         setError(unpackErrorMessage(result.error));
       } else {
         setNotice(
-          item.name + " recargado · +" + format(result.food_added ?? 0) + " UN"
+          (item?.name ?? loadout?.food_storage.mounted_good_name ?? "Alimento") + " recargado · +" + format(result.food_added ?? 0) + " UN"
           + " · " + format(result.quantity_loaded ?? 0) + " unidades.",
         );
         await load();
@@ -932,12 +937,19 @@ export function ShipLoadoutPanel({
             return (
               <article className="ship-module" key={module.id}>
                 <Icon size={16} strokeWidth={1.7} />
-                <div>
-                  <strong>{module.name}</strong>
-                  <span>
-                    {format(module.physical_volume_m3)} m³ instalados
-                    {capacity ? " · " + capacity : ""}
-                  </span>
+                <div className="ship-module__identity">
+                  {module.family === "vending" ? (
+                    <button type="button" className="ship-module__expand" aria-expanded={expandedModuleId === module.id}
+                      onClick={() => setExpandedModuleId((current) => current === module.id ? null : module.id)}>
+                      <strong>{module.name}</strong>
+                      <span>{format(module.physical_volume_m3)} m³ instalados{capacity ? " · " + capacity : ""}</span>
+                    </button>
+                  ) : (
+                    <>
+                      <strong>{module.name}</strong>
+                      <span>{format(module.physical_volume_m3)} m³ instalados{capacity ? " · " + capacity : ""}</span>
+                    </>
+                  )}
                 </div>
                 {canRemoveFamily ? (
                   <div className="ship-module__actions">
@@ -953,10 +965,72 @@ export function ShipLoadoutPanel({
                   </div>
                 ) : null}
               </article>
+              {module.family === "vending" && expandedModuleId === module.id ? (
+                <div className="ship-food-hologram">
+                  <div className="ship-food-hologram__status">
+                    <div>
+                      <span className="ship-food-hologram__eyebrow">Alimento montado</span>
+                      <strong>{loadout.food_storage.mounted_good_name ?? "Sin alimento montado"}</strong>
+                      <small>{format(loadout.food.current)} / {format(loadout.food.maximum)} UN en depósito</small>
+                    </div>
+                    <div className="ship-food-hologram__meter"><span style={{ width: foodPercent + "%" }} /></div>
+                  </div>
+                  <div className="ship-food-hologram__actions">
+                    <button type="button" className="ship-loadout__secondary ship-food-hologram__reload"
+                      disabled={!loadout.food_storage.mounted_good_code || !canUnpack || busyGood !== null || loadout.food.current >= loadout.food.maximum}
+                      onClick={() => void reloadFood()}>
+                      <Warehouse size={14} aria-hidden="true" /> Recargar
+                    </button>
+                    <button type="button"
+                      className={"ship-food-hologram__mount" + (loadout.food_storage.mounted_good_code ? " is-mounted" : " is-empty")}
+                      aria-label={loadout.food_storage.mounted_good_code ? "Gestionar alimento montado" : "Montar alimento"}
+                      title={loadout.food_storage.mounted_good_code ? "Gestionar alimento montado" : "Montar alimento"}
+                      onClick={() => setFoodSelectorOpen(true)}>
+                      {loadout.food_storage.mounted_good_code ? <Candy size={19} /> : <CandyOff size={19} />}
+                    </button>
+                  </div>
+                  {loadout.food_storage.legacy_food_units > 0 ? (
+                    <small className="ship-food-hologram__legacy">Reserva anterior · {format(loadout.food_storage.legacy_food_units)} UN</small>
+                  ) : null}
+                </div>
+              ) : null}
             );
           })}
         </div>
       </section>
+      ) : null}
+
+      {foodSelectorOpen ? (
+        <div className="ship-food-modal__backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFoodSelectorOpen(false); }}>
+          <section className="ship-food-modal" role="dialog" aria-modal="true" aria-labelledby="ship-food-modal-title">
+            <div className="ship-food-modal__heading">
+              <h3 id="ship-food-modal-title">Seleccione alimento</h3>
+              <button type="button" aria-label="Cerrar" onClick={() => setFoodSelectorOpen(false)}><span aria-hidden="true">×</span></button>
+            </div>
+            {loadout.food_storage.mounted_good_code ? (
+              <div className="ship-food-modal__mounted">
+                <span>Montado</span><strong>{loadout.food_storage.mounted_good_name}</strong>
+                <small>{format(loadout.food_storage.mounted_item_quantity)} unidades · {format(loadout.food_storage.mounted_food_units)} UN</small>
+                <button type="button" className="ship-loadout__secondary" disabled={!canUnpack || busyGood !== null}
+                  onClick={() => void unmountFood()}>Desmontar</button>
+              </div>
+            ) : null}
+            <div className="ship-food-modal__list">
+              {loadout.cargo.items.filter((item) => item.category === "food" && item.food_units_per_item !== null && item.quantity > 0).map((item) => (
+                <button type="button" className="ship-food-option" key={item.good_code}
+                  disabled={!canUnpack || busyGood !== null}
+                  onClick={() => void mountFood(item)}>
+                  <span><strong>{item.name}</strong><small>{formatInventoryQuantity(item.quantity)} {quantityUnitLabel(item.quantity_unit)} disponibles</small></span>
+                  <span className="ship-food-option__action">{busyGood === item.good_code ? "Montando…" : "Montar"}</span>
+                </button>
+              ))}
+              {loadout.cargo.items.every((item) => item.category !== "food" || item.food_units_per_item === null || item.quantity <= 0) ? (
+                <p className="ship-loadout__empty">No hay alimentos disponibles en la bodega.</p>
+              ) : null}
+            </div>
+            {!canUnpack ? <p className="ship-food-modal__hint">Disponible al acoplarse a un planeta o durante un vuelo local activo.</p> : null}
+          </section>
+        </div>
       ) : null}
 
       {activeSection === "storage" ? (

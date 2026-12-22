@@ -17506,3 +17506,45 @@ input:focus-visible {
 .port-ship-profile__class {
   font-size: calc(6.3px * var(--spacetica-font-scale, 1));
 }
+
+
+/* Food vending module: expandable holographic management surface. */
+.ship-module__identity { display:flex; min-width:0; flex:1 1 auto; flex-direction:column; gap:3px; }
+.ship-module__expand { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:3px; padding:0; border:0; background:transparent; color:inherit; text-align:left; cursor:pointer; }
+.ship-module__expand:focus-visible { outline:1px solid var(--spacetica-ui-neon); outline-offset:3px; }
+.ship-food-hologram { margin:0 0 7px 23px; padding:9px 9px 8px; border:0; border-bottom:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 42%,transparent); background:linear-gradient(100deg,color-mix(in srgb,var(--spacetica-ui-neon) 7%,transparent),color-mix(in srgb,var(--spacetica-ui-panel) 22%,transparent) 50%,color-mix(in srgb,var(--spacetica-ui-neon) 5%,transparent)); box-shadow:inset 0 0 16px color-mix(in srgb,var(--spacetica-ui-neon) 7%,transparent),0 4px 12px color-mix(in srgb,var(--spacetica-ui-neon) 6%,transparent); -webkit-backdrop-filter:blur(10px) saturate(1.15); backdrop-filter:blur(10px) saturate(1.15); }
+.ship-food-hologram__status { display:flex; flex-direction:column; gap:7px; }
+.ship-food-hologram__status > div:first-child { display:flex; flex-direction:column; gap:2px; }
+.ship-food-hologram__eyebrow { color:var(--spacetica-ui-text-muted); font-size:calc(7px * var(--spacetica-font-scale,1)); letter-spacing:.13em; text-transform:uppercase; }
+.ship-food-hologram__status strong { color:var(--spacetica-ui-text); font-size:calc(10px * var(--spacetica-font-scale,1)); }
+.ship-food-hologram__status small,.ship-food-hologram__legacy { color:var(--spacetica-ui-text-secondary); font-size:calc(8px * var(--spacetica-font-scale,1)); }
+.ship-food-hologram__meter { height:3px; overflow:hidden; background:color-mix(in srgb,var(--spacetica-ui-text-secondary) 22%,transparent); }
+.ship-food-hologram__meter span { display:block; height:100%; background:var(--spacetica-ui-seafoam); box-shadow:0 0 7px color-mix(in srgb,var(--spacetica-ui-seafoam) 65%,transparent); }
+.ship-food-hologram__actions { display:flex; align-items:center; justify-content:flex-start; gap:9px; margin-top:9px; }
+.ship-food-hologram__reload { display:inline-flex; align-items:center; gap:6px; }
+.ship-food-hologram__mount { display:flex; width:32px; height:30px; align-items:center; justify-content:center; padding:0; border:0; background:transparent; cursor:pointer; }
+.ship-food-hologram__mount.is-empty { color:#ff315b; filter:drop-shadow(0 0 4px rgba(255,35,82,.9)) drop-shadow(0 0 9px rgba(255,35,82,.55)); }
+.ship-food-hologram__mount.is-mounted { color:#45ff9a; filter:drop-shadow(0 0 4px rgba(45,255,145,.9)) drop-shadow(0 0 9px rgba(45,255,145,.55)); }
+.ship-food-hologram__mount:focus-visible { outline:1px solid currentColor; outline-offset:2px; }
+.ship-food-hologram__mount:disabled { opacity:.4; cursor:not-allowed; }
+.ship-food-hologram__legacy { display:block; margin-top:7px; }
+.ship-food-modal__backdrop { position:fixed; z-index:1200; inset:0; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(7,13,18,.58); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+.ship-food-modal { width:min(100%,390px); max-height:min(76vh,620px); overflow:auto; padding:13px 13px 12px; border:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 52%,var(--spacetica-ui-border)); background:linear-gradient(145deg,color-mix(in srgb,var(--spacetica-ui-panel) 75%,transparent),color-mix(in srgb,var(--spacetica-ui-card) 66%,transparent)); box-shadow:0 0 22px color-mix(in srgb,var(--spacetica-ui-neon) 12%,transparent),inset 0 0 18px color-mix(in srgb,var(--spacetica-ui-neon) 5%,transparent); -webkit-backdrop-filter:blur(16px) saturate(1.2); backdrop-filter:blur(16px) saturate(1.2); }
+.ship-food-modal__heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.ship-food-modal__heading h3 { margin:0; color:var(--spacetica-ui-text); font-size:calc(13px * var(--spacetica-font-scale,1)); font-weight:650; }
+.ship-food-modal__heading button { width:27px; height:27px; padding:0; border:0; background:transparent; color:var(--spacetica-ui-text-secondary); font-size:23px; cursor:pointer; }
+.ship-food-modal__mounted { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 8px; align-items:center; margin-bottom:10px; padding:7px 2px 9px; border-bottom:1px solid color-mix(in srgb,var(--spacetica-ui-seafoam) 38%,transparent); }
+.ship-food-modal__mounted > span,.ship-food-modal__mounted small { grid-column:1; color:var(--spacetica-ui-text-secondary); font-size:calc(8px * var(--spacetica-font-scale,1)); }
+.ship-food-modal__mounted strong { grid-column:1; color:var(--spacetica-ui-text); font-size:calc(10px * var(--spacetica-font-scale,1)); }
+.ship-food-modal__mounted button { grid-column:2; grid-row:1 / span 3; }
+.ship-food-modal__list { display:flex; flex-direction:column; gap:2px; }
+.ship-food-option { display:flex; min-width:0; align-items:center; justify-content:space-between; gap:10px; padding:9px 4px; border:0; border-bottom:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 18%,transparent); background:linear-gradient(90deg,color-mix(in srgb,var(--spacetica-ui-neon) 5%,transparent),transparent 92%); color:var(--spacetica-ui-text); text-align:left; cursor:pointer; }
+.ship-food-option > span:first-child { display:flex; min-width:0; flex-direction:column; gap:3px; }
+.ship-food-option strong { font-size:calc(10px * var(--spacetica-font-scale,1)); font-weight:600; }
+.ship-food-option small { color:var(--spacetica-ui-text-secondary); font-size:calc(8px * var(--spacetica-font-scale,1)); }
+.ship-food-option__action { flex:0 0 auto; color:var(--spacetica-ui-neon); font-size:calc(9px * var(--spacetica-font-scale,1)); text-shadow:0 0 7px color-mix(in srgb,var(--spacetica-ui-neon) 45%,transparent); }
+.ship-food-option:disabled { opacity:.4; cursor:not-allowed; }
+.ship-food-option:focus-visible { outline:1px solid var(--spacetica-ui-neon); outline-offset:-1px; }
+.ship-food-modal__hint { margin:9px 2px 0; color:var(--spacetica-ui-text-secondary); font-size:calc(8px * var(--spacetica-font-scale,1)); }
+:root[data-spacetica-theme="light"] .ship-food-modal { background:linear-gradient(145deg,rgba(248,243,231,.91),rgba(228,232,220,.88)); }
+:root[data-spacetica-theme="light"] .ship-food-hologram { background:linear-gradient(100deg,rgba(230,237,224,.48),rgba(248,243,231,.45) 50%,rgba(230,237,224,.34)); }
