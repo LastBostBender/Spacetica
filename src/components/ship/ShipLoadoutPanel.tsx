@@ -157,6 +157,7 @@ type UnpackFoodResult = {
 };
 
 export type ShipRefillResource = "fuel" | "water";
+export type ShipRefillAvailability = { fuel: boolean; water: boolean };
 
 const format = formatDisplayNumber;
 const volumeNumberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 6 });
@@ -289,6 +290,7 @@ export function ShipLoadoutPanel({
   onModulesChange,
   onStorageDetailsChange,
   onRegisterRefillHandler,
+  onRegisterRefillAvailability,
 }: {
   canUnpack: boolean;
   canManageModules: boolean;
@@ -304,6 +306,7 @@ export function ShipLoadoutPanel({
   onModulesChange: (modules: ShipModule[]) => void;
   onStorageDetailsChange: (details: { cargo: { used_m3: number; capacity_m3: number }; liquid_tanks: LiquidTank[] }) => void;
   onRegisterRefillHandler: (handler: ((resource: ShipRefillResource) => Promise<string>) | null) => void;
+  onRegisterRefillAvailability: (availability: ShipRefillAvailability) => void;
 }) {
   const [loadout, setLoadout] = useState<Loadout | null>(null);
   const [loading, setLoading] = useState(true);
@@ -720,6 +723,28 @@ export function ShipLoadoutPanel({
     onRegisterRefillHandler(refillResource);
     return () => onRegisterRefillHandler(null);
   }, [onRegisterRefillHandler, refillResource]);
+
+  useEffect(() => {
+    const engine = loadout?.modules.find((module) => module.family === "engine");
+    const acceptedFuelTypes = engine?.accepted_fuel_types ?? [];
+    const currentFuel = Number(loadout?.fuel.current ?? 0);
+    const maximumFuel = Number(loadout?.fuel.maximum ?? 0);
+    const currentFuelType = loadout?.fuel.fuel_type ?? null;
+    const hasCompatibleFuel = Boolean(engine)
+      && loadout!.liquid_tanks.some((tank) => tank.functional_type === "fuel"
+        && Boolean(tank.fuel_type)
+        && acceptedFuelTypes.includes(tank.fuel_type!)
+        && tank.quantity_l > 0
+        && (currentFuel <= 0 || currentFuelType === tank.fuel_type));
+    const hasWaterModule = Boolean(loadout?.modules.some((module) => module.family === "water_tank"));
+    const hasWater = Boolean(loadout?.liquid_tanks.some((tank) =>
+      tank.functional_type === "water" && tank.good_code === "water" && tank.quantity_l > 0,
+    ));
+    onRegisterRefillAvailability({
+      fuel: Boolean(loadout && canManageModules && currentFuel < maximumFuel && hasCompatibleFuel),
+      water: Boolean(loadout && canUnpack && hasWaterModule && Number(loadout.water.current) < Number(loadout.water.maximum) && hasWater),
+    });
+  }, [loadout, canManageModules, canUnpack, onRegisterRefillAvailability]);
 
   if (loading && !loadout) {
     return <section className="ship-loadout"><p className="ship-loadout__state">Consultando módulos y bodega…</p></section>;
