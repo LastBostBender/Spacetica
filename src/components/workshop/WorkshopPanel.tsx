@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Anvil, Cog, Crosshair, FlaskConical, Fuel, Layers, Leaf, Radar, Shield, TagPlus, TagX, Wrench } from "lucide-react";
+import { Anvil, CheckCircle2, ChevronDown, Circle, Cog, Crosshair, FlaskConical, Fuel, Layers, Leaf, Radar, Shield, TagPlus, TagX, Wrench } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
@@ -204,6 +204,20 @@ function quantityUnitLabel(unit: string): string {
   return "U";
 }
 
+function fabricationRecipeDescription(recipe: FabricationRecipe): string {
+  const name = recipe.output_name.trim().toLocaleLowerCase("es");
+  const descriptions: Record<string, string> = {
+    "barra de cobrelita": "Convierte mineral y Petreoro en metal útil. La alquimia industrial de siempre, pero con más papeleo y menos alquimistas.",
+    "proteína liofilizada": "Comida compacta para expediciones largas. Tiene todo lo necesario para sobrevivir y casi nada de lo necesario para disfrutarlo.",
+    "placa de cobrelita": "Blindaje estructural para cuando la diplomacia, la suerte y el casco original dejan de cooperar.",
+    "tuberías de cobrelita": "Conductos resistentes para transportar líquidos sin convertir cada pasillo en una piscina temática.",
+    "tornillos de cobrelita": "Pequeños, imprescindibles y fáciles de perder justo cuando la nave empieza a desarmarse.",
+    "retroalimentador de goteras": "Un módulo para contener fugas. Porque llamar «fuente ornamental» a una tubería rota no engaña al seguro.",
+    "pizza sintética": "Una aproximación científica a la pizza. La ciencia confirma que es comestible; el departamento de gastronomía ha presentado su renuncia.",
+  };
+  return descriptions[name] ?? "Fabricación de precisión con materiales seleccionados. El resultado promete ser más fiable que el manual de mantenimiento.";
+}
+
 function formatGoodQuantity(good: WorkshopGood | SellGood, quantity: number): string {
   return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit);
 }
@@ -323,6 +337,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
   const [selectedProfession, setSelectedProfession] = useState<CrewClass | null>(null);
   const [selectedGeneration, setSelectedGeneration] = useState<number | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [expandedRecipeCode, setExpandedRecipeCode] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -661,57 +676,81 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
               : 0;
             const progress = maximum > 1 ? ((quantity - 1) / (maximum - 1)) * 100 : 0;
             const rangeStyle = { "--fabrication-range-progress": progress + "%" } as CSSProperties;
-            const ingredients = recipe.ingredients
-              .map((ingredient) => (
-                format(ingredient.quantity_required * Math.max(1, quantity))
-                + " " + quantityUnitLabel(ingredient.quantity_unit)
-                + " " + ingredient.name
-              ))
-              .join(" · ");
+            const expanded = expandedRecipeCode === recipe.recipe_code;
+            const recipeId = "fabrication-recipe-details-" + recipe.recipe_code;
 
             return (
-              <article className="fabrication-recipe" key={recipe.recipe_code}>
-                <div className="fabrication-recipe__compact">
-                  <div className="fabrication-recipe__identity">
-                    <h4>{recipe.output_name}{recipe.output_quantity > 1 ? " × " + recipe.output_quantity : ""}</h4>
-                    <span>{ingredients}</span>
+              <article className={"fabrication-recipe" + (expanded ? " is-expanded" : "")} key={recipe.recipe_code}>
+                <button
+                  type="button"
+                  className="fabrication-recipe__summary"
+                  aria-expanded={expanded}
+                  aria-controls={recipeId}
+                  onClick={() => setExpandedRecipeCode((current) => current === recipe.recipe_code ? null : recipe.recipe_code)}
+                >
+                  <strong>{recipe.output_name}</strong>
+                  <ChevronDown className={expanded ? "is-expanded" : ""} size={15} aria-hidden="true" />
+                </button>
+                {expanded ? (
+                  <div className="fabrication-recipe__details" id={recipeId}>
+                    <p className="fabrication-recipe__description">{fabricationRecipeDescription(recipe)}</p>
+                    <ul className="fabrication-recipe__ingredients" aria-label="Ingredientes necesarios">
+                      {recipe.ingredients.map((ingredient) => {
+                        const required = ingredient.quantity_required * quantity;
+                        const available = Number(ingredient.available_quantity ?? 0);
+                        const complete = available + 0.000001 >= required;
+                        return (
+                          <li className={complete ? "is-complete" : ""} key={ingredient.good_code}>
+                            {complete
+                              ? <CheckCircle2 size={13} aria-hidden="true" />
+                              : <Circle size={13} aria-hidden="true" />}
+                            <span className="fabrication-recipe__ingredient-name">{ingredient.name}</span>
+                            <strong>{format(required)} {quantityUnitLabel(ingredient.quantity_unit)}</strong>
+                            <small>{ingredient.storage_source === "reserve_tank" ? "Reserva" : "Bodega"} · {format(available)} disponible</small>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <div className="fabrication-recipe__divider" />
+                    <div className="fabrication-recipe__controls">
+                      <label className="fabrication-recipe__slider">
+                        <span>
+                          <span>{recipe.output_quantity > 1 ? "Lotes" : "Unidades"}</span>
+                          <strong>{quantity} / {maximum}</strong>
+                        </span>
+                        <input
+                          type="range"
+                          min={maximum ? 1 : 0}
+                          max={Math.max(1, maximum)}
+                          step="1"
+                          value={quantity}
+                          disabled={maximum <= 1 || busy !== null || !hasAvailableJobSlot}
+                          aria-label={"Cantidad de fabricación: " + recipe.output_name}
+                          style={rangeStyle}
+                          onChange={(event) => setQuantities((current) => ({
+                            ...current,
+                            [recipe.recipe_code]: Number(event.target.value),
+                          }))}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="fabrication-recipe__button"
+                        disabled={maximum === 0 || busy !== null || !hasAvailableJobSlot || quantity === 0}
+                        onClick={() => void manufacture(recipe, quantity)}
+                      >
+                        <span>
+                          {busy === recipe.recipe_code
+                            ? "Iniciando…"
+                            : !hasAvailableJobSlot
+                              ? (activeJobs.some((job) => job.recipe_code === recipe.recipe_code) ? "En curso" : "Ocupado")
+                              : "Crear"}
+                        </span>
+                        <small>{formatFabricationDuration(recipe.seconds_per_unit * quantity)}</small>
+                      </button>
+                    </div>
                   </div>
-                  <label className="fabrication-recipe__slider">
-                    <span>
-                      <span>{recipe.output_quantity > 1 ? "Lotes" : "Unidades"}</span>
-                      <strong>{quantity} / {maximum}</strong>
-                    </span>
-                    <input
-                      type="range"
-                      min={maximum ? 1 : 0}
-                      max={Math.max(1, maximum)}
-                      step="1"
-                      value={quantity}
-                      disabled={maximum <= 1 || busy !== null || !hasAvailableJobSlot}
-                      aria-label={(recipe.output_quantity > 1 ? "Lotes de fabricación: " : "Unidades de fabricación: ") + recipe.output_name}
-                      style={rangeStyle}
-                      onChange={(event) => setQuantities((current) => ({
-                        ...current,
-                        [recipe.recipe_code]: Number(event.target.value),
-                      }))}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="fabrication-recipe__button"
-                    disabled={maximum === 0 || busy !== null || !hasAvailableJobSlot || quantity === 0}
-                    onClick={() => void manufacture(recipe, quantity)}
-                  >
-                    <span>
-                      {busy === recipe.recipe_code
-                        ? "Iniciando…"
-                        : !hasAvailableJobSlot
-                          ? (activeJobs.some((job) => job.recipe_code === recipe.recipe_code) ? "En curso" : "Ocupado")
-                          : "Crear"}
-                    </span>
-                    <small>{formatFabricationDuration(recipe.seconds_per_unit * quantity)}</small>
-                  </button>
-                </div>
+                ) : null}
               </article>
             );
           })}
