@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../../lib/backendErrors";
 import { CreditAmount } from "../CreditAmount";
+import { ModuleLoadingState } from "../ModuleLoadingState";
 
 type Mission = {
   id: string;
@@ -282,7 +283,7 @@ export function MissionsPanel({
   }
 
   if (loading && !board) {
-    return <section className="missions-panel missions-panel--loading"><span className="loading-label">Consultando tablón…</span></section>;
+    return <section className="missions-panel missions-panel--loading"><ModuleLoadingState message="Consultando tablón de misiones…" /></section>;
   }
 
   if (!board) {
