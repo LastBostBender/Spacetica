@@ -16,6 +16,7 @@ import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { ModuleHeader } from "../ModuleHeader";
+import { ModuleLoadingState } from "../ModuleLoadingState";
 import { generationRoman } from "../../lib/generation";
 
 type CrewClass = "agriculture" | "engineering" | "science" | "warfare" | "defense";
@@ -235,7 +236,7 @@ export function ResearchPanel({ now }: { now: number }) {
         />
 
         {error ? <p className="crew-research__error" role="alert">{error}</p> : null}
-        {!data ? <p className="crew-research__loading">Sincronizando investigación…</p> : null}
+        {!data && !error ? <ModuleLoadingState message="Sincronizando investigación…" /> : null}
 
         {data && onboardCrew.length > 0 && activeBranch ? (
           <>
