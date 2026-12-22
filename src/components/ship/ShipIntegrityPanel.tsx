@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Anchor,
   Cog,
@@ -253,7 +253,7 @@ function IntegrityBar({
               <RotateCcwSquare size={17} strokeWidth={1.7} />
             </button>
           ) : null}
-          {refillFeedback ? (
+          {refillFeedback && !refillDisabled ? (
             <p className={"ship-integrity__refill-feedback" + (refillFeedback.error ? " is-error" : "")} role={refillFeedback.error ? "alert" : "status"}>
               {refillFeedback.message}
             </p>
@@ -298,13 +298,18 @@ export function ShipIntegrityPanel({
   const [refillingResource, setRefillingResource] = useState<"fuel" | "water" | null>(null);
   const [refillFeedback, setRefillFeedback] = useState<{ resource: "fuel" | "water"; message: string; error: boolean } | null>(null);
 
+  useEffect(() => {
+    if (refillFeedback?.resource === "fuel" && !canRefillFuel) setRefillFeedback(null);
+    if (refillFeedback?.resource === "water" && !canRefillWater) setRefillFeedback(null);
+  }, [refillFeedback, canRefillFuel, canRefillWater]);
+
   async function refill(resource: "fuel" | "water") {
     if (refillingResource) return;
     setRefillingResource(resource);
     setRefillFeedback(null);
     try {
       const message = await onRefill(resource);
-      setRefillFeedback({ resource, message, error: false });
+      setRefillFeedback(message ? { resource, message, error: false } : null);
     } catch (refillError) {
       setRefillFeedback({
         resource,
