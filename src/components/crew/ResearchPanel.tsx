@@ -99,6 +99,7 @@ function nodeUpdatesKnowledge(reward: Record<string, unknown>): boolean {
 
 const researchRewardLabels: Record<string, string> = {
   freeze_dried_protein: "Proteína liofilizada",
+  synthetic_pizza: "Pizza sintética",
   cobrelite_ammunition: "Munición de cobrelita",
   cobrelite_patch: "Placa de cobrelita",
   cobrelite_bar: "Barra de cobrelita",
