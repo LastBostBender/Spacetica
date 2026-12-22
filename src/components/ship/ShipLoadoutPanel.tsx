@@ -248,6 +248,7 @@ function unpackErrorMessage(message: string): string {
   if (message.includes("SHIP_FUEL_TYPE_UNKNOWN")) return "No se puede determinar el tipo de combustible actual.";
   if (message.includes("INSUFFICIENT_ENGINE_FUEL_CAPACITY")) return "La cantidad supera el espacio libre del depósito.";
   if (message.includes("INSUFFICIENT_GOOD_INVENTORY")) return "No tienes suficiente cantidad en la bodega.";
+  if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "No hay espacio libre en la bodega para devolver el alimento desmontado.";
   if (message.includes("GOOD_IS_NOT_A_FUEL")) return "Este bien no está clasificado como combustible.";
   if (message.includes("GOOD_IS_NOT_CONSUMABLE_FOOD")) return "Este producto no puede abastecer la expendedora.";
   if (message.includes("FOOD_MODULE_NOT_INSTALLED")) return "No hay una expendedora instalada.";
