@@ -12,6 +12,7 @@ import {
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
+import { ModuleLoadingState } from "../ModuleLoadingState";
 import { CreditAmount } from "../CreditAmount";
 import { CargoCapacityIndicator } from "../CargoCapacityIndicator";
 import { generationClassName } from "../../lib/generation";
@@ -97,7 +98,7 @@ export function MarketPanel({
   const [side, setSide] = useState<TradeSide>("buy");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [quantities, setQuantities] = useState<Record<string, number>>({});
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -172,7 +173,7 @@ export function MarketPanel({
           planetName={planetName}
           systemCoordinate={systemCoordinate}
         />
-        <span className="loading-label">Consultando mercado…</span>
+        <ModuleLoadingState message="Consultando mercado…" />
       </section>
     );
   }
