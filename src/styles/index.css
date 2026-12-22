@@ -4568,7 +4568,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   text-transform: uppercase;
   cursor: pointer;
 }
-.market-panel--loading { align-items: center; }
+.market-panel--loading { align-items: stretch; }
 @media (max-width: 360px) {
   .market-panel__fixed-stat { gap: 5px; padding-inline: 6px; }
   .market-panel__fixed-stat strong { font-size: calc(10px * var(--spacetica-font-scale, 1)); }
@@ -8696,7 +8696,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 /* Research view: compact holographic header, horizontal specialist selectors and rarity-coloured ranks. */
-.crew-research{display:flex;min-width:0;flex-direction:column;gap:8px;padding:1px 1px 22px 0}
+.crew-research{display:flex;width:100%;height:100%;min-width:0;min-height:100%;flex-direction:column;gap:8px;padding:1px 1px 22px 0}
 .crew-research__sticky-controls{
   position:sticky;
   top:0;
@@ -17066,13 +17066,16 @@ input:focus-visible {
    Transparent by design; the same mineral/seafoam accent adapts to both themes. */
 .module-loading-state {
   display: flex;
+  flex: 1 1 auto;
+  align-self: stretch;
   width: 100%;
   min-width: 0;
-  min-height: 76px;
+  min-height: 0;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  padding: 14px 10px;
+  margin: 0;
+  padding: 16px 10px;
   background: transparent;
   color: var(--spacetica-ui-text-secondary);
   font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
