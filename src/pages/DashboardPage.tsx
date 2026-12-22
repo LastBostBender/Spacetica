@@ -39,7 +39,7 @@ import { MissionsPanel, type RescueMissionBoard } from "../components/missions/M
 import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
 import { EngineRefuelingOverlay } from "../components/ship/EngineRefuelingOverlay";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
-import { ShipIntegrityPanel, type ShipIntegrityModule } from "../components/ship/ShipIntegrityPanel";
+import { ShipIntegrityPanel, type ShipIntegrityModule, type ShipStorageDetails, type ShipCrewBerth } from "../components/ship/ShipIntegrityPanel";
 import { InFlightSupplyAlerts, type SupplyResource } from "../components/ship/InFlightSupplyAlerts";
 import { ProbeReadyAlerts, type DeployedProbeStatus } from "../components/ship/ProbeReadyAlerts";
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
@@ -329,12 +329,37 @@ export function DashboardPage() {
     writeNotificationPreferences(user.id, notificationPreferences);
   }, [user?.id, notificationPreferencesOwnerId, notificationPreferences]);
 
+  const [shipStorageDetails, setShipStorageDetails] = useState<ShipStorageDetails>({
+    cargo: { used_m3: 0, capacity_m3: 0 },
+    liquid_tanks: [],
+  });
+  const [shipCrewRoster, setShipCrewRoster] = useState<ShipCrewBerth[]>([]);
+  const handleShipStorageDetailsChange = useCallback((details: ShipStorageDetails) => {
+    setShipStorageDetails((current) => JSON.stringify(current) === JSON.stringify(details) ? current : details);
+  }, []);
   const [shipIntegrityModules, setShipIntegrityModules] = useState<ShipIntegrityModule[]>([]);
   const handleShipModulesChange = useCallback((modules: ShipIntegrityModule[]) => {
     setShipIntegrityModules((current) => (
       JSON.stringify(current) === JSON.stringify(modules) ? current : modules
     ));
   }, []);
+  useEffect(() => {
+    if (activeSection !== "ship" || !ship?.id) return;
+    let active = true;
+    const loadCrewRoster = async () => {
+      const { data, error: rosterError } = await supabase.rpc("get_recruitment_agency");
+      if (!active) return;
+      if (rosterError || !data || typeof data !== "object") {
+        setShipCrewRoster([]);
+        return;
+      }
+      const roster = (data as { crew_members?: Array<{ class_code: string; status: string }> }).crew_members ?? [];
+      setShipCrewRoster(roster.filter((member) => member.status === "onboard"));
+    };
+    void loadCrewRoster();
+    return () => { active = false; };
+  }, [activeSection, ship?.id]);
+
   const [installedModuleFamilies, setInstalledModuleFamilies] = useState<string[]>([]);
   const [moduleFamiliesLoadedForShipId, setModuleFamiliesLoadedForShipId] = useState<string | null>(null);
   const [activeCrewCount, setActiveCrewCount] = useState<number | null>(null);
@@ -1968,7 +1993,7 @@ export function DashboardPage() {
               <div className="port-ship-profile__resources">
                 <ShipResourceGrid ship={displayShip} />
               </div>
-              <ShipIntegrityPanel modules={shipIntegrityModules} />
+              <ShipIntegrityPanel modules={shipIntegrityModules} storage={shipStorageDetails} crew={shipCrewRoster} />
             </div>
             {activeSection === "ship" ? (
               <ShipLoadoutPanel
@@ -1977,6 +2002,7 @@ export function DashboardPage() {
                 currentProbeLocation={currentProbeLocation}
                 onShipUpdated={handleShipLoadoutUpdated}
                 onModulesChange={handleShipModulesChange}
+                onStorageDetailsChange={handleShipStorageDetailsChange}
               />
             ) : null}
           </div>
