@@ -731,20 +731,26 @@ export function ShipLoadoutPanel({
     const acceptedFuelTypes = engine?.accepted_fuel_types ?? [];
     const currentFuel = Number(loadout?.fuel.current ?? 0);
     const maximumFuel = Number(loadout?.fuel.maximum ?? 0);
+    const fuelRemainingCapacity = Math.floor((maximumFuel - currentFuel + 1e-9) * 1000) / 1000;
     const currentFuelType = loadout?.fuel.fuel_type ?? null;
     const hasCompatibleFuel = Boolean(engine)
       && Boolean(loadout?.liquid_tanks.some((tank) => tank.functional_type === "fuel"
         && Boolean(tank.fuel_type)
         && acceptedFuelTypes.includes(tank.fuel_type!)
-        && tank.quantity_l > 0
+        && Math.floor((Number(tank.quantity_l) + 1e-9) * 1000) / 1000 > 0
         && (currentFuel <= 0 || currentFuelType === tank.fuel_type)));
     const hasWaterModule = Boolean(loadout?.modules.some((module) => module.family === "water_tank"));
+    const currentWater = Number(loadout?.water.current ?? 0);
+    const maximumWater = Number(loadout?.water.maximum ?? 0);
+    const waterRemainingCapacity = Math.floor((maximumWater - currentWater + 1e-9) * 1000) / 1000;
     const hasWater = Boolean(loadout?.liquid_tanks.some((tank) =>
-      tank.functional_type === "water" && tank.good_code === "water" && tank.quantity_l > 0,
+      tank.functional_type === "water"
+      && tank.good_code === "water"
+      && Math.floor((Number(tank.quantity_l) + 1e-9) * 1000) / 1000 > 0,
     ));
     onRegisterRefillAvailability({
-      fuel: Boolean(loadout && canManageModules && currentFuel < maximumFuel && hasCompatibleFuel),
-      water: Boolean(loadout && canUnpack && hasWaterModule && Number(loadout.water.current) < Number(loadout.water.maximum) && hasWater),
+      fuel: Boolean(loadout && canManageModules && fuelRemainingCapacity > 0 && hasCompatibleFuel),
+      water: Boolean(loadout && canUnpack && hasWaterModule && waterRemainingCapacity > 0 && hasWater),
     });
   }, [loadout, canManageModules, canUnpack, onRegisterRefillAvailability]);
 
