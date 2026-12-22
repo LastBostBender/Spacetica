@@ -17480,3 +17480,21 @@ input:focus-visible {
   .ship-integrity__heading strong,.ship-integrity__heading span { font-size:calc(7px * var(--spacetica-font-scale,1)); }
   .ship-integrity__storage-heading span { font-size:calc(6.5px * var(--spacetica-font-scale,1)); }
 }
+
+
+/* Ship profile: tighter, slightly raised vessel identity. */
+.port-ship-profile__heading {
+  gap: 2px;
+  padding-top: 0;
+  transform: translateY(-3px);
+}
+.port-ship-profile__title h1 {
+  font-size: calc(clamp(22px, 7vw, 28px) * .9);
+}
+.port-ship-profile__title svg {
+  width: 22px;
+  height: 22px;
+}
+.port-ship-profile__class {
+  font-size: calc(6.3px * var(--spacetica-font-scale, 1));
+}
