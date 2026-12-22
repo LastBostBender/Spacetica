@@ -706,7 +706,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                               : <Circle size={13} aria-hidden="true" />}
                             <span className="fabrication-recipe__ingredient-name">{ingredient.name}</span>
                             <strong>{format(required)} {quantityUnitLabel(ingredient.quantity_unit)}</strong>
-                            <small>{ingredient.storage_source === "reserve_tank" ? "Reserva" : "Bodega"} · {format(available)} disponible</small>
+                            <small>• {format(available)} {quantityUnitLabel(ingredient.quantity_unit)} disponible</small>
                           </li>
                         );
                       })}
