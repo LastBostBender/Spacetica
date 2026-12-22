@@ -17352,3 +17352,22 @@ input:focus-visible {
 @media(max-width:420px) {
   .fabrication-recipe__details { padding:8px 9px 7px; }
 }
+
+
+/* Ingredient name, batch requirement and available stock share one row. */
+.fabrication-recipe__ingredients li {
+  grid-template-columns: 15px minmax(0,1fr) auto auto;
+  align-items: center;
+  gap: 3px 7px;
+}
+.fabrication-recipe__ingredients li > svg { grid-row: auto; }
+.fabrication-recipe__ingredients li small {
+  grid-column: auto;
+  white-space: nowrap;
+  text-align: right;
+  font-size: calc(8px * var(--spacetica-font-scale,1));
+}
+@media(max-width:420px) {
+  .fabrication-recipe__ingredients li { gap: 3px 5px; }
+  .fabrication-recipe__ingredients li small { font-size: calc(7px * var(--spacetica-font-scale,1)); }
+}
