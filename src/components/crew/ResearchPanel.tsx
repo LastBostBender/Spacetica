@@ -227,7 +227,7 @@ export function ResearchPanel({ now }: { now: number }) {
   }
 
   return (
-    <section className="crew-research">
+    <section className={"crew-research" + (!data && !error ? " is-loading" : "")}>
       <div className="crew-research__sticky-controls">
         <ModuleHeader
           title="Investigación"
