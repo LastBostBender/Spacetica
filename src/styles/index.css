@@ -17265,3 +17265,90 @@ input:focus-visible {
   .fabrication-recipe__ingredients li { gap:3px 5px; }
 }
 
+
+
+/* Workshop recipe cards follow the crew-card structure:
+   framed header only; expanded hologram content continues beneath it. */
+.fabrication-workshop__recipes { gap: 9px; }
+.fabrication-recipe {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.fabrication-recipe__summary {
+  position: relative;
+  min-height: 46px;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--research-rank-color) 52%, var(--spacetica-ui-border));
+  border-radius: 0;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--research-rank-color) 13%, transparent), transparent 68%),
+    linear-gradient(105deg, color-mix(in srgb, var(--spacetica-ui-card-raised) 40%, transparent), color-mix(in srgb, var(--spacetica-ui-card) 48%, transparent));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 14%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--research-rank-color) 14%, transparent),
+    0 0 12px color-mix(in srgb, var(--research-rank-color) 9%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.18);
+  backdrop-filter: blur(12px) saturate(1.18);
+}
+.fabrication-recipe__summary::before {
+  position: absolute;
+  top: -1px;
+  right: 8%;
+  left: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--research-rank-color) 94%, white), transparent);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--research-rank-color) 38%, transparent));
+  content: "";
+  pointer-events: none;
+}
+.fabrication-recipe__summary:hover {
+  border-color: color-mix(in srgb, var(--research-rank-color) 78%, transparent);
+}
+.fabrication-recipe__summary strong { font-weight: 650; }
+.fabrication-recipe.is-expanded .fabrication-recipe__summary {
+  border-bottom-color: color-mix(in srgb, var(--research-rank-color) 34%, var(--spacetica-ui-border));
+}
+.fabrication-recipe__details {
+  margin: 0;
+  padding: 9px 12px 8px;
+  border-top: 1px solid color-mix(in srgb, var(--research-rank-color) 58%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--spacetica-ui-seafoam) 48%, transparent);
+  background: linear-gradient(100deg,
+    color-mix(in srgb, var(--research-rank-color) 6%, transparent) 0%,
+    color-mix(in srgb, var(--spacetica-ui-card) 22%, transparent) 14%,
+    color-mix(in srgb, var(--spacetica-ui-card-raised) 28%, transparent) 50%,
+    color-mix(in srgb, var(--spacetica-ui-card) 22%, transparent) 86%,
+    color-mix(in srgb, var(--research-rank-color) 6%, transparent) 100%);
+  box-shadow:
+    0 -1px 12px color-mix(in srgb, var(--research-rank-color) 12%, transparent),
+    0 1px 14px color-mix(in srgb, var(--spacetica-ui-seafoam) 9%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.18);
+  backdrop-filter: blur(12px) saturate(1.18);
+}
+:root[data-spacetica-theme="light"] .fabrication-recipe__summary {
+  border-color: color-mix(in srgb, var(--research-rank-color) 46%, var(--spacetica-ui-border));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--research-rank-color) 11%, transparent), transparent 72%),
+    linear-gradient(105deg, rgba(228,232,220,.66), rgba(248,243,231,.84));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.66),
+    0 0 12px color-mix(in srgb, var(--research-rank-color) 10%, transparent);
+}
+:root[data-spacetica-theme="light"] .fabrication-recipe__details {
+  background: linear-gradient(100deg,
+    color-mix(in srgb, var(--research-rank-color) 7%, transparent) 0%,
+    rgba(248,243,231,.26) 14%,
+    rgba(228,232,220,.34) 50%,
+    rgba(248,243,231,.26) 86%,
+    color-mix(in srgb, var(--research-rank-color) 7%, transparent) 100%);
+  box-shadow:
+    0 -1px 12px color-mix(in srgb, var(--research-rank-color) 10%, transparent),
+    0 1px 14px rgba(47,113,107,.09);
+}
+@media(max-width:420px) {
+  .fabrication-recipe__details { padding:8px 9px 7px; }
+}
