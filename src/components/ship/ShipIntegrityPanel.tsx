@@ -234,12 +234,6 @@ function IntegrityBar({
             </div>
           ) : null}
 
-          {!isRoom && !isStorage ? (
-            <p className="ship-integrity__description">
-              {entry.modules.length > 1 ? entry.modules.length + " módulos instalados." : "Módulo instalado."}
-            </p>
-          ) : null}
-
           {refillResource && onRefill ? (
             <button
               type="button"
