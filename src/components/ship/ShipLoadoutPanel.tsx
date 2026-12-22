@@ -393,15 +393,8 @@ export function ShipLoadoutPanel({
     const hasDeployedProbes = loadout?.mdas_modules.some((mdas) =>
       mdas.slots.some((slot) => slot.instance.status === "deployed"),
     ) ?? false;
-    if (!hasDeployedProbes) return;
-    const refreshId = window.setInterval(() => {
-      void load(false);
-    }, 30_000);
-    return () => window.clearInterval(refreshId);
-  }, [loadout, load]);
-
-  useEffect(() => {
-    if (!loadout || loadout.food.maximum <= 0) return;
+    const hasFoodStorage = (loadout?.food.maximum ?? 0) > 0;
+    if (!hasDeployedProbes && !hasFoodStorage) return;
     const refreshId = window.setInterval(() => {
       void load(false);
     }, 30_000);
