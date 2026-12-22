@@ -388,6 +388,7 @@ export type Database = {
           generation: number
           code: string
           food_units_per_item: number | null
+          food_auto_priority: number | null
           fuel_type: string | null
           functional_type: string
           market_buyable: boolean
@@ -409,6 +410,7 @@ export type Database = {
           generation?: number
           code: string
           food_units_per_item?: number | null
+          food_auto_priority?: number | null
           fuel_type?: string | null
           functional_type?: string
           market_buyable?: boolean
@@ -429,6 +431,7 @@ export type Database = {
           generation?: number
           code?: string
           food_units_per_item?: number | null
+          food_auto_priority?: number | null
           fuel_type?: string | null
           functional_type?: string
           market_buyable?: boolean
@@ -1743,6 +1746,9 @@ export type Database = {
           created_at: string
           credits: number
           food: number
+          food_legacy: number
+          mounted_food_good_code: string | null
+          mounted_food_items: number
           fuel: number
           fuel_type: string | null
           hull_integrity: number
@@ -1773,6 +1779,9 @@ export type Database = {
           created_at?: string
           credits?: number
           food?: number
+          food_legacy?: number
+          mounted_food_good_code?: string | null
+          mounted_food_items?: number
           fuel?: number
           fuel_type?: string | null
           hull_integrity?: number
@@ -1802,6 +1811,9 @@ export type Database = {
           created_at?: string
           credits?: number
           food?: number
+          food_legacy?: number
+          mounted_food_good_code?: string | null
+          mounted_food_items?: number
           fuel?: number
           hull_integrity?: number
           hull_volume_m3?: number
