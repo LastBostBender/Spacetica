@@ -1,3 +1,16 @@
+import { useState } from "react";
+import {
+  Anchor,
+  Cog,
+  Crosshair,
+  FlaskConical,
+  Leaf,
+  Shield,
+  SquareChevronsUp,
+  SquareDashedPlus,
+  UserRoundPlus,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { formatDisplayNumber } from "../../lib/numberFormat";
 
 export type ShipIntegrityModule = {
@@ -9,57 +22,253 @@ export type ShipIntegrityModule = {
   integrity: number;
   cargo_capacity_m3: number;
   liquid_capacity_l: number;
+  crew_capacity?: number;
+  installed_upgrade?: string | null;
 };
 
-type IntegrityEntry = { key: string; name: string; integrity: number };
+export type ShipStorageDetails = {
+  cargo: { used_m3: number; capacity_m3: number };
+  liquid_tanks: Array<{
+    id: string;
+    name: string;
+    capacity_l: number;
+    quantity_l: number;
+    free_l: number;
+  }>;
+};
+
+export type ShipCrewBerth = { class_code: string };
+
+type IntegrityEntry = {
+  key: string;
+  name: string;
+  modules: ShipIntegrityModule[];
+  integrity: number;
+  family: string;
+};
 
 const instanceFamilies = ["cabin", "room", "bathroom", "cleaning", "mdas", "research", "fabrication"];
 const consumptionFamilies = ["engine", "vending", "water_tank"];
 const storageFamilies = ["cargo_bay", "liquid_tank"];
 
-function buildEntries(modules: ShipIntegrityModule[], families: string[], aggregate = false): IntegrityEntry[] {
+const crewClassIcons: Record<string, LucideIcon> = {
+  agriculture: Leaf,
+  engineering: Cog,
+  science: FlaskConical,
+  warfare: Crosshair,
+  defense: Shield,
+};
+
+function makeEntry(modules: ShipIntegrityModule[]): IntegrityEntry {
+  const first = modules[0];
+  return {
+    key: first.module_code + ":" + first.family,
+    name: first.name,
+    modules,
+    family: first.family,
+    integrity: modules.reduce((sum, module) => sum + module.integrity, 0) / modules.length,
+  };
+}
+
+function buildEntries(modules: ShipIntegrityModule[], families: string[]): IntegrityEntry[] {
   const selected = modules.filter((module) => families.includes(module.family));
-  if (!aggregate) return selected.map((module) => ({ key: module.id, name: module.name, integrity: module.integrity }));
+  const entries: IntegrityEntry[] = [];
+  const groupedFamilies = new Set(["room", ...storageFamilies]);
+
+  for (const module of selected) {
+    if (!groupedFamilies.has(module.family)) entries.push(makeEntry([module]));
+  }
 
   const grouped = new Map<string, ShipIntegrityModule[]>();
   for (const module of selected) {
-    const group = grouped.get(module.family) ?? [];
+    if (!groupedFamilies.has(module.family)) continue;
+    const group = grouped.get(module.module_code) ?? [];
     group.push(module);
-    grouped.set(module.family, group);
+    grouped.set(module.module_code, group);
   }
-  return Array.from(grouped.entries()).map(([family, group]) => ({
-    key: family,
-    name: group[0].name,
-    integrity: group.reduce((sum, module) => sum + module.integrity, 0) / group.length,
-  }));
+
+  for (const group of grouped.values()) entries.push(makeEntry(group));
+  return entries;
 }
 
-function IntegrityBar({ entry }: { entry: IntegrityEntry }) {
-  const current = Math.max(0, Math.min(100, entry.integrity));
+function StorageMeter({
+  name,
+  occupied,
+  capacity,
+  unit,
+  upgradeIcon: UpgradeIcon,
+}: {
+  name: string;
+  occupied: number;
+  capacity: number;
+  unit: string;
+  upgradeIcon: LucideIcon;
+}) {
+  const percentage = capacity > 0 ? Math.min(100, Math.max(0, occupied / capacity * 100)) : 0;
   return (
-    <article className="ship-integrity__item" role="meter" aria-label={entry.name}
-      aria-valuemin={0} aria-valuemax={100} aria-valuenow={Number(current.toFixed(2))}>
-      <div className="ship-integrity__heading">
-        <strong>{entry.name}</strong>
-        <span>{formatDisplayNumber(current)} / 100</span>
+    <div className="ship-integrity__storage">
+      <div className="ship-integrity__storage-heading">
+        <strong>{name}</strong>
+        <span>{formatDisplayNumber(occupied)} / {formatDisplayNumber(capacity)} {unit}</span>
       </div>
-      <div className="ship-integrity__track"><span style={{ width: current + "%" }} /></div>
+      <div className="ship-integrity__storage-track">
+        <span style={{ width: percentage + "%" }} />
+      </div>
+      <div className="ship-integrity__storage-upgrade">
+        <UpgradeIcon size={15} strokeWidth={1.7} />
+      </div>
+    </div>
+  );
+}
+
+function IntegrityBar({
+  entry,
+  storage,
+  crew,
+}: {
+  entry: IntegrityEntry;
+  storage: ShipStorageDetails;
+  crew: ShipCrewBerth[];
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const current = Math.max(0, Math.min(100, entry.integrity));
+  const hasUpgrade = entry.modules.some((module) => Boolean(module.installed_upgrade));
+  const UpgradeIcon = hasUpgrade ? SquareChevronsUp : SquareDashedPlus;
+  const isRoom = entry.family === "room";
+  const isStorage = storageFamilies.includes(entry.family);
+  const berthCapacity = entry.modules.reduce((sum, module) => sum + (module.crew_capacity ?? 0), 0);
+  const freeBerths = Math.max(0, berthCapacity - 1 - crew.length);
+  const roomSlots = isRoom
+    ? [
+        ...(berthCapacity > 0 ? [{ key: "captain", Icon: Anchor, available: false }] : []),
+        ...crew.map((member, index) => ({
+          key: "crew-" + index,
+          Icon: crewClassIcons[member.class_code] ?? UserRoundPlus,
+          available: false,
+        })),
+        ...Array.from({ length: freeBerths }, (_, index) => ({
+          key: "free-" + index,
+          Icon: UserRoundPlus,
+          available: true,
+        })),
+      ]
+    : [];
+
+  return (
+    <article className={"ship-integrity__item" + (expanded ? " is-expanded" : "")}>
+      <button
+        type="button"
+        className="ship-integrity__toggle"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((value) => !value)}
+      >
+        <span className="ship-integrity__heading">
+          <strong>{entry.name}{entry.modules.length > 1 ? " × " + entry.modules.length : ""}</strong>
+          <span>{formatDisplayNumber(current)} / 100</span>
+        </span>
+        <span className="ship-integrity__track">
+          <span style={{ width: current + "%" }} />
+        </span>
+      </button>
+
+      {expanded ? (
+        <div className="ship-integrity__hologram">
+          {isRoom ? (
+            <div className="ship-integrity__berths" aria-label="Plazas de tripulación">
+              {roomSlots.map(({ key, Icon, available }) => (
+                <span
+                  className={"ship-integrity__berth" + (available ? " is-available" : "")}
+                  key={key}
+                  title={available ? "Plaza disponible" : "Plaza ocupada"}
+                >
+                  <Icon size={15} strokeWidth={1.8} />
+                </span>
+              ))}
+            </div>
+          ) : null}
+
+          {isStorage ? (
+            <div className="ship-integrity__storage-list">
+              {entry.family === "cargo_bay" ? (
+                <StorageMeter
+                  name={entry.name}
+                  occupied={storage.cargo.used_m3}
+                  capacity={storage.cargo.capacity_m3}
+                  unit="m³"
+                  upgradeIcon={UpgradeIcon}
+                />
+              ) : (
+                entry.modules.map((module) => {
+                  const tank = storage.liquid_tanks.find((item) => item.id === module.id);
+                  const capacity = tank?.capacity_l ?? module.liquid_capacity_l;
+                  const occupied = tank?.quantity_l ?? 0;
+                  return (
+                    <StorageMeter
+                      key={module.id}
+                      name={tank?.name ?? module.name}
+                      occupied={occupied}
+                      capacity={capacity}
+                      unit="L"
+                      upgradeIcon={module.installed_upgrade ? SquareChevronsUp : SquareDashedPlus}
+                    />
+                  );
+                })
+              )}
+            </div>
+          ) : null}
+
+          {!isRoom && !isStorage ? (
+            <p className="ship-integrity__description">
+              {entry.modules.length > 1 ? entry.modules.length + " módulos instalados." : "Módulo instalado."}
+            </p>
+          ) : null}
+
+          <div className="ship-integrity__upgrade" title={hasUpgrade ? "Actualización instalada" : "Se puede agregar una actualización"}>
+            <UpgradeIcon size={17} strokeWidth={1.7} />
+          </div>
+        </div>
+      ) : null}
     </article>
   );
 }
 
-export function ShipIntegrityPanel({ modules }: { modules: ShipIntegrityModule[] }) {
+export function ShipIntegrityPanel({
+  modules,
+  storage,
+  crew,
+}: {
+  modules: ShipIntegrityModule[];
+  storage: ShipStorageDetails;
+  crew: ShipCrewBerth[];
+}) {
   const groups = [
     buildEntries(modules, instanceFamilies),
     buildEntries(modules, consumptionFamilies),
-    buildEntries(modules, storageFamilies, true),
+    buildEntries(modules, storageFamilies),
   ].filter((entries) => entries.length > 0);
+
+  let crewOffset = 0;
+  const crewByEntry = new Map<string, ShipCrewBerth[]>();
+  for (const entry of groups.flat()) {
+    if (entry.family !== "room") continue;
+    const capacity = entry.modules.reduce((sum, module) => sum + (module.crew_capacity ?? 0), 0);
+    const count = Math.max(0, capacity - 1);
+    crewByEntry.set(entry.key, crew.slice(crewOffset, crewOffset + count));
+    crewOffset += count;
+  }
 
   return (
     <section className="ship-integrity" aria-label="Integridad de módulos">
       {groups.map((entries, index) => (
         <div className="ship-integrity__group" key={index}>
-          {entries.map((entry) => <IntegrityBar key={entry.key} entry={entry} />)}
+          {entries.map((entry) => (
+            <IntegrityBar
+              key={entry.key}
+              entry={entry}
+              storage={storage}
+              crew={crewByEntry.get(entry.key) ?? []}
+            />
+          ))}
         </div>
       ))}
     </section>
