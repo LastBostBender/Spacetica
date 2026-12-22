@@ -3,6 +3,8 @@ import {
   Anchor,
   Candy,
   CandyOff,
+  CircleCheckBig,
+  LoaderCircle,
   Cog,
   Crosshair,
   FlaskConical,
@@ -12,7 +14,6 @@ import {
   SquareDashedPlus,
   RotateCcwSquare,
   UserRoundPlus,
-  Warehouse,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { formatDisplayNumber } from "../../lib/numberFormat";
@@ -270,22 +271,19 @@ function IntegrityBar({
                   disabled={!foodControls?.mountedGoodCode || !foodControls.canOperate || foodControls.busy || foodControls.current >= foodControls.maximum}
                   onClick={() => foodControls?.reload()}
                 >
-                  <Warehouse size={14} strokeWidth={1.8} aria-hidden="true" />
+                  <RotateCcwSquare size={17} strokeWidth={1.7} aria-hidden="true" />
                   Recargar
                 </button>
                 <button
                   type="button"
-                  className={"ship-integrity__food-select" + (foodControls?.mountedGoodCode ? " is-mounted" : " is-empty")}
-                  aria-label={foodControls?.mountedGoodCode ? "Gestionar alimento montado" : "Montar alimento"}
-                  title={foodControls?.mountedGoodCode ? "Gestionar alimento montado" : "Montar alimento"}
+                  className={"ship-integrity__food-select" + (foodControls?.mountedGoodCode || (foodControls?.current ?? 0) > 0 ? " is-mounted" : " is-empty")}
+                  aria-label={(foodControls?.mountedGoodCode || (foodControls?.current ?? 0) > 0) ? "Gestionar reserva de alimentos" : "Montar alimento"}
+                  title={(foodControls?.mountedGoodCode || (foodControls?.current ?? 0) > 0) ? "Gestionar reserva de alimentos" : "Montar alimento"}
                   onClick={onOpenFoodSelector}
                 >
-                  {foodControls?.mountedGoodCode ? <Candy size={19} /> : <CandyOff size={19} />}
+                  {foodControls?.mountedGoodCode || (foodControls?.current ?? 0) > 0 ? <Candy size={13} strokeWidth={1.8} /> : <CandyOff size={13} strokeWidth={1.8} />}
                 </button>
               </div>
-              {foodControls?.legacyFoodUnits ? (
-                <small className="ship-integrity__food-legacy">Reserva anterior · {formatDisplayNumber(foodControls.legacyFoodUnits)} UN</small>
-              ) : null}
               {foodControls?.feedback ? (
                 <p className={"ship-integrity__refill-feedback" + (foodControls.feedback.error ? " is-error" : "")} role={foodControls.feedback.error ? "alert" : "status"}>
                   {foodControls.feedback.message}
@@ -404,38 +402,37 @@ export function ShipIntegrityPanel({
       {foodSelectorOpen ? (
         <div className="ship-food-modal__backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFoodSelectorOpen(false); }}>
           <section className="ship-food-modal" role="dialog" aria-modal="true" aria-labelledby="ship-food-modal-title">
-            <div className="ship-food-modal__heading">
+            <div className="ship-food-modal__heading crew-candidate__summary">
               <h3 id="ship-food-modal-title">Seleccione alimento</h3>
               <button type="button" aria-label="Cerrar" onClick={() => setFoodSelectorOpen(false)}><span aria-hidden="true">×</span></button>
             </div>
-            {foodControls?.mountedGoodCode ? (
-              <div className="ship-food-modal__mounted">
-                <span>Montado</span>
-                <strong>{foodControls.mountedGoodName ?? foodControls.mountedGoodCode}</strong>
-                <small>{formatDisplayNumber(foodControls.mountedItemQuantity)} unidades · {formatDisplayNumber(foodControls.mountedFoodUnits)} UN</small>
-                <button type="button" className="ship-loadout__secondary"
-                  disabled={!foodControls.canOperate || foodControls.busy}
-                  onClick={() => { foodControls.unmount(); setFoodSelectorOpen(false); }}>
-                  Desmontar
-                </button>
-              </div>
-            ) : null}
-            <div className="ship-food-modal__list">
-              {(foodControls?.options ?? []).map((item) => (
-                <button type="button" className="ship-food-option" key={item.good_code}
-                  disabled={!foodControls || !foodControls.canOperate || foodControls.busy}
-                  onClick={() => { if (!foodControls) return; foodControls.mount(item.good_code); setFoodSelectorOpen(false); }}>
-                  <span>
-                    <strong>{item.name}</strong>
-                    <small>{formatDisplayNumber(item.quantity)} {item.quantity_unit} disponibles</small>
-                  </span>
-                  <span className="ship-food-option__action">{foodControls?.busy ? "Procesando…" : "Montar"}</span>
-                </button>
-              ))}
+            <div className="ship-food-modal__list crew-hologram">
+              {(foodControls?.options ?? []).map((item) => {
+                const mounted = item.good_code === foodControls?.mountedGoodCode;
+                const StatusIcon = mounted ? CircleCheckBig : LoaderCircle;
+                return (
+                  <button type="button" className="ship-food-option" key={item.good_code}
+                    disabled={!foodControls || !foodControls.canOperate || foodControls.busy}
+                    aria-label={mounted ? "Desmontar " + item.name : "Montar " + item.name}
+                    onClick={() => {
+                      if (!foodControls) return;
+                      if (mounted) foodControls.unmount();
+                      else foodControls.mount(item.good_code);
+                    }}>
+                    <span className="ship-food-option__status">
+                      <StatusIcon size={15} strokeWidth={1.9} aria-hidden="true" />
+                    </span>
+                    <span className="ship-food-option__identity">
+                      <strong>{item.name}</strong>
+                      <small>{formatDisplayNumber(item.quantity)} {item.quantity_unit}</small>
+                    </span>
+                  </button>
+                );
+              })}
               {foodControls && foodControls.options.length === 0 ? (
                 <p className="ship-loadout__empty">No hay alimentos disponibles en la bodega.</p>
               ) : null}
-              {!foodControls ? <p className="ship-loadout__empty">Cargando configuración de alimentos…</p> : null}
+              {!foodControls ? <p className="ship-loadout__empty">Cargando alimentos…</p> : null}
             </div>
             {foodControls && !foodControls.canOperate ? (
               <p className="ship-food-modal__hint">Disponible al acoplarse a un planeta o durante un vuelo local activo.</p>
