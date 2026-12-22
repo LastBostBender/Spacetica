@@ -283,7 +283,17 @@ export function MissionsPanel({
   }
 
   if (loading && !board) {
-    return <section className="missions-panel missions-panel--loading"><ModuleLoadingState message="Consultando tablón de misiones…" /></section>;
+    return (
+      <section className="missions-panel missions-panel--loading">
+        <header className="missions-panel__top">
+          <div className="missions-panel__title">
+            <ClipboardList size={17} />
+            <div><h1>Misiones</h1></div>
+          </div>
+        </header>
+        <ModuleLoadingState message="Consultando tablón de misiones…" />
+      </section>
+    );
   }
 
   if (!board) {
