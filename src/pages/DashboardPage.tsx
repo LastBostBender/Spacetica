@@ -36,7 +36,7 @@ import { CrewPanel } from "../components/crew/CrewPanel";
 import { ResearchPanel } from "../components/crew/ResearchPanel";
 import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel, type RescueMissionBoard } from "../components/missions/MissionsPanel";
-import { ShipLoadoutPanel, type ShipRefillResource, type ShipRefillAvailability } from "../components/ship/ShipLoadoutPanel";
+import { ShipLoadoutPanel, type ShipRefillResource, type ShipRefillAvailability, type ShipFoodControls } from "../components/ship/ShipLoadoutPanel";
 import { EngineRefuelingOverlay } from "../components/ship/EngineRefuelingOverlay";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { ShipIntegrityPanel, type ShipIntegrityModule, type ShipStorageDetails, type ShipCrewBerth } from "../components/ship/ShipIntegrityPanel";
@@ -406,6 +406,7 @@ export function DashboardPage() {
   const [supplyNotificationResources, setSupplyNotificationResources] = useState<SupplyResource[]>([]);
   const [supplyAlertExpandSignal, setSupplyAlertExpandSignal] = useState(0);
   const [deployedProbeStatuses, setDeployedProbeStatuses] = useState<DeployedProbeStatus[]>([]);
+  const [shipFoodControls, setShipFoodControls] = useState<ShipFoodControls | null>(null);
   const handleProbeStatusChange = useCallback((probes: DeployedProbeStatus[]) => {
     setDeployedProbeStatuses((current) => (
       JSON.stringify(current) === JSON.stringify(probes) ? current : probes
@@ -2010,6 +2011,7 @@ export function DashboardPage() {
                 modules={shipIntegrityModules}
                 storage={shipStorageDetails}
                 crew={shipCrewRoster}
+                foodControls={shipFoodControls}
                 canRefillFuel={shipRefillAvailability.fuel}
                 canRefillWater={shipRefillAvailability.water}
                 onRefill={handleShipRefill}
@@ -2026,6 +2028,7 @@ export function DashboardPage() {
                 onStorageDetailsChange={handleShipStorageDetailsChange}
                 onRegisterRefillHandler={registerShipRefillHandler}
                 onRegisterRefillAvailability={registerShipRefillAvailability}
+                onFoodControlsChange={setShipFoodControls}
               />
             ) : null}
           </div>
