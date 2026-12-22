@@ -8245,11 +8245,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   line-height: 1.35;
   text-shadow: 0 0 6px rgba(131, 198, 182, .25);
 }
-.crew-hologram__footer--assignment {
+.crew-panel .crew-hologram__footer--assignment {
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
 }
-.crew-hologram__footer--assignment .crew-candidate__hire {
+.crew-panel .crew-hologram__footer--assignment .crew-candidate__hire {
   width: 100%;
   min-width: 0;
   justify-self: stretch;
@@ -11815,11 +11815,11 @@ input:focus-visible {
   -webkit-backdrop-filter: blur(16px) saturate(1.22);
   backdrop-filter: blur(16px) saturate(1.22);
   box-shadow:
-    0 -1px 15px color-mix(in srgb, var(--spacetica-ui-butter) 20%, transparent),
-    0 1px 17px color-mix(in srgb, var(--spacetica-ui-seafoam) 19%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--spacetica-ui-butter) 16%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--spacetica-ui-seafoam) 17%, transparent),
-    inset 0 0 20px color-mix(in srgb, var(--spacetica-ui-seafoam) 6%, transparent);
+    0 -1px 15px color-mix(in srgb, var(--crew-accent) 17%, transparent),
+    0 1px 17px color-mix(in srgb, var(--spacetica-ui-seafoam) 14%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--crew-accent) 12%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--spacetica-ui-seafoam) 13%, transparent),
+    inset 0 0 20px color-mix(in srgb, var(--crew-accent) 5%, transparent);
 }
 
 .crew-panel .crew-hologram::before {
@@ -13536,10 +13536,10 @@ input:focus-visible {
     color-mix(in srgb, var(--crew-accent) 8%, transparent) 100%
   );
   box-shadow:
-    0 -1px 13px rgba(139, 104, 38, 0.12),
-    0 1px 15px rgba(47, 113, 107, 0.14),
+    0 -1px 13px color-mix(in srgb, var(--crew-accent) 13%, transparent),
+    0 1px 15px rgba(47, 113, 107, 0.11),
     inset 0 1px 0 rgba(255, 255, 255, 0.62),
-    inset 0 -1px 0 rgba(47, 113, 107, 0.12);
+    inset 0 -1px 0 rgba(47, 113, 107, 0.10);
 }
 
 :root[data-spacetica-theme="light"] .crew-panel .crew-hologram::before {
