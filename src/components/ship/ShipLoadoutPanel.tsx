@@ -22,6 +22,7 @@ import { formatDisplayNumber } from "../../lib/numberFormat";
 
 type ShipModule = {
   id: string;
+  integrity: number;
   module_code: string;
   family: string;
   name: string;
@@ -283,6 +284,7 @@ export function ShipLoadoutPanel({
   canManageModules,
   currentProbeLocation,
   onShipUpdated,
+  onModulesChange,
 }: {
   canUnpack: boolean;
   canManageModules: boolean;
@@ -295,6 +297,7 @@ export function ShipLoadoutPanel({
     coordinate: string;
   } | null;
   onShipUpdated: () => void;
+  onModulesChange: (modules: ShipModule[]) => void;
 }) {
   const [loadout, setLoadout] = useState<Loadout | null>(null);
   const [loading, setLoading] = useState(true);
@@ -329,17 +332,22 @@ export function ShipLoadoutPanel({
 
       if (loadError) {
         setLoadout(null);
+        onModulesChange([]);
         setError(backendErrorMessage(loadError, "No se pudo consultar la configuración de la nave."));
       } else if (data === null) {
         setLoadout(null);
+        onModulesChange([]);
         setError("No se encontró una configuración de nave disponible.");
       } else {
-        setLoadout(data as unknown as Loadout);
+        const nextLoadout = data as unknown as Loadout;
+        setLoadout(nextLoadout);
+        onModulesChange(nextLoadout.modules);
         setError(null);
       }
     } catch (loadException) {
       if (!mountedRef.current || requestId !== loadRequestId.current) return;
       setLoadout(null);
+      onModulesChange([]);
       setError(backendErrorMessage(
         loadException,
         "No se pudo consultar la configuración de la nave. Comprueba la conexión e inténtalo de nuevo.",
@@ -349,7 +357,7 @@ export function ShipLoadoutPanel({
         setLoading(false);
       }
     }
-  }, []);
+  }, [onModulesChange]);
 
   useEffect(() => {
     void load();
