@@ -275,8 +275,6 @@ export function ShipIntegrityPanel({
   crew,
   canRefillFuel,
   canRefillWater,
-  fuelSpace,
-  waterSpace,
   onRefill,
 }: {
   modules: ShipIntegrityModule[];
@@ -284,8 +282,6 @@ export function ShipIntegrityPanel({
   crew: ShipCrewBerth[];
   canRefillFuel: boolean;
   canRefillWater: boolean;
-  fuelSpace: number;
-  waterSpace: number;
   onRefill: (resource: "fuel" | "water") => Promise<string>;
 }) {
   const groups = [
@@ -347,13 +343,13 @@ export function ShipIntegrityPanel({
                 ? () => void refill("fuel")
                 : entry.family === "water_tank" ? () => void refill("water") : undefined}
               refillDisabled={entry.family === "engine"
-                ? !canRefillFuel || fuelSpace <= 0 || !entry.modules.some((module) =>
+                ? !canRefillFuel || !entry.modules.some((module) =>
                     storage.liquid_tanks.some((tank) => tank.functional_type === "fuel"
                       && tank.quantity_l > 0 && Boolean(tank.fuel_type)
                       && (module.accepted_fuel_types ?? []).includes(tank.fuel_type!)),
                   )
                 : entry.family === "water_tank"
-                  ? !canRefillWater || waterSpace <= 0 || !storage.liquid_tanks.some((tank) =>
+                  ? !canRefillWater || !storage.liquid_tanks.some((tank) =>
                       tank.functional_type === "water" && tank.good_code === "water" && tank.quantity_l > 0,
                     )
                   : true}
