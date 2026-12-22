@@ -989,18 +989,8 @@ export function ShipLoadoutPanel({
               <article className="ship-module" key={module.id}>
                 <Icon size={16} strokeWidth={1.7} />
                 <div className="ship-module__identity">
-                  {module.family === "vending" ? (
-                    <button type="button" className="ship-module__expand" aria-expanded={expandedModuleId === module.id}
-                      onClick={() => setExpandedModuleId((current) => current === module.id ? null : module.id)}>
-                      <strong>{module.name}</strong>
-                      <span>{format(module.physical_volume_m3)} m³ instalados{capacity ? " · " + capacity : ""}</span>
-                    </button>
-                  ) : (
-                    <>
-                      <strong>{module.name}</strong>
-                      <span>{format(module.physical_volume_m3)} m³ instalados{capacity ? " · " + capacity : ""}</span>
-                    </>
-                  )}
+                  <strong>{module.name}</strong>
+                  <span>{format(module.physical_volume_m3)} m³ instalados{capacity ? " · " + capacity : ""}</span>
                 </div>
                 {canRemoveFamily ? (
                   <div className="ship-module__actions">
