@@ -542,13 +542,13 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
     }
   }
 
+  if (loading && !fabrication) {
+    return <ModuleLoadingState message="Consultando recetas de fabricación…" />;
+  }
+
   return (
     <section className="ship-loadout__section ship-loadout__crafting fabrication-workshop">
       {error ? <p className="fabrication-workshop__error" role="alert">{error}</p> : null}
-
-      {loading && !fabrication ? (
-        <ModuleLoadingState message="Consultando recetas de fabricación…" />
-      ) : null}
 
       {activeJobs.length > 0 ? (
         <div className="fabrication-workshop__active-jobs" aria-live="polite">
