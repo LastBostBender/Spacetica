@@ -705,8 +705,8 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                               ? <CheckCircle2 size={13} aria-hidden="true" />
                               : <Circle size={13} aria-hidden="true" />}
                             <span className="fabrication-recipe__ingredient-name">{ingredient.name}</span>
-                            <strong>{format(required)} {quantityUnitLabel(ingredient.quantity_unit)}</strong>
                             <small>• {format(available)} {quantityUnitLabel(ingredient.quantity_unit)} disponible</small>
+                            <strong>{format(required)} {quantityUnitLabel(ingredient.quantity_unit)}</strong>
                           </li>
                         );
                       })}
