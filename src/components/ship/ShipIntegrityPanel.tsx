@@ -411,7 +411,7 @@ export function ShipIntegrityPanel({
                 const mounted = item.good_code === foodControls?.mountedGoodCode;
                 const StatusIcon = mounted ? CircleCheckBig : LoaderCircle;
                 return (
-                  <button type="button" className="ship-food-option" key={item.good_code}
+                  <button type="button" className={"ship-food-option" + (mounted ? " is-mounted" : "")} key={item.good_code}
                     disabled={!foodControls || !foodControls.canOperate || foodControls.busy}
                     aria-label={mounted ? "Desmontar " + item.name : "Montar " + item.name}
                     onClick={() => {
