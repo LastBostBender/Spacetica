@@ -146,14 +146,26 @@ type Loadout = {
   cargo: { capacity_m3: number; used_m3: number; free_m3: number; items: CargoItem[] };
   fuel: { current: number; maximum: number; fuel_type: string | null };
   food: { current: number; maximum: number };
+  food_storage: {
+    legacy_food_units: number;
+    mounted_good_code: string | null;
+    mounted_good_name: string | null;
+    mounted_item_quantity: number;
+    mounted_food_units: number;
+    auto_priority: number | null;
+  };
   water: { current: number; maximum: number };
 };
 
-type UnpackFoodResult = {
-  quantity_consumed: number;
-  food_added: number;
-  food: number;
-  max_food: number;
+type FoodOperationResult = {
+  error?: string;
+  good_code?: string;
+  quantity_loaded?: number;
+  quantity_returned?: number;
+  previous_quantity_returned?: number;
+  food_added?: number;
+  food?: number;
+  max_food?: number;
 };
 
 export type ShipRefillResource = "fuel" | "water";
@@ -240,6 +252,8 @@ function unpackErrorMessage(message: string): string {
   if (message.includes("GOOD_IS_NOT_CONSUMABLE_FOOD")) return "Este producto no puede abastecer la expendedora.";
   if (message.includes("FOOD_MODULE_NOT_INSTALLED")) return "No hay una expendedora instalada.";
   if (message.includes("INSUFFICIENT_VENDING_FOOD_CAPACITY")) return "La cantidad supera el espacio libre de la expendedora.";
+  if (message.includes("FOOD_PRODUCT_ALREADY_MOUNTED")) return "Desmonta primero el alimento actual para cambiarlo.";
+  if (message.includes("NO_MOUNTED_FOOD_PRODUCT")) return "No hay un producto alimentario montado.";
   if (message.includes("GOOD_IS_NOT_WATER")) return "Este artículo no está clasificado como agua.";
   if (message.includes("WATER_TANK_NOT_INSTALLED")) return "No hay un depósito de agua instalado.";
   if (message.includes("INSUFFICIENT_WATER_TANK_CAPACITY")) return "La cantidad supera el espacio libre del depósito de agua.";
@@ -531,30 +545,77 @@ export function ShipLoadoutPanel({
     }
   }
 
-  async function unpackFood(item: CargoItem, quantity: number) {
-    if (quantity <= 0 || busyGood) return;
+  async function mountFood(item: CargoItem) {
+    if (busyGood || !canUnpack) return;
     setBusyGood(item.good_code);
     setError(null);
     setNotice(null);
-    const { data, error: unpackError } = await supabase.rpc("unpack_ship_food", {
+    const { data, error: operationError } = await supabase.rpc("mount_ship_food", {
       p_good_code: item.good_code,
-      p_quantity: quantity,
     });
-
-    if (unpackError) {
-      setError(backendErrorMessage(unpackError, unpackErrorMessage(unpackError.message)));
+    if (operationError) {
+      setError(backendErrorMessage(operationError, unpackErrorMessage(operationError.message)));
     } else {
-      const result = data as unknown as UnpackFoodResult & { error?: string };
+      const result = data as unknown as FoodOperationResult;
       if (result.error) {
         setError(unpackErrorMessage(result.error));
-        setBusyGood(null);
-        return;
+      } else {
+        const returned = result.previous_quantity_returned ?? 0;
+        setNotice(
+          item.name + " montado · " + format(result.quantity_loaded ?? 0) + " unidades cargadas"
+          + (returned > 0 ? " · " + format(returned) + " unidades anteriores devueltas a bodega." : "."),
+        );
+        await load();
+        onShipUpdated();
       }
-      setNotice(
-        result.quantity_consumed + " " + item.name + " transferida(s) · +" + format(result.food_added) + " UN",
-      );
-      await load();
-      onShipUpdated();
+    }
+    setBusyGood(null);
+  }
+
+  async function reloadFood(item: CargoItem) {
+    if (busyGood || !canUnpack) return;
+    setBusyGood(item.good_code);
+    setError(null);
+    setNotice(null);
+    const { data, error: operationError } = await supabase.rpc("reload_ship_food");
+    if (operationError) {
+      setError(backendErrorMessage(operationError, unpackErrorMessage(operationError.message)));
+    } else {
+      const result = data as unknown as FoodOperationResult;
+      if (result.error) {
+        setError(unpackErrorMessage(result.error));
+      } else {
+        setNotice(
+          item.name + " recargado · +" + format(result.food_added ?? 0) + " UN"
+          + " · " + format(result.quantity_loaded ?? 0) + " unidades.",
+        );
+        await load();
+        onShipUpdated();
+      }
+    }
+    setBusyGood(null);
+  }
+
+  async function unmountFood() {
+    if (busyGood || !canUnpack) return;
+    setBusyGood("food");
+    setError(null);
+    setNotice(null);
+    const { data, error: operationError } = await supabase.rpc("unmount_ship_food");
+    if (operationError) {
+      setError(backendErrorMessage(operationError, unpackErrorMessage(operationError.message)));
+    } else {
+      const result = data as unknown as FoodOperationResult;
+      if (result.error) {
+        setError(unpackErrorMessage(result.error));
+      } else {
+        setNotice(
+          "Alimento desmontado · " + format(result.quantity_returned ?? 0)
+          + " unidades devueltas a la bodega.",
+        );
+        await load();
+        onShipUpdated();
+      }
     }
     setBusyGood(null);
   }
@@ -1313,14 +1374,41 @@ export function ShipLoadoutPanel({
         <div className="ship-loadout__section-head">
           <div>
             <p className="ship-loadout__eyebrow">Expendedora</p>
-            <h3>Reserva de alimentos</h3>
+            <h3>Alimento montado</h3>
           </div>
           <strong>{format(loadout.food.current)} / {format(loadout.food.maximum)} UN</strong>
         </div>
         <div className="ship-loadout__food-meter" aria-label="Alimentos almacenados">
           <span style={{ width: foodPercent + "%" }} />
         </div>
-        <p className="ship-loadout__free-space">{format(Math.max(0, loadout.food.maximum - loadout.food.current))} UN libres</p>
+        {loadout.food_storage.mounted_good_code ? (
+          <p className="ship-loadout__free-space">
+            {loadout.food_storage.mounted_good_name ?? loadout.food_storage.mounted_good_code}
+            {" · "}{format(loadout.food_storage.mounted_item_quantity)} unidades montadas
+            {" · "}{format(loadout.food_storage.mounted_food_units)} UN
+          </p>
+        ) : (
+          <p className="ship-loadout__muted">No hay un producto alimentario montado.</p>
+        )}
+        {loadout.food_storage.legacy_food_units > 0 ? (
+          <p className="ship-loadout__muted">
+            Reserva anterior sin identificar: {format(loadout.food_storage.legacy_food_units)} UN.
+          </p>
+        ) : null}
+        <p className="ship-loadout__free-space">
+          {format(Math.max(0, loadout.food.maximum - loadout.food.current))} UN libres
+        </p>
+        {loadout.food_storage.mounted_good_code ? (
+          <div className="ship-cargo-item__controls">
+            <button
+              type="button"
+              disabled={!canUnpack || busyGood !== null}
+              onClick={() => void unmountFood()}
+            >
+              {busyGood === "food" ? "Desmontando…" : "Desmontar alimento"}
+            </button>
+          </div>
+        ) : null}
       </section>
           <section className="ship-loadout__section ship-loadout__water-section">
         <div className="ship-loadout__section-head">
@@ -1429,16 +1517,6 @@ export function ShipLoadoutPanel({
               const isFoodIngredient = item.category === "food" && item.food_units_per_item === null;
               const isWater = item.functional_type === "water" && item.water_units_per_item !== null;
               const compatible = isFuel && engineFuelTypes.includes(item.fuel_type as string);
-              const freeFood = Math.max(0, loadout.food.maximum - loadout.food.current);
-              const maxByVending = isFood
-                ? Math.floor((freeFood + 0.000001) / (item.food_units_per_item as number))
-                : 0;
-              const maxFoodTransfer = Math.min(item.quantity, maxByVending);
-              const selectedFoodQuantity = maxFoodTransfer > 0
-                ? Math.min(maxFoodTransfer, Math.max(1, quantities[item.good_code] ?? 1))
-                : 0;
-
-
               return (
                 <article className="ship-cargo-item" key={item.good_code}>
                   <div className="ship-cargo-item__main">
@@ -1525,43 +1603,40 @@ export function ShipLoadoutPanel({
                       </div>
                     );
                   })() : null}
-                  {isFood ? (
-                    <div className="ship-cargo-item__transfer">
-                      <div className="ship-cargo-item__food-value">
-                        <Utensils size={14} />
-                        <span>{format(item.food_units_per_item as number)} UN por pizza</span>
-                      </div>
-                      {maxFoodTransfer <= 0 ? (
-                        <span className="ship-loadout__muted">Capacidad insuficiente en la expendedora.</span>
-                      ) : (
-                        <div className="ship-cargo-item__controls">
-                          <label>
-                            <span>U</span>
-                            <input
-                              type="number"
-                              min={1}
-                              max={maxFoodTransfer}
-                              step={1}
-                              value={selectedFoodQuantity}
-                              disabled={!canUnpack || busyGood !== null}
-                              onChange={(event) => setQuantities((current) => ({
-                                ...current,
-                                [item.good_code]: Math.max(1, Number(event.target.value) || 1),
-                              }))}
-                            />
-                          </label>
-                          <button
-                            type="button"
-                            disabled={!canUnpack || busyGood !== null || selectedFoodQuantity <= 0}
-                            onClick={() => void unpackFood(item, selectedFoodQuantity)}
-                          >
-                            {busyGood === item.good_code ? "Transfiriendo…" : "Abastecer"}
-                          </button>
+                  {isFood ? (() => {
+                    const isMounted = loadout.food_storage.mounted_good_code === item.good_code;
+                    const availableCapacity = Math.max(
+                      0,
+                      loadout.food.maximum - loadout.food_storage.legacy_food_units,
+                    );
+                    const canLoad = availableCapacity > 0;
+                    return (
+                      <div className="ship-cargo-item__transfer">
+                        <div className="ship-cargo-item__food-value">
+                          <Utensils size={14} />
+                          <span>{format(item.food_units_per_item as number)} UN por unidad</span>
                         </div>
-                      )}
-                      {!canUnpack ? <span className="ship-loadout__muted">Disponible al acoplarse a un planeta.</span> : null}
-                    </div>
-                  ) : null}
+                        {!canLoad ? (
+                          <span className="ship-loadout__muted">La reserva anterior ocupa toda la capacidad de la expendedora.</span>
+                        ) : (
+                          <div className="ship-cargo-item__controls">
+                            <button
+                              type="button"
+                              disabled={!canUnpack || busyGood !== null}
+                              onClick={() => isMounted ? void reloadFood(item) : void mountFood(item)}
+                            >
+                              {busyGood === item.good_code
+                                ? (isMounted ? "Recargando…" : "Montando…")
+                                : isMounted ? "Recargar" : "Montar"}
+                            </button>
+                          </div>
+                        )}
+                        {!canUnpack ? (
+                          <span className="ship-loadout__muted">Disponible al acoplarse a un planeta o durante un vuelo local activo.</span>
+                        ) : null}
+                      </div>
+                    );
+                  })() : null}
                   {isFoodIngredient ? <p className="ship-loadout__muted">Ingrediente para elaboración en taller.</p> : null}
 
                   {isWater ? (() => {
