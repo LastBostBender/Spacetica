@@ -424,7 +424,7 @@ export function ShipIntegrityPanel({
               {(foodControls?.options ?? []).map((item) => (
                 <button type="button" className="ship-food-option" key={item.good_code}
                   disabled={!foodControls || !foodControls.canOperate || foodControls.busy}
-                  onClick={() => { foodControls.mount(item.good_code); setFoodSelectorOpen(false); }}>
+                  onClick={() => { if (!foodControls) return; foodControls.mount(item.good_code); setFoodSelectorOpen(false); }}>
                   <span>
                     <strong>{item.name}</strong>
                     <small>{formatDisplayNumber(item.quantity)} {item.quantity_unit} disponibles</small>
