@@ -696,7 +696,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                     <p className="fabrication-recipe__description">{fabricationRecipeDescription(recipe)}</p>
                     <ul className="fabrication-recipe__ingredients" aria-label="Ingredientes necesarios">
                       {recipe.ingredients.map((ingredient) => {
-                        const required = ingredient.quantity_required * quantity;
+                        const required = ingredient.quantity_required * Math.max(1, quantity);
                         const available = Number(ingredient.available_quantity ?? 0);
                         const complete = available + 0.000001 >= required;
                         return (
