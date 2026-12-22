@@ -657,6 +657,18 @@ export function ShipLoadoutPanel({
         quantity_unit: item.quantity_unit,
       }));
 
+    if (
+      loadout.food_storage.mounted_good_code
+      && !options.some((item) => item.good_code === loadout.food_storage.mounted_good_code)
+    ) {
+      options.unshift({
+        good_code: loadout.food_storage.mounted_good_code,
+        name: loadout.food_storage.mounted_good_name ?? loadout.food_storage.mounted_good_code,
+        quantity: loadout.food_storage.mounted_item_quantity,
+        quantity_unit: "unidades",
+      });
+    }
+
     onFoodControlsChange({
       mountedGoodCode: loadout.food_storage.mounted_good_code,
       mountedGoodName: loadout.food_storage.mounted_good_name,
