@@ -406,7 +406,7 @@ export function ShipLoadoutPanel({
       void load(false);
     }, 30_000);
     return () => window.clearInterval(refreshId);
-  }, [loadout?.food.maximum, load]);
+  }, [loadout, load]);
 
   async function installModule(module: ShipModule) {
     if (!canManageModules || busyModule !== null) return;
