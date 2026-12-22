@@ -39,6 +39,7 @@ import { MissionsPanel, type RescueMissionBoard } from "../components/missions/M
 import { ShipLoadoutPanel } from "../components/ship/ShipLoadoutPanel";
 import { EngineRefuelingOverlay } from "../components/ship/EngineRefuelingOverlay";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
+import { ShipIntegrityPanel, type ShipIntegrityModule } from "../components/ship/ShipIntegrityPanel";
 import { InFlightSupplyAlerts, type SupplyResource } from "../components/ship/InFlightSupplyAlerts";
 import { ProbeReadyAlerts, type DeployedProbeStatus } from "../components/ship/ProbeReadyAlerts";
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
@@ -328,6 +329,12 @@ export function DashboardPage() {
     writeNotificationPreferences(user.id, notificationPreferences);
   }, [user?.id, notificationPreferencesOwnerId, notificationPreferences]);
 
+  const [shipIntegrityModules, setShipIntegrityModules] = useState<ShipIntegrityModule[]>([]);
+  const handleShipModulesChange = useCallback((modules: ShipIntegrityModule[]) => {
+    setShipIntegrityModules((current) => (
+      JSON.stringify(current) === JSON.stringify(modules) ? current : modules
+    ));
+  }, []);
   const [installedModuleFamilies, setInstalledModuleFamilies] = useState<string[]>([]);
   const [moduleFamiliesLoadedForShipId, setModuleFamiliesLoadedForShipId] = useState<string | null>(null);
   const [activeCrewCount, setActiveCrewCount] = useState<number | null>(null);
@@ -1957,13 +1964,19 @@ export function DashboardPage() {
               </div>
               <p className="port-ship-profile__class">{shipClassLabel}</p>
             </header>
-            <ShipResourceGrid ship={displayShip} />
+            <div className="port-ship-profile__columns">
+              <div className="port-ship-profile__resources">
+                <ShipResourceGrid ship={displayShip} />
+              </div>
+              <ShipIntegrityPanel modules={shipIntegrityModules} />
+            </div>
             {activeSection === "ship" ? (
               <ShipLoadoutPanel
                 canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
                 canManageModules={isDockedAtPlanet}
                 currentProbeLocation={currentProbeLocation}
                 onShipUpdated={handleShipLoadoutUpdated}
+                onModulesChange={handleShipModulesChange}
               />
             ) : null}
           </div>
