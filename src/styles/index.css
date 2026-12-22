@@ -8245,6 +8245,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   line-height: 1.35;
   text-shadow: 0 0 6px rgba(131, 198, 182, .25);
 }
+.crew-hologram__footer--assignment {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+.crew-hologram__footer--assignment .crew-candidate__hire {
+  width: 100%;
+  min-width: 0;
+  justify-self: stretch;
+}
 .crew-hologram__footer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -11794,15 +11803,15 @@ input:focus-visible {
 
 /* Crew story: keep the holographic strip translucent and its light rails distinct. */
 .crew-panel .crew-hologram {
-  border-top-color: color-mix(in srgb, var(--spacetica-ui-butter) 78%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 76%, transparent);
+  border-top-color: color-mix(in srgb, var(--crew-accent) 58%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 58%, transparent);
   background:
     linear-gradient(100deg,
-      color-mix(in srgb, var(--spacetica-ui-bg) 34%, transparent) 0%,
-      color-mix(in srgb, var(--spacetica-ui-card) 58%, transparent) 12%,
-      color-mix(in srgb, var(--spacetica-ui-card-raised) 58%, transparent) 50%,
-      color-mix(in srgb, var(--spacetica-ui-card) 58%, transparent) 88%,
-      color-mix(in srgb, var(--spacetica-ui-bg) 34%, transparent) 100%);
+      color-mix(in srgb, var(--crew-accent) 7%, transparent) 0%,
+      color-mix(in srgb, var(--spacetica-ui-card) 24%, transparent) 12%,
+      color-mix(in srgb, var(--spacetica-ui-card-raised) 30%, transparent) 50%,
+      color-mix(in srgb, var(--spacetica-ui-card) 24%, transparent) 88%,
+      color-mix(in srgb, var(--crew-accent) 7%, transparent) 100%);
   -webkit-backdrop-filter: blur(16px) saturate(1.22);
   backdrop-filter: blur(16px) saturate(1.22);
   box-shadow:
@@ -13516,15 +13525,15 @@ input:focus-visible {
 }
 
 :root[data-spacetica-theme="light"] .crew-panel .crew-hologram {
-  border-top-color: color-mix(in srgb, var(--spacetica-ui-butter) 72%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 72%, transparent);
+  border-top-color: color-mix(in srgb, var(--crew-accent) 62%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--spacetica-ui-seafoam) 58%, transparent);
   background: linear-gradient(
     100deg,
-    rgba(231, 223, 206, 0.60) 0%,
-    rgba(248, 243, 231, 0.78) 14%,
-    rgba(228, 232, 220, 0.68) 50%,
-    rgba(248, 243, 231, 0.78) 86%,
-    rgba(231, 223, 206, 0.60) 100%
+    color-mix(in srgb, var(--crew-accent) 8%, transparent) 0%,
+    rgba(248, 243, 231, 0.26) 14%,
+    rgba(228, 232, 220, 0.34) 50%,
+    rgba(248, 243, 231, 0.26) 86%,
+    color-mix(in srgb, var(--crew-accent) 8%, transparent) 100%
   );
   box-shadow:
     0 -1px 13px rgba(139, 104, 38, 0.12),
