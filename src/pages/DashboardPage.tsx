@@ -26,6 +26,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { HangarPanel, type HangarView } from "../components/hangar/HangarPanel";
+import { ModuleLoadingState } from "../components/ModuleLoadingState";
 import { CarrierBoardingNotice } from "../components/carrier/CarrierBoardingNotice";
 import { InterstellarJumpScreen } from "../components/carrier/InterstellarJumpScreen";
 import { TravelAgency } from "../components/carrier/TravelAgency";
@@ -1381,7 +1382,7 @@ export function DashboardPage() {
   }
 
   if (loading) {
-    return <main className="port-state"><p className="loading-label">Localizando nave…</p></main>;
+    return <main className="port-state"><ModuleLoadingState message="Localizando nave…" /></main>;
   }
 
   if (error) {
@@ -1410,7 +1411,7 @@ export function DashboardPage() {
   }
 
   if (!serverClockReady) {
-    return <main className="port-state"><p className="loading-label">Sincronizando reloj del servidor…</p></main>;
+    return <main className="port-state"><ModuleLoadingState message="Sincronizando reloj del servidor…" /></main>;
   }
 
   const coordinate = [
@@ -1843,7 +1844,7 @@ export function DashboardPage() {
           {activeSection === "hangar" ? (
             <div className="port-hangar-view">
               {hangarLoading ? (
-                <div className="hangar-loading loading-label">Resolviendo ubicación y estado del tránsito…</div>
+                <ModuleLoadingState message="Resolviendo ubicación y estado del tránsito…" />
               ) : (
                 <HangarPanel
                   view={hangarView}
