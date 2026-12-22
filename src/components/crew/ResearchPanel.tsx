@@ -236,7 +236,6 @@ export function ResearchPanel({ now }: { now: number }) {
         />
 
         {error ? <p className="crew-research__error" role="alert">{error}</p> : null}
-        {!data && !error ? <ModuleLoadingState message="Sincronizando investigación…" /> : null}
 
         {data && onboardCrew.length > 0 && activeBranch ? (
           <>
@@ -292,6 +291,8 @@ export function ResearchPanel({ now }: { now: number }) {
           </>
         ) : null}
       </div>
+
+      {!data && !error ? <ModuleLoadingState message="Sincronizando investigación…" /> : null}
 
       {data && onboardCrew.length === 0 ? (
         <div className="crew-research__empty">
