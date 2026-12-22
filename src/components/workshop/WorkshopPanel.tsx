@@ -715,7 +715,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                     <div className="fabrication-recipe__controls">
                       <label className="fabrication-recipe__slider">
                         <span>
-                          <span>{recipe.output_quantity > 1 ? "Lotes" : "Unidades"}</span>
+                          <span>{recipe.output_quantity > 1 ? "Lotes · " + format(recipe.output_quantity) + " " + quantityUnitLabel(recipe.output_quantity_unit) + " por lote" : "Unidades"}</span>
                           <strong>{quantity} / {maximum}</strong>
                         </span>
                         <input
