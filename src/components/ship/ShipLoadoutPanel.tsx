@@ -400,6 +400,14 @@ export function ShipLoadoutPanel({
     return () => window.clearInterval(refreshId);
   }, [loadout, load]);
 
+  useEffect(() => {
+    if (!loadout || loadout.food.maximum <= 0) return;
+    const refreshId = window.setInterval(() => {
+      void load(false);
+    }, 30_000);
+    return () => window.clearInterval(refreshId);
+  }, [loadout?.food.maximum, load]);
+
   async function installModule(module: ShipModule) {
     if (!canManageModules || busyModule !== null) return;
     setBusyModule(module.id);
