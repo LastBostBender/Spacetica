@@ -14,6 +14,7 @@ import {
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
+import { ModuleLoadingState } from "../ModuleLoadingState";
 import { CreditAmount } from "../CreditAmount";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -453,9 +454,7 @@ export function BankPanel({
           planetName={planetName}
           systemCoordinate={systemCoordinate}
         />
-        <div className="finance-loading">
-          <LoaderCircle className="travel-ticket__spin" size={18} />
-        </div>
+        <ModuleLoadingState message="Consultando finanzas…" />
       </section>
     );
   }
