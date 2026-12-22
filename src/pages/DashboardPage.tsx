@@ -2019,6 +2019,7 @@ export function DashboardPage() {
               <ShipLoadoutPanel
                 canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
                 canManageModules={isDockedAtPlanet}
+                isInFlight={Boolean(activeFuelTrip)}
                 currentProbeLocation={currentProbeLocation}
                 onShipUpdated={handleShipLoadoutUpdated}
                 onModulesChange={handleShipModulesChange}
