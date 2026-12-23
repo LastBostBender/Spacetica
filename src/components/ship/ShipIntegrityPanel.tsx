@@ -272,7 +272,7 @@ function IntegrityBar({
                   occupied={foodControls.mountedFoodUnits}
                   capacity={foodCapacity}
                   unit="UN"
-                  upgradeIcons={entry.modules.map((module) => module.installed_upgrade ? SquareChevronsUp : SquareDashedPlus)}
+                  upgradeIcons={[]}
                 />
               ) : null}
               <div className="ship-integrity__food-controls">
