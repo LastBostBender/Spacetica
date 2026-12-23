@@ -456,7 +456,6 @@ export function P2PMarketPanel({
               <div className="p2p-market-panel__product-meta">
                 <span>{order.limit_price_credits.toLocaleString("es-ES")} cr. / {unitLabel(good.quantity_unit)}</span>
                 <span>{order.quantity_remaining.toLocaleString("es-ES")} {unitLabel(good.quantity_unit)} disponibles</span>
-                {order.is_own ? <span>Tu publicación</span> : null}
               </div>
               <label className="market-good__slider">
                 <span><span>Cantidad</span><strong>{quantity.toLocaleString("es-ES")} / {maximum.toLocaleString("es-ES")} {unitLabel(good.quantity_unit)}</strong></span>
@@ -466,7 +465,7 @@ export function P2PMarketPanel({
                   max={Math.max(1, maximum)}
                   step="1"
                   value={quantity}
-                  disabled={maximum <= 0 || busy !== null || Boolean(ownOrder)}
+                  disabled={maximum <= 0 || busy !== null}
                   onChange={(event) => setQuantities((current) => ({ ...current, [key]: Number(event.target.value) }))}
                 />
               </label>
