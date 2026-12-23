@@ -17984,3 +17984,29 @@ input:focus-visible {
   .finance-commercial-summary__item span { font-size: calc(6.5px * var(--spacetica-font-scale, 1)); }
   .finance-commercial-summary__item strong { font-size: calc(9px * var(--spacetica-font-scale, 1)); }
 }
+
+
+/* Market unit pricing and dedicated P2P sections. */
+.market-good__unit-price {
+  display:flex; min-width:0; align-items:baseline; justify-content:space-between; gap:8px;
+  color:var(--spacetica-ui-text-muted); font-size:calc(8px * var(--spacetica-font-scale,1));
+}
+.market-good__unit-price strong {
+  color:var(--spacetica-ui-seafoam); font-size:calc(9px * var(--spacetica-font-scale,1));
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.p2p-market-panel__views { gap:clamp(7px,2vw,18px); }
+.p2p-market-panel__views button { white-space:nowrap; }
+.p2p-market-panel__layout [hidden] { display:none !important; }
+.p2p-market-panel__layout[data-view="market"] { grid-template-columns:minmax(0,1fr); }
+.p2p-market-panel__layout[data-view="market"] .p2p-market-panel__main { grid-column:1/-1; }
+.p2p-market-panel__layout[data-view="publications"],
+.p2p-market-panel__layout[data-view="history"] { grid-template-columns:minmax(0,1fr); }
+.p2p-market-panel__layout[data-view="publications"] .p2p-market-panel__aside,
+.p2p-market-panel__layout[data-view="history"] .p2p-market-panel__aside { grid-column:1/-1; }
+@media(max-width:380px) {
+  .p2p-market-panel__views { gap:7px; }
+  .p2p-market-panel__views button { font-size:calc(7px * var(--spacetica-font-scale,1)); letter-spacing:.035em; }
+  .market-good__unit-price { font-size:calc(7px * var(--spacetica-font-scale,1)); }
+  .market-good__unit-price strong { font-size:calc(8px * var(--spacetica-font-scale,1)); }
+}
