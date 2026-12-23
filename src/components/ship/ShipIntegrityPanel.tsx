@@ -143,7 +143,6 @@ function IntegrityBar({
   onRefill,
   refillDisabled,
   refillBusy,
-  refillFeedback,
   foodControls,
   onOpenFoodSelector,
 }: {
@@ -155,7 +154,6 @@ function IntegrityBar({
   onRefill?: () => void;
   refillDisabled?: boolean;
   refillBusy?: boolean;
-  refillFeedback?: { message: string; error: boolean } | null;
   foodControls: ShipFoodControls | null;
   onOpenFoodSelector: () => void;
 }) {
@@ -261,11 +259,6 @@ function IntegrityBar({
               <RotateCcwSquare size={17} strokeWidth={1.7} />
             </button>
           ) : null}
-          {refillFeedback && !refillDisabled ? (
-            <p className={"ship-integrity__refill-feedback" + (refillFeedback.error ? " is-error" : "")} role={refillFeedback.error ? "alert" : "status"}>
-              {refillFeedback.message}
-            </p>
-          ) : null}
           {isVending ? (
             <>
               {foodControls?.mountedGoodCode ? (
@@ -297,11 +290,6 @@ function IntegrityBar({
                   {foodControls?.mountedGoodCode ? <Candy size={13} strokeWidth={1.8} /> : <CandyOff size={13} strokeWidth={1.8} />}
                 </button>
               </div>
-              {foodControls?.feedback ? (
-                <p className={"ship-integrity__refill-feedback" + (foodControls.feedback.error ? " is-error" : "")} role={foodControls.feedback.error ? "alert" : "status"}>
-                  {foodControls.feedback.message}
-                </p>
-              ) : null}
             </>
           ) : null}
           {!isStorage ? (
@@ -341,26 +329,14 @@ export function ShipIntegrityPanel({
   const [expandedEntryKey, setExpandedEntryKey] = useState<string | null>(null);
   const [foodSelectorOpen, setFoodSelectorOpen] = useState(false);
   const [refillingResource, setRefillingResource] = useState<"fuel" | "water" | null>(null);
-  const [refillFeedback, setRefillFeedback] = useState<{ resource: "fuel" | "water"; message: string; error: boolean } | null>(null);
-
-  useEffect(() => {
-    if (refillFeedback?.resource === "fuel" && !canRefillFuel) setRefillFeedback(null);
-    if (refillFeedback?.resource === "water" && !canRefillWater) setRefillFeedback(null);
-  }, [refillFeedback, canRefillFuel, canRefillWater]);
 
   async function refill(resource: "fuel" | "water") {
     if (refillingResource) return;
     setRefillingResource(resource);
-    setRefillFeedback(null);
     try {
-      const message = await onRefill(resource);
-      setRefillFeedback(message ? { resource, message, error: false } : null);
+      await onRefill(resource);
     } catch (refillError) {
-      setRefillFeedback({
-        resource,
-        message: refillError instanceof Error ? refillError.message : "No se pudo completar la recarga.",
-        error: true,
-      });
+
     } finally {
       setRefillingResource(null);
     }
@@ -403,9 +379,6 @@ export function ShipIntegrityPanel({
                     )
                   : true}
               refillBusy={Boolean(refillingResource)}
-              refillFeedback={refillFeedback?.resource === (entry.family === "engine" ? "fuel" : entry.family === "water_tank" ? "water" : null)
-                ? refillFeedback
-                : null}
               foodControls={entry.family === "vending" ? foodControls : null}
               onOpenFoodSelector={() => setFoodSelectorOpen(true)}
             />
