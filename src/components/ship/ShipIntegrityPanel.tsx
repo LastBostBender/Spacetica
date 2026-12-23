@@ -70,35 +70,62 @@ const crewClassIcons: Record<string, LucideIcon> = {
   defense: Shield,
 };
 
-function makeEntry(modules: ShipIntegrityModule[]): IntegrityEntry {
-  const first = modules[0];
+function makeEntry(
+  modules: ShipIntegrityModule[],
+  key = modules[0].module_code + ":" + modules[0].family,
+  name = modules[0].name,
+): IntegrityEntry {
   return {
-    key: first.module_code + ":" + first.family,
-    name: first.name,
+    key,
+    name,
     modules,
-    family: first.family,
+    family: modules[0].family,
     integrity: modules.reduce((sum, module) => sum + module.integrity, 0) / modules.length,
   };
 }
 
-function buildEntries(modules: ShipIntegrityModule[], families: string[]): IntegrityEntry[] {
+function buildEntries(
+  modules: ShipIntegrityModule[],
+  families: string[],
+  storage: ShipStorageDetails,
+): IntegrityEntry[] {
   const selected = modules.filter((module) => families.includes(module.family));
   const entries: IntegrityEntry[] = [];
-  const groupedFamilies = new Set(["room", ...storageFamilies]);
+  const roomGroups = new Map<string, ShipIntegrityModule[]>();
+  const liquidGroups = new Map<string, ShipIntegrityModule[]>();
+  const cargoModules = selected.filter((module) => module.family === "cargo_bay");
 
   for (const module of selected) {
-    if (!groupedFamilies.has(module.family)) entries.push(makeEntry([module]));
+    if (module.family === "room") {
+      const group = roomGroups.get(module.module_code) ?? [];
+      group.push(module);
+      roomGroups.set(module.module_code, group);
+    } else if (module.family === "liquid_tank") {
+      const tank = storage.liquid_tanks.find((item) => item.id === module.id);
+      const groupKey = tank?.good_code
+        ? "liquid_tank:" + tank.good_code
+        : "liquid_tank:empty:" + module.id;
+      const group = liquidGroups.get(groupKey) ?? [];
+      group.push(module);
+      liquidGroups.set(groupKey, group);
+    } else if (module.family !== "cargo_bay") {
+      entries.push(makeEntry([module]));
+    }
   }
 
-  const grouped = new Map<string, ShipIntegrityModule[]>();
-  for (const module of selected) {
-    if (!groupedFamilies.has(module.family)) continue;
-    const group = grouped.get(module.module_code) ?? [];
-    group.push(module);
-    grouped.set(module.module_code, group);
+  for (const [moduleCode, group] of roomGroups) {
+    entries.push(makeEntry(group, "room:" + moduleCode));
   }
 
-  for (const group of grouped.values()) entries.push(makeEntry(group));
+  if (cargoModules.length > 0) {
+    entries.push(makeEntry(cargoModules, "storage:cargo_bay", "Contenedores"));
+  }
+
+  for (const [groupKey, group] of liquidGroups) {
+    const firstTank = storage.liquid_tanks.find((tank) => tank.id === group[0].id);
+    entries.push(makeEntry(group, groupKey, firstTank?.name ?? group[0].name));
+  }
+
   return entries;
 }
 
@@ -226,23 +253,29 @@ function IntegrityBar({
                   unit="m³"
                   upgradeIcons={entry.modules.map((module) => module.installed_upgrade ? SquareChevronsUp : SquareDashedPlus)}
                 />
-              ) : (
-                entry.modules.map((module) => {
-                  const tank = storage.liquid_tanks.find((item) => item.id === module.id);
-                  const capacity = tank?.capacity_l ?? module.liquid_capacity_l;
-                  const occupied = tank?.quantity_l ?? 0;
-                  return (
-                    <StorageMeter
-                      key={module.id}
-                      name={tank?.name ?? module.name}
-                      occupied={occupied}
-                      capacity={capacity}
-                      unit="L"
-                      upgradeIcons={[module.installed_upgrade ? SquareChevronsUp : SquareDashedPlus]}
-                    />
-                  );
-                })
-              )}
+              ) : (() => {
+                const tanks = entry.modules.map((module) => ({
+                  module,
+                  tank: storage.liquid_tanks.find((item) => item.id === module.id),
+                }));
+                const occupied = tanks.reduce((sum, item) => sum + (item.tank?.quantity_l ?? 0), 0);
+                const capacity = tanks.reduce(
+                  (sum, item) => sum + (item.tank?.capacity_l ?? item.module.liquid_capacity_l),
+                  0,
+                );
+                const firstTank = tanks[0]?.tank;
+                return (
+                  <StorageMeter
+                    name={firstTank?.name ?? entry.name}
+                    occupied={occupied}
+                    capacity={capacity}
+                    unit="L"
+                    upgradeIcons={entry.modules.map((module) => (
+                      module.installed_upgrade ? SquareChevronsUp : SquareDashedPlus
+                    ))}
+                  />
+                );
+              })()}
             </div>
           ) : null}
 
@@ -321,9 +354,9 @@ export function ShipIntegrityPanel({
   foodControls: ShipFoodControls | null;
 }) {
   const groups = [
-    buildEntries(modules, instanceFamilies),
-    buildEntries(modules, consumptionFamilies),
-    buildEntries(modules, storageFamilies),
+    buildEntries(modules, instanceFamilies, storage),
+    buildEntries(modules, consumptionFamilies, storage),
+    buildEntries(modules, storageFamilies, storage),
   ].filter((entries) => entries.length > 0);
 
   const [expandedEntryKey, setExpandedEntryKey] = useState<string | null>(null);
