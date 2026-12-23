@@ -17986,15 +17986,7 @@ input:focus-visible {
 }
 
 
-/* Market unit pricing and dedicated P2P sections. */
-.market-good__unit-price {
-  display:flex; min-width:0; align-items:baseline; justify-content:space-between; gap:8px;
-  color:var(--spacetica-ui-text-muted); font-size:calc(8px * var(--spacetica-font-scale,1));
-}
-.market-good__unit-price strong {
-  color:var(--spacetica-ui-seafoam); font-size:calc(9px * var(--spacetica-font-scale,1));
-  font-variant-numeric:tabular-nums; white-space:nowrap;
-}
+/* P2P market views. */
 .p2p-market-panel__views { gap:clamp(7px,2vw,18px); }
 .p2p-market-panel__views button { white-space:nowrap; }
 .p2p-market-panel__layout [hidden] { display:none !important; }
