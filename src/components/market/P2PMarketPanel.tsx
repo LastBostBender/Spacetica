@@ -84,9 +84,13 @@ function unitLabel(unit: string): string {
   return "U";
 }
 
-function quantityLabel(good: P2PGood | Pick<P2POwnOrder, "good_code"> & { quantity_unit?: string }, quantity: number): string {
-  const unit = "quantity_unit" in good ? good.quantity_unit : "U";
-  return quantity.toLocaleString("es-ES") + " " + unitLabel(unit);
+function formatAxis(value: number): string {
+  if (value === 0) return "A";
+  return (value < 0 ? "-" : "") + String.fromCharCode(65 + Math.abs(value));
+}
+
+function formatSystemCoordinate(system: P2PMarketState["system"]): string {
+  return "[" + formatAxis(system.x) + ", " + formatAxis(system.y) + ", " + formatAxis(system.z) + "]";
 }
 
 function formatTime(value: string): string {
@@ -244,7 +248,7 @@ export function P2PMarketPanel({
         title="Mercado P2P"
         titleIcon={ArrowRightLeft}
         planetName={market.system.port_planet_name || planetName}
-        systemCoordinate={systemCoordinate}
+        systemCoordinate={formatSystemCoordinate(market.system)}
         actionIcon={ArrowLeft}
         actionLabel="Volver al mercado NPC"
         actionTitle="Mercado NPC"
