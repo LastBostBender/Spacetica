@@ -17947,3 +17947,40 @@ input:focus-visible {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   }
 }
+
+
+/* Commercial and NPC credit-supply metrics, distinct from bank interest rates. */
+.finance-commercial-summary {
+  display: grid;
+  width: 100%;
+  max-width: 390px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  align-self: center;
+  margin-top: 5px;
+  padding: 8px 2px 2px;
+  border-top: 1px solid rgba(95, 116, 157, 0.24);
+}
+.finance-commercial-summary__item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.finance-commercial-summary__item span {
+  color: var(--spacetica-ui-text-muted);
+  font-size: calc(7px * var(--spacetica-font-scale, 1));
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.finance-commercial-summary__item strong {
+  color: var(--spacetica-ui-text-secondary);
+  font-size: calc(10px * var(--spacetica-font-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 380px) {
+  .finance-commercial-summary { gap: 7px 9px; padding-top: 7px; }
+  .finance-commercial-summary__item span { font-size: calc(6.5px * var(--spacetica-font-scale, 1)); }
+  .finance-commercial-summary__item strong { font-size: calc(9px * var(--spacetica-font-scale, 1)); }
+}
