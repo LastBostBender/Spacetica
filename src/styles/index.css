@@ -18002,3 +18002,144 @@ input:focus-visible {
   .market-good__unit-price { font-size:calc(7px * var(--spacetica-font-scale,1)); }
   .market-good__unit-price strong { font-size:calc(8px * var(--spacetica-font-scale,1)); }
 }
+
+
+/* Arrabal portuario: catálogo por vocación y generación. */
+.p2p-market-panel { gap: 7px; }
+.p2p-market-panel__vocations { flex: 0 0 auto; }
+.p2p-market-panel__generations {
+  display: flex;
+  min-height: 25px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 8px 3px;
+}
+.p2p-market-panel__generation {
+  min-width: 29px;
+  height: 23px;
+  border: 1px solid rgba(95, 116, 157, 0.3);
+  background: rgba(18, 29, 52, 0.26);
+  color: var(--spacetica-ui-text-muted);
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.p2p-market-panel__generation.is-active {
+  border-color: rgba(131, 198, 182, 0.72);
+  background: rgba(53, 113, 117, 0.24);
+  color: #B9E5DF;
+  box-shadow: 0 0 8px rgba(104, 214, 206, 0.08);
+}
+.p2p-market-panel__catalog {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1px 3px 10px 0;
+  scrollbar-color: #586D8F transparent;
+  scrollbar-width: thin;
+}
+.p2p-market-panel__product-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  color: var(--spacetica-ui-text-muted);
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+}
+.p2p-market-panel__product-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, .8fr);
+  align-items: end;
+  gap: 9px;
+}
+.p2p-market-panel__product-controls .market-good__slider { min-width: 0; }
+.p2p-market-panel__product-controls .p2p-market-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+.p2p-market-panel__product-controls .p2p-market-field > span {
+  color: var(--spacetica-ui-text-muted);
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+}
+.p2p-market-panel__product-controls .p2p-market-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  border: 1px solid rgba(95, 116, 157, 0.62);
+  border-radius: 0;
+  outline: none;
+  background: rgba(18, 29, 52, 0.74);
+  padding: 4px 6px;
+  color: var(--spacetica-ui-text);
+  font: inherit;
+  font-size: calc(9px * var(--spacetica-font-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+.p2p-history-modal {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 10, 22, 0.78);
+  padding: 16px;
+  backdrop-filter: blur(5px);
+}
+.p2p-history-modal__dialog {
+  display: flex;
+  width: min(100%, 680px);
+  max-height: min(82vh, 720px);
+  min-height: 120px;
+  flex-direction: column;
+  border: 1px solid rgba(104, 180, 174, 0.48);
+  background: linear-gradient(125deg, rgba(25, 39, 68, .97), rgba(12, 22, 42, .98));
+  box-shadow: 0 12px 42px rgba(0, 0, 0, .45), inset 0 0 22px rgba(104, 214, 206, .035);
+  padding: 10px 12px;
+}
+.p2p-history-modal__header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid rgba(95, 116, 157, .3);
+  padding-bottom: 8px;
+  color: var(--spacetica-ui-text);
+  font-size: calc(11px * var(--spacetica-font-scale, 1));
+}
+.p2p-history-modal__header button {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(95, 116, 157, .45);
+  background: rgba(18, 29, 52, .55);
+  color: var(--spacetica-ui-text-secondary);
+  cursor: pointer;
+}
+.p2p-history-modal__list {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  padding-top: 5px;
+  scrollbar-color: #586D8F transparent;
+  scrollbar-width: thin;
+}
+@media (max-width: 430px) {
+  .p2p-market-panel__product-controls { grid-template-columns: minmax(0, 1fr); }
+  .p2p-history-modal { padding: 8px; }
+  .p2p-history-modal__dialog { max-height: 86vh; padding: 8px; }
+}
