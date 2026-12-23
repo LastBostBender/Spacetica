@@ -2013,11 +2013,10 @@ export function DashboardPage() {
             </header>
             <div className="port-ship-profile__columns">
               <div className="port-ship-profile__resources">
-                <ShipResourceGrid ship={displayShip} />
+                <ShipResourceGrid ship={displayShip} occupiedVolumeM3={shipIntegrityModules.reduce((sum, module) => sum + (module.physical_volume_m3 ?? 0), 0)} />
               </div>
               <ShipIntegrityPanel
                 modules={shipIntegrityModules}
-                hullVolumeM3={Number(ship.hull_volume_m3 ?? 0)}
                 storage={shipStorageDetails}
                 crew={shipCrewRoster}
                 foodControls={shipFoodControls}
