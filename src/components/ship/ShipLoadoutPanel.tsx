@@ -581,11 +581,7 @@ export function ShipLoadoutPanel({
       if (result.error) {
         setError(unpackErrorMessage(result.error));
       } else {
-        const returned = result.previous_quantity_returned ?? 0;
-        setNotice(
-          item.name + " montado · " + format(result.quantity_loaded ?? 0) + " unidades cargadas"
-          + (returned > 0 ? " · " + format(returned) + " unidades anteriores devueltas a bodega." : "."),
-        );
+        setNotice(null);
         await load();
         onShipUpdated();
       }
