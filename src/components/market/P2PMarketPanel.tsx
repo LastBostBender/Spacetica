@@ -519,7 +519,7 @@ export function P2PMarketPanel({
                     <article className="p2p-fill-row" key={fill.id}>
                       <div>
                         <strong>{fill.good_name}</strong>
-                        <span>{fill.side === "buy" ? "Compra" : "Venta"} · {fill.formatDisplayNumber(quantity)} {unitLabel(market.goods.find((good) => good.code === fill.good_code)?.quantity_unit ?? "U")} · {formatDisplayNumber(fill.unit_price_credits)} cr. / unidad · {formatTime(fill.created_at)}</span>
+                        <span>{fill.side === "buy" ? "Compra" : "Venta"} · {formatDisplayNumber(fill.quantity)} {unitLabel(market.goods.find((good) => good.code === fill.good_code)?.quantity_unit ?? "U")} · {formatDisplayNumber(fill.unit_price_credits)} cr. / unidad · {formatTime(fill.created_at)}</span>
                         <small>Bruto: {formatDisplayNumber(fill.gross_credits)} cr. · Comisión: {formatDisplayNumber(fill.commission_credits)} cr. · Neto vendedor: {formatDisplayNumber(fill.seller_net_credits)} cr.</small>
                       </div>
                       <strong>{formatDisplayNumber(fill.side === "sell" ? fill.seller_net_credits : fill.gross_credits)} cr.</strong>
