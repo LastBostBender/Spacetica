@@ -164,7 +164,6 @@ function IntegrityBar({
   const isStorage = storageFamilies.includes(entry.family);
   const isVending = entry.family === "vending";
   const foodCapacity = entry.modules.reduce((sum, module) => sum + (module.food_capacity ?? 0), 0);
-  const foodPercentage = foodCapacity > 0 && foodControls ? Math.min(100, Math.max(0, foodControls.mountedFoodUnits / foodCapacity * 100)) : 0;
   const refillResource = entry.family === "engine" ? "fuel" : entry.family === "water_tank" ? "water" : null;
   const berthCapacity = entry.modules.reduce((sum, module) => sum + (module.crew_capacity ?? 0), 0);
   const freeBerths = Math.max(0, berthCapacity - 1 - crew.length);
@@ -268,13 +267,13 @@ function IntegrityBar({
           {isVending ? (
             <>
               {foodControls?.mountedGoodCode ? (
-                <div className="ship-integrity__food-meter" role="meter" aria-label={foodControls.mountedGoodName ?? "Alimento montado"} aria-valuemin={0} aria-valuemax={foodCapacity} aria-valuenow={Math.min(foodControls.mountedFoodUnits, foodCapacity)}>
-                  <div className="ship-integrity__food-meter-heading">
-                    <strong>{foodControls.mountedGoodName ?? foodControls.mountedGoodCode}</strong>
-                    <span>{formatDisplayNumber(foodControls.mountedFoodUnits)} / {formatDisplayNumber(foodCapacity)} UN</span>
-                  </div>
-                  <div className="ship-integrity__food-meter-track"><span style={{ width: foodPercentage + "%" }} /></div>
-                </div>
+                <StorageMeter
+                  name={foodControls.mountedGoodName ?? foodControls.mountedGoodCode}
+                  occupied={foodControls.mountedFoodUnits}
+                  capacity={foodCapacity}
+                  unit="UN"
+                  upgradeIcons={entry.modules.map((module) => module.installed_upgrade ? SquareChevronsUp : SquareDashedPlus)}
+                />
               ) : null}
               <div className="ship-integrity__food-controls">
                 <button
