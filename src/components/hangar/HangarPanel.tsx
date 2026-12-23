@@ -55,7 +55,7 @@ function localTravelSecondsPerDistance(config: TravelConfig | null): number | nu
 }
 
 function estimateFoodConsumption(durationSeconds: number, activeCrewCount: number): number {
-  return 2 * (durationSeconds / 60) * activeCrewCount + 1;
+  return Math.ceil(2 * (durationSeconds / 60) * activeCrewCount + 1);
 }
 
 function estimateWaterConsumption(durationSeconds: number, activeCrewCount: number): number {
