@@ -185,7 +185,7 @@ export function P2PMarketPanel({
       // available_quantity comes from warehouse cargo and compatible liquid deposits.
       // Food or fuel already mounted in consumable modules is not publishable stock.
       return market.goods
-        .filter((good) => Number(good.available_quantity) > 0)
+        .filter((good) => Math.floor(Number(good.available_quantity)) > 0)
         .map((good) => ({ good, order: null as P2POrder | null }));
     }
     return market.open_orders
@@ -392,7 +392,7 @@ export function P2PMarketPanel({
                   </button>
                 </div>
                 <div className="p2p-market-panel__product-meta">
-                  <span>Disponible: {good.available_quantity.toLocaleString("es-ES")} {unitLabel(good.quantity_unit)}</span>
+                  <span>Disponible: {Math.floor(Number(good.available_quantity)).toLocaleString("es-ES")} {unitLabel(good.quantity_unit)}</span>
                   <span>Generación {good.generation}</span>
                 </div>
                 <div className="p2p-market-panel__product-controls">
