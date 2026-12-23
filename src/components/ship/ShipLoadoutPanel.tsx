@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
-import { useAuth } from "../../hooks/useAuth";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { formatDisplayNumber } from "../../lib/numberFormat";
 
@@ -315,6 +314,7 @@ function rpcErrorMessage(data: unknown): string | null {
 }
 
 export function ShipLoadoutPanel({
+  shipId,
   canUnpack,
   canManageModules,
   isInFlight,
@@ -326,6 +326,7 @@ export function ShipLoadoutPanel({
   onRegisterRefillAvailability,
   onFoodControlsChange,
 }: {
+  shipId: string;
   canUnpack: boolean;
   canManageModules: boolean;
   isInFlight: boolean;
@@ -344,7 +345,6 @@ export function ShipLoadoutPanel({
   onRegisterRefillAvailability: (availability: ShipRefillAvailability) => void;
   onFoodControlsChange: (controls: ShipFoodControls | null) => void;
 }) {
-  const { user } = useAuth();
   const [loadout, setLoadout] = useState<Loadout | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyGood, setBusyGood] = useState<string | null>(null);
@@ -413,15 +413,15 @@ export function ShipLoadoutPanel({
   }, [load]);
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!shipId) return;
     let active = true;
     const channel = supabase
-      .channel("ship-loadout-resources:" + user.id)
+      .channel("ship-loadout-resources:" + shipId)
       .on("postgres_changes", {
         event: "UPDATE",
         schema: "public",
         table: "ships",
-        filter: "player_id=eq." + user.id,
+        filter: "id=eq." + shipId,
       }, () => {
         if (active) void load(false);
       })
@@ -437,7 +437,7 @@ export function ShipLoadoutPanel({
       document.removeEventListener("visibilitychange", onVisibilityChange);
       void supabase.removeChannel(channel);
     };
-  }, [user?.id, load]);
+  }, [shipId, load]);
 
   useEffect(() => {
     const hasDeployedProbes = loadout?.mdas_modules.some((mdas) =>
