@@ -78,12 +78,17 @@ type P2PMarketState = {
 };
 
 type Side = "buy" | "sell";
+type P2PView = "market" | "publications" | "history";
 
 function unitLabel(unit: string): string {
   if (unit === "kg") return "kg";
   if (unit === "L") return "L";
   if (unit === "package") return "paq.";
   return "U";
+}
+
+function goodUnit(market: P2PMarketState, goodCode: string): string {
+  return unitLabel(market.goods.find((good) => good.code === goodCode)?.quantity_unit ?? "U");
 }
 
 function formatAxis(value: number): string {
@@ -132,6 +137,7 @@ export function P2PMarketPanel({
 }) {
   const [market, setMarket] = useState<P2PMarketState | null>(null);
   const [side, setSide] = useState<Side>("buy");
+  const [p2pView, setP2pView] = useState<P2PView>("market");
   const [goodCode, setGoodCode] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [price, setPrice] = useState(1);
@@ -288,13 +294,19 @@ export function P2PMarketPanel({
       <div className="p2p-market-panel__port">
         <span>{market.system.name} · Puerto {market.system.port_planet_number}</span>
         <strong>{market.system.port_planet_name}</strong>
-        <span>Comisión vigente {market.commission_rate_percent.toFixed(2)}% · se descuenta al vendedor</span>
+        <span>Comisión comercial vigente {market.commission_rate_percent.toFixed(2)}% · descontada del importe del vendedor</span>
+      </div>
+
+      <div className="market-mode-switch p2p-market-panel__views" role="tablist" aria-label="Secciones del mercado P2P">
+        <button type="button" role="tab" aria-selected={p2pView === "market"} className={p2pView === "market" ? "is-active" : ""} onClick={() => setP2pView("market")}>Mercado</button>
+        <button type="button" role="tab" aria-selected={p2pView === "publications"} className={p2pView === "publications" ? "is-active" : ""} onClick={() => setP2pView("publications")}>Mis publicaciones</button>
+        <button type="button" role="tab" aria-selected={p2pView === "history"} className={p2pView === "history" ? "is-active" : ""} onClick={() => setP2pView("history")}>Historial</button>
       </div>
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
 
-      <div className="p2p-market-panel__layout">
-        <div className="p2p-market-panel__main">
+      <div className="p2p-market-panel__layout" data-view={p2pView}>
+        <div className="p2p-market-panel__main" hidden={p2pView !== "market"}>
           <section className="p2p-market-card">
             <div className="p2p-market-card__heading">
               <strong>Publicar orden</strong>
@@ -335,7 +347,7 @@ export function P2PMarketPanel({
                 />
               </label>
               <label className="p2p-market-field">
-                <span>Precio límite · créditos por unidad</span>
+                <span>Precio límite · créditos por {selectedGood ? unitLabel(selectedGood.quantity_unit) : "unidad"}</span>
                 <input
                   type="number"
                   min="1"
@@ -380,9 +392,9 @@ export function P2PMarketPanel({
                 <span className="p2p-order-book__label">Compras</span>
                 {buyOrders.length ? buyOrders.slice(0, 8).map((order) => (
                   <div className="p2p-order-row p2p-order-row--buy" key={order.id}>
-                    <span>{order.limit_price_credits.toLocaleString("es-ES")} cr.</span>
-                    <strong>{order.quantity_remaining.toLocaleString("es-ES")} {selectedGood ? unitLabel(selectedGood.quantity_unit) : ""}</strong>
-                    {order.is_own ? <small>Tu orden</small> : null}
+                    <span>{order.limit_price_credits.toLocaleString("es-ES")} cr. / {goodUnit(market, order.good_code)}</span>
+                    <strong>{order.quantity_remaining.toLocaleString("es-ES")} {goodUnit(market, order.good_code)}</strong>
+                    <small>Valor pendiente: {(order.limit_price_credits * order.quantity_remaining).toLocaleString("es-ES")} cr.{order.is_own ? " · Tu orden" : ""}</small>
                   </div>
                 )) : <p className="p2p-order-book__empty">Sin órdenes</p>}
               </div>
@@ -390,9 +402,9 @@ export function P2PMarketPanel({
                 <span className="p2p-order-book__label">Ventas</span>
                 {sellOrders.length ? sellOrders.slice(0, 8).map((order) => (
                   <div className="p2p-order-row p2p-order-row--sell" key={order.id}>
-                    <span>{order.limit_price_credits.toLocaleString("es-ES")} cr.</span>
-                    <strong>{order.quantity_remaining.toLocaleString("es-ES")} {selectedGood ? unitLabel(selectedGood.quantity_unit) : ""}</strong>
-                    {order.is_own ? <small>Tu orden</small> : null}
+                    <span>{order.limit_price_credits.toLocaleString("es-ES")} cr. / {goodUnit(market, order.good_code)}</span>
+                    <strong>{order.quantity_remaining.toLocaleString("es-ES")} {goodUnit(market, order.good_code)}</strong>
+                    <small>Valor pendiente: {(order.limit_price_credits * order.quantity_remaining).toLocaleString("es-ES")} cr.{order.is_own ? " · Tu orden" : ""}</small>
                   </div>
                 )) : <p className="p2p-order-book__empty">Sin órdenes</p>}
               </div>
@@ -402,9 +414,9 @@ export function P2PMarketPanel({
         </div>
 
         <div className="p2p-market-panel__aside">
-          <section className="p2p-market-card">
+          <section className="p2p-market-card" hidden={p2pView !== "publications"}>
             <div className="p2p-market-card__heading">
-              <strong>Mis órdenes</strong>
+              <strong>Mis publicaciones</strong>
               <span>{openOwnOrders.length} activas</span>
             </div>
             <div className="p2p-own-orders">
@@ -412,8 +424,8 @@ export function P2PMarketPanel({
                 <article className="p2p-own-order" key={order.id}>
                   <div>
                     <strong>{order.good_name}</strong>
-                    <span>{order.side === "buy" ? "Compra" : "Venta"} · {order.limit_price_credits.toLocaleString("es-ES")} cr.</span>
-                    <small>{order.quantity_remaining.toLocaleString("es-ES")} / {order.quantity_total.toLocaleString("es-ES")} pendientes</small>
+                    <span>{order.side === "buy" ? "Compra" : "Venta"} · {order.limit_price_credits.toLocaleString("es-ES")} cr. / {goodUnit(market, order.good_code)}</span>
+                    <small>{order.quantity_remaining.toLocaleString("es-ES")} / {order.quantity_total.toLocaleString("es-ES")} {goodUnit(market, order.good_code)} pendientes</small>
                     {order.escrow_credits > 0 ? <small>En custodia: <CreditAmount value={order.escrow_credits} /></small> : null}
                   </div>
                   <button type="button" aria-label={"Cancelar orden de " + order.good_name} title={order.can_cancel ? "Cancelar y recuperar" : "Debes volver al planeta-puerto de esta orden"} disabled={busy !== null || !order.can_cancel} onClick={() => void cancelOrder(order)}>
@@ -424,7 +436,7 @@ export function P2PMarketPanel({
             </div>
             {historicalOrders.length ? (
               <details className="p2p-market-history">
-                <summary>Órdenes cerradas</summary>
+                <summary>Publicaciones cerradas</summary>
                 {historicalOrders.slice(0, 8).map((order) => (
                   <div className="p2p-market-history__row" key={order.id}>
                     <span>{order.good_name} · {order.side === "buy" ? "Compra" : "Venta"}</span>
@@ -435,9 +447,9 @@ export function P2PMarketPanel({
             ) : null}
           </section>
 
-          <section className="p2p-market-card">
+          <section className="p2p-market-card" hidden={p2pView !== "history"}>
             <div className="p2p-market-card__heading">
-              <strong>Mis ejecuciones</strong>
+              <strong>Historial de operaciones</strong>
               <span>{market.recent_fills.length}</span>
             </div>
             <div className="p2p-own-orders">
@@ -445,10 +457,8 @@ export function P2PMarketPanel({
                 <article className="p2p-fill-row" key={fill.id}>
                   <div>
                     <strong>{fill.good_name}</strong>
-                    <span>{fill.side === "buy" ? "Compra" : "Venta"} · {fill.quantity.toLocaleString("es-ES")} · {formatTime(fill.created_at)}</span>
-                    {fill.side === "sell" && fill.commission_credits > 0
-                      ? <small>Comisión comercial: {fill.commission_credits.toLocaleString("es-ES")} cr.</small>
-                      : null}
+                    <span>{fill.side === "buy" ? "Compra" : "Venta"} · {fill.quantity.toLocaleString("es-ES")} {goodUnit(market, fill.good_code)} · {fill.unit_price_credits.toLocaleString("es-ES")} cr. / {goodUnit(market, fill.good_code)} · {formatTime(fill.created_at)}</span>
+                    <small>Bruto: {fill.gross_credits.toLocaleString("es-ES")} cr. · Comisión: {fill.commission_credits.toLocaleString("es-ES")} cr. · Neto vendedor: {fill.seller_net_credits.toLocaleString("es-ES")} cr.</small>
                   </div>
                   <strong>{(fill.side === "sell" ? fill.seller_net_credits : fill.gross_credits).toLocaleString("es-ES")} cr. {fill.side === "sell" ? "netos" : "pagados"}</strong>
                 </article>
