@@ -268,17 +268,18 @@ function IntegrityBar({
                 <button
                   type="button"
                   className="ship-integrity__food-reload"
-                  disabled={!foodControls?.mountedGoodCode || !foodControls.canOperate || foodControls.busy || foodControls.current >= foodControls.maximum}
+                  title="Recargar"
+                  aria-label="Recargar"
+                  disabled={!foodControls?.mountedGoodCode || foodControls.busy || foodControls.current >= foodControls.maximum}
                   onClick={() => foodControls?.reload()}
                 >
                   <RotateCcwSquare size={17} strokeWidth={1.7} aria-hidden="true" />
-                  Recargar
                 </button>
                 <button
                   type="button"
-                  className={"ship-integrity__food-select" + (foodControls?.mountedGoodCode || (foodControls?.current ?? 0) > 0 ? " is-mounted" : " is-empty")}
-                  aria-label={(foodControls?.mountedGoodCode || (foodControls?.current ?? 0) > 0) ? "Gestionar reserva de alimentos" : "Montar alimento"}
-                  title={(foodControls?.mountedGoodCode || (foodControls?.current ?? 0) > 0) ? "Gestionar reserva de alimentos" : "Montar alimento"}
+                  className={"ship-integrity__food-select" + (foodControls?.mountedGoodCode ? " is-mounted" : " is-empty")}
+                  aria-label={foodControls?.mountedGoodCode ? "Gestionar reserva de alimentos" : "Montar alimento"}
+                  title={foodControls?.mountedGoodCode ? "Gestionar reserva de alimentos" : "Montar alimento"}
                   onClick={onOpenFoodSelector}
                 >
                   {foodControls?.mountedGoodCode || (foodControls?.current ?? 0) > 0 ? <Candy size={13} strokeWidth={1.8} /> : <CandyOff size={13} strokeWidth={1.8} />}
@@ -412,7 +413,7 @@ export function ShipIntegrityPanel({
                 const StatusIcon = mounted ? CircleCheckBig : LoaderCircle;
                 return (
                   <button type="button" className={"ship-food-option" + (mounted ? " is-mounted" : "")} key={item.good_code}
-                    disabled={!foodControls || !foodControls.canOperate || foodControls.busy}
+                    disabled={!foodControls || foodControls.busy}
                     aria-label={mounted ? "Desmontar " + item.name : "Montar " + item.name}
                     onClick={() => {
                       if (!foodControls) return;
@@ -434,9 +435,6 @@ export function ShipIntegrityPanel({
               ) : null}
               {!foodControls ? <p className="ship-loadout__empty">Cargando alimentos…</p> : null}
             </div>
-            {foodControls && !foodControls.canOperate ? (
-              <p className="ship-food-modal__hint">Disponible al acoplarse a un planeta o durante un vuelo local activo.</p>
-            ) : null}
           </section>
         </div>
       ) : null}
