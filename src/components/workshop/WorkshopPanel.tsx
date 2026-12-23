@@ -219,7 +219,7 @@ function fabricationRecipeDescription(recipe: FabricationRecipe): string {
 }
 
 function formatGoodQuantity(good: WorkshopGood | SellGood, quantity: number): string {
-  return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit);
+  return formatDisplayNumber(quantity) + " " + quantityUnitLabel(good.quantity_unit);
 }
 
 
