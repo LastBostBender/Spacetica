@@ -1018,6 +1018,7 @@ export type Database = {
           distance: number
           food_accounted_until: string
           food_consumed: number
+          food_consumption_remainder: number
           food_consumption_multiplier: number
           food_crew_count: number
           fuel_accounted_until: string
@@ -1403,6 +1404,7 @@ export type Database = {
           distance: number
           food_accounted_until: string
           food_consumed: number
+          food_consumption_remainder: number
           food_consumption_multiplier: number
           food_crew_count: number
           fuel_accounted_until: string
@@ -2321,6 +2323,7 @@ export type Database = {
           distance: number
           food_accounted_until: string
           food_consumed: number
+          food_consumption_remainder: number
           food_consumption_multiplier: number
           food_crew_count: number
           fuel_accounted_until: string
@@ -2367,6 +2370,7 @@ export type Database = {
           distance: number
           food_accounted_until: string
           food_consumed: number
+          food_consumption_remainder: number
           food_consumption_multiplier: number
           food_crew_count: number
           fuel_accounted_until: string
@@ -2412,6 +2416,7 @@ export type Database = {
           distance: number
           food_accounted_until: string
           food_consumed: number
+          food_consumption_remainder: number
           food_consumption_multiplier: number
           food_crew_count: number
           fuel_accounted_until: string
@@ -2462,6 +2467,7 @@ export type Database = {
           distance: number
           food_accounted_until: string
           food_consumed: number
+          food_consumption_remainder: number
           food_consumption_multiplier: number
           food_crew_count: number
           fuel_accounted_until: string
