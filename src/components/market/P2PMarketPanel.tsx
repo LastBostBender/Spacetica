@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRightLeft, BaggageClaim, Cog, FlaskConical, History, Layers, Leaf,
-  Package, TagPlus, TagX, X,
+  Package, Shield, Swords, TagPlus, TagX, X,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
@@ -96,6 +96,8 @@ function MarketBranchIcon({ branch, size = 14 }: { branch: string; size?: number
   if (branch === "agriculture") return <Leaf size={size} />;
   if (branch === "engineering") return <Cog size={size} />;
   if (branch === "science") return <FlaskConical size={size} />;
+  if (branch === "warfare") return <Swords size={size} />;
+  if (branch === "defense") return <Shield size={size} />;
   return <Package size={size} />;
 }
 
@@ -112,7 +114,7 @@ function formatAxis(value: number): string {
 }
 
 function formatSystemCoordinate(system: P2PMarketState["system"]): string {
-  return "[" + formatAxis(system.x) + ", " + formatAxis(system.y) + ", " + formatAxis(system.z) + "]";
+  return formatAxis(system.x) + ", " + formatAxis(system.y) + ", " + formatAxis(system.z);
 }
 
 function formatTime(value: string): string {
@@ -325,6 +327,7 @@ export function P2PMarketPanel({
         actionDisabled={busy !== null}
         actionPressed={side === "buy"}
         onAction={() => {
+          requestIdRef.current = null;
           setSide((current) => current === "publish" ? "buy" : "publish");
           setCategoryFilter("all");
           setGenerationFilter(null);
@@ -423,7 +426,7 @@ export function P2PMarketPanel({
                       step="1"
                       value={quantity}
                       disabled={maximum <= 0 || busy !== null}
-                      onChange={(event) => setQuantities((current) => ({ ...current, [key]: Number(event.target.value) }))}
+                      onChange={(event) => { requestIdRef.current = null; setQuantities((current) => ({ ...current, [key]: Number(event.target.value) })); }}
                     />
                   </label>
                   <label className="p2p-market-field">
