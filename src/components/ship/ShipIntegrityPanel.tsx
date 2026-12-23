@@ -264,6 +264,7 @@ function IntegrityBar({
           ) : null}
           {isVending ? (
             <>
+              {/* Product-mounted state is independent from legacy food reserve units. */}
               <div className="ship-integrity__food-controls">
                 <button
                   type="button"
