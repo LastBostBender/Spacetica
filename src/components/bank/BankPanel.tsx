@@ -559,11 +559,11 @@ export function BankPanel({
                   <strong><CreditAmount value={current.p2p_commission_income_credits} /></strong>
                 </div>
                 <div className="finance-commercial-summary__item">
-                  <span>Créditos NPC emitidos</span>
+                  <span>Emisión inicial NPC</span>
                   <strong><CreditAmount value={current.npc_credits_created_credits} /></strong>
                 </div>
                 <div className="finance-commercial-summary__item">
-                  <span>Créditos NPC destruidos</span>
+                  <span>Destrucción NPC desde auditoría</span>
                   <strong><CreditAmount value={current.npc_credits_destroyed_credits} /></strong>
                 </div>
               </div>
