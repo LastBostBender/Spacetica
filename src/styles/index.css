@@ -17902,9 +17902,10 @@ input:focus-visible {
   color: var(--spacetica-ui-text-secondary);
   font-size: calc(9px * var(--spacetica-font-scale, 1));
 }
-.p2p-own-order span,
+ .p2p-own-order span,
 .p2p-own-order small,
-.p2p-fill-row span {
+.p2p-fill-row span,
+.p2p-fill-row small {
   color: var(--spacetica-ui-text-muted);
   font-size: calc(8px * var(--spacetica-font-scale, 1));
 }
