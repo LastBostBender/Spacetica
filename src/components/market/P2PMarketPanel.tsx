@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowRightLeft, BaggageClaim, Cog, FlaskConical, History, Layers, Leaf,
-  Package, Shield, Swords, TagPlus, TagX, X,
+  Cog, FlaskConical, History, Layers, Leaf, Package, Shield, Swords, Store, TagPlus, TagX, X,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
@@ -183,8 +182,10 @@ export function P2PMarketPanel({
   const catalog = useMemo(() => {
     if (!market) return [];
     if (side === "publish") {
+      // available_quantity comes from warehouse cargo and compatible liquid deposits.
+      // Food or fuel already mounted in consumable modules is not publishable stock.
       return market.goods
-        .filter((good) => good.available_quantity > 0)
+        .filter((good) => Number(good.available_quantity) > 0)
         .map((good) => ({ good, order: null as P2POrder | null }));
     }
     return market.open_orders
@@ -295,7 +296,7 @@ export function P2PMarketPanel({
   if (loading && !market) {
     return (
       <section className="market-panel market-panel--loading">
-        <ModuleHeader title="Arrabal portuario" titleIcon={ArrowRightLeft} planetName={planetName} systemCoordinate={systemCoordinate} />
+        <ModuleHeader title="Arrabal portuario" titleIcon={TagX} planetName={planetName} systemCoordinate={systemCoordinate} />
         <ModuleLoadingState message="Consultando libro de órdenes…" />
       </section>
     );
@@ -304,7 +305,7 @@ export function P2PMarketPanel({
   if (!market) {
     return (
       <section className="market-panel market-panel--loading">
-        <ModuleHeader title="Arrabal portuario" titleIcon={ArrowRightLeft} planetName={planetName} systemCoordinate={systemCoordinate} />
+        <ModuleHeader title="Arrabal portuario" titleIcon={TagX} planetName={planetName} systemCoordinate={systemCoordinate} />
         <p className="market-panel__error" role="alert">{error ?? "No se pudo cargar el Arrabal portuario."}</p>
         <button type="button" className="market-panel__secondary-button" onClick={() => void loadMarket()}>Reintentar</button>
       </section>
@@ -318,7 +319,7 @@ export function P2PMarketPanel({
     <section className="market-panel p2p-market-panel">
       <ModuleHeader
         title={"Arrabal portuario · " + (side === "publish" ? "Publicar" : "Comprar")}
-        titleIcon={ArrowRightLeft}
+        titleIcon={ActionIcon}
         planetName={market.system.port_planet_name || planetName}
         systemCoordinate={formatSystemCoordinate(market.system)}
         actionIcon={ActionIcon}
@@ -333,7 +334,7 @@ export function P2PMarketPanel({
           setGenerationFilter(null);
           setError(null);
         }}
-        secondaryActionIcon={BaggageClaim}
+        secondaryActionIcon={Store}
         secondaryActionLabel="Volver al Mercado"
         secondaryActionTitle="Mercado NPC"
         onSecondaryAction={onBackToNpc}
@@ -344,47 +345,25 @@ export function P2PMarketPanel({
         onTertiaryAction={() => setHistoryOpen(true)}
       />
 
-      <div className="market-panel__filters p2p-market-panel__vocations" role="group" aria-label="Filtrar por vocación">
-        <button
-          type="button"
-          className={"market-panel__filter" + (categoryFilter === "all" ? " is-active" : "")}
-          aria-label="Todas las vocaciones"
-          aria-pressed={categoryFilter === "all"}
-          title="Todas las vocaciones"
-          onClick={() => { setCategoryFilter("all"); setGenerationFilter(null); }}
-        >
-          <Layers size={19} strokeWidth={1.8} aria-hidden="true" />
+      <nav className="crew-research__branches fabrication-workshop__branches p2p-market-panel__vocations" aria-label="Filtrar por vocación">
+        <button type="button" className={categoryFilter === "all" ? "is-selected" : ""} aria-label="Todas las vocaciones" aria-pressed={categoryFilter === "all"} title="Todas las vocaciones" onClick={() => { setCategoryFilter("all"); setGenerationFilter(null); }}>
+          <Layers size={17} strokeWidth={1.7} aria-hidden="true" />
         </button>
         {availableBranches.map((branch) => (
-          <button
-            type="button"
-            key={branch}
-            className={"market-panel__filter" + (categoryFilter === branch ? " is-active" : "")}
-            aria-label={branchLabels[branch] ?? branch}
-            aria-pressed={categoryFilter === branch}
-            title={branchLabels[branch] ?? branch}
-            onClick={() => { setCategoryFilter(branch); setGenerationFilter(null); }}
-          >
-            <MarketBranchIcon branch={branch} size={19} />
+          <button type="button" key={branch} className={categoryFilter === branch ? "is-selected" : ""} aria-label={branchLabels[branch] ?? branch} aria-pressed={categoryFilter === branch} title={branchLabels[branch] ?? branch} onClick={() => { setCategoryFilter(branch); setGenerationFilter(null); }}>
+            <MarketBranchIcon branch={branch} size={17} />
           </button>
         ))}
-      </div>
+      </nav>
 
       {availableGenerations.length > 0 ? (
-        <div className="p2p-market-panel__generations" role="group" aria-label="Filtrar por generación">
+        <nav className="fabrication-workshop__generations p2p-market-panel__generations" aria-label="Filtrar por generación">
           {availableGenerations.map((generation) => (
-            <button
-              type="button"
-              key={generation}
-              className={"p2p-market-panel__generation" + (generationFilter === generation ? " is-active" : "")}
-              aria-label={"Generación " + generation}
-              aria-pressed={generationFilter === generation}
-              onClick={() => setGenerationFilter((current) => current === generation ? null : generation)}
-            >
-              G{generation}
+            <button type="button" key={generation} className={"fabrication-workshop__generation-button fabrication-workshop__generation-button--" + generation + (generationFilter === generation ? " is-selected" : "")} aria-label={"Generación " + generation} aria-pressed={generationFilter === generation} onClick={() => setGenerationFilter((current) => current === generation ? null : generation)}>
+              G {["", "I", "II", "III", "IV", "V", "VI"][generation] ?? generation}
             </button>
           ))}
-        </div>
+        </nav>
       ) : null}
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
