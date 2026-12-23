@@ -187,10 +187,7 @@ export type ShipFoodControls = {
 };
 
 const format = formatDisplayNumber;
-const volumeNumberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 6 });
-const formatVolume = (value: number) => value > 0 && value < 0.01
-  ? volumeNumberFormat.format(value)
-  : format(value);
+const formatVolume = (value: number) => format(value);
 const formatInventoryQuantity = formatDisplayNumber;
 const formatLitres = formatDisplayNumber;
 
