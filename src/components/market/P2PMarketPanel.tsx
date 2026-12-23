@@ -41,6 +41,7 @@ type P2POwnOrder = {
   quantity_remaining: number;
   quantity_cancelled: number;
   escrow_credits: number;
+  can_cancel: boolean;
   status: "open" | "filled" | "cancelled";
   created_at: string;
 };
@@ -61,6 +62,7 @@ type P2PFill = {
 type P2PMarketState = {
   ship_credits: number;
   commission_rate_percent: number;
+  ship_at_market_port: boolean;
   system: {
     x: number;
     y: number;
@@ -103,6 +105,17 @@ function formatTime(value: string): string {
 }
 
 function errorText(error: unknown): string {
+  const message = (error as { message?: string } | null)?.message ?? "";
+  if (message.includes("P2P_INSUFFICIENT_STORAGE_CAPACITY")) {
+    return "No hay espacio suficiente para recuperar toda la mercancía restante.";
+  }
+  if (
+    message.includes("P2P_MUST_BE_AT_ORDER_PORT")
+    || message.includes("P2P_MUST_BE_AT_JUMP_PORT")
+    || message.includes("P2P_MUST_BE_DOCKED_AT_JUMP_PORT")
+  ) {
+    return "Debes estar acoplado al planeta-puerto correspondiente.";
+  }
   return backendErrorMessage(error, "No se pudo completar la operación P2P.");
 }
 
@@ -167,7 +180,8 @@ export function P2PMarketPanel({
     : 0;
 
   async function createOrder() {
-    if (actionLockRef.current || !selectedGood || !Number.isSafeInteger(effectiveQuantity) || effectiveQuantity <= 0
+    if (!market?.ship_at_market_port || actionLockRef.current || !selectedGood
+      || !Number.isSafeInteger(effectiveQuantity) || effectiveQuantity <= 0
       || !Number.isSafeInteger(price) || price <= 0) return;
 
     actionLockRef.current = true;
@@ -199,7 +213,7 @@ export function P2PMarketPanel({
   }
 
   async function cancelOrder(order: P2POwnOrder) {
-    if (actionLockRef.current || order.status !== "open") return;
+    if (actionLockRef.current || order.status !== "open" || !order.can_cancel) return;
     actionLockRef.current = true;
     setBusy(order.id);
     setError(null);
@@ -346,13 +360,13 @@ export function P2PMarketPanel({
             <button
               type="button"
               className="p2p-market-card__submit"
-              disabled={busy !== null || maximum <= 0 || effectiveQuantity <= 0 || !selectedGood}
+              disabled={!market.ship_at_market_port || busy !== null || maximum <= 0 || effectiveQuantity <= 0 || !selectedGood}
               onClick={() => void createOrder()}
             >
               {busy === "create" ? "Publicando…" : side === "buy" ? "Publicar compra" : "Publicar venta"}
             </button>
             <p className="p2p-market-card__note">
-              Las órdenes permanecen activas aunque la nave cambie de ubicación. La ejecución entrega el bien a la nave compradora.
+              Publicar y cancelar requieren que la nave esté acoplada al planeta-puerto de la orden. Las órdenes permanecen activas al cambiar de ubicación.
             </p>
           </section>
 
@@ -402,7 +416,7 @@ export function P2PMarketPanel({
                     <small>{order.quantity_remaining.toLocaleString("es-ES")} / {order.quantity_total.toLocaleString("es-ES")} pendientes</small>
                     {order.escrow_credits > 0 ? <small>En custodia: <CreditAmount value={order.escrow_credits} /></small> : null}
                   </div>
-                  <button type="button" aria-label={"Cancelar orden de " + order.good_name} title="Cancelar y recuperar" disabled={busy !== null} onClick={() => void cancelOrder(order)}>
+                  <button type="button" aria-label={"Cancelar orden de " + order.good_name} title={order.can_cancel ? "Cancelar y recuperar" : "Debes volver al planeta-puerto de esta orden"} disabled={busy !== null || !order.can_cancel} onClick={() => void cancelOrder(order)}>
                     {busy === order.id ? "…" : <X size={14} />}
                   </button>
                 </article>
