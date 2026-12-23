@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import {
+  BaggageClaim,
   Cog,
   FlaskConical,
   Leaf,
@@ -31,8 +32,6 @@ type MarketGood = {
   buy_price_credits: number;
   sell_price_credits: number;
   inventory_quantity: number;
-  functional_type?: string;
-  trade_channel?: "market" | "workshop";
 };
 type MarketState = {
   credits: number;
@@ -98,8 +97,6 @@ export function MarketPanel({
   onTransactionComplete: () => void;
 }) {
   const [market, setMarket] = useState<MarketState | null>(null);
-  const [portWorkshop, setPortWorkshop] = useState<{ goods?: MarketGood[] } | null>(null);
-  const [portWorkshopLoading, setPortWorkshopLoading] = useState(false);
   const [marketMode, setMarketMode] = useState<"npc" | "p2p">("npc");
   const [side, setSide] = useState<TradeSide>("buy");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -130,28 +127,6 @@ export function MarketPanel({
   useEffect(() => { void loadMarket(); }, [loadMarket]);
 
   useEffect(() => {
-    if (!market || market.planet.vocation !== "neutral") {
-      setPortWorkshop(null);
-      setPortWorkshopLoading(false);
-      return;
-    }
-    let active = true;
-    setSide("buy");
-    setPortWorkshopLoading(true);
-    void supabase.rpc("get_planet_workshop").then(({ data, error: workshopError }) => {
-      if (!active) return;
-      if (workshopError) {
-        setPortWorkshop(null);
-        setError(marketErrorMessage(workshopError));
-      } else {
-        setPortWorkshop(data as unknown as { goods?: MarketGood[] });
-      }
-      setPortWorkshopLoading(false);
-    });
-    return () => { active = false; };
-  }, [market]);
-
-  useEffect(() => {
     if (!market || categoryFilter === "all") return;
     const currentGoods = side === "buy" ? market.goods : (market.sell_goods ?? []);
     if (!currentGoods.some((good) => good.branch === categoryFilter)) {
@@ -163,11 +138,9 @@ export function MarketPanel({
     if (!Number.isSafeInteger(quantity) || quantity <= 0) return;
     setBusy(good.code);
     setError(null);
-    const request = good.trade_channel === "workshop"
-      ? supabase.rpc("buy_workshop_good", { p_good_code: good.code, p_quantity: quantity })
-      : side === "buy"
-        ? supabase.rpc("buy_market_good", { p_good_code: good.code, p_quantity: quantity })
-        : supabase.rpc("sell_market_good", { p_good_code: good.code, p_quantity: quantity });
+    const request = side === "buy"
+      ? supabase.rpc("buy_market_good", { p_good_code: good.code, p_quantity: quantity })
+      : supabase.rpc("sell_market_good", { p_good_code: good.code, p_quantity: quantity });
     const { error: tradeError } = await request;
     if (tradeError) {
       setError(marketErrorMessage(tradeError));
@@ -199,11 +172,12 @@ export function MarketPanel({
           titleIcon={Store}
           planetName={planetName}
           systemCoordinate={systemCoordinate}
+          secondaryActionIcon={BaggageClaim}
+          secondaryActionLabel="Abrir Arrabal portuario"
+          secondaryActionTitle="Arrabal portuario · Mercado P2P"
+          secondaryActionDisabled={busy !== null}
+          onSecondaryAction={() => setMarketMode("p2p")}
         />
-        <div className="market-mode-switch">
-          <button type="button" className="is-active" aria-current="page">Mercado NPC</button>
-          <button type="button" onClick={() => setMarketMode("p2p")}>Jugadores · P2P</button>
-        </div>
         <div className="market-panel__locked-mark"><Store size={21} /></div>
         <p>Disponible cuando la nave está acoplada a un planeta y no tiene un embarque activo.</p>
       </section>
@@ -217,6 +191,11 @@ export function MarketPanel({
           titleIcon={Store}
           planetName={planetName}
           systemCoordinate={systemCoordinate}
+          secondaryActionIcon={BaggageClaim}
+          secondaryActionLabel="Abrir Arrabal portuario"
+          secondaryActionTitle="Arrabal portuario · Mercado P2P"
+          secondaryActionDisabled={busy !== null}
+          onSecondaryAction={() => setMarketMode("p2p")}
         />
         <ModuleLoadingState message="Consultando mercado…" />
       </section>
@@ -230,6 +209,11 @@ export function MarketPanel({
           titleIcon={Store}
           planetName={planetName}
           systemCoordinate={systemCoordinate}
+          secondaryActionIcon={BaggageClaim}
+          secondaryActionLabel="Abrir Arrabal portuario"
+          secondaryActionTitle="Arrabal portuario · Mercado P2P"
+          secondaryActionDisabled={busy !== null}
+          onSecondaryAction={() => setMarketMode("p2p")}
         />
         <Store size={22} />
         <p className="market-panel__error" role="alert">{error ?? "No se pudo cargar el mercado."}</p>
@@ -238,24 +222,8 @@ export function MarketPanel({
     );
   }
 
-  // NPC eligibility and effective prices are supplied by the backend.
-  const isPortSupplyMarket = market.planet.vocation === "neutral";
-  if (isPortSupplyMarket && portWorkshopLoading) {
-    return (
-      <section className="market-panel market-panel--loading">
-        <ModuleHeader title="Suministros del planeta-puerto" titleIcon={Store} planetName={market.planet.name || planetName} systemCoordinate={systemCoordinate} />
-        <ModuleLoadingState message="Consultando suministros del puerto…" />
-      </section>
-    );
-  }
-  const marketGoods = isPortSupplyMarket
-    ? [
-        ...market.goods.map((good) => ({ ...good, trade_channel: "market" as const })),
-        ...(portWorkshop?.goods ?? [])
-          .filter((good) => good.functional_type === "fuel")
-          .map((good) => ({ ...good, trade_channel: "workshop" as const })),
-      ]
-    : (side === "buy" ? market.goods : (market.sell_goods ?? []));
+  // The backend is the source of truth for NPC trade eligibility.
+  const marketGoods = side === "buy" ? market.goods : (market.sell_goods ?? []);
   const availableBranches = Array.from(new Set(marketGoods.map((good) => good.branch)));
   const visibleGoods = marketGoods
     .filter((good) =>
@@ -272,32 +240,32 @@ export function MarketPanel({
   return (
     <section className="market-panel">
       <ModuleHeader
-        title={isPortSupplyMarket ? "Suministros del planeta-puerto" : side === "buy" ? "Mercado NPC especializado · Comprar" : "Mercado NPC especializado · Vender"}
+        title={side === "buy" ? "Mercado · Comprar" : "Mercado · Vender"}
         titleIcon={Store}
         planetName={market.planet.name || planetName}
         systemCoordinate={systemCoordinate}
-        actionIcon={isPortSupplyMarket ? undefined : ActionIcon}
+        actionIcon={ActionIcon}
         actionLabel={side === "buy" ? "Cambiar a vender" : "Cambiar a comprar"}
         actionTitle={side === "buy" ? "Vender bienes de la bodega" : "Comprar bienes del mercado"}
         actionDisabled={busy !== null}
         actionPressed={side === "sell"}
-        onAction={isPortSupplyMarket ? undefined : () => {
+        onAction={() => {
           setSide((current) => current === "buy" ? "sell" : "buy");
           setCategoryFilter("all");
           setError(null);
         }}
+        secondaryActionIcon={BaggageClaim}
+        secondaryActionLabel="Abrir Arrabal portuario"
+        secondaryActionTitle="Arrabal portuario · Mercado P2P"
+        secondaryActionDisabled={busy !== null}
+        onSecondaryAction={() => setMarketMode("p2p")}
       />
-      <div className="market-mode-switch">
-        <button type="button" className="is-active" aria-current="page">{isPortSupplyMarket ? "Suministros del puerto" : "NPC especializado"}</button>
-        <button type="button" onClick={() => setMarketMode("p2p")} disabled={busy !== null}>Jugadores · P2P</button>
-      </div>
-
       <CargoCapacityIndicator
         usedM3={market.used_cargo_m3}
         capacityM3={market.cargo_capacity_m3}
       />
 
-      {!isPortSupplyMarket ? <div
+      <div
         className="market-panel__filters"
         role="group"
         aria-label="Filtrar bienes por rama"
@@ -325,7 +293,7 @@ export function MarketPanel({
             <MarketBranchIcon branch={branch} size={19} />
           </button>
         ))}
-      </div> : null}
+      </div>
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
 
@@ -345,7 +313,7 @@ export function MarketPanel({
           const busyThisGood = busy === good.code;
 
           return (
-            <article className={"market-good market-good--" + side + " " + generationClassName(good.generation ?? 1)} key={good.code}>
+            <article className={"market-good market-good--" + side + " " + generationClassName(good.generation)} key={good.code}>
               <div className="market-good__heading">
 <h2 className="market-good__name">{good.name}</h2>
                 <button
@@ -359,10 +327,6 @@ export function MarketPanel({
                     ? (side === "buy" ? "Comprando…" : "Vendiendo…")
                     : <>{side === "buy" ? "Comprar" : "Vender"} · <CreditAmount value={totalPrice} iconSize={11} /></>}
                 </button>
-              </div>
-              <div className="market-good__unit-price">
-                <span>Precio efectivo por unidad</span>
-                <strong>{unitPrice.toLocaleString("es-ES")} cr. / {quantityUnitLabel(good.quantity_unit)}</strong>
               </div>
               <label className="market-good__slider">
                   <span>
