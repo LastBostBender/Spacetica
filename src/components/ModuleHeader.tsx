@@ -77,6 +77,18 @@ export function ModuleHeader({
       </div>
       {hasActions ? (
         <div className="module-header__actions">
+          {TertiaryActionIcon && onTertiaryAction ? (
+            <button
+              type="button"
+              className="hangar-header__toggle"
+              aria-label={tertiaryActionLabel ?? "Abrir historial"}
+              title={tertiaryActionTitle ?? tertiaryActionLabel ?? "Abrir historial"}
+              disabled={tertiaryActionDisabled}
+              onClick={onTertiaryAction}
+            >
+              <TertiaryActionIcon size={16} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          ) : null}
           {ActionIcon && onAction ? (
             <button
               type="button"
@@ -101,18 +113,6 @@ export function ModuleHeader({
               onClick={onSecondaryAction}
             >
               <SecondaryActionIcon size={16} strokeWidth={1.8} aria-hidden="true" />
-            </button>
-          ) : null}
-          {TertiaryActionIcon && onTertiaryAction ? (
-            <button
-              type="button"
-              className="hangar-header__toggle"
-              aria-label={tertiaryActionLabel ?? "Abrir historial"}
-              title={tertiaryActionTitle ?? tertiaryActionLabel ?? "Abrir historial"}
-              disabled={tertiaryActionDisabled}
-              onClick={onTertiaryAction}
-            >
-              <TertiaryActionIcon size={16} strokeWidth={1.8} aria-hidden="true" />
             </button>
           ) : null}
         </div>
