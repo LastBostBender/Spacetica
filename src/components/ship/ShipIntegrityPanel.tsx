@@ -282,7 +282,7 @@ function IntegrityBar({
                   title={foodControls?.mountedGoodCode ? "Gestionar reserva de alimentos" : "Montar alimento"}
                   onClick={onOpenFoodSelector}
                 >
-                  {foodControls?.mountedGoodCode || (foodControls?.current ?? 0) > 0 ? <Candy size={13} strokeWidth={1.8} /> : <CandyOff size={13} strokeWidth={1.8} />}
+                  {foodControls?.mountedGoodCode ? <Candy size={13} strokeWidth={1.8} /> : <CandyOff size={13} strokeWidth={1.8} />}
                 </button>
               </div>
               {foodControls?.feedback ? (
