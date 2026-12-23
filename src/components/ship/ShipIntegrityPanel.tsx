@@ -26,6 +26,7 @@ export type ShipIntegrityModule = {
   name: string;
   generation: number;
   integrity: number;
+  physical_volume_m3: number;
   cargo_capacity_m3: number;
   food_capacity?: number;
   liquid_capacity_l: number;
@@ -337,6 +338,7 @@ function IntegrityBar({
 
 export function ShipIntegrityPanel({
   modules,
+  hullVolumeM3,
   storage,
   crew,
   canRefillFuel,
@@ -345,6 +347,7 @@ export function ShipIntegrityPanel({
   foodControls,
 }: {
   modules: ShipIntegrityModule[];
+  hullVolumeM3: number;
   storage: ShipStorageDetails;
   crew: ShipCrewBerth[];
   canRefillFuel: boolean;
@@ -357,6 +360,12 @@ export function ShipIntegrityPanel({
     buildEntries(modules, consumptionFamilies, storage),
     buildEntries(modules, storageFamilies, storage),
   ].filter((entries) => entries.length > 0);
+
+  const occupiedVolumeM3 = modules.reduce((sum, module) => sum + (module.physical_volume_m3 ?? 0), 0);
+  const capacityPercentage = hullVolumeM3 > 0
+    ? Math.min(100, Math.max(0, occupiedVolumeM3 / hullVolumeM3 * 100))
+    : 0;
+  const arcLength = 238.76;
 
   const [expandedEntryKey, setExpandedEntryKey] = useState<string | null>(null);
   const [foodSelectorOpen, setFoodSelectorOpen] = useState(false);
@@ -386,6 +395,23 @@ export function ShipIntegrityPanel({
 
   return (
     <section className="ship-integrity" aria-label="Integridad de módulos">
+      <div
+        className="ship-capacity-arc"
+        role="img"
+        aria-label={`Volumen ocupado: ${formatDisplayNumber(occupiedVolumeM3)} de ${formatDisplayNumber(hullVolumeM3)} metros cúbicos`}
+      >
+        <svg viewBox="0 0 180 100" aria-hidden="true">
+          <path className="ship-capacity-arc__track" d="M 14 84 A 76 76 0 0 1 166 84" />
+          <path
+            className="ship-capacity-arc__value"
+            d="M 14 84 A 76 76 0 0 1 166 84"
+            strokeDasharray={`${arcLength * capacityPercentage / 100} ${arcLength}`}
+          />
+        </svg>
+        <div className="ship-capacity-arc__reading">
+          <strong>{formatDisplayNumber(occupiedVolumeM3)} / {formatDisplayNumber(hullVolumeM3)} m³</strong>
+        </div>
+      </div>
       {groups.map((entries, index) => (
         <div className="ship-integrity__group" key={index}>
           {entries.map((entry) => (
