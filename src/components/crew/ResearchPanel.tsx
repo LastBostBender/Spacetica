@@ -11,6 +11,7 @@ import {
   Plus,
   Shield,
   Cog,
+  ScanSearch,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
@@ -91,7 +92,7 @@ function hasRewardEntries(value: unknown): boolean {
 function nodeAddsKnowledge(reward: Record<string, unknown>): boolean {
   return ["functions", "blueprints", "recipes", "submodule_families"].some((key) => (
     hasRewardEntries(reward[key])
-  )) || hasRewardEntries(reward.passive);
+  )) || hasRewardEntries(reward.passive) || hasRewardEntries(reward.resource_discovery);
 }
 
 function nodeUpdatesKnowledge(reward: Record<string, unknown>): boolean {
@@ -109,6 +110,9 @@ const researchRewardLabels: Record<string, string> = {
   cobrelite_plate: "Placa de cobrelita",
   engine_drip_retrofeeder: "Retroalimentador de goteras",
   engine_leak_patch: "Retroalimentador de goteras",
+  copper_ore: "mineral de cobre",
+  petreoro: "Petreoro",
+  spatial_viscosity: "viscosidad espacial",
 };
 
 function rewardCodes(value: unknown): string[] {
@@ -399,6 +403,12 @@ export function ResearchPanel({ now }: { now: number }) {
                                             <Plus className="crew-research__reward-plus" size={13} strokeWidth={2.2} aria-hidden="true" />
                                             <Anvil className="crew-research__reward-anvil" size={14} strokeWidth={1.8} aria-hidden="true" />
                                             <span>{item.label}</span>
+                                          </div>
+                                        ))}
+                                        {rewardCodes(reward.resource_discovery).map((code) => (
+                                          <div className="crew-research__reward-line" key={"discovery-" + code}>
+                                            <ScanSearch className="crew-research__reward-scan" size={14} strokeWidth={1.8} aria-hidden="true" />
+                                            <span>Probabilidad de hallar {researchRewardLabels[code] ?? code.replaceAll("_", " ")} con la sonda</span>
                                           </div>
                                         ))}
                                         {addsKnowledge ? (
