@@ -18188,3 +18188,80 @@ input:focus-visible {
     gap: 8px;
   }
 }
+
+
+/* Arrabal: active player advertisements and executed history share one two-column panel. */
+.p2p-history-modal__columns {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+  gap: 14px;
+  overflow: hidden;
+  padding-top: 8px;
+}
+.p2p-history-modal__column {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+.p2p-history-modal__column > h3 {
+  margin: 0;
+  padding: 0 0 5px;
+  border-bottom: 1px solid rgba(95, 116, 157, .28);
+  color: var(--spacetica-ui-text-secondary);
+  font-size: calc(9px * var(--spacetica-font-scale, 1));
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.p2p-history-modal__column .p2p-history-modal__list,
+.p2p-history-modal__column .p2p-own-orders {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: #586D8F transparent;
+  scrollbar-width: thin;
+}
+.p2p-history-modal__column .p2p-own-order {
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 5px 0;
+  text-align: left;
+}
+.p2p-own-order__identity {
+  min-width: 0;
+  flex: 1 1 auto;
+  text-align: left;
+}
+.p2p-own-order__identity strong {
+  display: block;
+  color: var(--spacetica-ui-text-secondary);
+  font-size: calc(9px * var(--spacetica-font-scale, 1));
+  font-weight: 550;
+  text-align: left;
+}
+.p2p-own-order > .p2p-own-order__cancel {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--spacetica-ui-text-muted);
+  cursor: pointer;
+}
+.p2p-own-order > .p2p-own-order__cancel:hover:not(:disabled) { color: #E0B9C2; }
+.p2p-own-order > .p2p-own-order__cancel:disabled { opacity: .38; cursor: not-allowed; }
+@media (max-width: 560px) {
+  .p2p-history-modal__columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    overflow-y: auto;
+  }
+  .p2p-history-modal__column .p2p-history-modal__list,
+  .p2p-history-modal__column .p2p-own-orders { overflow: visible; }
+}
