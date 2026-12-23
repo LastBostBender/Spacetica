@@ -12970,11 +12970,13 @@ input:focus-visible {
   background: rgba(57, 73, 63, 0.34);
 }
 
-:root[data-spacetica-theme="light"] .cargo-capacity-meter__box.is-active,
-:root[data-spacetica-theme="light"] .cargo-capacity-meter__dot.is-filled {
+:root[data-spacetica-theme="light"] .cargo-capacity-meter__box.is-active {
   color: var(--spacetica-ui-mineral);
-  background: var(--spacetica-ui-mineral);
   filter: drop-shadow(0 0 2px rgba(82, 119, 90, 0.34));
+}
+
+:root[data-spacetica-theme="light"] .cargo-capacity-meter__dot.is-filled {
+  background: var(--spacetica-ui-mineral);
   box-shadow: 0 0 3px rgba(82, 119, 90, 0.28);
 }
 
@@ -17563,3 +17565,45 @@ input:focus-visible {
 :root[data-spacetica-theme="light"] .ship-food-modal__heading button { color:#647783; }
 :root[data-spacetica-theme="light"] .ship-food-modal__list.crew-hologram { background:linear-gradient(90deg,rgba(230,237,224,.24),rgba(248,243,231,.38) 50%,rgba(230,237,224,.24)); }
 :root[data-spacetica-theme="light"] .ship-food-hologram { background:linear-gradient(100deg,rgba(230,237,224,.48),rgba(248,243,231,.45) 50%,rgba(230,237,224,.34)); }
+
+
+/* Ship profile: keep the five telemetry gauges aligned with the full module
+   column, including the additional height of an expanded holographic card. */
+.port-ship-profile__columns {
+  align-items: stretch;
+}
+.port-ship-profile__resources {
+  display: flex;
+  min-height: 0;
+  align-self: stretch;
+}
+.port-ship-profile__resources .ship-resource-grid {
+  display: grid;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  align-content: stretch;
+  align-items: stretch;
+  height: 100%;
+  min-height: 0;
+  gap: 3px;
+}
+.port-ship-profile .ship-resource {
+  width: 100%;
+  min-height: 0;
+  justify-content: center;
+  gap: 1px;
+}
+.port-ship-profile .ship-resource__gauge {
+  width: min(100%, 104px);
+  height: 50px;
+  flex-basis: 50px;
+}
+.port-ship-profile .ship-resource__gauge > svg {
+  height: 50px;
+}
+.port-ship-profile .ship-resource__reading {
+  top: 28px;
+}
+.port-ship-profile .ship-resource__quantity {
+  max-width: 100%;
+  font-size: calc(9px * var(--spacetica-font-scale, 1));
+}
