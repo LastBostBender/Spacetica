@@ -24,9 +24,8 @@ CREATE TABLE public.p2p_market_orders (
     FOREIGN KEY (system_x, system_y, system_z)
     REFERENCES public.systems(x, y, z) ON DELETE RESTRICT,
   CONSTRAINT p2p_market_orders_request_unique UNIQUE (player_id, request_id),
-  CONSTRAINT p2p_market_orders_quantity_accounting CHECK (
-    quantity_total = quantity_remaining + quantity_cancelled
-    + (quantity_total - quantity_remaining - quantity_cancelled)
+  CONSTRAINT p2p_market_orders_quantity_bounds CHECK (
+    quantity_remaining + quantity_cancelled <= quantity_total
   ),
   CONSTRAINT p2p_market_orders_status_consistency CHECK (
     (status = 'open' AND quantity_remaining > 0)
@@ -76,7 +75,6 @@ CREATE TABLE public.p2p_market_fills (
   commission_credits bigint NOT NULL CHECK (commission_credits >= 0),
   seller_net_credits bigint NOT NULL CHECK (seller_net_credits >= 0),
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-  CONSTRAINT p2p_market_fills_order_pair_unique UNIQUE (buy_order_id, sell_order_id),
   CONSTRAINT p2p_market_fills_system_fkey
     FOREIGN KEY (system_x, system_y, system_z)
     REFERENCES public.systems(x, y, z) ON DELETE RESTRICT,
@@ -540,14 +538,14 @@ BEGIN
         updated_at = v_now
     WHERE id = v_pair.sell_id;
 
+    DELETE FROM private.p2p_market_order_escrow
+    WHERE order_id = v_pair.sell_id
+      AND quantity_remaining <= v_quantity;
+
     UPDATE private.p2p_market_order_escrow
     SET quantity_remaining = quantity_remaining - v_quantity
     WHERE order_id = v_pair.sell_id
       AND quantity_remaining > v_quantity;
-
-    DELETE FROM private.p2p_market_order_escrow
-    WHERE order_id = v_pair.sell_id
-      AND quantity_remaining <= v_quantity;
 
     INSERT INTO public.p2p_market_fills (
       system_x, system_y, system_z, port_planet_number, good_code,
@@ -978,6 +976,10 @@ BEGIN
     AND system_y = v_system.y
     AND system_z = v_system.z;
 
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'BANK_TREASURY_NOT_FOUND' USING ERRCODE = 'P0002';
+  END IF;
+
   SELECT COALESCE(jsonb_agg(
     jsonb_build_object(
       'code', g.code,
@@ -1022,7 +1024,12 @@ BEGIN
       AND port_planet_number = v_system.jump_port_planet
       AND status = 'open'
       AND quantity_remaining > 0
-    ORDER BY created_at, id
+    ORDER BY
+      good_code,
+      CASE WHEN side = 'buy' THEN 0 ELSE 1 END,
+      CASE WHEN side = 'buy' THEN -limit_price_credits END,
+      CASE WHEN side = 'sell' THEN limit_price_credits END,
+      created_at, id
     LIMIT 250
   ) AS o
   JOIN public.goods AS g ON g.code = o.good_code;
