@@ -1633,8 +1633,14 @@ export function DashboardPage() {
   const waterRatePerSecond = activeFuelTrip
     ? 2 * Number(activeFuelTrip.food_crew_count) * Number(activeFuelTrip.water_consumption_multiplier) / 60
     : 0;
+  const foodConsumptionRemainder = activeFuelTrip
+    ? Number(activeFuelTrip.food_consumption_remainder ?? 0)
+    : 0;
   const interpolatedFoodConsumption = activeFuelTrip
-    ? Math.min(Number(ship.food), foodElapsedSeconds * foodRatePerSecond)
+    ? Math.min(
+        Math.floor(Math.max(0, Number(ship.food))),
+        Math.floor(foodElapsedSeconds * foodRatePerSecond + foodConsumptionRemainder),
+      )
     : 0;
   const interpolatedWaterConsumption = activeFuelTrip
     ? Math.min(Number(ship.water), waterElapsedSeconds * waterRatePerSecond)
@@ -1643,7 +1649,7 @@ export function DashboardPage() {
     ? {
         ...ship,
         fuel: Math.max(0, Number(ship.fuel) - interpolatedFuelConsumption),
-        food: Math.max(0, Number(ship.food) - interpolatedFoodConsumption),
+        food: Math.max(0, Math.floor(Number(ship.food)) - interpolatedFoodConsumption),
         water: Math.max(0, Number(ship.water) - interpolatedWaterConsumption),
       }
     : ship;
@@ -1651,7 +1657,7 @@ export function DashboardPage() {
     ? {
         ...activeTravel,
         fuel_consumed: Number(activeTravel.fuel_consumed) + interpolatedFuelConsumption,
-        food_consumed: Number(activeTravel.food_consumed) + interpolatedFoodConsumption,
+        food_consumed: Math.floor(Number(activeTravel.food_consumed) + interpolatedFoodConsumption),
         water_consumed: Number(activeTravel.water_consumed) + interpolatedWaterConsumption,
       }
     : null;
@@ -1659,10 +1665,12 @@ export function DashboardPage() {
     ? {
         ...interplanetaryTravel,
         fuel_consumed: Number(interplanetaryTravel.fuel_consumed) + interpolatedFuelConsumption,
-        food_consumed: Number(interplanetaryTravel.food_consumed) + interpolatedFoodConsumption,
+        food_consumed: Math.floor(Number(interplanetaryTravel.food_consumed) + interpolatedFoodConsumption),
         water_consumed: Number(interplanetaryTravel.water_consumed) + interpolatedWaterConsumption,
       }
-    : interplanetaryTravel;
+    : interplanetaryTravel
+      ? { ...interplanetaryTravel, food_consumed: Math.floor(Number(interplanetaryTravel.food_consumed)) }
+      : null;
   const driftStartedAt = Number(ship.fuel) <= 0
     ? rescuedShipPosition?.stranded_at
       ?? (isInInterplanetaryZone
