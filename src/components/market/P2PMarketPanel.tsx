@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRightLeft, BaggageClaim, ShoppingCart, Tag, X } from "lucide-react";
+import {
+  ArrowRightLeft, BaggageClaim, Cog, FlaskConical, History, Layers, Leaf,
+  Package, TagPlus, TagX, X,
+} from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
+import { generationClassName } from "../../lib/generation";
 import { ModuleHeader } from "../ModuleHeader";
 import { ModuleLoadingState } from "../ModuleLoadingState";
 import { CreditAmount } from "../CreditAmount";
@@ -11,6 +15,7 @@ type P2PGood = {
   name: string;
   branch: string;
   category: string;
+  generation: number;
   quantity_unit: string;
   physical_state: string;
   probe_type: string | null;
@@ -77,18 +82,28 @@ type P2PMarketState = {
   recent_fills: P2PFill[];
 };
 
-type Side = "buy" | "sell";
-type P2PView = "market" | "publications" | "history";
+type Side = "publish" | "buy";
+
+const branchLabels: Record<string, string> = {
+  agriculture: "Agricultura",
+  engineering: "Ingeniería",
+  science: "Ciencia",
+  warfare: "Guerra",
+  defense: "Defensa",
+};
+
+function MarketBranchIcon({ branch, size = 14 }: { branch: string; size?: number }) {
+  if (branch === "agriculture") return <Leaf size={size} />;
+  if (branch === "engineering") return <Cog size={size} />;
+  if (branch === "science") return <FlaskConical size={size} />;
+  return <Package size={size} />;
+}
 
 function unitLabel(unit: string): string {
   if (unit === "kg") return "kg";
   if (unit === "L") return "L";
   if (unit === "package") return "paq.";
   return "U";
-}
-
-function goodUnit(market: P2PMarketState, goodCode: string): string {
-  return unitLabel(market.goods.find((good) => good.code === goodCode)?.quantity_unit ?? "U");
 }
 
 function formatAxis(value: number): string {
@@ -136,14 +151,15 @@ export function P2PMarketPanel({
   onBackToNpc: () => void;
 }) {
   const [market, setMarket] = useState<P2PMarketState | null>(null);
-  const [side, setSide] = useState<Side>("buy");
-  const [p2pView, setP2pView] = useState<P2PView>("market");
-  const [goodCode, setGoodCode] = useState("");
-  const [quantity, setQuantity] = useState(1);
-  const [price, setPrice] = useState(1);
+  const [side, setSide] = useState<Side>("publish");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [generationFilter, setGenerationFilter] = useState<number | null>(null);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [prices, setPrices] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const actionLockRef = useRef(false);
   const requestIdRef = useRef<string | null>(null);
 
@@ -155,50 +171,84 @@ export function P2PMarketPanel({
       setMarket(null);
       setError(errorText(loadError));
     } else {
-      const next = data as unknown as P2PMarketState;
-      setMarket(next);
-      setGoodCode((current) =>
-        current && next.goods.some((good) => good.code === current)
-          ? current
-          : next.goods[0]?.code ?? "",
-      );
+      setMarket(data as unknown as P2PMarketState);
     }
     setLoading(false);
   }, []);
 
-  useEffect(() => {
-    void loadMarket();
-  }, [loadMarket]);
+  useEffect(() => { void loadMarket(); }, [loadMarket]);
 
-  const selectedGood = useMemo(
-    () => market?.goods.find((good) => good.code === goodCode) ?? null,
-    [market, goodCode],
+  const catalog = useMemo(() => {
+    if (!market) return [];
+    if (side === "publish") {
+      return market.goods
+        .filter((good) => good.available_quantity > 0)
+        .map((good) => ({ good, order: null as P2POrder | null }));
+    }
+    return market.open_orders
+      .filter((order) => order.side === "sell")
+      .map((order) => ({
+        good: market.goods.find((good) => good.code === order.good_code),
+        order,
+      }))
+      .filter((item): item is { good: P2PGood; order: P2POrder } => item.good !== undefined);
+  }, [market, side]);
+
+  const availableBranches = useMemo(
+    () => Array.from(new Set(catalog.map((item) => item.good.branch)))
+      .sort((a, b) => (branchLabels[a] ?? a).localeCompare(branchLabels[b] ?? b, "es")),
+    [catalog],
   );
 
-  const maximum = useMemo(() => {
-    if (!market || !selectedGood || price <= 0) return 0;
-    if (side === "sell") return Math.max(0, Math.floor(selectedGood.available_quantity));
-    return Math.max(0, Math.min(10_000_000, Math.floor(market.ship_credits / price)));
-  }, [market, selectedGood, side, price]);
+  const availableGenerations = useMemo(
+    () => Array.from(new Set(catalog
+      .filter((item) => categoryFilter === "all" || item.good.branch === categoryFilter)
+      .map((item) => item.good.generation)))
+      .sort((a, b) => a - b),
+    [catalog, categoryFilter],
+  );
 
-  const effectiveQuantity = maximum > 0
-    ? Math.min(maximum, Math.max(1, Math.floor(quantity)))
-    : 0;
+  const visibleCatalog = useMemo(
+    () => catalog
+      .filter((item) =>
+        (categoryFilter === "all" || item.good.branch === categoryFilter)
+        && (generationFilter === null || item.good.generation === generationFilter),
+      )
+      .sort((a, b) =>
+        a.good.generation - b.good.generation
+        || a.good.name.localeCompare(b.good.name, "es")
+        || (a.order?.limit_price_credits ?? 0) - (b.order?.limit_price_credits ?? 0),
+      ),
+    [catalog, categoryFilter, generationFilter],
+  );
 
-  async function createOrder() {
-    if (!market?.ship_at_market_port || actionLockRef.current || !selectedGood
-      || !Number.isSafeInteger(effectiveQuantity) || effectiveQuantity <= 0
+  useEffect(() => {
+    if (categoryFilter !== "all" && !availableBranches.includes(categoryFilter)) {
+      setCategoryFilter("all");
+      setGenerationFilter(null);
+    }
+  }, [categoryFilter, availableBranches]);
+
+  useEffect(() => {
+    if (generationFilter !== null && !availableGenerations.includes(generationFilter)) {
+      setGenerationFilter(null);
+    }
+  }, [generationFilter, availableGenerations]);
+
+  async function createOrder(good: P2PGood, orderSide: "buy" | "sell", quantity: number, price: number, key: string) {
+    if (!market?.ship_at_market_port || actionLockRef.current
+      || !Number.isSafeInteger(quantity) || quantity <= 0
       || !Number.isSafeInteger(price) || price <= 0) return;
 
     actionLockRef.current = true;
-    setBusy("create");
+    setBusy(key);
     setError(null);
     const requestId = requestIdRef.current ?? crypto.randomUUID();
     requestIdRef.current = requestId;
     const { error: createError } = await supabase.rpc("create_p2p_market_order", {
-      p_side: side,
-      p_good_code: selectedGood.code,
-      p_quantity: effectiveQuantity,
+      p_side: orderSide,
+      p_good_code: good.code,
+      p_quantity: quantity,
       p_limit_price_credits: price,
       p_request_id: requestId,
     });
@@ -211,7 +261,7 @@ export function P2PMarketPanel({
     }
 
     requestIdRef.current = null;
-    setQuantity(1);
+    setQuantities((current) => ({ ...current, [key]: 1 }));
     await loadMarket();
     onTransactionComplete();
     setBusy(null);
@@ -253,207 +303,235 @@ export function P2PMarketPanel({
     return (
       <section className="market-panel market-panel--loading">
         <ModuleHeader title="Arrabal portuario" titleIcon={ArrowRightLeft} planetName={planetName} systemCoordinate={systemCoordinate} />
-        <p className="market-panel__error" role="alert">{error ?? "No se pudo cargar el mercado P2P."}</p>
+        <p className="market-panel__error" role="alert">{error ?? "No se pudo cargar el Arrabal portuario."}</p>
         <button type="button" className="market-panel__secondary-button" onClick={() => void loadMarket()}>Reintentar</button>
       </section>
     );
   }
 
-  const selectedOrders = market.open_orders.filter((order) => order.good_code === goodCode);
-  const buyOrders = selectedOrders.filter((order) => order.side === "buy");
-  const sellOrders = selectedOrders.filter((order) => order.side === "sell");
-  const openOwnOrders = market.my_orders.filter((order) => order.status === "open");
-  const historicalOrders = market.my_orders.filter((order) => order.status !== "open");
+  const ownOrders = new Map(market.my_orders.filter((order) => order.status === "open").map((order) => [order.id, order]));
+  const ActionIcon = side === "publish" ? TagX : TagPlus;
 
   return (
     <section className="market-panel p2p-market-panel">
       <ModuleHeader
-        title="Arrabal portuario"
+        title={"Arrabal portuario · " + (side === "publish" ? "Publicar" : "Comprar")}
         titleIcon={ArrowRightLeft}
         planetName={market.system.port_planet_name || planetName}
         systemCoordinate={formatSystemCoordinate(market.system)}
+        actionIcon={ActionIcon}
+        actionLabel={side === "publish" ? "Cambiar a comprar" : "Cambiar a publicar"}
+        actionTitle={side === "publish" ? "Comprar publicaciones" : "Publicar bienes"}
+        actionDisabled={busy !== null}
+        actionPressed={side === "buy"}
+        onAction={() => {
+          setSide((current) => current === "publish" ? "buy" : "publish");
+          setCategoryFilter("all");
+          setGenerationFilter(null);
+          setError(null);
+        }}
         secondaryActionIcon={BaggageClaim}
         secondaryActionLabel="Volver al Mercado"
         secondaryActionTitle="Mercado NPC"
         onSecondaryAction={onBackToNpc}
+        tertiaryActionIcon={History}
+        tertiaryActionLabel="Ver historial de operaciones"
+        tertiaryActionTitle="Historial"
+        tertiaryActionDisabled={busy !== null}
+        onTertiaryAction={() => setHistoryOpen(true)}
       />
 
-      <div className="p2p-market-panel__port">
-        <span>{market.system.name} · Puerto {market.system.port_planet_number}</span>
-        <strong>{market.system.port_planet_name}</strong>
-        <span>Comisión comercial vigente {market.commission_rate_percent.toFixed(2)}% · descontada del importe del vendedor</span>
+      <div className="market-panel__filters p2p-market-panel__vocations" role="group" aria-label="Filtrar por vocación">
+        <button
+          type="button"
+          className={"market-panel__filter" + (categoryFilter === "all" ? " is-active" : "")}
+          aria-label="Todas las vocaciones"
+          aria-pressed={categoryFilter === "all"}
+          title="Todas las vocaciones"
+          onClick={() => { setCategoryFilter("all"); setGenerationFilter(null); }}
+        >
+          <Layers size={19} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+        {availableBranches.map((branch) => (
+          <button
+            type="button"
+            key={branch}
+            className={"market-panel__filter" + (categoryFilter === branch ? " is-active" : "")}
+            aria-label={branchLabels[branch] ?? branch}
+            aria-pressed={categoryFilter === branch}
+            title={branchLabels[branch] ?? branch}
+            onClick={() => { setCategoryFilter(branch); setGenerationFilter(null); }}
+          >
+            <MarketBranchIcon branch={branch} size={19} />
+          </button>
+        ))}
       </div>
 
-      <div className="market-mode-switch p2p-market-panel__views" role="tablist" aria-label="Secciones del mercado P2P">
-        <button type="button" role="tab" aria-selected={p2pView === "market"} className={p2pView === "market" ? "is-active" : ""} onClick={() => setP2pView("market")}>Mercado</button>
-        <button type="button" role="tab" aria-selected={p2pView === "publications"} className={p2pView === "publications" ? "is-active" : ""} onClick={() => setP2pView("publications")}>Mis publicaciones</button>
-        <button type="button" role="tab" aria-selected={p2pView === "history"} className={p2pView === "history" ? "is-active" : ""} onClick={() => setP2pView("history")}>Historial</button>
-      </div>
+      {availableGenerations.length > 0 ? (
+        <div className="p2p-market-panel__generations" role="group" aria-label="Filtrar por generación">
+          {availableGenerations.map((generation) => (
+            <button
+              type="button"
+              key={generation}
+              className={"p2p-market-panel__generation" + (generationFilter === generation ? " is-active" : "")}
+              aria-label={"Generación " + generation}
+              aria-pressed={generationFilter === generation}
+              onClick={() => setGenerationFilter((current) => current === generation ? null : generation)}
+            >
+              G{generation}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {error ? <p className="market-panel__error" role="alert">{error}</p> : null}
 
-      <div className="p2p-market-panel__layout" data-view={p2pView}>
-        <div className="p2p-market-panel__main" hidden={p2pView !== "market"}>
-          <section className="p2p-market-card">
-            <div className="p2p-market-card__heading">
-              <strong>Publicar orden</strong>
-              <span>Disponible: <CreditAmount value={market.ship_credits} /></span>
-            </div>
-
-            <div className="p2p-market-panel__side">
-              <button type="button" className={side === "buy" ? "is-active" : ""} aria-pressed={side === "buy"} onClick={() => { setSide("buy"); setQuantity(1); requestIdRef.current = null; }} disabled={busy !== null}>
-                <ShoppingCart size={13} /> Comprar
-              </button>
-              <button type="button" className={side === "sell" ? "is-active" : ""} aria-pressed={side === "sell"} onClick={() => { setSide("sell"); setQuantity(1); requestIdRef.current = null; }} disabled={busy !== null}>
-                <Tag size={13} /> Vender
-              </button>
-            </div>
-
-            <label className="p2p-market-field">
-              <span>Bien</span>
-              <select value={goodCode} disabled={busy !== null} onChange={(event) => { setGoodCode(event.target.value); setQuantity(1); requestIdRef.current = null; }}>
-                {market.goods.map((good) => (
-                  <option key={good.code} value={good.code}>
-                    {good.name}{side === "sell" ? " · " + good.available_quantity.toLocaleString("es-ES") + " " + unitLabel(good.quantity_unit) : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <div className="p2p-market-panel__inputs">
-              <label className="p2p-market-field">
-                <span>Cantidad máxima: {maximum.toLocaleString("es-ES")} {selectedGood ? unitLabel(selectedGood.quantity_unit) : ""}</span>
-                <input
-                  type="number"
-                  min={maximum > 0 ? 1 : 0}
-                  max={maximum}
-                  step="1"
-                  value={effectiveQuantity}
-                  disabled={maximum <= 0 || busy !== null}
-                  onChange={(event) => { setQuantity(Math.max(1, Math.min(maximum || 1, Number(event.target.value) || 1))); requestIdRef.current = null; }}
-                />
-              </label>
-              <label className="p2p-market-field">
-                <span>Precio límite · créditos por {selectedGood ? unitLabel(selectedGood.quantity_unit) : "unidad"}</span>
-                <input
-                  type="number"
-                  min="1"
-                  max="1000000000"
-                  step="1"
-                  value={price}
-                  disabled={busy !== null}
-                  onChange={(event) => { setPrice(Math.max(1, Math.min(1_000_000_000, Math.floor(Number(event.target.value) || 1)))); requestIdRef.current = null; }}
-                />
-              </label>
-            </div>
-
-            <div className="p2p-market-card__summary">
-              <span>{side === "buy" ? "Créditos que quedarán en custodia" : "Bienes que quedarán en custodia"}</span>
-              <strong>
-                {side === "buy"
-                  ? <CreditAmount value={effectiveQuantity * price} />
-                  : selectedGood ? effectiveQuantity.toLocaleString("es-ES") + " " + unitLabel(selectedGood.quantity_unit) : "—"}
-              </strong>
-            </div>
-
-            <button
-              type="button"
-              className="p2p-market-card__submit"
-              disabled={!market.ship_at_market_port || busy !== null || maximum <= 0 || effectiveQuantity <= 0 || !selectedGood}
-              onClick={() => void createOrder()}
-            >
-              {busy === "create" ? "Publicando…" : side === "buy" ? "Publicar compra" : "Publicar venta"}
-            </button>
-            <p className="p2p-market-card__note">
-              Publicar y cancelar requieren que la nave esté acoplada al planeta-puerto de la orden. Las órdenes permanecen activas al cambiar de ubicación.
-            </p>
-          </section>
-
-          <section className="p2p-market-card">
-            <div className="p2p-market-card__heading">
-              <strong>Libro de órdenes</strong>
-              <span>{selectedGood?.name ?? "Selecciona un bien"}</span>
-            </div>
-            <div className="p2p-order-book">
-              <div className="p2p-order-book__column">
-                <span className="p2p-order-book__label">Compras</span>
-                {buyOrders.length ? buyOrders.map((order) => (
-                  <div className="p2p-order-row p2p-order-row--buy" key={order.id}>
-                    <span>{order.limit_price_credits.toLocaleString("es-ES")} cr. / {goodUnit(market, order.good_code)}</span>
-                    <strong>{order.quantity_remaining.toLocaleString("es-ES")} {goodUnit(market, order.good_code)}</strong>
-                    <small>Valor pendiente: {(order.limit_price_credits * order.quantity_remaining).toLocaleString("es-ES")} cr.{order.is_own ? " · Tu orden" : ""}</small>
-                  </div>
-                )) : <p className="p2p-order-book__empty">Sin órdenes</p>}
-              </div>
-              <div className="p2p-order-book__column">
-                <span className="p2p-order-book__label">Ventas</span>
-                {sellOrders.length ? sellOrders.map((order) => (
-                  <div className="p2p-order-row p2p-order-row--sell" key={order.id}>
-                    <span>{order.limit_price_credits.toLocaleString("es-ES")} cr. / {goodUnit(market, order.good_code)}</span>
-                    <strong>{order.quantity_remaining.toLocaleString("es-ES")} {goodUnit(market, order.good_code)}</strong>
-                    <small>Valor pendiente: {(order.limit_price_credits * order.quantity_remaining).toLocaleString("es-ES")} cr.{order.is_own ? " · Tu orden" : ""}</small>
-                  </div>
-                )) : <p className="p2p-order-book__empty">Sin órdenes</p>}
-              </div>
-            </div>
-            <p className="p2p-market-card__note">Prioridad precio-tiempo. Los cruces se ejecutan al precio de la orden que ya estaba publicada.</p>
-          </section>
-        </div>
-
-        <div className="p2p-market-panel__aside">
-          <section className="p2p-market-card" hidden={p2pView !== "publications"}>
-            <div className="p2p-market-card__heading">
-              <strong>Mis publicaciones</strong>
-              <span>{openOwnOrders.length} activas</span>
-            </div>
-            <div className="p2p-own-orders">
-              {openOwnOrders.length ? openOwnOrders.map((order) => (
-                <article className="p2p-own-order" key={order.id}>
-                  <div>
-                    <strong>{order.good_name}</strong>
-                    <span>{order.side === "buy" ? "Compra" : "Venta"} · {order.limit_price_credits.toLocaleString("es-ES")} cr. / {goodUnit(market, order.good_code)}</span>
-                    <small>{order.quantity_remaining.toLocaleString("es-ES")} / {order.quantity_total.toLocaleString("es-ES")} {goodUnit(market, order.good_code)} pendientes · valor: {(order.quantity_remaining * order.limit_price_credits).toLocaleString("es-ES")} cr. · {formatTime(order.created_at)}</small>
-                    {order.escrow_credits > 0 ? <small>En custodia: <CreditAmount value={order.escrow_credits} /></small> : null}
-                  </div>
-                  <button type="button" aria-label={"Cancelar orden de " + order.good_name} title={order.can_cancel ? "Cancelar y recuperar" : "Debes volver al planeta-puerto de esta orden"} disabled={busy !== null || !order.can_cancel} onClick={() => void cancelOrder(order)}>
-                    {busy === order.id ? "…" : <X size={14} />}
+      <div className="p2p-market-panel__catalog">
+        {visibleCatalog.map(({ good, order }) => {
+          if (side === "publish") {
+            const key = good.code;
+            const maximum = Math.max(0, Math.floor(good.available_quantity));
+            const quantity = maximum > 0
+              ? Math.min(maximum, Math.max(1, quantities[key] ?? 1))
+              : 0;
+            const price = Math.max(1, Math.floor(prices[key] ?? 1));
+            const total = quantity * price;
+            return (
+              <article className={"market-good market-good--sell " + generationClassName(good.generation)} key={good.code}>
+                <div className="market-good__heading">
+                  <h2 className="market-good__name">{good.name}</h2>
+                  <button
+                    type="button"
+                    className="market-good__button market-good__button--sell"
+                    disabled={!market.ship_at_market_port || busy !== null || quantity <= 0}
+                    onClick={() => void createOrder(good, "sell", quantity, price, key)}
+                  >
+                    {busy === key ? "Publicando…" : "Publicar"}
                   </button>
-                </article>
-              )) : <p className="p2p-order-book__empty">No tienes órdenes activas.</p>}
-            </div>
-            {historicalOrders.length ? (
-              <details className="p2p-market-history">
-                <summary>Publicaciones cerradas</summary>
-                {historicalOrders.map((order) => (
-                  <div className="p2p-market-history__row" key={order.id}>
-                    <span>{order.good_name} · {order.side === "buy" ? "Compra" : "Venta"}</span>
-                    <strong>{order.status === "filled" ? "Ejecutada" : "Cancelada"}</strong>
-                  </div>
-                ))}
-              </details>
-            ) : null}
-          </section>
+                </div>
+                <div className="p2p-market-panel__product-meta">
+                  <span>Disponible: {good.available_quantity.toLocaleString("es-ES")} {unitLabel(good.quantity_unit)}</span>
+                  <span>Generación {good.generation}</span>
+                </div>
+                <div className="p2p-market-panel__product-controls">
+                  <label className="market-good__slider">
+                    <span><span>Cantidad a publicar</span><strong>{quantity.toLocaleString("es-ES")} / {maximum.toLocaleString("es-ES")} {unitLabel(good.quantity_unit)}</strong></span>
+                    <input
+                      type="range"
+                      min={maximum > 0 ? 1 : 0}
+                      max={Math.max(1, maximum)}
+                      step="1"
+                      value={quantity}
+                      disabled={maximum <= 0 || busy !== null}
+                      onChange={(event) => setQuantities((current) => ({ ...current, [key]: Number(event.target.value) }))}
+                    />
+                  </label>
+                  <label className="p2p-market-field">
+                    <span>Precio límite · créditos / {unitLabel(good.quantity_unit)}</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="1000000000"
+                      step="1"
+                      value={price}
+                      disabled={busy !== null}
+                      onChange={(event) => {
+                        setPrices((current) => ({ ...current, [key]: Math.max(1, Math.min(1_000_000_000, Math.floor(Number(event.target.value) || 1))) }));
+                        requestIdRef.current = null;
+                      }}
+                    />
+                  </label>
+                </div>
+              </article>
+            );
+          }
 
-          <section className="p2p-market-card" hidden={p2pView !== "history"}>
-            <div className="p2p-market-card__heading">
-              <strong>Historial de operaciones</strong>
-              <span>{market.recent_fills.length}</span>
-            </div>
-            <div className="p2p-own-orders">
+          if (!order) return null;
+          const key = order.id;
+          const maximum = Math.max(0, Math.min(
+            Math.floor(order.quantity_remaining),
+            Math.floor(market.ship_credits / order.limit_price_credits),
+          ));
+          const quantity = maximum > 0
+            ? Math.min(maximum, Math.max(1, quantities[key] ?? maximum))
+            : 0;
+          const ownOrder = ownOrders.get(order.id);
+          return (
+            <article className={"market-good market-good--buy " + generationClassName(good.generation)} key={order.id}>
+              <div className="market-good__heading">
+                <h2 className="market-good__name">{good.name}</h2>
+                {ownOrder ? (
+                  <button
+                    type="button"
+                    className="market-good__button"
+                    disabled={busy !== null || !ownOrder.can_cancel}
+                    title={ownOrder.can_cancel ? "Cancelar y recuperar" : "Debes volver al planeta-puerto de esta orden"}
+                    onClick={() => void cancelOrder(ownOrder)}
+                  >
+                    {busy === order.id ? "…" : <><X size={12} /> Cancelar</>}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="market-good__button market-good__button--buy"
+                    disabled={!market.ship_at_market_port || busy !== null || maximum <= 0}
+                    onClick={() => void createOrder(good, "buy", quantity, order.limit_price_credits, key)}
+                  >
+                    {busy === key ? "Comprando…" : "Comprar"}
+                  </button>
+                )}
+              </div>
+              <div className="p2p-market-panel__product-meta">
+                <span>{order.limit_price_credits.toLocaleString("es-ES")} cr. / {unitLabel(good.quantity_unit)}</span>
+                <span>{order.quantity_remaining.toLocaleString("es-ES")} {unitLabel(good.quantity_unit)} disponibles</span>
+                {order.is_own ? <span>Tu publicación</span> : null}
+              </div>
+              <label className="market-good__slider">
+                <span><span>Cantidad</span><strong>{quantity.toLocaleString("es-ES")} / {maximum.toLocaleString("es-ES")} {unitLabel(good.quantity_unit)}</strong></span>
+                <input
+                  type="range"
+                  min={maximum > 0 ? 1 : 0}
+                  max={Math.max(1, maximum)}
+                  step="1"
+                  value={quantity}
+                  disabled={maximum <= 0 || busy !== null || Boolean(ownOrder)}
+                  onChange={(event) => setQuantities((current) => ({ ...current, [key]: Number(event.target.value) }))}
+                />
+              </label>
+            </article>
+          );
+        })}
+        {visibleCatalog.length === 0 ? (
+          <p className="market-panel__empty">
+            {side === "publish"
+              ? "No tienes bienes disponibles para publicar con estos filtros."
+              : "No hay publicaciones de venta para esta vocación y generación."}
+          </p>
+        ) : null}
+      </div>
+
+      {historyOpen ? (
+        <div className="p2p-history-modal" role="presentation">
+          <section className="p2p-history-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="p2p-history-title">
+            <header className="p2p-history-modal__header">
+              <strong id="p2p-history-title">Historial de operaciones</strong>
+              <button type="button" aria-label="Cerrar historial" onClick={() => setHistoryOpen(false)}><X size={16} /></button>
+            </header>
+            <div className="p2p-history-modal__list">
               {market.recent_fills.length ? market.recent_fills.map((fill) => (
                 <article className="p2p-fill-row" key={fill.id}>
                   <div>
                     <strong>{fill.good_name}</strong>
-                    <span>{fill.side === "buy" ? "Compra" : "Venta"} · {fill.quantity.toLocaleString("es-ES")} {goodUnit(market, fill.good_code)} · {fill.unit_price_credits.toLocaleString("es-ES")} cr. / {goodUnit(market, fill.good_code)} · {formatTime(fill.created_at)}</span>
+                    <span>{fill.side === "buy" ? "Compra" : "Venta"} · {fill.quantity.toLocaleString("es-ES")} {unitLabel(market.goods.find((good) => good.code === fill.good_code)?.quantity_unit ?? "U")} · {fill.unit_price_credits.toLocaleString("es-ES")} cr. / unidad · {formatTime(fill.created_at)}</span>
                     <small>Bruto: {fill.gross_credits.toLocaleString("es-ES")} cr. · Comisión: {fill.commission_credits.toLocaleString("es-ES")} cr. · Neto vendedor: {fill.seller_net_credits.toLocaleString("es-ES")} cr.</small>
                   </div>
-                  <strong>{(fill.side === "sell" ? fill.seller_net_credits : fill.gross_credits).toLocaleString("es-ES")} cr. {fill.side === "sell" ? "netos" : "pagados"}</strong>
+                  <strong>{(fill.side === "sell" ? fill.seller_net_credits : fill.gross_credits).toLocaleString("es-ES")} cr.</strong>
                 </article>
-              )) : <p className="p2p-order-book__empty">Aún no hay ejecuciones.</p>}
+              )) : <p className="market-panel__empty">Aún no hay operaciones registradas.</p>}
             </div>
           </section>
         </div>
-      </div>
+      ) : null}
     </section>
   );
 }
