@@ -269,7 +269,6 @@ function IntegrityBar({
                 <button
                   type="button"
                   className="ship-integrity__food-reload"
-                  title="Recargar"
                   aria-label="Recargar"
                   disabled={!foodControls?.mountedGoodCode || foodControls.busy || foodControls.current >= foodControls.maximum}
                   onClick={() => foodControls?.reload()}
