@@ -59,6 +59,9 @@ type BankOverview = {
     system_name: string;
     is_transit_destination: boolean;
     treasury_credits: number;
+    p2p_commission_income_credits: number;
+    npc_credits_created_credits: number;
+    npc_credits_destroyed_credits: number;
     deposit_interest_rate_percent: number;
     loan_interest_rate_percent: number;
     deposit_rate_direction: "up" | "down" | "stable";
@@ -548,6 +551,21 @@ export function BankPanel({
                   direction={current.loan_rate_direction}
                   favorableDirection="down"
                 />
+              </div>
+
+              <div className="finance-commercial-summary" aria-label="Actividad comercial y monetaria NPC">
+                <div className="finance-commercial-summary__item">
+                  <span>Comisiones comerciales P2P</span>
+                  <strong><CreditAmount value={current.p2p_commission_income_credits} /></strong>
+                </div>
+                <div className="finance-commercial-summary__item">
+                  <span>Créditos NPC emitidos</span>
+                  <strong><CreditAmount value={current.npc_credits_created_credits} /></strong>
+                </div>
+                <div className="finance-commercial-summary__item">
+                  <span>Créditos NPC destruidos</span>
+                  <strong><CreditAmount value={current.npc_credits_destroyed_credits} /></strong>
+                </div>
               </div>
             </div>
 
