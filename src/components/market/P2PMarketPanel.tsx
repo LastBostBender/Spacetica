@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Cog, FlaskConical, History, Layers, Leaf, Package, Shield, Swords, Store, TagPlus, TagX, X,
+  BaggageClaim, Cog, FlaskConical, History, Layers, Leaf, Package, Shield, Swords, Store, TagPlus, TagX, X,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
@@ -189,7 +189,10 @@ export function P2PMarketPanel({
         .map((good) => ({ good, order: null as P2POrder | null }));
     }
     return market.open_orders
-      .filter((order) => order.side === "sell")
+      .filter((order) => order.side === "sell"
+        && !order.is_own
+        && !market.my_orders.some((ownOrder) => ownOrder.id === order.id)
+        && Number(order.quantity_remaining) > 0)
       .map((order) => ({
         good: market.goods.find((good) => good.code === order.good_code),
         order,
@@ -296,7 +299,7 @@ export function P2PMarketPanel({
   if (loading && !market) {
     return (
       <section className="market-panel market-panel--loading">
-        <ModuleHeader title="Arrabal portuario" titleIcon={TagX} planetName={planetName} systemCoordinate={systemCoordinate} />
+        <ModuleHeader title="Arrabal portuario" titleIcon={BaggageClaim} planetName={planetName} systemCoordinate={systemCoordinate} />
         <ModuleLoadingState message="Consultando libro de órdenes…" />
       </section>
     );
@@ -305,21 +308,21 @@ export function P2PMarketPanel({
   if (!market) {
     return (
       <section className="market-panel market-panel--loading">
-        <ModuleHeader title="Arrabal portuario" titleIcon={TagX} planetName={planetName} systemCoordinate={systemCoordinate} />
+        <ModuleHeader title="Arrabal portuario" titleIcon={BaggageClaim} planetName={planetName} systemCoordinate={systemCoordinate} />
         <p className="market-panel__error" role="alert">{error ?? "No se pudo cargar el Arrabal portuario."}</p>
         <button type="button" className="market-panel__secondary-button" onClick={() => void loadMarket()}>Reintentar</button>
       </section>
     );
   }
 
-  const ownOrders = new Map(market.my_orders.filter((order) => order.status === "open").map((order) => [order.id, order]));
+  const ownOrders = market.my_orders.filter((order) => order.status === "open" && order.side === "sell");
   const ActionIcon = side === "publish" ? TagX : TagPlus;
 
   return (
     <section className="market-panel p2p-market-panel">
       <ModuleHeader
         title={"Arrabal portuario · " + (side === "publish" ? "Publicar" : "Comprar")}
-        titleIcon={ActionIcon}
+        titleIcon={BaggageClaim}
         planetName={market.system.port_planet_name || planetName}
         systemCoordinate={formatSystemCoordinate(market.system)}
         actionIcon={ActionIcon}
@@ -437,31 +440,18 @@ export function P2PMarketPanel({
           const quantity = maximum > 0
             ? Math.min(maximum, Math.max(1, quantities[key] ?? maximum))
             : 0;
-          const ownOrder = ownOrders.get(order.id);
           return (
             <article className={"market-good market-good--buy " + generationClassName(good.generation)} key={order.id}>
               <div className="market-good__heading">
                 <h2 className="market-good__name">{good.name}</h2>
-                {ownOrder ? (
-                  <button
-                    type="button"
-                    className="market-good__button"
-                    disabled={busy !== null || !ownOrder.can_cancel}
-                    title={ownOrder.can_cancel ? "Cancelar y recuperar" : "Debes volver al planeta-puerto de esta orden"}
-                    onClick={() => void cancelOrder(ownOrder)}
-                  >
-                    {busy === order.id ? "…" : <><X size={12} /> Cancelar</>}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="market-good__button market-good__button--buy"
-                    disabled={!market.ship_at_market_port || busy !== null || maximum <= 0}
-                    onClick={() => void createOrder(good, "buy", quantity, order.limit_price_credits, key)}
-                  >
-                    {busy === key ? "Comprando…" : "Comprar"}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="market-good__button market-good__button--buy"
+                  disabled={!market.ship_at_market_port || busy !== null || maximum <= 0}
+                  onClick={() => void createOrder(good, "buy", quantity, order.limit_price_credits, key)}
+                >
+                  {busy === key ? "Comprando…" : "Comprar"}
+                </button>
               </div>
               <div className="p2p-market-panel__product-meta">
                 <span>{order.limit_price_credits.toLocaleString("es-ES")} cr. / {unitLabel(good.quantity_unit)}</span>
@@ -496,20 +486,47 @@ export function P2PMarketPanel({
         <div className="p2p-history-modal" role="presentation">
           <section className="p2p-history-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="p2p-history-title">
             <header className="p2p-history-modal__header">
-              <strong id="p2p-history-title">Historial de operaciones</strong>
+              <strong id="p2p-history-title">Historial del Arrabal</strong>
               <button type="button" aria-label="Cerrar historial" onClick={() => setHistoryOpen(false)}><X size={16} /></button>
             </header>
-            <div className="p2p-history-modal__list">
-              {market.recent_fills.length ? market.recent_fills.map((fill) => (
-                <article className="p2p-fill-row" key={fill.id}>
-                  <div>
-                    <strong>{fill.good_name}</strong>
-                    <span>{fill.side === "buy" ? "Compra" : "Venta"} · {fill.quantity.toLocaleString("es-ES")} {unitLabel(market.goods.find((good) => good.code === fill.good_code)?.quantity_unit ?? "U")} · {fill.unit_price_credits.toLocaleString("es-ES")} cr. / unidad · {formatTime(fill.created_at)}</span>
-                    <small>Bruto: {fill.gross_credits.toLocaleString("es-ES")} cr. · Comisión: {fill.commission_credits.toLocaleString("es-ES")} cr. · Neto vendedor: {fill.seller_net_credits.toLocaleString("es-ES")} cr.</small>
-                  </div>
-                  <strong>{(fill.side === "sell" ? fill.seller_net_credits : fill.gross_credits).toLocaleString("es-ES")} cr.</strong>
-                </article>
-              )) : <p className="market-panel__empty">Aún no hay operaciones registradas.</p>}
+            <div className="p2p-history-modal__columns">
+              <section className="p2p-history-modal__column" aria-labelledby="p2p-publications-title">
+                <h3 id="p2p-publications-title">Publicidades</h3>
+                <div className="p2p-own-orders">
+                  {ownOrders.length ? ownOrders.map((order) => (
+                    <article className="p2p-own-order" key={order.id}>
+                      <div className="p2p-own-order__identity">
+                        <strong>{order.good_name} × {order.quantity_remaining.toLocaleString("es-ES")}</strong>
+                      </div>
+                      <button
+                        type="button"
+                        className="p2p-own-order__cancel"
+                        aria-label={"Cancelar publicación de " + order.good_name}
+                        title={order.can_cancel ? "Cancelar publicación" : "Debes volver al planeta-puerto de esta orden"}
+                        disabled={busy !== null || !order.can_cancel}
+                        onClick={() => void cancelOrder(order)}
+                      >
+                        <X size={15} strokeWidth={1.9} aria-hidden="true" />
+                      </button>
+                    </article>
+                  )) : <p className="market-panel__empty">No tienes publicidades activas.</p>}
+                </div>
+              </section>
+              <section className="p2p-history-modal__column" aria-labelledby="p2p-fills-title">
+                <h3 id="p2p-fills-title">Historial</h3>
+                <div className="p2p-history-modal__list">
+                  {market.recent_fills.length ? market.recent_fills.map((fill) => (
+                    <article className="p2p-fill-row" key={fill.id}>
+                      <div>
+                        <strong>{fill.good_name}</strong>
+                        <span>{fill.side === "buy" ? "Compra" : "Venta"} · {fill.quantity.toLocaleString("es-ES")} {unitLabel(market.goods.find((good) => good.code === fill.good_code)?.quantity_unit ?? "U")} · {fill.unit_price_credits.toLocaleString("es-ES")} cr. / unidad · {formatTime(fill.created_at)}</span>
+                        <small>Bruto: {fill.gross_credits.toLocaleString("es-ES")} cr. · Comisión: {fill.commission_credits.toLocaleString("es-ES")} cr. · Neto vendedor: {fill.seller_net_credits.toLocaleString("es-ES")} cr.</small>
+                      </div>
+                      <strong>{(fill.side === "sell" ? fill.seller_net_credits : fill.gross_credits).toLocaleString("es-ES")} cr.</strong>
+                    </article>
+                  )) : <p className="market-panel__empty">Aún no hay operaciones registradas.</p>}
+                </div>
+              </section>
             </div>
           </section>
         </div>
