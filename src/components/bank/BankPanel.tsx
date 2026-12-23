@@ -16,6 +16,8 @@ import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
 import { ModuleLoadingState } from "../ModuleLoadingState";
 import { CreditAmount } from "../CreditAmount";
+import { formatDisplayNumber } from "../../lib/numberFormat";
+import { formatCredits } from "../../lib/credits";
 import { useAuth } from "../../hooks/useAuth";
 
 type Deposit = {
@@ -165,7 +167,7 @@ function RateCard({
           size={12}
           strokeWidth={2.5}
         />
-        {value.toFixed(2)}%
+        {formatDisplayNumber(value)}%
       </strong>
       <span className="finance-rate__label">{label}</span>
     </div>
@@ -434,11 +436,11 @@ export function BankPanel({
 
       if (result.paid_credits > 0) {
         const partial = result.salary_arrears_credits > 0
-          ? " Resta una deuda de " + result.salary_arrears_credits.toLocaleString("es-ES") + " créditos."
+          ? " Resta una deuda de " + formatCredits(result.salary_arrears_credits) + " créditos."
           : "";
         setNotice(
           "Pago a " + debt.personal_name + ": "
-          + result.paid_credits.toLocaleString("es-ES") + " créditos." + partial,
+          + formatCredits(result.paid_credits) + " créditos." + partial,
         );
       } else {
         setError("La nave no dispone de créditos para pagar esta deuda.");
@@ -833,7 +835,7 @@ export function BankPanel({
                             <div className="finance-deposit-ticket__totals">
                               <strong
                                 className={"finance-deposit-ticket__rate finance-deposit-ticket__rate--" + direction}
-                                aria-label={"Interés de depósito " + deposit.deposit_interest_rate_percent.toFixed(2) + " por ciento"}
+                                aria-label={"Interés de depósito " + formatDisplayNumber(deposit.deposit_interest_rate_percent) + " por ciento"}
                                 title="Interés de depósito del sistema"
                               >
                                 <DirectionIcon
