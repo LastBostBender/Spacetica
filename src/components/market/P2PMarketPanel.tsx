@@ -390,7 +390,7 @@ export function P2PMarketPanel({
             <div className="p2p-order-book">
               <div className="p2p-order-book__column">
                 <span className="p2p-order-book__label">Compras</span>
-                {buyOrders.length ? buyOrders.slice(0, 8).map((order) => (
+                {buyOrders.length ? buyOrders.map((order) => (
                   <div className="p2p-order-row p2p-order-row--buy" key={order.id}>
                     <span>{order.limit_price_credits.toLocaleString("es-ES")} cr. / {goodUnit(market, order.good_code)}</span>
                     <strong>{order.quantity_remaining.toLocaleString("es-ES")} {goodUnit(market, order.good_code)}</strong>
@@ -400,7 +400,7 @@ export function P2PMarketPanel({
               </div>
               <div className="p2p-order-book__column">
                 <span className="p2p-order-book__label">Ventas</span>
-                {sellOrders.length ? sellOrders.slice(0, 8).map((order) => (
+                {sellOrders.length ? sellOrders.map((order) => (
                   <div className="p2p-order-row p2p-order-row--sell" key={order.id}>
                     <span>{order.limit_price_credits.toLocaleString("es-ES")} cr. / {goodUnit(market, order.good_code)}</span>
                     <strong>{order.quantity_remaining.toLocaleString("es-ES")} {goodUnit(market, order.good_code)}</strong>
@@ -425,7 +425,7 @@ export function P2PMarketPanel({
                   <div>
                     <strong>{order.good_name}</strong>
                     <span>{order.side === "buy" ? "Compra" : "Venta"} · {order.limit_price_credits.toLocaleString("es-ES")} cr. / {goodUnit(market, order.good_code)}</span>
-                    <small>{order.quantity_remaining.toLocaleString("es-ES")} / {order.quantity_total.toLocaleString("es-ES")} {goodUnit(market, order.good_code)} pendientes</small>
+                    <small>{order.quantity_remaining.toLocaleString("es-ES")} / {order.quantity_total.toLocaleString("es-ES")} {goodUnit(market, order.good_code)} pendientes · valor: {(order.quantity_remaining * order.limit_price_credits).toLocaleString("es-ES")} cr. · {formatTime(order.created_at)}</small>
                     {order.escrow_credits > 0 ? <small>En custodia: <CreditAmount value={order.escrow_credits} /></small> : null}
                   </div>
                   <button type="button" aria-label={"Cancelar orden de " + order.good_name} title={order.can_cancel ? "Cancelar y recuperar" : "Debes volver al planeta-puerto de esta orden"} disabled={busy !== null || !order.can_cancel} onClick={() => void cancelOrder(order)}>
@@ -437,7 +437,7 @@ export function P2PMarketPanel({
             {historicalOrders.length ? (
               <details className="p2p-market-history">
                 <summary>Publicaciones cerradas</summary>
-                {historicalOrders.slice(0, 8).map((order) => (
+                {historicalOrders.map((order) => (
                   <div className="p2p-market-history__row" key={order.id}>
                     <span>{order.good_name} · {order.side === "buy" ? "Compra" : "Venta"}</span>
                     <strong>{order.status === "filled" ? "Ejecutada" : "Cancelada"}</strong>
@@ -453,7 +453,7 @@ export function P2PMarketPanel({
               <span>{market.recent_fills.length}</span>
             </div>
             <div className="p2p-own-orders">
-              {market.recent_fills.length ? market.recent_fills.slice(0, 10).map((fill) => (
+              {market.recent_fills.length ? market.recent_fills.map((fill) => (
                 <article className="p2p-fill-row" key={fill.id}>
                   <div>
                     <strong>{fill.good_name}</strong>
