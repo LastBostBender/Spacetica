@@ -19,6 +19,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { ModuleHeader } from "../ModuleHeader";
 import { ModuleLoadingState } from "../ModuleLoadingState";
 import { generationRoman } from "../../lib/generation";
+import { formatDisplayNumber } from "../../lib/numberFormat";
 
 type CrewClass = "agriculture" | "engineering" | "science" | "warfare" | "defense";
 
@@ -81,7 +82,7 @@ function remainingLearning(now: number, finishesAt: string): string {
 }
 
 function formatResearchQuantity(value: number): string {
-  return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 }).format(value);
+  return formatDisplayNumber(value);
 }
 
 function hasRewardEntries(value: unknown): boolean {
