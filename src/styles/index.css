@@ -17508,12 +17508,7 @@ input:focus-visible {
 }
 
 
-.ship-integrity__food-meter { display:flex; min-width:0; flex:1 1 auto; flex-direction:column; gap:4px; margin:2px 0 27px; }
-.ship-integrity__food-meter-heading { display:flex; min-width:0; align-items:center; justify-content:space-between; gap:8px; color:var(--spacetica-ui-text); font-size:calc(9px * var(--spacetica-font-scale,1)); line-height:1.2; }
-.ship-integrity__food-meter-heading strong { min-width:0; overflow:hidden; font-weight:650; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
-.ship-integrity__food-meter-heading span { flex:0 0 auto; color:var(--spacetica-ui-text-secondary); font-variant-numeric:tabular-nums; }
-.ship-integrity__food-meter-track { height:5px; overflow:hidden; border:1px solid rgba(115,190,166,.32); background:rgba(115,190,166,.1); box-shadow:inset 0 0 4px rgba(0,0,0,.16); }
-.ship-integrity__food-meter-track > span { display:block; height:100%; background:linear-gradient(90deg,rgba(76,205,151,.7),rgba(103,255,185,.95)); box-shadow:0 0 7px rgba(69,255,154,.35); transition:width .25s ease; }
+
 /* Food controls embedded in the ship-integrity hologram. */
 .ship-integrity__food-controls { position:absolute; left:7px; bottom:6px; display:flex; align-items:center; gap:7px; }
 .ship-integrity__food-reload { display:inline-flex; width:19px; height:19px; align-items:center; justify-content:center; padding:0; border:0; background:transparent; color:var(--spacetica-ui-neon); cursor:pointer; }
