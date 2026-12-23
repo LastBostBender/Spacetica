@@ -2017,6 +2017,7 @@ export function DashboardPage() {
               </div>
               <ShipIntegrityPanel
                 modules={shipIntegrityModules}
+                hullVolumeM3={Number(ship.hull_volume_m3 ?? 0)}
                 storage={shipStorageDetails}
                 crew={shipCrewRoster}
                 foodControls={shipFoodControls}
