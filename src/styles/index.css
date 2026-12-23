@@ -17510,7 +17510,7 @@ input:focus-visible {
 
 /* Food controls embedded in the ship-integrity hologram. */
 .ship-integrity__food-controls { position:absolute; left:7px; bottom:6px; display:flex; align-items:center; gap:7px; }
-.ship-integrity__food-reload { display:inline-flex; align-items:center; gap:5px; padding:0; border:0; background:transparent; color:var(--spacetica-ui-neon); font-size:calc(8px * var(--spacetica-font-scale,1)); cursor:pointer; }
+.ship-integrity__food-reload { display:inline-flex; width:19px; height:19px; align-items:center; justify-content:center; padding:0; border:0; background:transparent; color:var(--spacetica-ui-neon); cursor:pointer; }
 .ship-integrity__food-reload:disabled { opacity:.35; cursor:not-allowed; }
 .ship-integrity__food-reload:focus-visible,.ship-integrity__food-select:focus-visible { outline:1px solid var(--spacetica-ui-neon); outline-offset:3px; }
 .ship-integrity__food-select { display:flex; width:19px; height:19px; align-items:center; justify-content:center; padding:0; border:0; background:transparent; cursor:pointer; }
