@@ -18016,22 +18016,6 @@ input:focus-visible {
   gap: 9px;
   padding: 0 8px 3px;
 }
-.p2p-market-panel__generation {
-  min-width: 29px;
-  height: 23px;
-  border: 1px solid rgba(95, 116, 157, 0.3);
-  background: rgba(18, 29, 52, 0.26);
-  color: var(--spacetica-ui-text-muted);
-  font-size: calc(8px * var(--spacetica-font-scale, 1));
-  letter-spacing: .04em;
-  cursor: pointer;
-}
-.p2p-market-panel__generation.is-active {
-  border-color: rgba(131, 198, 182, 0.72);
-  background: rgba(53, 113, 117, 0.24);
-  color: #B9E5DF;
-  box-shadow: 0 0 8px rgba(104, 214, 206, 0.08);
-}
 .p2p-market-panel__catalog {
   display: flex;
   min-height: 0;
