@@ -16,6 +16,7 @@ import { ModuleLoadingState } from "../ModuleLoadingState";
 import { CreditAmount } from "../CreditAmount";
 import { CargoCapacityIndicator } from "../CargoCapacityIndicator";
 import { generationClassName } from "../../lib/generation";
+import { P2PMarketPanel } from "./P2PMarketPanel";
 
 type TradeSide = "buy" | "sell";
 type MarketGood = {
@@ -95,6 +96,7 @@ export function MarketPanel({
   onTransactionComplete: () => void;
 }) {
   const [market, setMarket] = useState<MarketState | null>(null);
+  const [marketMode, setMarketMode] = useState<"npc" | "p2p">("npc");
   const [side, setSide] = useState<TradeSide>("buy");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [quantities, setQuantities] = useState<Record<string, number>>({});
@@ -150,6 +152,17 @@ export function MarketPanel({
     setBusy(null);
   }
 
+  if (marketMode === "p2p") {
+    return (
+      <P2PMarketPanel
+        planetName={planetName}
+        systemCoordinate={systemCoordinate}
+        onTransactionComplete={onTransactionComplete}
+        onBackToNpc={() => setMarketMode("npc")}
+      />
+    );
+  }
+
   if (!canTrade) {
     return (
       <section className="market-panel market-panel--locked">
@@ -159,6 +172,10 @@ export function MarketPanel({
           planetName={planetName}
           systemCoordinate={systemCoordinate}
         />
+        <div className="market-mode-switch">
+          <button type="button" className="is-active" aria-current="page">Mercado NPC</button>
+          <button type="button" onClick={() => setMarketMode("p2p")}>Jugadores · P2P</button>
+        </div>
         <div className="market-panel__locked-mark"><Store size={21} /></div>
         <p>Disponible cuando la nave está acoplada a un planeta y no tiene un embarque activo.</p>
       </section>
@@ -226,6 +243,10 @@ export function MarketPanel({
           setError(null);
         }}
       />
+      <div className="market-mode-switch">
+        <button type="button" className="is-active" aria-current="page">Mercado NPC</button>
+        <button type="button" onClick={() => setMarketMode("p2p")} disabled={busy !== null}>Jugadores · P2P</button>
+      </div>
 
       <CargoCapacityIndicator
         usedM3={market.used_cargo_m3}
