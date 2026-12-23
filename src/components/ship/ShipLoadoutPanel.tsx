@@ -181,7 +181,6 @@ export type ShipFoodControls = {
   options: Array<{ good_code: string; name: string; quantity: number; quantity_unit: string }>;
   busy: boolean;
   canOperate: boolean;
-  feedback: { message: string; error: boolean } | null;
   reload: () => void;
   mount: (goodCode: string) => void;
   unmount: () => void;
