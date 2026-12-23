@@ -567,7 +567,7 @@ export function ShipLoadoutPanel({
   }
 
   async function mountFood(item: CargoItem) {
-    if (busyGood || !canUnpack) return;
+    if (busyGood) return;
     setBusyGood(item.good_code);
     setError(null);
     setNotice(null);
@@ -594,7 +594,7 @@ export function ShipLoadoutPanel({
   }
 
   async function reloadFood(item?: CargoItem) {
-    if (busyGood || !canUnpack) return;
+    if (busyGood) return;
     setBusyGood(item?.good_code ?? "food");
     setError(null);
     setNotice(null);
@@ -618,7 +618,7 @@ export function ShipLoadoutPanel({
   }
 
   async function unmountFood() {
-    if (busyGood || !canUnpack) return;
+    if (busyGood) return;
     setBusyGood("food");
     setError(null);
     setNotice(null);
@@ -679,7 +679,7 @@ export function ShipLoadoutPanel({
       legacyFoodUnits: loadout.food_storage.legacy_food_units,
       options,
       busy: busyGood !== null,
-      canOperate: canUnpack,
+      canOperate: true,
       feedback: error ? { message: error, error: true } : notice ? { message: notice, error: false } : null,
       reload: () => { void reloadFood(); },
       mount: (goodCode) => {
