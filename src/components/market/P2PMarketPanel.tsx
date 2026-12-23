@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRightLeft, ShoppingCart, Tag, X } from "lucide-react";
+import { ArrowRightLeft, BaggageClaim, ShoppingCart, Tag, X } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
@@ -243,11 +243,7 @@ export function P2PMarketPanel({
   if (loading && !market) {
     return (
       <section className="market-panel market-panel--loading">
-        <ModuleHeader title="Mercado P2P" titleIcon={ArrowRightLeft} planetName={planetName} systemCoordinate={systemCoordinate} />
-        <div className="market-mode-switch">
-          <button type="button" onClick={onBackToNpc}>Mercado NPC</button>
-          <button type="button" className="is-active" aria-current="page">Jugadores</button>
-        </div>
+        <ModuleHeader title="Arrabal portuario" titleIcon={ArrowRightLeft} planetName={planetName} systemCoordinate={systemCoordinate} />
         <ModuleLoadingState message="Consultando libro de órdenes…" />
       </section>
     );
@@ -256,11 +252,7 @@ export function P2PMarketPanel({
   if (!market) {
     return (
       <section className="market-panel market-panel--loading">
-        <ModuleHeader title="Mercado P2P" titleIcon={ArrowRightLeft} planetName={planetName} systemCoordinate={systemCoordinate} />
-        <div className="market-mode-switch">
-          <button type="button" onClick={onBackToNpc}>Mercado NPC</button>
-          <button type="button" className="is-active" aria-current="page">Jugadores</button>
-        </div>
+        <ModuleHeader title="Arrabal portuario" titleIcon={ArrowRightLeft} planetName={planetName} systemCoordinate={systemCoordinate} />
         <p className="market-panel__error" role="alert">{error ?? "No se pudo cargar el mercado P2P."}</p>
         <button type="button" className="market-panel__secondary-button" onClick={() => void loadMarket()}>Reintentar</button>
       </section>
@@ -276,20 +268,15 @@ export function P2PMarketPanel({
   return (
     <section className="market-panel p2p-market-panel">
       <ModuleHeader
-        title="Mercado P2P"
+        title="Arrabal portuario"
         titleIcon={ArrowRightLeft}
         planetName={market.system.port_planet_name || planetName}
         systemCoordinate={formatSystemCoordinate(market.system)}
-        actionIcon={ArrowLeft}
-        actionLabel="Volver al mercado NPC"
-        actionTitle="Mercado NPC"
-        onAction={onBackToNpc}
+        secondaryActionIcon={BaggageClaim}
+        secondaryActionLabel="Volver al Mercado"
+        secondaryActionTitle="Mercado NPC"
+        onSecondaryAction={onBackToNpc}
       />
-
-      <div className="market-mode-switch">
-        <button type="button" onClick={onBackToNpc}>Mercado NPC</button>
-        <button type="button" className="is-active" aria-current="page">Jugadores</button>
-      </div>
 
       <div className="p2p-market-panel__port">
         <span>{market.system.name} · Puerto {market.system.port_planet_number}</span>
