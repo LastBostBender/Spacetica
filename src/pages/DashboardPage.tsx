@@ -2027,6 +2027,7 @@ export function DashboardPage() {
             </div>
             {activeSection === "ship" ? (
               <ShipLoadoutPanel
+                shipId={ship.id}
                 canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
                 canManageModules={isDockedAtPlanet}
                 isInFlight={Boolean(activeFuelTrip)}
