@@ -19,6 +19,11 @@ type ModuleHeaderProps = {
   secondaryActionDisabled?: boolean;
   secondaryActionPressed?: boolean;
   onSecondaryAction?: () => void;
+  tertiaryActionIcon?: LucideIcon;
+  tertiaryActionLabel?: string;
+  tertiaryActionTitle?: string;
+  tertiaryActionDisabled?: boolean;
+  onTertiaryAction?: () => void;
 };
 
 export function ModuleHeader({
@@ -39,9 +44,14 @@ export function ModuleHeader({
   secondaryActionDisabled = false,
   secondaryActionPressed,
   onSecondaryAction,
+  tertiaryActionIcon: TertiaryActionIcon,
+  tertiaryActionLabel,
+  tertiaryActionTitle,
+  tertiaryActionDisabled = false,
+  onTertiaryAction,
 }: ModuleHeaderProps) {
   const hasActions = Boolean(
-    (ActionIcon && onAction) || (SecondaryActionIcon && onSecondaryAction),
+    (ActionIcon && onAction) || (SecondaryActionIcon && onSecondaryAction) || (TertiaryActionIcon && onTertiaryAction),
   );
 
   return (
@@ -91,6 +101,18 @@ export function ModuleHeader({
               onClick={onSecondaryAction}
             >
               <SecondaryActionIcon size={16} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          ) : null}
+          {TertiaryActionIcon && onTertiaryAction ? (
+            <button
+              type="button"
+              className="hangar-header__toggle"
+              aria-label={tertiaryActionLabel ?? "Abrir historial"}
+              title={tertiaryActionTitle ?? tertiaryActionLabel ?? "Abrir historial"}
+              disabled={tertiaryActionDisabled}
+              onClick={onTertiaryAction}
+            >
+              <TertiaryActionIcon size={16} strokeWidth={1.8} aria-hidden="true" />
             </button>
           ) : null}
         </div>
