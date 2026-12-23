@@ -125,7 +125,7 @@ export function MarketPanel({
 
   useEffect(() => {
     if (!market || categoryFilter === "all") return;
-    const currentGoods = side === "buy" ? market.goods : (market.sell_goods ?? market.goods);
+    const currentGoods = side === "buy" ? market.goods : (market.sell_goods ?? []);
     if (!currentGoods.some((good) => good.branch === categoryFilter)) {
       setCategoryFilter("all");
     }
@@ -193,15 +193,8 @@ export function MarketPanel({
     );
   }
 
-  const associatedBranches = new Set([
-    market.planet.vocation,
-    ...(market.planet.secondary_vocations ?? []),
-  ]);
-  const marketGoods = side === "buy"
-    ? market.goods.filter((good) =>
-        market.planet.vocation === "neutral" || associatedBranches.has(good.branch),
-      )
-    : (market.sell_goods ?? market.goods);
+  // The backend is the source of truth for NPC trade eligibility.
+  const marketGoods = side === "buy" ? market.goods : (market.sell_goods ?? []);
   const availableBranches = Array.from(new Set(marketGoods.map((good) => good.branch)));
   const visibleGoods = marketGoods
     .filter((good) =>
