@@ -18143,3 +18143,64 @@ input:focus-visible {
   .p2p-history-modal { padding: 8px; }
   .p2p-history-modal__dialog { max-height: 86vh; padding: 8px; }
 }
+
+
+/* Arrabal portuario: preserve the compact navigation language of production. */
+.p2p-market-panel .module-header {
+  column-gap: 5px;
+}
+.p2p-market-panel .module-header__title {
+  min-width: 0;
+  gap: 5px;
+}
+.p2p-market-panel .module-header__title strong {
+  font-size: clamp(8.5px, 2.65vw, 10px);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.p2p-market-panel .module-header__actions {
+  flex: 0 0 auto;
+  gap: 4px;
+}
+.p2p-market-panel__vocations {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 32px;
+  gap: 14px;
+  margin: 0 auto 3px;
+}
+.p2p-market-panel__vocations button {
+  flex-basis: 22px;
+  width: 22px;
+  height: 30px;
+}
+.p2p-market-panel__generations {
+  min-height: 0;
+  gap: 10px;
+  margin: 0 0 5px;
+  padding: 0 2px 4px;
+}
+.p2p-market-panel__generations .fabrication-workshop__generation-button {
+  min-width: 26px;
+  min-height: 24px;
+  padding: 2px 3px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  font-size: calc(9px * var(--spacetica-font-scale, 1));
+}
+.p2p-market-panel__generations .fabrication-workshop__generation-button.is-selected {
+  border-bottom-color: var(--generation-ink);
+}
+@media (max-width: 380px) {
+  .p2p-market-panel .module-header__title strong {
+    font-size: 8.5px;
+  }
+  .p2p-market-panel__vocations {
+    gap: 11px;
+  }
+  .p2p-market-panel__generations {
+    gap: 8px;
+  }
+}
