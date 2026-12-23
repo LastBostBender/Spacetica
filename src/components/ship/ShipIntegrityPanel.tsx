@@ -102,9 +102,8 @@ function buildEntries(
       roomGroups.set(module.module_code, group);
     } else if (module.family === "liquid_tank") {
       const tank = storage.liquid_tanks.find((item) => item.id === module.id);
-      const groupKey = tank?.good_code
-        ? "liquid_tank:" + tank.good_code
-        : "liquid_tank:empty:" + module.id;
+      if (!tank?.good_code) continue;
+      const groupKey = "liquid_tank:" + tank.good_code;
       const group = liquidGroups.get(groupKey) ?? [];
       group.push(module);
       liquidGroups.set(groupKey, group);
