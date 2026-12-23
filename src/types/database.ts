@@ -60,6 +60,13 @@ export type Database = {
             foreignKeyName: "bank_deposits_ship_id_fkey"
             columns: ["ship_id"]
             isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "bank_deposits_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
             referencedRelation: "ships"
             referencedColumns: ["id"]
           },
@@ -126,6 +133,13 @@ export type Database = {
           system_z?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "bank_loans_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
           {
             foreignKeyName: "bank_loans_ship_id_fkey"
             columns: ["ship_id"]
@@ -206,6 +220,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "bank_loans"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_transactions_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
           },
           {
             foreignKeyName: "bank_transactions_ship_id_fkey"
@@ -359,6 +380,13 @@ export type Database = {
             foreignKeyName: "crew_members_assigned_ship_id_fkey"
             columns: ["assigned_ship_id"]
             isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "crew_members_assigned_ship_id_fkey"
+            columns: ["assigned_ship_id"]
+            isOneToOne: false
             referencedRelation: "ships"
             referencedColumns: ["id"]
           },
@@ -384,13 +412,13 @@ export type Database = {
           bulk_density_kg_m3: number | null
           cargo_volume_m3: number
           category: string
-          discovery_class: string | null
-          generation: number
           code: string
-          food_units_per_item: number | null
+          discovery_class: string | null
           food_auto_priority: number | null
+          food_units_per_item: number | null
           fuel_type: string | null
           functional_type: string
+          generation: number
           market_buyable: boolean
           name: string
           physical_state: string
@@ -406,13 +434,13 @@ export type Database = {
           bulk_density_kg_m3?: number | null
           cargo_volume_m3: number
           category?: string
-          discovery_class?: string | null
-          generation?: number
           code: string
-          food_units_per_item?: number | null
+          discovery_class?: string | null
           food_auto_priority?: number | null
+          food_units_per_item?: number | null
           fuel_type?: string | null
           functional_type?: string
+          generation?: number
           market_buyable?: boolean
           name: string
           physical_state: string
@@ -427,13 +455,13 @@ export type Database = {
           bulk_density_kg_m3?: number | null
           cargo_volume_m3?: number
           category?: string
-          discovery_class?: string | null
-          generation?: number
           code?: string
-          food_units_per_item?: number | null
+          discovery_class?: string | null
           food_auto_priority?: number | null
+          food_units_per_item?: number | null
           fuel_type?: string | null
           functional_type?: string
+          generation?: number
           market_buyable?: boolean
           name?: string
           physical_state?: string
@@ -544,6 +572,13 @@ export type Database = {
             foreignKeyName: "interstellar_carrier_reservations_ship_id_fkey"
             columns: ["ship_id"]
             isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "interstellar_carrier_reservations_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
             referencedRelation: "ships"
             referencedColumns: ["id"]
           },
@@ -617,6 +652,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "interstellar_carrier_reservations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interstellar_carrier_walkup_queue_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
           },
           {
             foreignKeyName: "interstellar_carrier_walkup_queue_ship_id_fkey"
@@ -768,8 +810,253 @@ export type Database = {
             foreignKeyName: "market_transactions_ship_id_fkey"
             columns: ["ship_id"]
             isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "market_transactions_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
             referencedRelation: "ships"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      p2p_market_fills: {
+        Row: {
+          buy_order_id: string
+          buyer_player_id: string
+          buyer_ship_id: string
+          commission_credits: number
+          commission_rate_percent: number
+          created_at: string
+          good_code: string
+          gross_credits: number
+          id: string
+          port_planet_number: number
+          quantity: number
+          sell_order_id: string
+          seller_net_credits: number
+          seller_player_id: string
+          seller_ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+          unit_price_credits: number
+        }
+        ComputedFields: never
+        Insert: {
+          buy_order_id: string
+          buyer_player_id: string
+          buyer_ship_id: string
+          commission_credits: number
+          commission_rate_percent: number
+          created_at?: string
+          good_code: string
+          gross_credits: number
+          id?: string
+          port_planet_number: number
+          quantity: number
+          sell_order_id: string
+          seller_net_credits: number
+          seller_player_id: string
+          seller_ship_id: string
+          system_x: number
+          system_y: number
+          system_z: number
+          unit_price_credits: number
+        }
+        Update: {
+          buy_order_id?: string
+          buyer_player_id?: string
+          buyer_ship_id?: string
+          commission_credits?: number
+          commission_rate_percent?: number
+          created_at?: string
+          good_code?: string
+          gross_credits?: number
+          id?: string
+          port_planet_number?: number
+          quantity?: number
+          sell_order_id?: string
+          seller_net_credits?: number
+          seller_player_id?: string
+          seller_ship_id?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          unit_price_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "p2p_market_fills_buy_order_id_fkey"
+            columns: ["buy_order_id"]
+            isOneToOne: false
+            referencedRelation: "p2p_market_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "p2p_market_fills_buyer_player_id_fkey"
+            columns: ["buyer_player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "p2p_market_fills_buyer_ship_id_fkey"
+            columns: ["buyer_ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "p2p_market_fills_buyer_ship_id_fkey"
+            columns: ["buyer_ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "p2p_market_fills_good_code_fkey"
+            columns: ["good_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "p2p_market_fills_sell_order_id_fkey"
+            columns: ["sell_order_id"]
+            isOneToOne: false
+            referencedRelation: "p2p_market_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "p2p_market_fills_seller_player_id_fkey"
+            columns: ["seller_player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "p2p_market_fills_seller_ship_id_fkey"
+            columns: ["seller_ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "p2p_market_fills_seller_ship_id_fkey"
+            columns: ["seller_ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "p2p_market_fills_system_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: false
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
+          },
+        ]
+      }
+      p2p_market_orders: {
+        Row: {
+          created_at: string
+          escrow_credits: number
+          good_code: string
+          id: string
+          limit_price_credits: number
+          player_id: string
+          port_planet_number: number
+          quantity_cancelled: number
+          quantity_remaining: number
+          quantity_total: number
+          request_id: string
+          ship_id: string
+          side: string
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          escrow_credits?: number
+          good_code: string
+          id?: string
+          limit_price_credits: number
+          player_id: string
+          port_planet_number: number
+          quantity_cancelled?: number
+          quantity_remaining: number
+          quantity_total: number
+          request_id: string
+          ship_id: string
+          side: string
+          status?: string
+          system_x: number
+          system_y: number
+          system_z: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          escrow_credits?: number
+          good_code?: string
+          id?: string
+          limit_price_credits?: number
+          player_id?: string
+          port_planet_number?: number
+          quantity_cancelled?: number
+          quantity_remaining?: number
+          quantity_total?: number
+          request_id?: string
+          ship_id?: string
+          side?: string
+          status?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "p2p_market_orders_good_code_fkey"
+            columns: ["good_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "p2p_market_orders_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "p2p_market_orders_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "p2p_market_orders_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "p2p_market_orders_system_fkey"
+            columns: ["system_x", "system_y", "system_z"]
+            isOneToOne: false
+            referencedRelation: "systems"
+            referencedColumns: ["x", "y", "z"]
           },
         ]
       }
@@ -1018,22 +1305,22 @@ export type Database = {
           distance: number
           food_accounted_until: string
           food_consumed: number
-          food_consumption_remainder: number
           food_consumption_multiplier: number
+          food_consumption_remainder: number
           food_crew_count: number
           fuel_accounted_until: string
-          fuel_paused_seconds: number
-          fuel_warning_at: string | null
-          refueling_started_at: string | null
-          refueling_until: string | null
           fuel_consumed: number
           fuel_cost: number
+          fuel_paused_seconds: number
           fuel_per_distance: number
+          fuel_warning_at: string | null
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
           payroll_accounted_until: string
           reference_distance: number
+          refueling_started_at: string | null
+          refueling_until: string | null
           return_of_trip_id: string | null
           ship_id: string
           ship_speed: number
@@ -1047,6 +1334,7 @@ export type Database = {
           water_consumed: number
           water_consumption_multiplier: number
         }
+        ComputedFields: never
         Insert: {
           arrives_at: string
           completed_at?: string | null
@@ -1057,20 +1345,21 @@ export type Database = {
           food_accounted_until?: string
           food_consumed?: number
           food_consumption_multiplier?: number
+          food_consumption_remainder?: number
           food_crew_count?: number
           fuel_accounted_until: string
-          fuel_paused_seconds?: number
-          fuel_warning_at?: string | null
-          refueling_started_at?: string | null
-          refueling_until?: string | null
           fuel_consumed?: number
           fuel_cost: number
+          fuel_paused_seconds?: number
           fuel_per_distance: number
+          fuel_warning_at?: string | null
           id?: string
           orbital_time_unit_seconds: number
           origin_planet: number
           payroll_accounted_until?: string
           reference_distance: number
+          refueling_started_at?: string | null
+          refueling_until?: string | null
           return_of_trip_id?: string | null
           ship_id: string
           ship_speed: number
@@ -1094,20 +1383,21 @@ export type Database = {
           food_accounted_until?: string
           food_consumed?: number
           food_consumption_multiplier?: number
+          food_consumption_remainder?: number
           food_crew_count?: number
           fuel_accounted_until?: string
-          fuel_paused_seconds?: number
-          fuel_warning_at?: string | null
-          refueling_started_at?: string | null
-          refueling_until?: string | null
           fuel_consumed?: number
           fuel_cost?: number
+          fuel_paused_seconds?: number
           fuel_per_distance?: number
+          fuel_warning_at?: string | null
           id?: string
           orbital_time_unit_seconds?: number
           origin_planet?: number
           payroll_accounted_until?: string
           reference_distance?: number
+          refueling_started_at?: string | null
+          refueling_until?: string | null
           return_of_trip_id?: string | null
           ship_id?: string
           ship_speed?: number
@@ -1140,6 +1430,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "ship_interplanetary_travels"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_interplanetary_travels_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
           },
           {
             foreignKeyName: "ship_interplanetary_travels_ship_id_fkey"
@@ -1182,136 +1479,11 @@ export type Database = {
             foreignKeyName: "ship_inventory_ship_id_fkey"
             columns: ["ship_id"]
             isOneToOne: false
-            referencedRelation: "ships"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      ship_module_catalog: {
-        Row: {
-          accepted_fuel_types: string[]
-          cargo_capacity_m3: number
-          created_at: string
-          crew_capacity: number
-          description: string
-          family: string
-          generation: number
-          food_capacity: number
-          fuel_capacity: number
-          module_code: string
-          name: string
-          physical_volume_m3: number
-          packaged_volume_m3: number
-          properties: NonNullable<Json>
-          reference_price_credits: number
-          tier: string
-          water_capacity: number
-        }
-        ComputedFields: never
-        Insert: {
-          accepted_fuel_types?: string[]
-          cargo_capacity_m3?: number
-          created_at?: string
-          crew_capacity?: number
-          description?: string
-          family: string
-          generation?: number
-          food_capacity?: number
-          fuel_capacity?: number
-          module_code: string
-          name: string
-          physical_volume_m3: number
-          packaged_volume_m3: number
-          properties?: NonNullable<Json>
-          reference_price_credits?: number
-          tier?: string
-          water_capacity?: number
-        }
-        Update: {
-          accepted_fuel_types?: string[]
-          cargo_capacity_m3?: number
-          created_at?: string
-          crew_capacity?: number
-          description?: string
-          family?: string
-          generation?: number
-          food_capacity?: number
-          fuel_capacity?: number
-          module_code?: string
-          name?: string
-          physical_volume_m3?: number
-          packaged_volume_m3?: number
-          properties?: NonNullable<Json>
-          tier?: string
-          water_capacity?: number
-        }
-        Relationships: []
-      }
-      ship_module_inventory: {
-        Row: {
-          id: string
-          module_code: string
-          packaged_at: string
-          ship_id: string
-        }
-        Insert: {
-          id?: string
-          module_code: string
-          packaged_at?: string
-          ship_id: string
-        }
-        Update: {
-          id?: string
-          module_code?: string
-          packaged_at?: string
-          ship_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "ship_module_inventory_module_code_fkey"
-            columns: ["module_code"]
-            isOneToOne: false
-            referencedRelation: "ship_module_catalog"
-            referencedColumns: ["module_code"]
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
           },
           {
-            foreignKeyName: "ship_module_inventory_ship_id_fkey"
-            columns: ["ship_id"]
-            isOneToOne: false
-            referencedRelation: "ships"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      ship_probe_inventory: {
-        Row: {
-          probe_code: string
-          quantity: number
-          ship_id: string
-          updated_at: string
-        }
-        Insert: {
-          probe_code: string
-          quantity: number
-          ship_id: string
-          updated_at?: string
-        }
-        Update: {
-          probe_code?: string
-          quantity?: number
-          ship_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "ship_probe_inventory_probe_code_fkey"
-            columns: ["probe_code"]
-            isOneToOne: false
-            referencedRelation: "goods"
-            referencedColumns: ["code"]
-          },
-          {
-            foreignKeyName: "ship_probe_inventory_ship_id_fkey"
+            foreignKeyName: "ship_inventory_ship_id_fkey"
             columns: ["ship_id"]
             isOneToOne: false
             referencedRelation: "ships"
@@ -1327,6 +1499,7 @@ export type Database = {
           probe_instance_id: string
           slot_number: number
         }
+        ComputedFields: never
         Insert: {
           integrated_at?: string
           module_id: string
@@ -1358,10 +1531,119 @@ export type Database = {
           },
         ]
       }
+      ship_module_catalog: {
+        Row: {
+          accepted_fuel_types: string[]
+          cargo_capacity_m3: number
+          created_at: string
+          crew_capacity: number
+          description: string
+          family: string
+          food_capacity: number
+          fuel_capacity: number
+          generation: number
+          liquid_capacity_l: number
+          module_code: string
+          name: string
+          packaged_volume_m3: number
+          physical_volume_m3: number
+          properties: NonNullable<Json>
+          reference_price_credits: number
+          tier: string
+          water_capacity: number
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_fuel_types?: string[]
+          cargo_capacity_m3?: number
+          created_at?: string
+          crew_capacity?: number
+          description?: string
+          family: string
+          food_capacity?: number
+          fuel_capacity?: number
+          generation?: number
+          liquid_capacity_l?: number
+          module_code: string
+          name: string
+          packaged_volume_m3: number
+          physical_volume_m3: number
+          properties?: NonNullable<Json>
+          reference_price_credits?: number
+          tier?: string
+          water_capacity?: number
+        }
+        Update: {
+          accepted_fuel_types?: string[]
+          cargo_capacity_m3?: number
+          created_at?: string
+          crew_capacity?: number
+          description?: string
+          family?: string
+          food_capacity?: number
+          fuel_capacity?: number
+          generation?: number
+          liquid_capacity_l?: number
+          module_code?: string
+          name?: string
+          packaged_volume_m3?: number
+          physical_volume_m3?: number
+          properties?: NonNullable<Json>
+          reference_price_credits?: number
+          tier?: string
+          water_capacity?: number
+        }
+        Relationships: []
+      }
+      ship_module_inventory: {
+        Row: {
+          id: string
+          module_code: string
+          packaged_at: string
+          ship_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          module_code: string
+          packaged_at?: string
+          ship_id: string
+        }
+        Update: {
+          id?: string
+          module_code?: string
+          packaged_at?: string
+          ship_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_module_inventory_module_code_fkey"
+            columns: ["module_code"]
+            isOneToOne: false
+            referencedRelation: "ship_module_catalog"
+            referencedColumns: ["module_code"]
+          },
+          {
+            foreignKeyName: "ship_module_inventory_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "ship_module_inventory_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ship_modules: {
         Row: {
           id: string
           installed_at: string
+          integrity: number
           module_code: string
           ship_id: string
         }
@@ -1369,12 +1651,14 @@ export type Database = {
         Insert: {
           id?: string
           installed_at?: string
+          integrity?: number
           module_code: string
           ship_id: string
         }
         Update: {
           id?: string
           installed_at?: string
+          integrity?: number
           module_code?: string
           ship_id?: string
         }
@@ -1385,6 +1669,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "ship_module_catalog"
             referencedColumns: ["module_code"]
+          },
+          {
+            foreignKeyName: "ship_modules_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
           },
           {
             foreignKeyName: "ship_modules_ship_id_fkey"
@@ -1404,26 +1695,26 @@ export type Database = {
           distance: number
           food_accounted_until: string
           food_consumed: number
-          food_consumption_remainder: number
           food_consumption_multiplier: number
+          food_consumption_remainder: number
           food_crew_count: number
           fuel_accounted_until: string
-          fuel_paused_seconds: number
-          fuel_warning_at: string | null
-          refueling_started_at: string | null
-          refueling_until: string | null
-          refueling_reference_planet_number: number | null
-          refueling_progress: number | null
-          refueling_position_x: number | null
-          refueling_position_y: number | null
           fuel_consumed: number
           fuel_cost: number
+          fuel_paused_seconds: number
           fuel_per_distance: number
+          fuel_warning_at: string | null
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
           origin_was_in_space: boolean
           payroll_accounted_until: string
+          refueling_position_x: number | null
+          refueling_position_y: number | null
+          refueling_progress: number | null
+          refueling_reference_planet_number: number | null
+          refueling_started_at: string | null
+          refueling_until: string | null
           route_end_x: number
           route_end_y: number
           route_start_x: number
@@ -1438,6 +1729,7 @@ export type Database = {
           water_consumed: number
           water_consumption_multiplier: number
         }
+        ComputedFields: never
         Insert: {
           arrives_at: string
           completed_at?: string | null
@@ -1447,24 +1739,25 @@ export type Database = {
           food_accounted_until?: string
           food_consumed?: number
           food_consumption_multiplier?: number
+          food_consumption_remainder?: number
           food_crew_count?: number
           fuel_accounted_until: string
-          fuel_paused_seconds?: number
-          fuel_warning_at?: string | null
-          refueling_started_at?: string | null
-          refueling_until?: string | null
-          refueling_reference_planet_number?: number | null
-          refueling_progress?: number | null
-          refueling_position_x?: number | null
-          refueling_position_y?: number | null
           fuel_consumed?: number
           fuel_cost: number
+          fuel_paused_seconds?: number
           fuel_per_distance?: number
+          fuel_warning_at?: string | null
           id?: string
           orbital_time_unit_seconds: number
           origin_planet: number
           origin_was_in_space?: boolean
           payroll_accounted_until?: string
+          refueling_position_x?: number | null
+          refueling_position_y?: number | null
+          refueling_progress?: number | null
+          refueling_reference_planet_number?: number | null
+          refueling_started_at?: string | null
+          refueling_until?: string | null
           route_end_x: number
           route_end_y: number
           route_start_x: number
@@ -1488,24 +1781,25 @@ export type Database = {
           food_accounted_until?: string
           food_consumed?: number
           food_consumption_multiplier?: number
+          food_consumption_remainder?: number
           food_crew_count?: number
           fuel_accounted_until?: string
-          fuel_paused_seconds?: number
-          fuel_warning_at?: string | null
-          refueling_started_at?: string | null
-          refueling_until?: string | null
-          refueling_reference_planet_number?: number | null
-          refueling_progress?: number | null
-          refueling_position_x?: number | null
-          refueling_position_y?: number | null
           fuel_consumed?: number
           fuel_cost?: number
+          fuel_paused_seconds?: number
           fuel_per_distance?: number
+          fuel_warning_at?: string | null
           id?: string
           orbital_time_unit_seconds?: number
           origin_planet?: number
           origin_was_in_space?: boolean
           payroll_accounted_until?: string
+          refueling_position_x?: number | null
+          refueling_position_y?: number | null
+          refueling_progress?: number | null
+          refueling_reference_planet_number?: number | null
+          refueling_started_at?: string | null
+          refueling_until?: string | null
           route_end_x?: number
           route_end_y?: number
           route_start_x?: number
@@ -1547,6 +1841,57 @@ export type Database = {
           },
           {
             foreignKeyName: "ship_planetary_travels_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "ship_planetary_travels_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ship_probe_inventory: {
+        Row: {
+          probe_code: string
+          quantity: number
+          ship_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          probe_code: string
+          quantity: number
+          ship_id: string
+          updated_at?: string
+        }
+        Update: {
+          probe_code?: string
+          quantity?: number
+          ship_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_probe_inventory_probe_code_fkey"
+            columns: ["probe_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "ship_probe_inventory_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "ship_probe_inventory_ship_id_fkey"
             columns: ["ship_id"]
             isOneToOne: false
             referencedRelation: "ships"
@@ -1722,6 +2067,13 @@ export type Database = {
             foreignKeyName: "ship_rescue_missions_ship_id_fkey"
             columns: ["ship_id"]
             isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "ship_rescue_missions_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
             referencedRelation: "ships"
             referencedColumns: ["id"]
           },
@@ -1749,8 +2101,6 @@ export type Database = {
           credits: number
           food: number
           food_legacy: number
-          mounted_food_good_code: string | null
-          mounted_food_items: number
           fuel: number
           fuel_type: string | null
           hull_integrity: number
@@ -1763,6 +2113,8 @@ export type Database = {
           max_fuel: number
           max_hull: number
           max_water: number
+          mounted_food_good_code: string | null
+          mounted_food_items: number
           name: string
           planet_number: number
           player_id: string
@@ -1782,8 +2134,6 @@ export type Database = {
           credits?: number
           food?: number
           food_legacy?: number
-          mounted_food_good_code?: string | null
-          mounted_food_items?: number
           fuel?: number
           fuel_type?: string | null
           hull_integrity?: number
@@ -1796,6 +2146,8 @@ export type Database = {
           max_fuel?: number
           max_hull?: number
           max_water?: number
+          mounted_food_good_code?: string | null
+          mounted_food_items?: number
           name: string
           planet_number?: number
           player_id: string
@@ -1814,9 +2166,8 @@ export type Database = {
           credits?: number
           food?: number
           food_legacy?: number
-          mounted_food_good_code?: string | null
-          mounted_food_items?: number
           fuel?: number
+          fuel_type?: string | null
           hull_integrity?: number
           hull_volume_m3?: number
           id?: string
@@ -1827,6 +2178,8 @@ export type Database = {
           max_fuel?: number
           max_hull?: number
           max_water?: number
+          mounted_food_good_code?: string | null
+          mounted_food_items?: number
           name?: string
           planet_number?: number
           player_id?: string
@@ -1845,6 +2198,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "ship_interplanetary_travels"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ships_mounted_food_good_code_fkey"
+            columns: ["mounted_food_good_code"]
+            isOneToOne: false
+            referencedRelation: "goods"
+            referencedColumns: ["code"]
           },
           {
             foreignKeyName: "ships_planet_location_fkey"
@@ -1966,6 +2326,13 @@ export type Database = {
             foreignKeyName: "workshop_transactions_ship_id_fkey"
             columns: ["ship_id"]
             isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "workshop_transactions_ship_id_fkey"
+            columns: ["ship_id"]
+            isOneToOne: false
             referencedRelation: "ships"
             referencedColumns: ["id"]
           },
@@ -1973,7 +2340,15 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      ship_hull_integrity: {
+        Row: {
+          hull_integrity: number | null
+          installed_module_count: number | null
+          ship_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       accept_planetary_demand_mission: {
@@ -1992,20 +2367,9 @@ export type Database = {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
       }
+      buy_ship_module: { Args: { p_module_code: string }; Returns: Json }
       buy_workshop_good: {
         Args: { p_good_code: string; p_quantity: number }
-        Returns: Json
-      }
-      buy_ship_module: {
-        Args: { p_module_code: string }
-        Returns: Json
-      }
-      install_ship_module: {
-        Args: { p_module_id: string }
-        Returns: Json
-      }
-      remove_ship_module: {
-        Args: { p_module_id: string }
         Returns: Json
       }
       cancel_interstellar_carrier_reservation: {
@@ -2067,8 +2431,19 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      cancel_p2p_market_order: { Args: { p_order_id: string }; Returns: Json }
       cancel_planetary_demand_mission: {
         Args: { p_mission_id: string }
+        Returns: Json
+      }
+      create_p2p_market_order: {
+        Args: {
+          p_good_code: string
+          p_limit_price_credits: number
+          p_quantity: number
+          p_request_id: string
+          p_side: string
+        }
         Returns: Json
       }
       create_ship: {
@@ -2079,7 +2454,9 @@ export type Database = {
           created_at: string
           credits: number
           food: number
+          food_legacy: number
           fuel: number
+          fuel_type: string | null
           hull_integrity: number
           hull_volume_m3: number
           id: string
@@ -2090,6 +2467,8 @@ export type Database = {
           max_fuel: number
           max_hull: number
           max_water: number
+          mounted_food_good_code: string | null
+          mounted_food_items: number
           name: string
           planet_number: number
           player_id: string
@@ -2107,6 +2486,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      deploy_probe: {
+        Args: { p_cycles: number; p_probe_instance_id: string }
+        Returns: Json
       }
       deposit_bank_credits: { Args: { p_amount: number }; Returns: Json }
       disembark_interstellar_carrier: {
@@ -2144,8 +2527,13 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      fabricate_ship_good: {
+        Args: { p_quantity: number; p_recipe_code: string }
+        Returns: Json
+      }
       get_bank_financial_overview: { Args: { p_days?: number }; Returns: Json }
       get_bank_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_crew_research: { Args: Record<PropertyKey, never>; Returns: Json }
       get_crew_salary_debts: { Args: Record<PropertyKey, never>; Returns: Json }
       get_interstellar_carrier_agency: {
         Args: Record<PropertyKey, never>
@@ -2188,12 +2576,8 @@ export type Database = {
           status: string
         }[]
       }
+      get_p2p_market: { Args: Record<PropertyKey, never>; Returns: Json }
       get_planet_market: { Args: Record<PropertyKey, never>; Returns: Json }
-      fabricate_ship_good: { Args: { p_quantity: number; p_recipe_code: string }; Returns: Json }
-      get_ship_fabrication: { Args: Record<PropertyKey, never>; Returns: Json }
-      get_ship_fabrication_pause_state: { Args: Record<PropertyKey, never>; Returns: Json }
-      pause_ship_fabrication: { Args: { p_job_id: string }; Returns: Json }
-      resume_ship_fabrication: { Args: { p_job_id: string }; Returns: Json }
       get_planet_workshop: { Args: Record<PropertyKey, never>; Returns: Json }
       get_planetary_demand_board: {
         Args: Record<PropertyKey, never>
@@ -2203,32 +2587,30 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
-      get_crew_research: { Args: Record<PropertyKey, never>; Returns: Json }
-      promote_crew_member: { Args: { p_crew_member_id: string }; Returns: Json }
-      start_crew_research_node: { Args: { p_crew_member_id: string; p_rank: number; p_node_index: number }; Returns: Json }
       get_server_time: { Args: Record<PropertyKey, never>; Returns: string }
-      integrate_probe_to_mdas: {
-        Args: { p_probe_code: string; p_quantity: number }
+      get_ship_fabrication: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_ship_fabrication_pause_state: {
+        Args: Record<PropertyKey, never>
         Returns: Json
       }
-      integrate_stored_probe_to_mdas: {
-        Args: { p_probe_instance_id: string }
-        Returns: Json
-      }
-      deploy_probe: {
-        Args: { p_probe_instance_id: string; p_cycles: number }
-        Returns: Json
-      }
-      retrieve_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
-      unload_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
-      get_ship_probe_status: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_loadout: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_ship_loadout_base: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_ship_probe_status: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_rescue_missions_board: {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
       hire_recruitment_candidate: {
         Args: { p_candidate_id: string }
+        Returns: Json
+      }
+      install_ship_module: { Args: { p_module_id: string }; Returns: Json }
+      integrate_probe_to_mdas: {
+        Args: { p_probe_code: string; p_quantity?: number }
+        Returns: Json
+      }
+      integrate_stored_probe_to_mdas: {
+        Args: { p_probe_instance_id: string }
         Returns: Json
       }
       join_interstellar_carrier_walkup_queue: {
@@ -2255,6 +2637,13 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      mount_ship_food: { Args: { p_good_code: string }; Returns: Json }
+      pause_ship_fabrication:
+        | { Args: Record<PropertyKey, never>; Returns: Json }
+        | { Args: { p_job_id: string }; Returns: Json }
+      promote_crew_member: { Args: { p_crew_member_id: string }; Returns: Json }
+      reload_ship_food: { Args: Record<PropertyKey, never>; Returns: Json }
+      remove_ship_module: { Args: { p_module_id: string }; Returns: Json }
       repay_bank_loan: {
         Args: { p_amount: number; p_loan_id: string }
         Returns: Json
@@ -2299,6 +2688,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      resume_ship_fabrication:
+        | { Args: Record<PropertyKey, never>; Returns: Json }
+        | { Args: { p_job_id: string }; Returns: Json }
+      retrieve_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
       sell_market_good: {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
@@ -2312,6 +2705,10 @@ export type Database = {
         Returns: Json
       }
       settle_crew_payroll: { Args: Record<PropertyKey, never>; Returns: Json }
+      start_crew_research_node: {
+        Args: { p_crew_member_id: string; p_node_index: number; p_rank: number }
+        Returns: Json
+      }
       start_interplanetary_return: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2323,22 +2720,22 @@ export type Database = {
           distance: number
           food_accounted_until: string
           food_consumed: number
-          food_consumption_remainder: number
           food_consumption_multiplier: number
+          food_consumption_remainder: number
           food_crew_count: number
           fuel_accounted_until: string
-          fuel_paused_seconds: number
-          fuel_warning_at: string | null
-          refueling_started_at: string | null
-          refueling_until: string | null
           fuel_consumed: number
           fuel_cost: number
+          fuel_paused_seconds: number
           fuel_per_distance: number
+          fuel_warning_at: string | null
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
           payroll_accounted_until: string
           reference_distance: number
+          refueling_started_at: string | null
+          refueling_until: string | null
           return_of_trip_id: string | null
           ship_id: string
           ship_speed: number
@@ -2370,22 +2767,22 @@ export type Database = {
           distance: number
           food_accounted_until: string
           food_consumed: number
-          food_consumption_remainder: number
           food_consumption_multiplier: number
+          food_consumption_remainder: number
           food_crew_count: number
           fuel_accounted_until: string
-          fuel_paused_seconds: number
-          fuel_warning_at: string | null
-          refueling_started_at: string | null
-          refueling_until: string | null
           fuel_consumed: number
           fuel_cost: number
+          fuel_paused_seconds: number
           fuel_per_distance: number
+          fuel_warning_at: string | null
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
           payroll_accounted_until: string
           reference_distance: number
+          refueling_started_at: string | null
+          refueling_until: string | null
           return_of_trip_id: string | null
           ship_id: string
           ship_speed: number
@@ -2416,26 +2813,26 @@ export type Database = {
           distance: number
           food_accounted_until: string
           food_consumed: number
-          food_consumption_remainder: number
           food_consumption_multiplier: number
+          food_consumption_remainder: number
           food_crew_count: number
           fuel_accounted_until: string
-          fuel_paused_seconds: number
-          fuel_warning_at: string | null
-          refueling_started_at: string | null
-          refueling_until: string | null
-          refueling_reference_planet_number: number | null
-          refueling_progress: number | null
-          refueling_position_x: number | null
-          refueling_position_y: number | null
           fuel_consumed: number
           fuel_cost: number
+          fuel_paused_seconds: number
           fuel_per_distance: number
+          fuel_warning_at: string | null
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
           origin_was_in_space: boolean
           payroll_accounted_until: string
+          refueling_position_x: number | null
+          refueling_position_y: number | null
+          refueling_progress: number | null
+          refueling_reference_planet_number: number | null
+          refueling_started_at: string | null
+          refueling_until: string | null
           route_end_x: number
           route_end_y: number
           route_start_x: number
@@ -2467,26 +2864,26 @@ export type Database = {
           distance: number
           food_accounted_until: string
           food_consumed: number
-          food_consumption_remainder: number
           food_consumption_multiplier: number
+          food_consumption_remainder: number
           food_crew_count: number
           fuel_accounted_until: string
-          fuel_paused_seconds: number
-          fuel_warning_at: string | null
-          refueling_started_at: string | null
-          refueling_until: string | null
-          refueling_reference_planet_number: number | null
-          refueling_progress: number | null
-          refueling_position_x: number | null
-          refueling_position_y: number | null
           fuel_consumed: number
           fuel_cost: number
+          fuel_paused_seconds: number
           fuel_per_distance: number
+          fuel_warning_at: string | null
           id: string
           orbital_time_unit_seconds: number
           origin_planet: number
           origin_was_in_space: boolean
           payroll_accounted_until: string
+          refueling_position_x: number | null
+          refueling_position_y: number | null
+          refueling_progress: number | null
+          refueling_reference_planet_number: number | null
+          refueling_started_at: string | null
+          refueling_until: string | null
           route_end_x: number
           route_end_y: number
           route_start_x: number
@@ -2520,18 +2917,8 @@ export type Database = {
         Args: { p_module_id: string; p_quantity: number }
         Returns: Json
       }
-      mount_ship_food: {
-        Args: { p_good_code: string }
-        Returns: Json
-      }
-      unmount_ship_food: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
-      reload_ship_food: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
+      unload_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
+      unmount_ship_food: { Args: Record<PropertyKey, never>; Returns: Json }
       unpack_ship_food: {
         Args: { p_good_code: string; p_quantity: number }
         Returns: Json
@@ -2680,17 +3067,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
-export type Planet = Tables<"planets">;
-export type Ship = Tables<"ships">;
-export type System = Tables<"systems">;
-export type InterstellarCarrier = Tables<"interstellar_carriers">;
-export type InterstellarCarrierReservation = Tables<"interstellar_carrier_reservations">;
-export type InterstellarCarrierWalkupQueue = Tables<"interstellar_carrier_walkup_queue">;
-export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
-export type InterstellarCarrierPortSide = "a" | "b";
-export type InterstellarCarrierReservationStatus =
-  | "reserved" | "cancelled" | "expired" | "boarded" | "in_transit" | "disembarked" | "completed";
-export type InterstellarCarrierWalkupQueueStatus =
-  | "waiting" | "boarded" | "cancelled" | "missed" | "rejected";
-export type InterstellarCarrierBoardingSource = "reservation" | "walkup";
