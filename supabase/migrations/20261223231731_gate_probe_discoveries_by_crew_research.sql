@@ -26,7 +26,10 @@ DECLARE
   v_member record;
   v_updated integer;
 BEGIN
-  GET DIAGNOSTICS v_updated = ROW_COUNT;
+  SELECT count(*)::integer INTO v_updated
+  FROM private.crew_research_node_catalog
+  WHERE node_code IN ('science_mineralogy_1','agriculture_culinary_1')
+    AND reward_definition ? 'resource_discovery';
   IF v_updated <> 2 THEN
     RAISE EXCEPTION 'EXPECTED_TWO_PROBE_DISCOVERY_NODE_REWARDS, GOT %', v_updated;
   END IF;
