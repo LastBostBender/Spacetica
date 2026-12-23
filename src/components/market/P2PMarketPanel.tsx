@@ -432,8 +432,11 @@ export function P2PMarketPanel({
                   <div>
                     <strong>{fill.good_name}</strong>
                     <span>{fill.side === "buy" ? "Compra" : "Venta"} · {fill.quantity.toLocaleString("es-ES")} · {formatTime(fill.created_at)}</span>
+                    {fill.side === "sell" && fill.commission_credits > 0
+                      ? <small>Comisión: {fill.commission_credits.toLocaleString("es-ES")} cr.</small>
+                      : null}
                   </div>
-                  <strong>{fill.gross_credits.toLocaleString("es-ES")} cr.</strong>
+                  <strong>{(fill.side === "sell" ? fill.seller_net_credits : fill.gross_credits).toLocaleString("es-ES")} cr. {fill.side === "sell" ? "netos" : "pagados"}</strong>
                 </article>
               )) : <p className="p2p-order-book__empty">Aún no hay ejecuciones.</p>}
             </div>
