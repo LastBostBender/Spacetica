@@ -17435,7 +17435,7 @@ input:focus-visible {
 .port-ship-profile__resources .ship-resource-grid { width:100%; padding:0; }
 .ship-integrity { display:flex; min-width:0; flex-direction:column; gap:9px; padding-top:5px; }
 
-.ship-capacity-arc { position:relative; width:100%; max-width:190px; margin:0 auto 2px; color:var(--spacetica-ui-seafoam); }
+.ship-capacity-arc { position:relative; width:100%; max-width:190px; margin:0 auto 4px; color:var(--spacetica-ui-seafoam); }
 .ship-capacity-arc svg { display:block; width:100%; overflow:visible; }
 .ship-capacity-arc__track,.ship-capacity-arc__value { fill:none; stroke-width:5; stroke-linecap:round; }
 .ship-capacity-arc__track { stroke:color-mix(in srgb,var(--spacetica-ui-text-secondary) 24%,transparent); }
