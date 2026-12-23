@@ -6,6 +6,7 @@ import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { generationClassName } from "../../lib/generation";
 import { ModuleHeader } from "../ModuleHeader";
+import { formatDisplayNumber } from "../../lib/numberFormat";
 import { ModuleLoadingState } from "../ModuleLoadingState";
 import { CreditAmount } from "../CreditAmount";
 
@@ -395,12 +396,12 @@ export function P2PMarketPanel({
                   </button>
                 </div>
                 <div className="p2p-market-panel__product-meta">
-                  <span>Disponible: {Math.floor(Number(good.available_quantity)).toLocaleString("es-ES")} {unitLabel(good.quantity_unit)}</span>
+                  <span>Disponible: {formatDisplayNumber(Math.floor(Number(good.available_quantity)))} {unitLabel(good.quantity_unit)}</span>
                   <span>Generación {good.generation}</span>
                 </div>
                 <div className="p2p-market-panel__product-controls">
                   <label className="market-good__slider">
-                    <span><span>Cantidad a publicar</span><strong>{quantity.toLocaleString("es-ES")} / {maximum.toLocaleString("es-ES")} {unitLabel(good.quantity_unit)}</strong></span>
+                    <span><span>Cantidad a publicar</span><strong>{formatDisplayNumber(quantity)} / {formatDisplayNumber(maximum)} {unitLabel(good.quantity_unit)}</strong></span>
                     <input
                       type="range"
                       min={maximum > 0 ? 1 : 0}
@@ -454,11 +455,11 @@ export function P2PMarketPanel({
                 </button>
               </div>
               <div className="p2p-market-panel__product-meta">
-                <span>{order.limit_price_credits.toLocaleString("es-ES")} cr. / {unitLabel(good.quantity_unit)}</span>
-                <span>{order.quantity_remaining.toLocaleString("es-ES")} {unitLabel(good.quantity_unit)} disponibles</span>
+                <span>{formatDisplayNumber(order.limit_price_credits)} cr. / {unitLabel(good.quantity_unit)}</span>
+                <span>{formatDisplayNumber(order.quantity_remaining)} {unitLabel(good.quantity_unit)} disponibles</span>
               </div>
               <label className="market-good__slider">
-                <span><span>Cantidad</span><strong>{quantity.toLocaleString("es-ES")} / {maximum.toLocaleString("es-ES")} {unitLabel(good.quantity_unit)}</strong></span>
+                <span><span>Cantidad</span><strong>{formatDisplayNumber(quantity)} / {formatDisplayNumber(maximum)} {unitLabel(good.quantity_unit)}</strong></span>
                 <input
                   type="range"
                   min={maximum > 0 ? 1 : 0}
@@ -495,7 +496,7 @@ export function P2PMarketPanel({
                   {ownOrders.length ? ownOrders.map((order) => (
                     <article className="p2p-own-order" key={order.id}>
                       <div className="p2p-own-order__identity">
-                        <strong>{order.good_name} × {order.quantity_remaining.toLocaleString("es-ES")}</strong>
+                        <strong>{order.good_name} × {formatDisplayNumber(order.quantity_remaining)}</strong>
                       </div>
                       <button
                         type="button"
@@ -518,10 +519,10 @@ export function P2PMarketPanel({
                     <article className="p2p-fill-row" key={fill.id}>
                       <div>
                         <strong>{fill.good_name}</strong>
-                        <span>{fill.side === "buy" ? "Compra" : "Venta"} · {fill.quantity.toLocaleString("es-ES")} {unitLabel(market.goods.find((good) => good.code === fill.good_code)?.quantity_unit ?? "U")} · {fill.unit_price_credits.toLocaleString("es-ES")} cr. / unidad · {formatTime(fill.created_at)}</span>
-                        <small>Bruto: {fill.gross_credits.toLocaleString("es-ES")} cr. · Comisión: {fill.commission_credits.toLocaleString("es-ES")} cr. · Neto vendedor: {fill.seller_net_credits.toLocaleString("es-ES")} cr.</small>
+                        <span>{fill.side === "buy" ? "Compra" : "Venta"} · {fill.formatDisplayNumber(quantity)} {unitLabel(market.goods.find((good) => good.code === fill.good_code)?.quantity_unit ?? "U")} · {formatDisplayNumber(fill.unit_price_credits)} cr. / unidad · {formatTime(fill.created_at)}</span>
+                        <small>Bruto: {formatDisplayNumber(fill.gross_credits)} cr. · Comisión: {formatDisplayNumber(fill.commission_credits)} cr. · Neto vendedor: {formatDisplayNumber(fill.seller_net_credits)} cr.</small>
                       </div>
-                      <strong>{(fill.side === "sell" ? fill.seller_net_credits : fill.gross_credits).toLocaleString("es-ES")} cr.</strong>
+                      <strong>{formatDisplayNumber(fill.side === "sell" ? fill.seller_net_credits : fill.gross_credits)} cr.</strong>
                     </article>
                   )) : <p className="market-panel__empty">Aún no hay operaciones registradas.</p>}
                 </div>
