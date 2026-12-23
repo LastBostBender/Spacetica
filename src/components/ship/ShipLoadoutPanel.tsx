@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { useAuth } from "../../hooks/useAuth";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { formatDisplayNumber } from "../../lib/numberFormat";
 
@@ -343,6 +344,7 @@ export function ShipLoadoutPanel({
   onRegisterRefillAvailability: (availability: ShipRefillAvailability) => void;
   onFoodControlsChange: (controls: ShipFoodControls | null) => void;
 }) {
+  const { user } = useAuth();
   const [loadout, setLoadout] = useState<Loadout | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyGood, setBusyGood] = useState<string | null>(null);
@@ -409,6 +411,33 @@ export function ShipLoadoutPanel({
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    let active = true;
+    const channel = supabase
+      .channel("ship-loadout-resources:" + user.id)
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "ships",
+        filter: "player_id=eq." + user.id,
+      }, () => {
+        if (active) void load(false);
+      })
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED" && active) void load(false);
+      });
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void load(false);
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      void supabase.removeChannel(channel);
+    };
+  }, [user?.id, load]);
 
   useEffect(() => {
     const hasDeployedProbes = loadout?.mdas_modules.some((mdas) =>
@@ -602,10 +631,7 @@ export function ShipLoadoutPanel({
       if (result.error) {
         setError(unpackErrorMessage(result.error));
       } else {
-        setNotice(
-          (item?.name ?? loadout?.food_storage.mounted_good_name ?? "Alimento") + " recargado · +" + format(result.food_added ?? 0) + " UN"
-          + " · " + format(result.quantity_loaded ?? 0) + " unidades.",
-        );
+        setNotice(null);
         await load();
         onShipUpdated();
       }
@@ -626,10 +652,7 @@ export function ShipLoadoutPanel({
       if (result.error) {
         setError(unpackErrorMessage(result.error));
       } else {
-        setNotice(
-          "Alimento desmontado · " + format(result.quantity_returned ?? 0)
-          + " unidades devueltas a la bodega.",
-        );
+        setNotice(null);
         await load();
         onShipUpdated();
       }
@@ -676,7 +699,6 @@ export function ShipLoadoutPanel({
       options,
       busy: busyGood !== null,
       canOperate: true,
-      feedback: error ? { message: error, error: true } : notice ? { message: notice, error: false } : null,
       reload: () => { void reloadFood(); },
       mount: (goodCode) => {
         const item = loadout.cargo.items.find((candidate) => candidate.good_code === goodCode);
@@ -833,13 +855,10 @@ export function ShipLoadoutPanel({
         }
       }
 
-      const message = resource === "fuel"
-        ? formatLitres(transferred) + " L de combustible transferidos al motor."
-        : formatLitres(transferred) + " L de agua transferidos al depósito de agua.";
-      setNotice(message);
+      setNotice(null);
       await load(false);
       onShipUpdated();
-      return message;
+      return "";
     } catch (refillError) {
       const message = refillError instanceof Error ? refillError.message : String(refillError);
       setError(message);
