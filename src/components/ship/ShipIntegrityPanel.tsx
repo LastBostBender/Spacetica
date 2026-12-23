@@ -125,9 +125,11 @@ function StorageMeter({
       <div className="ship-integrity__storage-track">
         <span style={{ width: percentage + "%" }} />
       </div>
-      <div className="ship-integrity__storage-upgrade">
-        {upgradeIcons.map((Icon, index) => <Icon key={index} size={15} strokeWidth={1.7} />)}
-      </div>
+      {upgradeIcons.length > 0 ? (
+        <div className="ship-integrity__storage-upgrade">
+          {upgradeIcons.map((Icon, index) => <Icon key={index} size={15} strokeWidth={1.7} />)}
+        </div>
+      ) : null}
     </div>
   );
 }
