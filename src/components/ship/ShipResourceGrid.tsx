@@ -1,11 +1,11 @@
-import { Droplets, Fuel, Shield, Utensils } from "lucide-react";
+import { Box, Droplets, Fuel, Shield, Utensils } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Ship } from "../../types/database";
 import { formatDisplayNumber } from "../../lib/numberFormat";
 import { formatFuelQuantity, shipResourcePercentage, shipResourcePercentageValue } from "../../lib/shipResources";
 
 type ShipResource = {
-  key: "hull" | "fuel" | "food" | "water";
+  key: "hull" | "fuel" | "food" | "water" | "volume";
   label: string;
   current: number;
   maximum: number;
@@ -68,7 +68,7 @@ function ResourceGauge({ resource }: { resource: ShipResource }) {
   );
 }
 
-export function ShipResourceGrid({ ship }: { ship: Ship }) {
+export function ShipResourceGrid({ ship, occupiedVolumeM3 }: { ship: Ship; occupiedVolumeM3: number }) {
   const resources: ShipResource[] = [
     { key: "hull", label: "Integridad del casco", current: ship.hull_integrity, maximum: ship.max_hull, icon: Shield, unit: "IC" },
     {
@@ -83,6 +83,7 @@ export function ShipResourceGrid({ ship }: { ship: Ship }) {
     },
     { key: "food", label: "Alimento", current: ship.food, maximum: ship.max_food, icon: Utensils, unit: "UN" },
     { key: "water", label: "Agua", current: ship.water, maximum: ship.max_water, icon: Droplets, unit: "L" },
+    { key: "volume", label: "Volumen ocupado", current: occupiedVolumeM3, maximum: ship.hull_volume_m3, icon: Box, unit: "m³" },
   ];
 
   return (
