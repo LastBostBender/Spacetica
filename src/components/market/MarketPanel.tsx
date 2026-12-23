@@ -18,6 +18,7 @@ import { CreditAmount } from "../CreditAmount";
 import { CargoCapacityIndicator } from "../CargoCapacityIndicator";
 import { generationClassName } from "../../lib/generation";
 import { P2PMarketPanel } from "./P2PMarketPanel";
+import { formatDisplayNumber } from "../../lib/numberFormat";
 
 type TradeSide = "buy" | "sell";
 type MarketGood = {
@@ -64,7 +65,7 @@ function quantityUnitLabel(unit: string): string {
 }
 
 function formatGoodQuantity(good: MarketGood, quantity: number): string {
-  return quantity.toLocaleString("es-ES") + " " + quantityUnitLabel(good.quantity_unit);
+  return formatDisplayNumber(quantity) + " " + quantityUnitLabel(good.quantity_unit);
 }
 
 function marketErrorMessage(error: unknown): string {
