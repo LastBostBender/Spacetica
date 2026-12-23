@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRightLeft, ShoppingCart, Tag, X } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
@@ -125,6 +125,8 @@ export function P2PMarketPanel({
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const actionLockRef = useRef(false);
+  const requestIdRef = useRef<string | null>(null);
 
   const loadMarket = useCallback(async () => {
     setLoading(true);
@@ -165,33 +167,40 @@ export function P2PMarketPanel({
     : 0;
 
   async function createOrder() {
-    if (!selectedGood || !Number.isSafeInteger(effectiveQuantity) || effectiveQuantity <= 0
+    if (actionLockRef.current || !selectedGood || !Number.isSafeInteger(effectiveQuantity) || effectiveQuantity <= 0
       || !Number.isSafeInteger(price) || price <= 0) return;
 
+    actionLockRef.current = true;
     setBusy("create");
     setError(null);
+    const requestId = requestIdRef.current ?? crypto.randomUUID();
+    requestIdRef.current = requestId;
     const { error: createError } = await supabase.rpc("create_p2p_market_order", {
       p_side: side,
       p_good_code: selectedGood.code,
       p_quantity: effectiveQuantity,
       p_limit_price_credits: price,
-      p_request_id: crypto.randomUUID(),
+      p_request_id: requestId,
     });
 
     if (createError) {
       setError(errorText(createError));
       setBusy(null);
+      actionLockRef.current = false;
       return;
     }
 
+    requestIdRef.current = null;
     setQuantity(1);
     await loadMarket();
     onTransactionComplete();
     setBusy(null);
+    actionLockRef.current = false;
   }
 
   async function cancelOrder(order: P2POwnOrder) {
-    if (order.status !== "open") return;
+    if (actionLockRef.current || order.status !== "open") return;
+    actionLockRef.current = true;
     setBusy(order.id);
     setError(null);
     const { error: cancelError } = await supabase.rpc("cancel_p2p_market_order", {
@@ -201,12 +210,14 @@ export function P2PMarketPanel({
     if (cancelError) {
       setError(errorText(cancelError));
       setBusy(null);
+      actionLockRef.current = false;
       return;
     }
 
     await loadMarket();
     onTransactionComplete();
     setBusy(null);
+    actionLockRef.current = false;
   }
 
   if (loading && !market) {
@@ -277,17 +288,17 @@ export function P2PMarketPanel({
             </div>
 
             <div className="p2p-market-panel__side">
-              <button type="button" className={side === "buy" ? "is-active" : ""} aria-pressed={side === "buy"} onClick={() => { setSide("buy"); setQuantity(1); }}>
+              <button type="button" className={side === "buy" ? "is-active" : ""} aria-pressed={side === "buy"} onClick={() => { setSide("buy"); setQuantity(1); requestIdRef.current = null; }} disabled={busy !== null}>
                 <ShoppingCart size={13} /> Comprar
               </button>
-              <button type="button" className={side === "sell" ? "is-active" : ""} aria-pressed={side === "sell"} onClick={() => { setSide("sell"); setQuantity(1); }}>
+              <button type="button" className={side === "sell" ? "is-active" : ""} aria-pressed={side === "sell"} onClick={() => { setSide("sell"); setQuantity(1); requestIdRef.current = null; }} disabled={busy !== null}>
                 <Tag size={13} /> Vender
               </button>
             </div>
 
             <label className="p2p-market-field">
               <span>Bien</span>
-              <select value={goodCode} onChange={(event) => { setGoodCode(event.target.value); setQuantity(1); }}>
+              <select value={goodCode} disabled={busy !== null} onChange={(event) => { setGoodCode(event.target.value); setQuantity(1); requestIdRef.current = null; }}>
                 {market.goods.map((good) => (
                   <option key={good.code} value={good.code}>
                     {good.name}{side === "sell" ? " · " + good.available_quantity.toLocaleString("es-ES") + " " + unitLabel(good.quantity_unit) : ""}
@@ -306,7 +317,7 @@ export function P2PMarketPanel({
                   step="1"
                   value={effectiveQuantity}
                   disabled={maximum <= 0 || busy !== null}
-                  onChange={(event) => setQuantity(Math.max(1, Math.min(maximum || 1, Number(event.target.value) || 1)))}
+                  onChange={(event) => { setQuantity(Math.max(1, Math.min(maximum || 1, Number(event.target.value) || 1))); requestIdRef.current = null; }}
                 />
               </label>
               <label className="p2p-market-field">
@@ -318,7 +329,7 @@ export function P2PMarketPanel({
                   step="1"
                   value={price}
                   disabled={busy !== null}
-                  onChange={(event) => setPrice(Math.max(1, Math.min(1_000_000_000, Math.floor(Number(event.target.value) || 1))))}
+                  onChange={(event) => { setPrice(Math.max(1, Math.min(1_000_000_000, Math.floor(Number(event.target.value) || 1)))); requestIdRef.current = null; }}
                 />
               </label>
             </div>
