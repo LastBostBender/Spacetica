@@ -58,7 +58,7 @@ type ProbePayloadItem = {
   volume_m3: number;
 };
 
-type ProbeInstanceSummary = {
+export type ProbeInstanceSummary = {
   id: string;
   probe_code: string;
   probe_name: string;
@@ -86,7 +86,7 @@ type ProbeInstanceSummary = {
   contents: ProbePayloadItem[];
 };
 
-type MdasSlot = {
+export type MdasSlot = {
   slot_number: number;
   probe_code: string;
   probe_name: string;
@@ -95,7 +95,7 @@ type MdasSlot = {
   instance: ProbeInstanceSummary;
 };
 
-type MdasModule = {
+export type MdasModule = {
   id: string;
   module_code: string;
   name: string;
@@ -319,6 +319,7 @@ export function ShipLoadoutPanel({
   onShipUpdated,
   onModulesChange,
   onStorageDetailsChange,
+  onMdasModulesChange,
   onRegisterRefillHandler,
   onRegisterRefillAvailability,
   onFoodControlsChange,
@@ -338,6 +339,7 @@ export function ShipLoadoutPanel({
   onShipUpdated: () => void;
   onModulesChange: (modules: ShipModule[]) => void;
   onStorageDetailsChange: (details: { cargo: { used_m3: number; capacity_m3: number }; liquid_tanks: LiquidTank[] }) => void;
+  onMdasModulesChange: (modules: MdasModule[]) => void;
   onRegisterRefillHandler: (handler: ((resource: ShipRefillResource) => Promise<string>) | null) => void;
   onRegisterRefillAvailability: (availability: ShipRefillAvailability) => void;
   onFoodControlsChange: (controls: ShipFoodControls | null) => void;
@@ -377,6 +379,7 @@ export function ShipLoadoutPanel({
         setLoadout(null);
         onModulesChange([]);
         onStorageDetailsChange({ cargo: { used_m3: 0, capacity_m3: 0 }, liquid_tanks: [] });
+        onMdasModulesChange([]);
         setError(backendErrorMessage(loadError, "No se pudo consultar la configuración de la nave."));
       } else if (data === null) {
         setLoadout(null);
@@ -388,12 +391,15 @@ export function ShipLoadoutPanel({
         setLoadout(nextLoadout);
         onModulesChange(nextLoadout.modules);
         onStorageDetailsChange({ cargo: nextLoadout.cargo, liquid_tanks: nextLoadout.liquid_tanks });
+        onMdasModulesChange(nextLoadout.mdas_modules);
         setError(null);
       }
     } catch (loadException) {
       if (!mountedRef.current || requestId !== loadRequestId.current) return;
       setLoadout(null);
       onModulesChange([]);
+      onMdasModulesChange([]);
+      onStorageDetailsChange({ cargo: { used_m3: 0, capacity_m3: 0 }, liquid_tanks: [] });
       setError(backendErrorMessage(
         loadException,
         "No se pudo consultar la configuración de la nave. Comprueba la conexión e inténtalo de nuevo.",
@@ -403,7 +409,7 @@ export function ShipLoadoutPanel({
         setLoading(false);
       }
     }
-  }, [onModulesChange, onStorageDetailsChange]);
+  }, [onModulesChange, onStorageDetailsChange, onMdasModulesChange]);
 
   useEffect(() => {
     void load();
