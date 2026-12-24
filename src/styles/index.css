@@ -18299,49 +18299,35 @@ input:focus-visible {
   --ship-profile-state-broken: #A13F35;
 }
 
-/* Ship profile view selector: persistent bottom navigation matching vocation filters. */
+/* Ship profile: fixed header/footer with an independently scrollable content region. */
+.port-ship-profile { overflow: hidden; }
+.port-ship-profile__heading { flex: 0 0 auto; }
+.port-ship-profile__body {
+  display:flex; min-width:0; min-height:0; flex:1 1 auto; flex-direction:column; gap:12px;
+  overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+  padding:0 3px 28px 0; scrollbar-width:thin; scrollbar-color:#586D8F transparent;
+}
 .port-ship-profile__views {
-  position: sticky;
-  z-index: 8;
-  bottom: 0;
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 42px;
-  margin-top: auto;
-  border-top: 1px solid color-mix(in srgb, var(--spacetica-ui-neon) 22%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--spacetica-ui-bg) 72%, transparent), var(--spacetica-ui-bg));
-  padding: 4px 8px max(4px, env(safe-area-inset-bottom));
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  position:relative; z-index:8; display:flex; flex:0 0 auto; align-items:center; justify-content:center;
+  gap:20px; width:100%; min-height:38px; margin-top:auto;
+  padding:0 8px max(4px,env(safe-area-inset-bottom)); overflow:visible; background:transparent;
 }
 .port-ship-profile__views button {
-  display: inline-flex;
-  width: 26px;
-  height: 30px;
-  flex: 0 0 26px;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-bottom: 1px solid transparent;
-  background: transparent;
-  color: var(--spacetica-ui-text-muted);
-  padding: 2px;
-  cursor: pointer;
+  display:inline-flex; flex:0 0 26px; width:26px; height:36px; align-items:center; justify-content:center;
+  padding:0; color:var(--spacetica-ui-text-muted); opacity:.32; border:0; border-radius:0;
+  background:transparent; box-shadow:none; cursor:pointer;
+  transition:color 160ms ease,opacity 160ms ease,filter 160ms ease,transform 160ms ease;
 }
-.port-ship-profile__views button.is-active {
-  border-bottom-color: var(--spacetica-ui-neon);
-  color: var(--spacetica-ui-text-secondary);
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--spacetica-ui-neon) 28%, transparent));
+.port-ship-profile__views button.is-selected {
+  color:var(--spacetica-ui-text-secondary); opacity:1;
+  filter:drop-shadow(0 0 3px var(--spacetica-ui-neon-glow)); transform:scale(1.12);
 }
-.port-ship-profile__views button:disabled {
-  opacity: .42;
-  cursor: not-allowed;
+.port-ship-profile__views button:disabled { opacity:.32; cursor:not-allowed; }
+.port-ship-profile__views button:focus-visible { outline:1px solid var(--spacetica-ui-neon); outline-offset:3px; }
+.ship-integrity__upgrade-actions { display:flex; align-items:center; gap:7px; }
+.ship-integrity__uninstall {
+  display:inline-flex; width:19px; height:19px; align-items:center; justify-content:center;
+  padding:0; border:0; background:transparent; color:var(--spacetica-ui-text-muted); cursor:pointer; opacity:.78;
 }
-.port-ship-profile__views button:focus-visible {
-  outline: 1px solid var(--spacetica-ui-neon);
-  outline-offset: 3px;
-}
+.ship-integrity__uninstall:hover { color:var(--spacetica-ui-neon); opacity:1; filter:drop-shadow(0 0 3px var(--spacetica-ui-neon-glow)); }
+.ship-integrity__uninstall:focus-visible { outline:1px solid var(--spacetica-ui-neon); outline-offset:3px; }
