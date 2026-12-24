@@ -18313,7 +18313,7 @@ input:focus-visible {
   min-height: 42px;
   margin-top: auto;
   border-top: 1px solid color-mix(in srgb, var(--spacetica-ui-neon) 22%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--spacetica-ui-background) 72%, transparent), var(--spacetica-ui-background));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--spacetica-ui-bg) 72%, transparent), var(--spacetica-ui-bg));
   padding: 4px 8px max(4px, env(safe-area-inset-bottom));
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
