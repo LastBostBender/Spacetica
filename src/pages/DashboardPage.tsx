@@ -36,7 +36,8 @@ import { CrewPanel } from "../components/crew/CrewPanel";
 import { ResearchPanel } from "../components/crew/ResearchPanel";
 import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel, type RescueMissionBoard } from "../components/missions/MissionsPanel";
-import { ShipLoadoutPanel, type ShipRefillResource, type ShipRefillAvailability, type ShipFoodControls, type MdasModule } from "../components/ship/ShipLoadoutPanel";
+import { ShipLoadoutPanel, type ShipRefillResource, type ShipRefillAvailability, type ShipFoodControls, type MdasModule, type WarehouseInventory } from "../components/ship/ShipLoadoutPanel";
+import { WarehousePanel } from "../components/ship/WarehousePanel";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { ShipIntegrityPanel, type ShipIntegrityModule, type ShipStorageDetails, type ShipCrewBerth } from "../components/ship/ShipIntegrityPanel";
 import { ProbeReadyAlerts, type DeployedProbeStatus } from "../components/ship/ProbeReadyAlerts";
@@ -339,6 +340,16 @@ export function DashboardPage() {
     setShipStorageDetails((current) => JSON.stringify(current) === JSON.stringify(details) ? current : details);
   }, []);
   const [shipIntegrityModules, setShipIntegrityModules] = useState<ShipIntegrityModule[]>([]);
+  const [shipProfileView, setShipProfileView] = useState<"profile" | "warehouse">("profile");
+  const [shipWarehouseInventory, setShipWarehouseInventory] = useState<WarehouseInventory | null>(null);
+  const handleWarehouseInventoryChange = useCallback((inventory: WarehouseInventory | null) => {
+    setShipWarehouseInventory((current) => (
+      JSON.stringify(current) === JSON.stringify(inventory) ? current : inventory
+    ));
+  }, []);
+  useEffect(() => {
+    if (activeSection !== "ship") setShipProfileView("profile");
+  }, [activeSection]);
   const [removableShipModuleIds, setRemovableShipModuleIds] = useState<string[]>([]);
   const moduleRemovalHandlerRef = useRef<((moduleId: string) => Promise<void>) | null>(null);
   const registerModuleRemoval = useCallback((
@@ -1966,7 +1977,8 @@ export function DashboardPage() {
               </div>
               <p className="port-ship-profile__class">{shipClassLabel}</p>
             </header>
-            <div className="port-ship-profile__body">
+            <div className={"port-ship-profile__body" + (shipProfileView === "warehouse" ? " is-warehouse" : "")}>
+            {shipProfileView === "profile" ? (
             <div className="port-ship-profile__columns">
               <div className="port-ship-profile__resources">
                 <ShipResourceGrid ship={displayShip} occupiedVolumeM3={shipIntegrityModules.reduce((sum, module) => sum + (module.physical_volume_m3 ?? 0), 0)} />
@@ -1986,7 +1998,9 @@ export function DashboardPage() {
                 />
               </div>
             </div>
+            ) : null}
             {activeSection === "ship" ? (
+              <div className={"port-ship-profile__loadout" + (shipProfileView !== "profile" ? " is-hidden" : "")}>
               <ShipLoadoutPanel
                 shipId={ship.id}
                 canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
@@ -2001,11 +2015,16 @@ export function DashboardPage() {
                 onRegisterRefillAvailability={registerShipRefillAvailability}
                 onFoodControlsChange={setShipFoodControls}
                 onRegisterModuleRemoval={registerModuleRemoval}
+                onWarehouseInventoryChange={handleWarehouseInventoryChange}
               />
+              </div>
+            ) : null}
+            {shipProfileView === "warehouse" ? (
+              <WarehousePanel inventory={shipWarehouseInventory} />
             ) : null}
             </div>
             <footer className="port-ship-profile__views crew-research__branches" aria-label="Vistas de la nave">
-              <button type="button" className="is-selected" aria-current="page" aria-label="Perfil de nave" title="Perfil de nave">
+              <button type="button" className={shipProfileView === "profile" ? "is-selected" : ""} aria-current={shipProfileView === "profile" ? "page" : undefined} aria-label="Perfil de nave" title="Perfil de nave" onClick={() => setShipProfileView("profile")}>
                 <Rocket size={17} strokeWidth={1.8} aria-hidden="true" />
               </button>
               {shipIntegrityModules.some((module) => module.family === "mdas")
@@ -2014,7 +2033,7 @@ export function DashboardPage() {
                     <Satellite size={17} strokeWidth={1.8} aria-hidden="true" />
                   </button>
                 ) : null}
-              <button type="button" disabled aria-label="Almacenes" title="Almacenes">
+              <button type="button" className={shipProfileView === "warehouse" ? "is-selected" : ""} aria-current={shipProfileView === "warehouse" ? "page" : undefined} aria-label="Almacenes" title="Almacenes" onClick={() => setShipProfileView("warehouse")}>
                 <ShelvingUnit size={17} strokeWidth={1.8} aria-hidden="true" />
               </button>
             </footer>
