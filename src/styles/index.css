@@ -18410,11 +18410,11 @@ input:focus-visible {
   color:var(--spacetica-ui-text-secondary); font-size:calc(9px * var(--spacetica-font-scale,1));
   font-weight:650; letter-spacing:.08em; text-transform:uppercase;
 }
-.ship-warehouse__grid {
-  display:grid; min-width:0; grid-template-columns:repeat(4,minmax(0,1fr));
-  align-content:start; gap:6px;
+.ship-warehouse__grid { display:flex; min-width:0; flex-direction:column; gap:6px; }
+.ship-warehouse__row { display:flex; min-width:0; flex-direction:column; gap:5px; }
+.ship-warehouse__item-row {
+  display:grid; min-width:0; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px;
 }
-.ship-warehouse__entry { display:contents; }
 .ship-warehouse__item {
   position:relative; display:flex; min-width:0; aspect-ratio:1;
   align-items:center; justify-content:center; padding:4px 3px 12px; overflow:hidden;
@@ -18440,7 +18440,7 @@ input:focus-visible {
 .ship-warehouse__item--update { border-style:dashed; }
 .ship-warehouse__item--update .ship-warehouse__item-icon { stroke-dasharray:3 2; }
 .ship-warehouse__detail {
-  display:flex; min-width:0; min-height:25px; grid-column:1 / -1; align-items:center;
+  display:flex; min-width:0; min-height:25px; align-items:center;
   flex-wrap:wrap; gap:4px; padding:4px 6px;
   border-bottom:1px solid color-mix(in srgb,var(--warehouse-node-color,var(--warehouse-generation-color)) 52%,transparent);
   background:linear-gradient(90deg,color-mix(in srgb,var(--warehouse-generation-color) 8%,transparent),transparent);
