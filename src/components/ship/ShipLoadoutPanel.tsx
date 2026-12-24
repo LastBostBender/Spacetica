@@ -323,6 +323,7 @@ export function ShipLoadoutPanel({
   onRegisterRefillHandler,
   onRegisterRefillAvailability,
   onFoodControlsChange,
+  onRegisterModuleRemoval,
 }: {
   shipId: string;
   canUnpack: boolean;
@@ -343,6 +344,7 @@ export function ShipLoadoutPanel({
   onRegisterRefillHandler: (handler: ((resource: ShipRefillResource) => Promise<string>) | null) => void;
   onRegisterRefillAvailability: (availability: ShipRefillAvailability) => void;
   onFoodControlsChange: (controls: ShipFoodControls | null) => void;
+  onRegisterModuleRemoval: (moduleIds: string[], handler: ((moduleId: string) => Promise<void>) | null) => void;
 }) {
   const [loadout, setLoadout] = useState<Loadout | null>(null);
   const [loading, setLoading] = useState(true);
@@ -474,6 +476,47 @@ export function ShipLoadoutPanel({
     setBusyModule(null);
     setBusyModuleAction(null);
   }
+
+  useEffect(() => {
+    if (!loadout) {
+      onRegisterModuleRemoval([], null);
+      return;
+    }
+    const removableIds = loadout.modules.filter((module) => {
+      const familyCount = loadout.modules.filter((item) => item.family === module.family).length;
+      const canRemoveFamily = module.family === "cargo_bay"
+        || module.family === "liquid_tank"
+        || module.family === "mdas"
+        || module.family === "research"
+        || module.family === "fabrication"
+        || familyCount > 1;
+      if (!canManageModules || !canRemoveFamily) return false;
+      const isLastCargoBay = module.family === "cargo_bay" && familyCount === 1;
+      const mdas = module.family === "mdas" ? loadout.mdas_modules.find((item) => item.id === module.id) : null;
+      if (mdas?.slots.some((slot) => slot.instance.status === "deployed")) return false;
+      const liquidTank = module.family === "liquid_tank"
+        ? loadout.liquid_tanks.find((tank) => tank.id === module.id)
+        : null;
+      if ((liquidTank?.quantity_l ?? 0) > 0) return false;
+      const integratedProbeVolume = mdas?.slots.reduce((sum, slot) => sum + slot.cargo_volume_m3, 0) ?? 0;
+      const usedAfterRemoval = isLastCargoBay
+        ? loadout.cargo.used_m3
+        : loadout.cargo.used_m3 + module.packaged_volume_m3 + integratedProbeVolume;
+      const cargoCapacityAfterRemoval = Math.max(0, loadout.cargo.capacity_m3 - module.cargo_capacity_m3);
+      const fuelCapacityAfterRemoval = Math.max(1, loadout.fuel.maximum - module.fuel_capacity);
+      const foodCapacityAfterRemoval = Math.max(1, loadout.food.maximum - module.food_capacity);
+      const waterCapacityAfterRemoval = Math.max(1, loadout.water.maximum - module.water_capacity);
+      return usedAfterRemoval <= cargoCapacityAfterRemoval + 0.000001
+        && loadout.fuel.current <= fuelCapacityAfterRemoval
+        && loadout.food.current <= foodCapacityAfterRemoval
+        && loadout.water.current <= waterCapacityAfterRemoval;
+    }).map((module) => module.id);
+    onRegisterModuleRemoval(removableIds, async (moduleId) => {
+      const module = loadout.modules.find((item) => item.id === moduleId);
+      if (module) await removeModule(module);
+    });
+    return () => onRegisterModuleRemoval([], null);
+  }, [loadout, canManageModules, onRegisterModuleRemoval]);
 
   async function removeModule(module: ShipModule) {
     if (!canManageModules || busyModule !== null) return;
