@@ -641,7 +641,7 @@ function TransitView({
   now,
   stopping,
   onStopTravel,
-}: Omit<HangarPanelProps, "view" | "starting" | "travelError" | "onStartTravel">) {
+}: Omit<HangarPanelProps, "view" | "starting" | "onStartTravel">) {
   const [confirmingStop, setConfirmingStop] = useState(false);
   if (!activeTravel) return null;
 
@@ -730,6 +730,7 @@ function TransitView({
                 {activeTravel.status === "refueling" ? "Repostando…" : "Detener nave"}
               </button>
             )}
+            {travelError ? <p className="hangar-travel-error" role="alert">{travelError}</p> : null}
           </div>
 
         </section>
