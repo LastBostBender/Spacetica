@@ -188,30 +188,45 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
       <div className="ship-warehouse__column ship-warehouse__column--tanks">
         <h2>Depósitos</h2>
         <div className="ship-warehouse__tanks">
-          {tanks.map((tank) => {
+          {Array.from(tanks.reduce((groups, tank) => {
             const quantity = Math.max(0, Number(tank.quantity_l) || 0);
-            const capacity = Math.max(0, Number(tank.capacity_l) || 0);
-            const level = capacity > 0 ? Math.min(100, quantity / capacity * 100) : 0;
-            const kind = tank.fuel_type || tank.functional_type === "fuel"
+            if (!tank.good_code || quantity <= 0.0005) return groups;
+            const current = groups.get(tank.good_code);
+            if (current) {
+              current.quantity += quantity;
+              current.capacity += Math.max(0, Number(tank.capacity_l) || 0);
+            } else {
+              groups.set(tank.good_code, {
+                goodCode: tank.good_code,
+                name: tank.good_name ?? tank.good_code.replaceAll("_", " "),
+                functionalType: tank.functional_type,
+                fuelType: tank.fuel_type,
+                quantity,
+                capacity: Math.max(0, Number(tank.capacity_l) || 0),
+              });
+            }
+            return groups;
+          }, new Map<string, { goodCode: string; name: string; functionalType: string | null; fuelType: string | null; quantity: number; capacity: number }>()).values()).map((tank) => {
+            const level = tank.capacity > 0 ? Math.min(100, tank.quantity / tank.capacity * 100) : 0;
+            const kind = tank.fuelType || tank.functionalType === "fuel"
               ? "fuel"
-              : tank.good_code === "water" || tank.functional_type === "water"
+              : tank.goodCode === "water" || tank.functionalType === "water"
                 ? "water"
-                : tank.good_code ? "other" : "empty";
-            const contentName = tank.good_name ?? (tank.good_code ? tank.good_code.replaceAll("_", " ") : "Vacío");
+                : "other";
             return (
               <div
                 className={"ship-warehouse__tank ship-warehouse__tank--" + kind}
-                key={tank.id}
+                key={tank.goodCode}
                 role="img"
-                aria-label={tank.name + ": " + contentName + ", " + formatDisplayNumber(quantity) + " L de " + formatDisplayNumber(capacity) + " L"}
-                title={tank.name + " · " + contentName}
+                aria-label={tank.name + ", " + formatDisplayNumber(tank.quantity) + " L de " + formatDisplayNumber(tank.capacity) + " L"}
+                title={tank.name}
               >
                 <div className="ship-warehouse__tank-fill" style={{ height: level + "%" }}>
                   <span className="ship-warehouse__tank-wave" aria-hidden="true" />
                 </div>
                 <div className="ship-warehouse__tank-reading">
-                  <strong>{contentName}</strong>
-                  <span>{formatDisplayNumber(quantity)} L</span>
+                  <strong>{tank.name}</strong>
+                  <span>{formatDisplayNumber(tank.quantity)} L</span>
                 </div>
               </div>
             );
