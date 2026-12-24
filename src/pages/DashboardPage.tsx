@@ -251,10 +251,22 @@ function travelErrorMessage(error: unknown): string {
   if (message.includes("NO_FOOD_TO_MOVE")) return "La reserva de alimentos está agotada.";
   if (message.includes("NO_WATER_TO_MOVE")) return "La reserva de agua está agotada.";
   if (message.includes("NO_ACTIVE_TRIP")) {
-    return "La nave ya no tiene un viaje activo que detener.";
+    return "No hay un viaje planeta-planeta activo que detener.";
   }
   if (message.includes("TRIP_ALREADY_ARRIVED")) {
     return "La nave ya ha llegado al destino.";
+  }
+  if (message.includes("SHIP_ON_INTERSTELLAR_CARRIER")) {
+    return "La nave está embarcada en un porta-naves y no puede detener este viaje.";
+  }
+  if (message.includes("SHIP_IN_INTERSTELLAR_WALKUP_QUEUE")) {
+    return "La nave está en la fila de embarque y no puede detener este viaje.";
+  }
+  if (message.includes("REFUELING_STOP_IN_PROGRESS")) {
+    return "La nave está realizando una parada de repostaje; espera a que termine antes de detener el viaje.";
+  }
+  if (message.includes("PLAYER_SHIP_NOT_FOUND") || message.includes("SHIP_NOT_FOUND")) {
+    return "No se pudo localizar la nave asociada a esta sesión.";
   }
   if (message.includes("SHIP_ALREADY_IN_TRANSIT")) {
     return "La nave ya está realizando un viaje.";
@@ -1406,16 +1418,33 @@ export function DashboardPage() {
     setStoppingTravel(true);
     setTravelError(null);
 
-    const { error: stopError } = await supabase.rpc("stop_planetary_travel");
+    const { data, error: stopError } = await supabase.rpc("stop_planetary_travel");
     if (stopError) {
       setTravelError(travelErrorMessage(stopError));
+      void refresh();
       setStoppingTravel(false);
       return;
     }
 
+    if (!data) {
+      setTravelError("El servidor no confirmó la detención del viaje.");
+      void refresh();
+      setStoppingTravel(false);
+      return;
+    }
+
+    const stoppedTrip = data as PlanetaryTravel;
     setActiveTravel(null);
     setHangarView("planetary");
-    refresh();
+    if (stoppedTrip.status === "arrived") {
+      setTravelError("La nave alcanzó el destino antes de completar la detención.");
+    } else if (stoppedTrip.status === "out_of_fuel") {
+      setTravelError("La nave agotó el combustible y quedó detenida en el espacio.");
+    } else if (stoppedTrip.status !== "stopped") {
+      setTravelError("El servidor no confirmó la detención del viaje.");
+    }
+    void syncServerClock();
+    void refresh();
     setStoppingTravel(false);
   }
 
