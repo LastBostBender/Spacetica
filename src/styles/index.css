@@ -9859,6 +9859,55 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 
+
+.supply-alert--rescue {
+  --supply-accent: #F0A18E;
+}
+
+.rescue-mission-alert__location {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  color: #BFCBE0;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  line-height: 1.35;
+}
+
+.rescue-mission-alert__location > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.rescue-mission-alert__open {
+  display: inline-flex;
+  min-height: 26px;
+  align-self: flex-end;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 4px;
+  border: 1px solid rgba(240, 161, 142, 0.52);
+  background: rgba(240, 161, 142, 0.09);
+  padding: 4px 9px;
+  color: #FFE4DC;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  font-size: calc(8px * var(--spacetica-font-scale, 1));
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.rescue-mission-alert__open:hover {
+  border-color: rgba(255, 190, 174, 0.84);
+  background: rgba(240, 161, 142, 0.17);
+}
+
+.rescue-mission-alert__open:focus-visible {
+  outline: 1px solid #FFC0AF;
+  outline-offset: 2px;
+}
+
 /* Appearance settings popover. */
 .port-sidebar {
   position: relative;
