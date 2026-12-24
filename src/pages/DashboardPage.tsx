@@ -35,7 +35,7 @@ import { CrewPanel } from "../components/crew/CrewPanel";
 import { ResearchPanel } from "../components/crew/ResearchPanel";
 import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel, type RescueMissionBoard } from "../components/missions/MissionsPanel";
-import { ShipLoadoutPanel, type ShipRefillResource, type ShipRefillAvailability, type ShipFoodControls } from "../components/ship/ShipLoadoutPanel";
+import { ShipLoadoutPanel, type ShipRefillResource, type ShipRefillAvailability, type ShipFoodControls, type MdasModule } from "../components/ship/ShipLoadoutPanel";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { ShipIntegrityPanel, type ShipIntegrityModule, type ShipStorageDetails, type ShipCrewBerth } from "../components/ship/ShipIntegrityPanel";
 import { ProbeReadyAlerts, type DeployedProbeStatus } from "../components/ship/ProbeReadyAlerts";
@@ -338,6 +338,7 @@ export function DashboardPage() {
     setShipStorageDetails((current) => JSON.stringify(current) === JSON.stringify(details) ? current : details);
   }, []);
   const [shipIntegrityModules, setShipIntegrityModules] = useState<ShipIntegrityModule[]>([]);
+  const [shipMdasModules, setShipMdasModules] = useState<MdasModule[]>([]);
   const handleShipModulesChange = useCallback((modules: ShipIntegrityModule[]) => {
     setShipIntegrityModules((current) => (
       JSON.stringify(current) === JSON.stringify(modules) ? current : modules
@@ -1957,6 +1958,7 @@ export function DashboardPage() {
               </div>
               <ShipIntegrityPanel
                 modules={shipIntegrityModules}
+                mdasModules={shipMdasModules}
                 storage={shipStorageDetails}
                 crew={shipCrewRoster}
                 foodControls={shipFoodControls}
@@ -1975,6 +1977,7 @@ export function DashboardPage() {
                 onShipUpdated={handleShipLoadoutUpdated}
                 onModulesChange={handleShipModulesChange}
                 onStorageDetailsChange={handleShipStorageDetailsChange}
+                onMdasModulesChange={setShipMdasModules}
                 onRegisterRefillHandler={registerShipRefillHandler}
                 onRegisterRefillAvailability={registerShipRefillAvailability}
                 onFoodControlsChange={setShipFoodControls}
