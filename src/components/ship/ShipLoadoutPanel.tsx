@@ -737,7 +737,7 @@ export function ShipLoadoutPanel({
     const target = tank.functional_type === "fuel"
       ? "engine"
       : tank.functional_type === "water" ? "water" : null;
-    if (!target || (target === "engine" && !canManageModules)) return;
+    if (!target) return;
 
     setBusyGood(tank.id);
     setError(null);
@@ -770,9 +770,6 @@ export function ShipLoadoutPanel({
     if (!loadout) throw new Error("No se ha cargado la configuración de la nave.");
     if (busyGood) throw new Error("Hay otra operación de suministros en curso.");
     if (!canUnpack) throw new Error("La nave no está en una ubicación donde pueda transferir suministros.");
-    if (resource === "fuel" && !canManageModules) {
-      throw new Error("El combustible solo puede transferirse durante una parada de recarga en un planeta.");
-    }
 
     setBusyGood("refill:" + resource);
     setError(null);
@@ -892,10 +889,10 @@ export function ShipLoadoutPanel({
       && Math.floor((Number(tank.quantity_l) + 1e-9) * 1000) / 1000 > 0,
     ));
     onRegisterRefillAvailability({
-      fuel: Boolean(loadout && canManageModules && fuelRemainingCapacity > 0 && hasCompatibleFuel),
+      fuel: Boolean(loadout && canUnpack && fuelRemainingCapacity > 0 && hasCompatibleFuel),
       water: Boolean(loadout && canUnpack && hasWaterModule && waterRemainingCapacity > 0 && hasWater),
     });
-  }, [loadout, canManageModules, canUnpack, onRegisterRefillAvailability]);
+  }, [loadout, canUnpack, onRegisterRefillAvailability]);
 
   if (loading && !loadout) {
     return <section className="ship-loadout"><p className="ship-loadout__state">Consultando módulos y bodega…</p></section>;
@@ -1378,9 +1375,7 @@ export function ShipLoadoutPanel({
                   const isFuelTank = tank.functional_type === "fuel" && tank.fuel_type !== null;
                   const isWaterTank = tank.functional_type === "water";
                   const transferMaximum = isFuelTank
-                    ? canManageModules
-                      ? Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current))
-                      : 0
+                    ? Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current))
                     : isWaterTank
                       ? Math.min(tank.quantity_l, Math.max(0, loadout.water.maximum - loadout.water.current))
                       : 0;
@@ -1436,8 +1431,8 @@ export function ShipLoadoutPanel({
                           <span className="ship-loadout__muted">
                             {tank.quantity_l <= 0
                               ? "Sin líquido almacenado."
-                              : isFuelTank && !canManageModules
-                                ? "El motor se repostará automáticamente al alcanzar el 10 % de reserva."
+                              : isFuelTank && !canUnpack
+                                ? "La transferencia no está disponible en esta ubicación."
                                 : isFuelTank ? "Motor lleno." : "Depósito de agua lleno."}
                           </span>
                         )
