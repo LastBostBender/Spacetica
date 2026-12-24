@@ -339,6 +339,19 @@ export function DashboardPage() {
     setShipStorageDetails((current) => JSON.stringify(current) === JSON.stringify(details) ? current : details);
   }, []);
   const [shipIntegrityModules, setShipIntegrityModules] = useState<ShipIntegrityModule[]>([]);
+  const [removableShipModuleIds, setRemovableShipModuleIds] = useState<string[]>([]);
+  const moduleRemovalHandlerRef = useRef<((moduleId: string) => Promise<void>) | null>(null);
+  const registerModuleRemoval = useCallback((
+    moduleIds: string[],
+    handler: ((moduleId: string) => Promise<void>) | null,
+  ) => {
+    setRemovableShipModuleIds(moduleIds);
+    moduleRemovalHandlerRef.current = handler;
+  }, []);
+  const handleShipModuleRemoval = useCallback((moduleId: string) => {
+    const handler = moduleRemovalHandlerRef.current;
+    if (handler) void handler(moduleId);
+  }, []);
   const [shipMdasModules, setShipMdasModules] = useState<MdasModule[]>([]);
   const handleShipModulesChange = useCallback((modules: ShipIntegrityModule[]) => {
     setShipIntegrityModules((current) => (
@@ -1953,6 +1966,7 @@ export function DashboardPage() {
               </div>
               <p className="port-ship-profile__class">{shipClassLabel}</p>
             </header>
+            <div className="port-ship-profile__body">
             <div className="port-ship-profile__columns">
               <div className="port-ship-profile__resources">
                 <ShipResourceGrid ship={displayShip} occupiedVolumeM3={shipIntegrityModules.reduce((sum, module) => sum + (module.physical_volume_m3 ?? 0), 0)} />
@@ -1962,6 +1976,8 @@ export function DashboardPage() {
                 mdasModules={shipMdasModules}
                 storage={shipStorageDetails}
                 crew={shipCrewRoster}
+                removableModuleIds={removableShipModuleIds}
+                onRemoveModule={handleShipModuleRemoval}
                 foodControls={shipFoodControls}
                 canRefillFuel={shipRefillAvailability.fuel}
                 canRefillWater={shipRefillAvailability.water}
@@ -1982,10 +1998,12 @@ export function DashboardPage() {
                 onRegisterRefillHandler={registerShipRefillHandler}
                 onRegisterRefillAvailability={registerShipRefillAvailability}
                 onFoodControlsChange={setShipFoodControls}
+                onRegisterModuleRemoval={registerModuleRemoval}
               />
             ) : null}
-            <footer className="port-ship-profile__views" aria-label="Vistas de la nave">
-              <button type="button" className="is-active" aria-current="page" aria-label="Perfil de nave" title="Perfil de nave">
+            </div>
+            <footer className="port-ship-profile__views crew-research__branches" aria-label="Vistas de la nave">
+              <button type="button" className="is-selected" aria-current="page" aria-label="Perfil de nave" title="Perfil de nave">
                 <Rocket size={17} strokeWidth={1.8} aria-hidden="true" />
               </button>
               {shipIntegrityModules.some((module) => module.family === "mdas")
