@@ -1536,7 +1536,7 @@ export function DashboardPage() {
     && interplanetaryTravel?.completed_at !== null
     && ship.space_x === null
     && ship.space_y === null
-    && !["reserved", "boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
+    && !["boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
   );
   const currentProbeLocation = canOperateProbesAtCurrentCoordinate
     ? {
@@ -1944,7 +1944,7 @@ export function DashboardPage() {
             <MarketPanel
               canTrade={
                 isDockedAtPlanet
-                && !["reserved", "boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
+                && !["boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
               }
               planetName={currentPlanetName}
               systemCoordinate={coordinate}
@@ -1965,7 +1965,7 @@ export function DashboardPage() {
             <WorkshopPanel
               canTrade={
                 isDockedAtPlanet
-                && !["reserved", "boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
+                && !["boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
               }
               planetName={currentPlanetName}
               systemCoordinate={coordinate}
@@ -1980,7 +1980,7 @@ export function DashboardPage() {
               system={system ? { x: system.x, y: system.y, z: system.z } : null}
               canRecruit={
                 isAtJumpPort
-                && !["reserved", "boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
+                && !["boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
               }
               isAtJumpPort={isAtJumpPort}
               hasCrew={hasOwnedCrew}
@@ -2040,7 +2040,7 @@ export function DashboardPage() {
               <ShipLoadoutPanel
                 shipId={ship.id}
                 canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
-                canRefillFuel={(isDockedAtPlanet || Boolean(activeFuelTrip) || isInPlanetarySpace || isInInterplanetaryZone) && !["reserved", "boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")}
+                canRefillFuel={(isDockedAtPlanet || Boolean(activeFuelTrip) || isInPlanetarySpace || isInInterplanetaryZone) && !["boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")}
                 canManageModules={isDockedAtPlanet}
                 isInFlight={Boolean(activeFuelTrip)}
                 currentProbeLocation={currentProbeLocation}
