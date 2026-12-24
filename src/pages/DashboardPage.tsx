@@ -1971,18 +1971,20 @@ export function DashboardPage() {
               <div className="port-ship-profile__resources">
                 <ShipResourceGrid ship={displayShip} occupiedVolumeM3={shipIntegrityModules.reduce((sum, module) => sum + (module.physical_volume_m3 ?? 0), 0)} />
               </div>
-              <ShipIntegrityPanel
-                modules={shipIntegrityModules}
-                mdasModules={shipMdasModules}
-                storage={shipStorageDetails}
-                crew={shipCrewRoster}
-                removableModuleIds={removableShipModuleIds}
-                onRemoveModule={handleShipModuleRemoval}
-                foodControls={shipFoodControls}
-                canRefillFuel={shipRefillAvailability.fuel}
-                canRefillWater={shipRefillAvailability.water}
-                onRefill={handleShipRefill}
-              />
+              <div className="port-ship-profile__modules">
+                <ShipIntegrityPanel
+                  modules={shipIntegrityModules}
+                  mdasModules={shipMdasModules}
+                  storage={shipStorageDetails}
+                  crew={shipCrewRoster}
+                  removableModuleIds={removableShipModuleIds}
+                  onRemoveModule={handleShipModuleRemoval}
+                  foodControls={shipFoodControls}
+                  canRefillFuel={shipRefillAvailability.fuel}
+                  canRefillWater={shipRefillAvailability.water}
+                  onRefill={handleShipRefill}
+                />
+              </div>
             </div>
             {activeSection === "ship" ? (
               <ShipLoadoutPanel
