@@ -11,6 +11,7 @@ import {
   Leaf,
   Shield,
   SquareChevronsUp,
+  SquareChevronsDown,
   SquareDashedPlus,
   RotateCcwSquare,
   Satellite,
@@ -174,6 +175,8 @@ function IntegrityBar({
   foodControls,
   mdasModules,
   onOpenFoodSelector,
+  removableModuleIds,
+  onRemoveModule,
 }: {
   entry: IntegrityEntry;
   storage: ShipStorageDetails;
@@ -186,6 +189,8 @@ function IntegrityBar({
   foodControls: ShipFoodControls | null;
   mdasModules: MdasModule[];
   onOpenFoodSelector: () => void;
+  removableModuleIds: string[];
+  onRemoveModule: (moduleId: string) => void;
 }) {
   const current = Math.max(0, Math.min(100, entry.integrity));
   const hasUpgrade = entry.modules.some((module) => Boolean(module.installed_upgrade));
@@ -362,8 +367,22 @@ function IntegrityBar({
             </>
           ) : null}
           {!isStorage ? (
-            <div className="ship-integrity__upgrade" title={hasUpgrade ? "Actualización instalada" : "Se puede agregar una actualización"}>
-              <UpgradeIcon size={17} strokeWidth={1.7} />
+            <div className="ship-integrity__upgrade-actions">
+              <div className="ship-integrity__upgrade" title={hasUpgrade ? "Actualización instalada" : "Se puede agregar una actualización"}>
+                <UpgradeIcon size={17} strokeWidth={1.7} />
+              </div>
+              {entry.modules.map((module) => removableModuleIds.includes(module.id) ? (
+                <button
+                  key={module.id}
+                  type="button"
+                  className="ship-integrity__uninstall"
+                  title={"Desinstalar " + module.name}
+                  aria-label={"Desinstalar " + module.name}
+                  onClick={() => onRemoveModule(module.id)}
+                >
+                  <SquareChevronsDown size={17} strokeWidth={1.7} />
+                </button>
+              ) : null)}
             </div>
           ) : null}
         </div>
@@ -381,6 +400,8 @@ export function ShipIntegrityPanel({
   onRefill,
   foodControls,
   mdasModules,
+  removableModuleIds,
+  onRemoveModule,
 }: {
   modules: ShipIntegrityModule[];
   storage: ShipStorageDetails;
@@ -390,6 +411,8 @@ export function ShipIntegrityPanel({
   onRefill: (resource: "fuel" | "water") => Promise<string>;
   foodControls: ShipFoodControls | null;
   mdasModules: MdasModule[];
+  removableModuleIds: string[];
+  onRemoveModule: (moduleId: string) => void;
 }) {
   const groups = [
     buildEntries(modules, instanceFamilies, storage),
@@ -455,6 +478,8 @@ export function ShipIntegrityPanel({
               foodControls={entry.family === "vending" ? foodControls : null}
               mdasModules={mdasModules}
               onOpenFoodSelector={() => setFoodSelectorOpen(true)}
+              removableModuleIds={removableModuleIds}
+              onRemoveModule={onRemoveModule}
             />
           ))}
         </div>
