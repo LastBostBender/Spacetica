@@ -18507,3 +18507,59 @@ input:focus-visible {
 :root[data-spacetica-theme="light"] .ship-warehouse__item[data-generation="1"][data-node="1"] {
   --warehouse-node-color:#59615C;
 }
+
+
+/* Warehouse liquid tanks: one fixed-width vessel per installed tank. */
+.ship-warehouse { grid-template-columns:minmax(0,1fr) 92px; }
+.ship-warehouse__column--tanks { overflow-y:auto; }
+.ship-warehouse__tanks { display:flex; min-width:0; flex-direction:column; gap:9px; }
+.ship-warehouse__tank {
+  position:relative; display:block; flex:0 0 108px; min-width:0; height:108px; overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--spacetica-ui-text-muted) 76%,transparent);
+  border-radius:11px 11px 8px 8px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--spacetica-ui-text-muted) 7%,transparent),color-mix(in srgb,var(--spacetica-ui-text-muted) 2%,transparent) 48%,color-mix(in srgb,var(--spacetica-ui-text-muted) 9%,transparent));
+  box-shadow:inset 2px 0 4px color-mix(in srgb,var(--spacetica-ui-text-muted) 12%,transparent),inset -2px 0 4px color-mix(in srgb,var(--spacetica-ui-text-muted) 10%,transparent);
+}
+.ship-warehouse__tank-fill {
+  position:absolute; right:1px; bottom:1px; left:1px; min-height:0; overflow:visible;
+  transition:height 500ms ease;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tank-liquid-color) 74%,transparent),color-mix(in srgb,var(--tank-liquid-color) 92%,transparent));
+  opacity:.78;
+}
+.ship-warehouse__tank-wave {
+  position:absolute; top:-5px; left:-20%; width:140%; height:10px;
+  border-radius:48% 52% 0 0 / 65% 75% 0 0;
+  background:color-mix(in srgb,var(--tank-liquid-color) 88%,transparent);
+  animation:ship-warehouse-tank-wave 19s ease-in-out infinite alternate;
+}
+.ship-warehouse__tank--fuel { --tank-liquid-color:#AEB6B2; }
+.ship-warehouse__tank--water { --tank-liquid-color:#579ACB; }
+.ship-warehouse__tank--other { --tank-liquid-color:#A98761; }
+.ship-warehouse__tank--empty { --tank-liquid-color:#89918D; }
+:root[data-spacetica-theme="light"] .ship-warehouse__tank--fuel { --tank-liquid-color:#737C77; }
+:root[data-spacetica-theme="light"] .ship-warehouse__tank--water { --tank-liquid-color:#347DAA; }
+:root[data-spacetica-theme="light"] .ship-warehouse__tank--other { --tank-liquid-color:#896342; }
+.ship-warehouse__tank-reading {
+  position:absolute; right:5px; bottom:5px; left:5px; z-index:1;
+  display:flex; flex-direction:column; align-items:flex-end; gap:2px;
+  color:var(--spacetica-ui-text); font-size:calc(7px * var(--spacetica-font-scale,1));
+  line-height:1.15; text-align:right;
+  text-shadow:0 1px 3px var(--spacetica-ui-bg),0 0 5px var(--spacetica-ui-bg); pointer-events:none;
+}
+.ship-warehouse__tank-reading strong {
+  max-width:100%; overflow:hidden; font-weight:700; text-overflow:ellipsis; white-space:nowrap;
+}
+.ship-warehouse__tank-reading span { font-variant-numeric:tabular-nums; }
+@keyframes ship-warehouse-tank-wave {
+  from { transform:translateX(-5%) skewX(-5deg); }
+  to { transform:translateX(9%) skewX(5deg); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ship-warehouse__tank-wave { animation:none; }
+  .ship-warehouse__tank-fill { transition:none; }
+}
+@media(max-width:360px) {
+  .ship-warehouse { grid-template-columns:minmax(0,1fr) 82px; }
+  .ship-warehouse__tank { flex-basis:98px; height:98px; }
+  .ship-warehouse__tank-reading { font-size:calc(6px * var(--spacetica-font-scale,1)); }
+}
