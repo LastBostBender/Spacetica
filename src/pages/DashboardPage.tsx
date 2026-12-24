@@ -1061,6 +1061,7 @@ export function DashboardPage() {
         );
         const interplanetaryDrift = interplanetaryDriftResult.error
           || interplanetaryDriftResult.data?.status !== "out_of_fuel"
+          || (savedZoneTrip?.status === "out_of_fuel" && savedZoneTrip.completed_at === null)
           ? null
           : interplanetaryDriftResult.data;
         setInterplanetaryDriftStartedAt(interplanetaryDrift?.completed_at ?? null);
@@ -1573,7 +1574,10 @@ export function DashboardPage() {
     0,
     progressArrivalMs - progressDepartureMs - progressPausedMs,
   );
-  const progressMovementElapsedMs = now - progressDepartureMs - progressPausedMs;
+  const progressEffectiveNowMs = activeFuelTrip?.status === "out_of_fuel"
+    ? Date.parse(activeFuelTrip.fuel_accounted_until)
+    : now;
+  const progressMovementElapsedMs = progressEffectiveNowMs - progressDepartureMs - progressPausedMs;
   const travelProgress = activeFuelTrip && progressMovementDurationMs > 0
     ? Math.max(0, Math.min(1, progressMovementElapsedMs / progressMovementDurationMs))
     : null;
@@ -1588,7 +1592,9 @@ export function DashboardPage() {
     ? Date.parse(activeFuelTrip.fuel_accounted_until)
     : 0;
   const fuelEffectiveAtMs = activeFuelTrip
-    ? Math.min(now, Date.parse(activeFuelTrip.arrives_at))
+    ? activeFuelTrip.status === "out_of_fuel"
+      ? fuelAccountedAtMs
+      : Math.min(now, Date.parse(activeFuelTrip.arrives_at))
     : 0;
   const fuelElapsedSeconds = activeFuelTrip
     ? Math.max(0, (fuelEffectiveAtMs - fuelAccountedAtMs) / 1000)
@@ -1603,11 +1609,13 @@ export function DashboardPage() {
     ? Math.min(Number(ship.fuel), remainingTripFuel, fuelElapsedSeconds * fuelRatePerSecond)
     : 0;
   const consumablesEffectiveAtMs = activeFuelTrip
-    ? Math.min(
-        now,
-        Date.parse(activeFuelTrip.completed_at ?? activeFuelTrip.arrives_at),
-        Date.parse(activeFuelTrip.arrives_at),
-      )
+    ? activeFuelTrip.status === "out_of_fuel"
+      ? now
+      : Math.min(
+          now,
+          Date.parse(activeFuelTrip.completed_at ?? activeFuelTrip.arrives_at),
+          Date.parse(activeFuelTrip.arrives_at),
+        )
     : 0;
   const foodAccountedAtMs = activeFuelTrip
     ? Date.parse(activeFuelTrip.food_accounted_until)
@@ -1669,8 +1677,13 @@ export function DashboardPage() {
     ? rescuedShipPosition?.stranded_at
       ?? (isInInterplanetaryZone
         ? interplanetaryDriftStartedAt
-          ?? (interplanetaryTravel?.status === "out_of_fuel" ? interplanetaryTravel.completed_at : null)
-        : isInPlanetarySpace ? planetaryDriftStartedAt : null)
+          ?? (interplanetaryTravel?.status === "out_of_fuel"
+            ? interplanetaryTravel.completed_at ?? interplanetaryTravel.fuel_accounted_until
+            : null)
+        : isInPlanetarySpace
+          ? planetaryDriftStartedAt
+            ?? (activeTravel?.status === "out_of_fuel" ? activeTravel.fuel_accounted_until : null)
+          : null)
     : null;
   const showInterstellarJumpScreen = carrierReservation?.status === "in_transit";
   const captainName = typeof user?.user_metadata?.username === "string" && user.user_metadata.username.trim()
