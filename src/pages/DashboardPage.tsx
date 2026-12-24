@@ -405,6 +405,9 @@ export function DashboardPage() {
   const [returningInterplanetaryTravel, setReturningInterplanetaryTravel] = useState(false);
   const [travelError, setTravelError] = useState<string | null>(null);
   const [carrierReservation, setCarrierReservation] = useState<InterstellarCarrierReservation | null>(null);
+  const [carrierReservationShipId, setCarrierReservationShipId] = useState<string | null>(null);
+  const currentCarrierReservation = carrierReservationShipId === ship?.id ? carrierReservation : null;
+  const carrierReservationReadyForCurrentShip = Boolean(ship?.id && carrierReservationShipId === ship.id);
   const [carrierPortSignals, setCarrierPortSignals] = useState<CarrierPortSignal[]>([]);
   const [seenCarrierSignalKeys, setSeenCarrierSignalKeys] = useState<string[]>([]);
   const [dismissedCarrierSignalKeys, setDismissedCarrierSignalKeys] = useState<string[]>([]);
@@ -415,6 +418,8 @@ export function DashboardPage() {
   const [carrierDisembarkError, setCarrierDisembarkError] = useState<string | null>(null);
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   const [rescueBoard, setRescueBoard] = useState<RescueMissionBoard>(EMPTY_RESCUE_MISSION_BOARD);
+  const [rescueBoardShipId, setRescueBoardShipId] = useState<string | null>(null);
+  const currentRescueBoard = rescueBoardShipId === ship?.id ? rescueBoard : EMPTY_RESCUE_MISSION_BOARD;
   const [viewedRescueMissionIds, setViewedRescueMissionIds] = useState<string[]>([]);
   const [deployedProbeStatuses, setDeployedProbeStatuses] = useState<DeployedProbeStatus[]>([]);
   const [shipFoodControls, setShipFoodControls] = useState<ShipFoodControls | null>(null);
@@ -438,7 +443,7 @@ export function DashboardPage() {
   const dismissCarrierPortSignals = useCallback((keys: string[]) => {
     setDismissedCarrierSignalKeys((current) => Array.from(new Set([...current, ...keys])).slice(-500));
   }, []);
-  const hasUnseenRescueMissions = rescueBoard.available_rescue_missions.some(
+  const hasUnseenRescueMissions = currentRescueBoard.available_rescue_missions.some(
     (mission) => !viewedRescueMissionIds.includes(mission.id),
   );
   const crewAccessAtJumpPort = Boolean(
@@ -640,9 +645,11 @@ export function DashboardPage() {
   useEffect(() => {
     if (!ship || !system || !user) {
       setRescueBoard(EMPTY_RESCUE_MISSION_BOARD);
+      setRescueBoardShipId(null);
       return;
     }
 
+    const shipId = ship.id;
     let active = true;
     let syncing = false;
 
@@ -659,6 +666,7 @@ export function DashboardPage() {
           active_rescue_missions: nextBoard?.active_rescue_missions ?? [],
           stranded_ship_position: nextBoard?.stranded_ship_position ?? null,
         });
+        setRescueBoardShipId(shipId);
       } catch {
         // Keep the last valid signal board and retry on the next visible refresh.
       } finally {
@@ -726,21 +734,22 @@ export function DashboardPage() {
     ship?.local_zone_trip_id,
     activeTravel?.id,
     interplanetaryTravel?.completed_at,
-    rescueBoard.stranded_ship_position?.coordinate,
+    currentRescueBoard.stranded_ship_position?.coordinate,
   ]);
 
   useEffect(() => {
-    if (activeSection !== "missions" || rescueBoard.available_rescue_missions.length === 0) return;
+    if (activeSection !== "missions" || currentRescueBoard.available_rescue_missions.length === 0) return;
     setViewedRescueMissionIds((current) => {
       const next = new Set(current);
-      rescueBoard.available_rescue_missions.forEach((mission) => next.add(mission.id));
+      currentRescueBoard.available_rescue_missions.forEach((mission) => next.add(mission.id));
       return next.size === current.length ? current : Array.from(next);
     });
-  }, [activeSection, rescueBoard]);
+  }, [activeSection, currentRescueBoard]);
 
   useEffect(() => {
     if (!ship || !user) {
       setCarrierReservation(null);
+      setCarrierReservationShipId(null);
       return;
     }
 
@@ -783,6 +792,7 @@ export function DashboardPage() {
           lastActiveReservationId = data.id;
         }
         setCarrierReservation(data);
+        setCarrierReservationShipId(shipId);
         if (!data) setCarrierDisembarkError(null);
       } finally {
         syncing = false;
@@ -844,7 +854,7 @@ export function DashboardPage() {
       syncing = true;
 
       try {
-        if (carrierReservation?.status === "boarded" || carrierReservation?.status === "in_transit") {
+        if (currentCarrierReservation?.status === "boarded" || currentCarrierReservation?.status === "in_transit") {
           setCarrierPortSignals([]);
           return;
         }
@@ -951,7 +961,7 @@ export function DashboardPage() {
     system?.y,
     system?.z,
     user?.id,
-    carrierReservation?.status,
+    currentCarrierReservation?.status,
     carrierSignalStorageReady,
     authRevision,
   ]);
@@ -1405,13 +1415,13 @@ export function DashboardPage() {
   }
 
   async function handleCarrierDisembark() {
-    if (!carrierReservation || carrierReservation.status !== "boarded" || carrierDisembarkBusy) return;
+    if (!currentCarrierReservation || currentCarrierReservation.status !== "boarded" || carrierDisembarkBusy) return;
 
     setCarrierDisembarkBusy(true);
     setCarrierDisembarkError(null);
 
     const { error: disembarkError } = await supabase.rpc("disembark_interstellar_carrier", {
-      p_reservation_id: carrierReservation.id,
+      p_reservation_id: currentCarrierReservation.id,
     });
 
     if (disembarkError) {
@@ -1476,10 +1486,10 @@ export function DashboardPage() {
   const isOutOfFuel = Number(ship.fuel) <= 0;
   const rescuedShipPosition = isOutOfFuel
     && hasPersistedSpacePosition
-    && rescueBoard.stranded_ship_position
-    && Number.isFinite(Date.parse(rescueBoard.stranded_ship_position.deadline_at))
-    && Date.parse(rescueBoard.stranded_ship_position.deadline_at) > now
-    ? rescueBoard.stranded_ship_position
+    && currentRescueBoard.stranded_ship_position
+    && Number.isFinite(Date.parse(currentRescueBoard.stranded_ship_position.deadline_at))
+    && Date.parse(currentRescueBoard.stranded_ship_position.deadline_at) > now
+    ? currentRescueBoard.stranded_ship_position
     : null;
   const latestInterplanetaryDriftDeadline = interplanetaryDriftStartedAt
     ? Date.parse(interplanetaryDriftStartedAt) + 3 * 60 * 60 * 1000
@@ -1500,6 +1510,8 @@ export function DashboardPage() {
     ship.local_zone_coordinate || hasRecentInterplanetaryDrift,
   );
   const isDockedAtPlanet = !hangarLoading
+    && carrierReservationReadyForCurrentShip
+    && !["reserved", "boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
     && !activeTravel
     && interplanetaryTravel?.completed_at !== null
     && !isInInterplanetaryZone
@@ -1522,7 +1534,7 @@ export function DashboardPage() {
     && interplanetaryTravel?.completed_at !== null
     && ship.space_x === null
     && ship.space_y === null
-    && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
+    && !["reserved", "boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
   );
   const currentProbeLocation = canOperateProbesAtCurrentCoordinate
     ? {
@@ -1685,7 +1697,7 @@ export function DashboardPage() {
             ?? (activeTravel?.status === "out_of_fuel" ? activeTravel.fuel_accounted_until : null)
           : null)
     : null;
-  const showInterstellarJumpScreen = carrierReservation?.status === "in_transit";
+  const showInterstellarJumpScreen = currentCarrierReservation?.status === "in_transit";
   const captainName = typeof user?.user_metadata?.username === "string" && user.user_metadata.username.trim()
     ? user.user_metadata.username.trim()
     : user?.email?.split("@")[0] ?? "Comandante";
@@ -1830,9 +1842,9 @@ export function DashboardPage() {
         </aside>
 
         <section className={`port-main${activeSection === "market" ? " port-main--market" : activeSection === "workshop" ? " port-main--workshop" : activeSection === "bank" ? " port-main--finance" : activeSection === "missions" ? " port-main--missions" : activeSection === "crew" ? " port-main--crew" : activeSection === "research" ? " port-main--research" : ""}`} aria-live="polite">
-          {carrierReservation?.status === "boarded" ? (
+          {currentCarrierReservation?.status === "boarded" ? (
             <CarrierBoardingNotice
-              reservation={carrierReservation}
+              reservation={currentCarrierReservation}
               now={now}
               busy={carrierDisembarkBusy}
               error={carrierDisembarkError}
@@ -1867,7 +1879,7 @@ export function DashboardPage() {
               startingPortTravel={startingTravel}
               onTravelToPort={() => { void handleStartTravel(system.jump_port_planet); }}
               onShipUpdated={refresh}
-              activeReservation={carrierReservation}
+              activeReservation={currentCarrierReservation}
               onReservationChange={setCarrierReservation}
               portSignals={carrierNoticeSignals}
               onDismissPortSignals={dismissCarrierPortSignals}
@@ -1978,7 +1990,7 @@ export function DashboardPage() {
             <MissionsPanel
               onMissionChanged={refresh}
               now={now}
-              rescueBoard={rescueBoard}
+              rescueBoard={currentRescueBoard}
             />
           ) : null}
 
