@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { formatDisplayNumber } from "../../lib/numberFormat";
 import type { WarehouseInventory } from "./ShipLoadoutPanel";
+import type { ShipStorageDetails } from "./ShipIntegrityPanel";
 
 type NodeOrigin = { branch: string; rank: number; node: number; kind: "raw" | "refined" };
 type WarehouseCardItem = {
@@ -38,7 +39,7 @@ function isModuleUpdate(category: string, functionalType: string): boolean {
   return normalized.includes("upgrade") || normalized.includes("update");
 }
 
-export function WarehousePanel({ inventory }: { inventory: WarehouseInventory | null }) {
+export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInventory | null; tanks: ShipStorageDetails["liquid_tanks"] }) {
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [generationByCode, setGenerationByCode] = useState<Record<string, number>>({});
 
@@ -179,6 +180,39 @@ export function WarehousePanel({ inventory }: { inventory: WarehouseInventory | 
                     <span>• {formatDisplayNumber(expandedItem.volumeM3)} m³</span>
                   </div>
                 ) : null}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="ship-warehouse__column ship-warehouse__column--tanks">
+        <h2>Depósitos</h2>
+        <div className="ship-warehouse__tanks">
+          {tanks.map((tank) => {
+            const quantity = Math.max(0, Number(tank.quantity_l) || 0);
+            const capacity = Math.max(0, Number(tank.capacity_l) || 0);
+            const level = capacity > 0 ? Math.min(100, quantity / capacity * 100) : 0;
+            const kind = tank.fuel_type || tank.functional_type === "fuel"
+              ? "fuel"
+              : tank.good_code === "water" || tank.functional_type === "water"
+                ? "water"
+                : tank.good_code ? "other" : "empty";
+            const contentName = tank.good_name ?? (tank.good_code ? tank.good_code.replaceAll("_", " ") : "Vacío");
+            return (
+              <div
+                className={"ship-warehouse__tank ship-warehouse__tank--" + kind}
+                key={tank.id}
+                role="img"
+                aria-label={tank.name + ": " + contentName + ", " + formatDisplayNumber(quantity) + " L de " + formatDisplayNumber(capacity) + " L"}
+                title={tank.name + " · " + contentName}
+              >
+                <div className="ship-warehouse__tank-fill" style={{ height: level + "%" }}>
+                  <span className="ship-warehouse__tank-wave" aria-hidden="true" />
+                </div>
+                <div className="ship-warehouse__tank-reading">
+                  <strong>{contentName}</strong>
+                  <span>{formatDisplayNumber(quantity)} L</span>
+                </div>
               </div>
             );
           })}
