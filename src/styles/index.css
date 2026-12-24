@@ -18233,3 +18233,13 @@ input:focus-visible {
   .p2p-history-modal__column .p2p-history-modal__list,
   .p2p-history-modal__column .p2p-own-orders { overflow: visible; }
 }
+
+
+/* MDAS probe indicators use the same 17px optical scale as manual refill controls. */
+.ship-integrity__probes { display:flex; flex-wrap:wrap; align-items:center; gap:7px; min-height:19px; }
+.ship-integrity__probe { display:inline-flex; width:19px; height:19px; align-items:center; justify-content:center; opacity:.96; }
+.ship-integrity__probe.is-working { color:#9aa3ad; filter:drop-shadow(0 0 2px rgba(154,163,173,.28)); }
+.ship-integrity__probe.is-complete { color:#45ff9a; filter:drop-shadow(0 0 3px rgba(45,255,145,.58)); }
+.ship-integrity__probe.is-stored { color:#55baff; filter:drop-shadow(0 0 3px rgba(85,186,255,.5)); }
+.ship-integrity__probe.is-loaded { color:#b89568; filter:drop-shadow(0 0 3px rgba(184,149,104,.48)); }
+.ship-integrity__probe.is-broken { color:#ff315b; filter:drop-shadow(0 0 3px rgba(255,35,82,.65)); }
