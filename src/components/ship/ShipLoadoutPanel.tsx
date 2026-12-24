@@ -322,6 +322,7 @@ function rpcErrorMessage(data: unknown): string | null {
 export function ShipLoadoutPanel({
   shipId,
   canUnpack,
+  canRefillFuel,
   canManageModules,
   isInFlight,
   currentProbeLocation,
@@ -337,6 +338,7 @@ export function ShipLoadoutPanel({
 }: {
   shipId: string;
   canUnpack: boolean;
+  canRefillFuel: boolean;
   canManageModules: boolean;
   isInFlight: boolean;
   currentProbeLocation: {
@@ -829,7 +831,9 @@ export function ShipLoadoutPanel({
   const refillResource = useCallback(async (resource: ShipRefillResource): Promise<string> => {
     if (!loadout) throw new Error("No se ha cargado la configuración de la nave.");
     if (busyGood) throw new Error("Hay otra operación de suministros en curso.");
-    if (!canUnpack) throw new Error("La nave no está en una ubicación donde pueda transferir suministros.");
+    if (resource === "fuel" ? !canRefillFuel : !canUnpack) {
+      throw new Error("La nave no está en una ubicación donde pueda transferir este suministro.");
+    }
 
     setBusyGood("refill:" + resource);
     setError(null);
@@ -919,7 +923,7 @@ export function ShipLoadoutPanel({
     } finally {
       setBusyGood(null);
     }
-  }, [loadout, busyGood, canUnpack, load, onShipUpdated]);
+  }, [loadout, busyGood, canUnpack, canRefillFuel, load, onShipUpdated]);
 
   useEffect(() => {
     onRegisterRefillHandler(refillResource);
@@ -949,10 +953,10 @@ export function ShipLoadoutPanel({
       && Math.floor((Number(tank.quantity_l) + 1e-9) * 1000) / 1000 > 0,
     ));
     onRegisterRefillAvailability({
-      fuel: Boolean(loadout && canUnpack && fuelRemainingCapacity > 0 && hasCompatibleFuel),
+      fuel: Boolean(loadout && canRefillFuel && fuelRemainingCapacity > 0 && hasCompatibleFuel),
       water: Boolean(loadout && canUnpack && hasWaterModule && waterRemainingCapacity > 0 && hasWater),
     });
-  }, [loadout, canUnpack, onRegisterRefillAvailability]);
+  }, [loadout, canUnpack, canRefillFuel, onRegisterRefillAvailability]);
 
   if (loading && !loadout) {
     return <section className="ship-loadout"><p className="ship-loadout__state">Consultando módulos y bodega…</p></section>;
