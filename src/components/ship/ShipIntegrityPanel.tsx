@@ -137,12 +137,18 @@ function StorageMeter({
   capacity,
   unit,
   upgradeIcons,
+  modules,
+  removableModuleIds,
+  onRemoveModule,
 }: {
   name: string;
   occupied: number;
   capacity: number;
   unit: string;
   upgradeIcons: LucideIcon[];
+  modules: ShipIntegrityModule[];
+  removableModuleIds: string[];
+  onRemoveModule: (moduleId: string) => void;
 }) {
   const percentage = capacity > 0 ? Math.min(100, Math.max(0, occupied / capacity * 100)) : 0;
   return (
@@ -156,7 +162,19 @@ function StorageMeter({
       </div>
       {upgradeIcons.length > 0 ? (
         <div className="ship-integrity__storage-upgrade">
-          {upgradeIcons.map((Icon, index) => <Icon key={index} size={15} strokeWidth={1.7} />)}
+          {upgradeIcons.map((Icon, index) => (
+            <span className="ship-integrity__storage-module-action" key={modules[index]?.id ?? index}>
+              <Icon size={15} strokeWidth={1.7} />
+              {modules[index] && removableModuleIds.includes(modules[index].id) ? (
+                <button type="button" className="ship-integrity__uninstall"
+                  title={"Desinstalar " + modules[index].name}
+                  aria-label={"Desinstalar " + modules[index].name}
+                  onClick={() => onRemoveModule(modules[index].id)}>
+                  <SquareChevronsDown size={15} strokeWidth={1.7} />
+                </button>
+              ) : null}
+            </span>
+          ))}
         </div>
       ) : null}
     </div>
@@ -293,6 +311,9 @@ function IntegrityBar({
                   capacity={storage.cargo.capacity_m3}
                   unit="m³"
                   upgradeIcons={entry.modules.map((module) => module.installed_upgrade ? SquareChevronsUp : SquareDashedPlus)}
+                  modules={entry.modules}
+                  removableModuleIds={removableModuleIds}
+                  onRemoveModule={onRemoveModule}
                 />
               ) : (() => {
                 const tanks = entry.modules.map((module) => ({
@@ -314,6 +335,9 @@ function IntegrityBar({
                     upgradeIcons={entry.modules.map((module) => (
                       module.installed_upgrade ? SquareChevronsUp : SquareDashedPlus
                     ))}
+                    modules={entry.modules}
+                    removableModuleIds={removableModuleIds}
+                    onRemoveModule={onRemoveModule}
                   />
                 );
               })()}
