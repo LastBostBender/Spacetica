@@ -2004,6 +2004,7 @@ export function DashboardPage() {
               <ShipLoadoutPanel
                 shipId={ship.id}
                 canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
+                canRefillFuel={(isDockedAtPlanet || Boolean(activeFuelTrip) || isInPlanetarySpace || isInInterplanetaryZone) && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")}
                 canManageModules={isDockedAtPlanet}
                 isInFlight={Boolean(activeFuelTrip)}
                 currentProbeLocation={currentProbeLocation}
