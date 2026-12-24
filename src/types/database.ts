@@ -2593,6 +2593,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_ship_module_removal_availability: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_loadout: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_loadout_base: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_probe_status: { Args: Record<PropertyKey, never>; Returns: Json }
