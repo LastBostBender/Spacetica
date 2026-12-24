@@ -18331,3 +18331,5 @@ input:focus-visible {
 }
 .ship-integrity__uninstall:hover { color:var(--spacetica-ui-neon); opacity:1; filter:drop-shadow(0 0 3px var(--spacetica-ui-neon-glow)); }
 .ship-integrity__uninstall:focus-visible { outline:1px solid var(--spacetica-ui-neon); outline-offset:3px; }
+
+.ship-integrity__storage-module-action { display:inline-flex; align-items:center; gap:5px; }
