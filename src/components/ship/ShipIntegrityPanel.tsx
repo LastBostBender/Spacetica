@@ -42,6 +42,7 @@ export type ShipStorageDetails = {
   liquid_tanks: Array<{
     id: string;
     name: string;
+    good_name: string | null;
     capacity_l: number;
     quantity_l: number;
     free_l: number;
