@@ -480,36 +480,39 @@ export function ShipLoadoutPanel({
     setBusyModuleAction(null);
   }
 
-  useEffect(() => {
-    let active = true;
+  const refreshRemovalAvailability = useCallback(async () => {
     if (!loadout || !canManageModules) {
       setRemovableModuleIds([]);
       onRegisterModuleRemoval([], null);
-      return () => { active = false; };
+      return;
     }
 
-    const refreshRemovalAvailability = async () => {
-      const { data, error: availabilityError } = await supabase.rpc("get_ship_module_removal_availability");
-      if (!active) return;
-      const payload = data && typeof data === "object" && !Array.isArray(data)
-        ? data as { removable_module_ids?: unknown }
-        : null;
-      const removableIds = !availabilityError && Array.isArray(payload?.removable_module_ids)
-        ? payload.removable_module_ids.filter((id): id is string => typeof id === "string")
-        : [];
-      setRemovableModuleIds(removableIds);
-      onRegisterModuleRemoval(removableIds, async (moduleId) => {
-        const module = loadout.modules.find((item) => item.id === moduleId);
-        if (module) await removeModule(module);
-      });
-    };
+    const { data, error: availabilityError } = await supabase.rpc("get_ship_module_removal_availability");
+    if (!mountedRef.current) return;
+    const payload = data && typeof data === "object" && !Array.isArray(data)
+      ? data as { removable_module_ids?: unknown }
+      : null;
+    const removableIds = !availabilityError && Array.isArray(payload?.removable_module_ids)
+      ? payload.removable_module_ids.filter((id): id is string => typeof id === "string")
+      : [];
+    setRemovableModuleIds(removableIds);
+    onRegisterModuleRemoval(removableIds, async (moduleId) => {
+      const module = loadout.modules.find((item) => item.id === moduleId);
+      if (module) await removeModule(module);
+    });
+  }, [loadout, canManageModules, onRegisterModuleRemoval]);
 
+  useEffect(() => {
     void refreshRemovalAvailability();
+    if (!loadout || !canManageModules) return;
+    const refreshId = window.setInterval(() => {
+      void refreshRemovalAvailability();
+    }, 15_000);
     return () => {
-      active = false;
+      window.clearInterval(refreshId);
       onRegisterModuleRemoval([], null);
     };
-  }, [loadout, canManageModules, onRegisterModuleRemoval]);
+  }, [refreshRemovalAvailability, loadout, canManageModules, onRegisterModuleRemoval]);
 
   async function removeModule(module: ShipModule) {
     if (!canManageModules || busyModule !== null) return;
