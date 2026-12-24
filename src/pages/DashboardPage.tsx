@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Bell,
   BookSearch,
   ClipboardList,
   Droplets,
@@ -37,10 +36,8 @@ import { ResearchPanel } from "../components/crew/ResearchPanel";
 import { BankPanel } from "../components/bank/BankPanel";
 import { MissionsPanel, type RescueMissionBoard } from "../components/missions/MissionsPanel";
 import { ShipLoadoutPanel, type ShipRefillResource, type ShipRefillAvailability, type ShipFoodControls } from "../components/ship/ShipLoadoutPanel";
-import { EngineRefuelingOverlay } from "../components/ship/EngineRefuelingOverlay";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { ShipIntegrityPanel, type ShipIntegrityModule, type ShipStorageDetails, type ShipCrewBerth } from "../components/ship/ShipIntegrityPanel";
-import { InFlightSupplyAlerts, type SupplyResource } from "../components/ship/InFlightSupplyAlerts";
 import { ProbeReadyAlerts, type DeployedProbeStatus } from "../components/ship/ProbeReadyAlerts";
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
 import { SettingsDialog } from "../components/settings/SettingsDialog";
@@ -168,37 +165,27 @@ function resourcePercentage(current: number, maximum: number): number {
 
 
 
-const supplyResourceLabels: Record<SupplyResource, string> = {
-  fuel: "combustible",
-  food: "alimentos",
-  water: "agua",
-};
-
-const supplyResourceIcons: Record<SupplyResource, LucideIcon> = {
-  fuel: Fuel,
-  food: Utensils,
-  water: Droplets,
-};
-
 function ResourceIndicator({
   icon: Icon,
   label,
   current,
   maximum,
   detail,
+  blinkBelowThreshold = false,
 }: {
   icon: LucideIcon;
   label: string;
   current: number;
   maximum: number;
   detail?: string;
+  blinkBelowThreshold?: boolean;
 }) {
   const percentage = resourcePercentage(current, maximum);
   const formattedPercentage = String(Math.round(percentage));
 
   return (
     <div
-      className={`port-resource ${percentage === 0 ? "port-resource--empty" : percentage >= 70 ? "port-resource--healthy" : percentage >= 30 ? "port-resource--warning" : "port-resource--critical"}`}
+      className={`port-resource ${percentage === 0 ? "port-resource--empty" : percentage >= 70 ? "port-resource--healthy" : percentage >= 30 ? "port-resource--warning" : "port-resource--critical"}${blinkBelowThreshold && percentage < 10 ? " port-resource--low" : ""}`}
       role="meter"
       aria-label={label}
       aria-valuemin={0}
@@ -403,8 +390,6 @@ export function DashboardPage() {
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   const [rescueBoard, setRescueBoard] = useState<RescueMissionBoard>(EMPTY_RESCUE_MISSION_BOARD);
   const [viewedRescueMissionIds, setViewedRescueMissionIds] = useState<string[]>([]);
-  const [supplyNotificationResources, setSupplyNotificationResources] = useState<SupplyResource[]>([]);
-  const [supplyAlertExpandSignal, setSupplyAlertExpandSignal] = useState(0);
   const [deployedProbeStatuses, setDeployedProbeStatuses] = useState<DeployedProbeStatus[]>([]);
   const [shipFoodControls, setShipFoodControls] = useState<ShipFoodControls | null>(null);
   const handleProbeStatusChange = useCallback((probes: DeployedProbeStatus[]) => {
@@ -412,14 +397,6 @@ export function DashboardPage() {
       JSON.stringify(current) === JSON.stringify(probes) ? current : probes
     ));
   }, []);
-  const handleSupplyNotificationChange = useCallback((resources: SupplyResource[]) => {
-    setSupplyNotificationResources((current) => (
-      current.length === resources.length && current.every((resource, index) => resource === resources[index])
-        ? current
-        : resources
-    ));
-  }, []);
-
   const notificationReadyProbeStatuses = deployedProbeStatuses.filter((probe) => (
     probe.ready && isProbeNotificationEnabled(notificationPreferences.probes, probe.stop_reason)
   ));
@@ -1566,20 +1543,11 @@ export function DashboardPage() {
   const progressPausedMs = activeFuelTrip
     ? Math.max(0, Number(activeFuelTrip.fuel_paused_seconds ?? 0) * 1000)
     : 0;
-  const progressCurrentStopStartMs = activeFuelTrip?.status === "refueling"
-    && activeFuelTrip.refueling_started_at
-    ? Date.parse(activeFuelTrip.refueling_started_at)
-    : null;
-  const progressCompletedPauseMs = progressCurrentStopStartMs !== null
-    ? Math.max(0, progressPausedMs - 60_000)
-    : progressPausedMs;
   const progressMovementDurationMs = Math.max(
     0,
     progressArrivalMs - progressDepartureMs - progressPausedMs,
   );
-  const progressMovementElapsedMs = progressCurrentStopStartMs !== null
-    ? progressCurrentStopStartMs - progressDepartureMs - progressCompletedPauseMs
-    : now - progressDepartureMs - progressPausedMs;
+  const progressMovementElapsedMs = now - progressDepartureMs - progressPausedMs;
   const travelProgress = activeFuelTrip && progressMovementDurationMs > 0
     ? Math.max(0, Math.min(1, progressMovementElapsedMs / progressMovementDurationMs))
     : null;
@@ -1703,9 +1671,9 @@ export function DashboardPage() {
           <span className="port-head__captain" title={`Cptn. ${captainName}`}>Cptn. {captainName}</span>
         </button>
         <div className="port-head__resources" aria-label="Estado de recursos">
-          <ResourceIndicator icon={Fuel} label="Combustible" current={displayShip.fuel} maximum={displayShip.max_fuel} detail={formatFuelQuantity(displayShip.fuel) + " / " + formatFuelQuantity(displayShip.max_fuel)} />
-          <ResourceIndicator icon={Utensils} label="Alimento" current={displayShip.food} maximum={displayShip.max_food} />
-          <ResourceIndicator icon={Droplets} label="Agua" current={displayShip.water} maximum={displayShip.max_water} />
+          <ResourceIndicator icon={Fuel} label="Combustible" current={displayShip.fuel} maximum={displayShip.max_fuel} detail={formatFuelQuantity(displayShip.fuel) + " / " + formatFuelQuantity(displayShip.max_fuel)} blinkBelowThreshold />
+          <ResourceIndicator icon={Utensils} label="Alimento" current={displayShip.food} maximum={displayShip.max_food} blinkBelowThreshold />
+          <ResourceIndicator icon={Droplets} label="Agua" current={displayShip.water} maximum={displayShip.max_water} blinkBelowThreshold />
           <ResourceIndicator icon={Shield} label="Integridad del casco" current={displayShip.hull_integrity} maximum={displayShip.max_hull} />
         </div>
         {travelProgress !== null ? (
@@ -1727,18 +1695,6 @@ export function DashboardPage() {
       </header>
 
       <div className="port-notifications">
-        <InFlightSupplyAlerts
-          ship={ship}
-          displayedShip={displayShip}
-          activeTripId={activeFuelTrip?.id ?? null}
-          refueling={activeFuelTrip?.status === "refueling"}
-          carrierStatus={carrierReservation?.status ?? null}
-          notificationPreferences={notificationPreferences.supplies}
-          expandSignal={supplyAlertExpandSignal}
-          now={now}
-          onNotificationChange={handleSupplyNotificationChange}
-          onShipUpdated={refresh}
-        />
         <ProbeReadyAlerts
           shipId={ship.id}
           notificationPreferences={notificationPreferences.probes}
@@ -1746,9 +1702,6 @@ export function DashboardPage() {
         />
       </div>
 
-      {activeFuelTrip?.status === "refueling" && activeFuelTrip.refueling_until ? (
-        <EngineRefuelingOverlay refuelingUntil={activeFuelTrip.refueling_until} now={now} />
-      ) : null}
 
       <div className="port-workspace">
         <aside className="port-sidebar" aria-label="Secciones del juego">
@@ -1767,7 +1720,6 @@ export function DashboardPage() {
                     : item.label;
                   const rescueAlert = item.id === "missions" && hasUnseenRescueMissions;
                   const probeReadyAlert = item.id === "ship" && notificationReadyProbeStatuses.length > 0;
-                  const supplyAlert = item.id === "ship" && supplyNotificationResources.length > 0;
                   const carrierAlert = item.id === "carrier" && unreadCarrierPortSignals.length > 0;
                   const carrierLastCall = unreadCarrierPortSignals.some((signal) => signal.phase === "last_call");
                   const carrierAlertLabel = unreadCarrierPortSignals
@@ -1781,40 +1733,28 @@ export function DashboardPage() {
                     : carrierAlert
                       ? `${group.label} · ${visibleItemLabel} · ${carrierAlertLabel}`
                       : `${group.label} · ${visibleItemLabel}`;
-                  const supplyAlertTone = supplyNotificationResources.length === 1
-                    ? " is-supply-alert--" + supplyNotificationResources[0]
-                    : " is-supply-alert--multiple";
                   const Icon = rescueAlert
                     ? Siren
                     : probeReadyAlert
                       ? Satellite
-                      : supplyAlert
-                        ? supplyNotificationResources.length === 1
-                          ? supplyResourceIcons[supplyNotificationResources[0]]
-                          : Bell
-                        : carrierAlert
-                          ? carrierLastCall ? PlaneTakeoff : PlaneLanding
-                          : item.icon;
+                      : carrierAlert
+                        ? carrierLastCall ? PlaneTakeoff : PlaneLanding
+                        : item.icon;
                   const selected = activeSection === item.id;
 
                   return (
                     <button
                       key={item.id}
                       type="button"
-                      className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}${probeReadyAlert ? " is-probe-ready-alert" : ""}${supplyAlert ? " is-supply-alert" + supplyAlertTone : ""}${carrierAlert ? " is-carrier-alert" + (carrierLastCall ? " is-carrier-alert--last-call" : "") : ""}`}
+                      className={`port-sidebar__button${selected ? " is-active" : ""}${rescueAlert ? " is-rescue-alert" : ""}${probeReadyAlert ? " is-probe-ready-alert" : ""}${carrierAlert ? " is-carrier-alert" + (carrierLastCall ? " is-carrier-alert--last-call" : "") : ""}`}
                       aria-label={rescueAlert
                         ? "Misiones: nueva señal de rescate"
                         : probeReadyAlert
                           ? "Registro de la nave: sonda lista para ser recogida"
-                          : supplyAlert
-                            ? "Registro de la nave: reservas bajas de " + supplyNotificationResources.map((resource) => supplyResourceLabels[resource]).join(", ")
-                            : carrierAlert ? "Porta-naves: " + carrierAlertLabel : visibleItemLabel}
+                          : carrierAlert ? "Porta-naves: " + carrierAlertLabel : visibleItemLabel}
                       aria-pressed={selected}
                       title={sidebarTitle}
-                      onClick={() => {
-                        if (supplyAlert) setSupplyAlertExpandSignal((current) => current + 1);
-                        setActiveSection(item.id);
-                      }}
+                      onClick={() => setActiveSection(item.id)}
                     >
                       <Icon size={19} strokeWidth={1.7} />
                     </button>
