@@ -18324,7 +18324,20 @@ input:focus-visible {
 }
 .port-ship-profile__views button:disabled { opacity:.32; cursor:not-allowed; }
 .port-ship-profile__views button:focus-visible { outline:1px solid var(--spacetica-ui-neon); outline-offset:3px; }
-.ship-integrity__upgrade-actions { display:flex; align-items:center; gap:7px; }
+.ship-integrity__upgrade-actions {
+  position:absolute;
+  right:7px;
+  bottom:6px;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-end;
+  gap:7px;
+}
+.ship-integrity__upgrade-actions .ship-integrity__upgrade {
+  position:static;
+  inset:auto;
+}
 .ship-integrity__uninstall {
   display:inline-flex; width:19px; height:19px; align-items:center; justify-content:center;
   padding:0; border:0; background:transparent; color:var(--spacetica-ui-text-muted); cursor:pointer; opacity:.78;
