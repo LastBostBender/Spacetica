@@ -139,6 +139,7 @@ export type WarehouseInventory = {
   cargoItems: CargoItem[];
   packagedModules: ShipModule[];
   probeInventory: ProbeInventoryItem[];
+  storedProbeInstances: ProbeInstanceSummary[];
 };
 
 type Loadout = {
@@ -332,6 +333,7 @@ export function ShipLoadoutPanel({
   onRegisterRefillAvailability,
   onFoodControlsChange,
   onRegisterModuleRemoval,
+  onWarehouseInventoryChange,
 }: {
   shipId: string;
   canUnpack: boolean;
@@ -406,7 +408,7 @@ export function ShipLoadoutPanel({
         onModulesChange(nextLoadout.modules);
         onStorageDetailsChange({ cargo: nextLoadout.cargo, liquid_tanks: nextLoadout.liquid_tanks });
         onMdasModulesChange(nextLoadout.mdas_modules);
-        onWarehouseInventoryChange({ cargoItems: nextLoadout.cargo.items, packagedModules: nextLoadout.packaged_modules, probeInventory: nextLoadout.probe_inventory });
+        onWarehouseInventoryChange({ cargoItems: nextLoadout.cargo.items, packagedModules: nextLoadout.packaged_modules, probeInventory: nextLoadout.probe_inventory, storedProbeInstances: nextLoadout.stored_probe_instances });
         setError(null);
       }
     } catch (loadException) {
