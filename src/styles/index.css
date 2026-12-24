@@ -18299,7 +18299,51 @@ input:focus-visible {
   --ship-profile-state-broken: #A13F35;
 }
 
-/* Ship profile: fixed header/footer with an independently scrollable content region. */
+/* Ship profile: fixed telemetry column; only the module list scrolls. */
+.port-ship-profile { overflow:hidden; }
+.port-ship-profile__body {
+  display:flex;
+  min-width:0;
+  min-height:0;
+  flex:1 1 auto;
+  flex-direction:column;
+  gap:12px;
+  overflow:hidden;
+  padding:0 3px 0 0;
+}
+.port-ship-profile__columns {
+  display:grid;
+  min-width:0;
+  min-height:0;
+  flex:1 1 auto;
+  grid-template-columns:minmax(116px,.9fr) minmax(0,1.1fr);
+  align-items:start;
+  gap:14px;
+  padding:4px 2px 10px;
+}
+.port-ship-profile__resources {
+  height:332px;
+  min-height:332px;
+  align-self:start;
+  flex:0 0 332px;
+}
+.port-ship-profile__modules {
+  min-width:0;
+  min-height:0;
+  height:100%;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:1px 5px 14px 0;
+  scrollbar-width:thin;
+  scrollbar-color:#586D8F transparent;
+}
+.port-ship-profile__modules > .ship-integrity {
+  min-height:0;
+  align-self:flex-start;
+}
+
+/* Ship profile: fixed header/footer with independent module-list scrolling. */
 .port-ship-profile { overflow: hidden; }
 .port-ship-profile__heading { flex: 0 0 auto; }
 .port-ship-profile__body {
