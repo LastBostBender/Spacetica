@@ -18390,3 +18390,91 @@ input:focus-visible {
 .ship-integrity__uninstall:focus-visible { outline:1px solid var(--spacetica-ui-neon); outline-offset:3px; }
 
 .ship-integrity__storage-module-action { display:inline-flex; align-items:center; gap:5px; }
+
+
+/* Warehouse: one tile per stored type, with a single expandable full-row detail. */
+.port-ship-profile__body.is-warehouse { overflow:hidden; }
+.port-ship-profile__loadout.is-hidden { display:none !important; }
+.ship-warehouse {
+  display:grid; min-width:0; min-height:0; height:100%; flex:1 1 auto;
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:4px 2px 8px;
+}
+.ship-warehouse__column {
+  display:flex; min-width:0; min-height:0; height:100%; flex-direction:column; gap:7px;
+  overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:var(--spacetica-ui-text-muted) transparent;
+}
+.ship-warehouse__column h2 {
+  flex:0 0 auto; margin:0; padding:0 2px 5px;
+  border-bottom:1px solid color-mix(in srgb,var(--spacetica-ui-border) 72%,transparent);
+  color:var(--spacetica-ui-text-secondary); font-size:calc(9px * var(--spacetica-font-scale,1));
+  font-weight:650; letter-spacing:.08em; text-transform:uppercase;
+}
+.ship-warehouse__grid {
+  display:grid; min-width:0; grid-template-columns:repeat(4,minmax(0,1fr));
+  align-content:start; gap:6px;
+}
+.ship-warehouse__entry { display:contents; }
+.ship-warehouse__item {
+  position:relative; display:flex; min-width:0; aspect-ratio:1;
+  align-items:center; justify-content:center; padding:4px 3px 12px; overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--warehouse-generation-color) var(--warehouse-node-strength,34%),var(--spacetica-ui-border));
+  border-radius:2px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--warehouse-generation-color) var(--warehouse-tint-strength,8%),transparent),transparent 72%);
+  color:var(--warehouse-generation-color); cursor:pointer;
+  transition:border-color 140ms ease,background 140ms ease,filter 140ms ease;
+}
+.ship-warehouse__item:focus-visible { outline:1px solid var(--warehouse-node-color,var(--spacetica-ui-neon)); outline-offset:2px; }
+.ship-warehouse__item:hover,
+.ship-warehouse__item[aria-expanded="true"] {
+  border-color:var(--warehouse-node-color,var(--warehouse-generation-color));
+  background:color-mix(in srgb,var(--warehouse-generation-color) 12%,transparent);
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--warehouse-generation-color) 28%,transparent));
+}
+.ship-warehouse__item-icon { color:var(--warehouse-node-color,var(--warehouse-generation-color)); }
+.ship-warehouse__quantity {
+  position:absolute; right:3px; bottom:2px; max-width:calc(100% - 5px); overflow:hidden;
+  color:var(--spacetica-ui-text-secondary); font-size:calc(6px * var(--spacetica-font-scale,1));
+  line-height:1.1; text-align:right; text-overflow:ellipsis; white-space:nowrap;
+}
+.ship-warehouse__item--update { border-style:dashed; }
+.ship-warehouse__item--update .ship-warehouse__item-icon { stroke-dasharray:3 2; }
+.ship-warehouse__detail {
+  display:flex; min-width:0; min-height:25px; grid-column:1 / -1; align-items:center;
+  flex-wrap:wrap; gap:4px; padding:4px 6px;
+  border-bottom:1px solid color-mix(in srgb,var(--warehouse-node-color,var(--warehouse-generation-color)) 52%,transparent);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--warehouse-generation-color) 8%,transparent),transparent);
+  color:var(--spacetica-ui-text-secondary); font-size:calc(8px * var(--spacetica-font-scale,1)); line-height:1.25;
+}
+.ship-warehouse__detail strong { color:var(--spacetica-ui-text); font-weight:650; }
+.ship-warehouse__item[data-generation="1"] { --warehouse-generation-color:#F2EBDD; --warehouse-tint-strength:8%; }
+.ship-warehouse__item[data-generation="2"] { --warehouse-generation-color:#95C69B; --warehouse-tint-strength:11%; }
+.ship-warehouse__item[data-generation="3"] { --warehouse-generation-color:#8DBBC6; --warehouse-tint-strength:11%; }
+.ship-warehouse__item[data-generation="4"] { --warehouse-generation-color:#D4ADBD; --warehouse-tint-strength:12%; }
+.ship-warehouse__item[data-generation="5"] { --warehouse-generation-color:#F0A18E; --warehouse-tint-strength:11%; }
+.ship-warehouse__item[data-generation="6"] { --warehouse-generation-color:#E6B06B; --warehouse-tint-strength:11%; }
+.ship-warehouse__item[data-node="1"] { --warehouse-node-strength:48%; }
+.ship-warehouse__item[data-node="2"] { --warehouse-node-strength:58%; }
+.ship-warehouse__item[data-node="3"] { --warehouse-node-strength:66%; }
+.ship-warehouse__item[data-branch="agriculture"] { --warehouse-node-color:#95C69B; }
+.ship-warehouse__item[data-branch="engineering"] { --warehouse-node-color:#8DBBC6; }
+.ship-warehouse__item[data-branch="science"] { --warehouse-node-color:#D4ADBD; }
+.ship-warehouse__item[data-branch="warfare"] { --warehouse-node-color:#F0A18E; }
+.ship-warehouse__item[data-branch="defense"] { --warehouse-node-color:#E6B06B; }
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-generation="1"] { --warehouse-generation-color:#59645A; }
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-generation="2"] { --warehouse-generation-color:#48694F; }
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-generation="3"] { --warehouse-generation-color:#3F6B78; }
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-generation="4"] { --warehouse-generation-color:#78576C; }
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-generation="5"] { --warehouse-generation-color:#9D493E; }
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-generation="6"] { --warehouse-generation-color:#855022; }
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-branch="agriculture"] { --warehouse-node-color:#48694F; }
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-branch="engineering"] { --warehouse-node-color:#3F6B78; }
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-branch="science"] { --warehouse-node-color:#78576C; }
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-branch="warfare"] { --warehouse-node-color:#9D493E; }
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-branch="defense"] { --warehouse-node-color:#855022; }
+@media(max-width:360px) {
+  .ship-warehouse { gap:6px; }
+  .ship-warehouse__grid { gap:4px; }
+  .ship-warehouse__quantity { font-size:calc(5px * var(--spacetica-font-scale,1)); }
+  .ship-warehouse__item-icon { width:19px; height:19px; }
+}
