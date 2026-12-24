@@ -1,7 +1,7 @@
 import { Box, Droplets, Fuel, Shield, Utensils } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Ship } from "../../types/database";
-import { formatDisplayNumber } from "../../lib/numberFormat";
+import { formatDisplayNumber, formatDisplayPercentage } from "../../lib/numberFormat";
 import { formatFuelQuantity, shipResourcePercentage, shipResourcePercentageValue } from "../../lib/shipResources";
 
 type ShipResource = {
@@ -31,7 +31,7 @@ const gaugeTicks = Array.from({ length: 33 }, (_, index) => {
 function ResourceGauge({ resource }: { resource: ShipResource }) {
   const percentage = shipResourcePercentage(resource.current, resource.maximum);
   const percentageValue = shipResourcePercentageValue(resource.current, resource.maximum);
-  const formattedPercentage = String(Math.round(percentage));
+  const formattedPercentage = formatDisplayPercentage(percentage);
   const activeTickCount = Math.round((percentage / 100) * gaugeTicks.length);
 
   return (
