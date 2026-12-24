@@ -1937,7 +1937,7 @@ export function DashboardPage() {
             <MarketPanel
               canTrade={
                 isDockedAtPlanet
-                && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
+                && !["reserved", "boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
               }
               planetName={currentPlanetName}
               systemCoordinate={coordinate}
@@ -1958,7 +1958,7 @@ export function DashboardPage() {
             <WorkshopPanel
               canTrade={
                 isDockedAtPlanet
-                && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
+                && !["reserved", "boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
               }
               planetName={currentPlanetName}
               systemCoordinate={coordinate}
@@ -1973,7 +1973,7 @@ export function DashboardPage() {
               system={system ? { x: system.x, y: system.y, z: system.z } : null}
               canRecruit={
                 isAtJumpPort
-                && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")
+                && !["reserved", "boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
               }
               isAtJumpPort={isAtJumpPort}
               hasCrew={hasOwnedCrew}
@@ -2033,7 +2033,7 @@ export function DashboardPage() {
               <ShipLoadoutPanel
                 shipId={ship.id}
                 canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
-                canRefillFuel={(isDockedAtPlanet || Boolean(activeFuelTrip) || isInPlanetarySpace || isInInterplanetaryZone) && !["reserved", "boarded", "in_transit"].includes(carrierReservation?.status ?? "")}
+                canRefillFuel={(isDockedAtPlanet || Boolean(activeFuelTrip) || isInPlanetarySpace || isInInterplanetaryZone) && !["reserved", "boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")}
                 canManageModules={isDockedAtPlanet}
                 isInFlight={Boolean(activeFuelTrip)}
                 currentProbeLocation={currentProbeLocation}
@@ -2071,7 +2071,7 @@ export function DashboardPage() {
             </div>
             {showInterstellarJumpScreen ? (
               <InterstellarJumpScreen
-                reservation={carrierReservation!}
+                reservation={currentCarrierReservation!}
                 now={now}
               />
             ) : null}
