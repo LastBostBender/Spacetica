@@ -1933,7 +1933,8 @@ export type Database = {
           },
         ]
       }
-              Row: {
+      ship_rescue_missions: {
+        Row: {
           accepted_at: string | null
           accepted_by_player_id: string | null
           coordinate: string
