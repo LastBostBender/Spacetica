@@ -1991,6 +1991,7 @@ export function DashboardPage() {
                 shipId={ship.id}
                 canUnpack={isDockedAtPlanet || Boolean(activeFuelTrip)}
                 canManageModules={isDockedAtPlanet}
+                onboardCrewCount={activeCrewCount}
                 isInFlight={Boolean(activeFuelTrip)}
                 currentProbeLocation={currentProbeLocation}
                 onShipUpdated={handleShipLoadoutUpdated}
