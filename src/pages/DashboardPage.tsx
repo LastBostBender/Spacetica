@@ -422,6 +422,8 @@ export function DashboardPage() {
   const [rescueBoardShipId, setRescueBoardShipId] = useState<string | null>(null);
   const currentRescueBoard = rescueBoardShipId === ship?.id ? rescueBoard : EMPTY_RESCUE_MISSION_BOARD;
   const [viewedRescueMissionIds, setViewedRescueMissionIds] = useState<string[]>([]);
+  const [viewedRescueMissionOwnerId, setViewedRescueMissionOwnerId] = useState<string | null>(null);
+  const currentViewedRescueMissionIds = viewedRescueMissionOwnerId === user?.id ? viewedRescueMissionIds : [];
   const [deployedProbeStatuses, setDeployedProbeStatuses] = useState<DeployedProbeStatus[]>([]);
   const [shipFoodControls, setShipFoodControls] = useState<ShipFoodControls | null>(null);
   const handleProbeStatusChange = useCallback((probes: DeployedProbeStatus[]) => {
@@ -445,7 +447,7 @@ export function DashboardPage() {
     setDismissedCarrierSignalKeys((current) => Array.from(new Set([...current, ...keys])).slice(-500));
   }, []);
   const unseenRescueMissions = currentRescueBoard.available_rescue_missions.filter(
-    (mission) => !viewedRescueMissionIds.includes(mission.id),
+    (mission) => !currentViewedRescueMissionIds.includes(mission.id),
   );
   const hasUnseenRescueMissions = unseenRescueMissions.length > 0;
   const crewAccessAtJumpPort = Boolean(
@@ -740,13 +742,14 @@ export function DashboardPage() {
   ]);
 
   useEffect(() => {
-    if (activeSection !== "missions" || currentRescueBoard.available_rescue_missions.length === 0) return;
+    if (activeSection !== "missions" || !user?.id || currentRescueBoard.available_rescue_missions.length === 0) return;
+    setViewedRescueMissionOwnerId(user.id);
     setViewedRescueMissionIds((current) => {
       const next = new Set(current);
       currentRescueBoard.available_rescue_missions.forEach((mission) => next.add(mission.id));
       return next.size === current.length ? current : Array.from(next);
     });
-  }, [activeSection, currentRescueBoard]);
+  }, [activeSection, currentRescueBoard, user?.id]);
 
   useEffect(() => {
     if (!ship || !user) {
