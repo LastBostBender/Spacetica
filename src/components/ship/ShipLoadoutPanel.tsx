@@ -235,61 +235,6 @@ function moduleCapacity(module: ShipModule): string | null {
   return null;
 }
 
-function moduleRemovalBlocker(
-  loadout: Loadout,
-  module: ShipModule,
-  canManageModules: boolean,
-  onboardCrewCount: number | null,
-): string | null {
-  if (!canManageModules) return "SHIP_NOT_DOCKED_AT_PLANET";
-
-  const familyCount = loadout.modules.filter((item) => item.family === module.family).length;
-  const canRemoveFamily = module.family === "cargo_bay"
-    || module.family === "liquid_tank"
-    || module.family === "mdas"
-    || module.family === "research"
-    || module.family === "fabrication"
-    || familyCount > 1;
-  if (!canRemoveFamily) return "MODULE_FAMILY_REQUIRED";
-
-  const mdas = module.family === "mdas"
-    ? loadout.mdas_modules.find((item) => item.id === module.id)
-    : null;
-  if (mdas?.slots.some((slot) => slot.instance.status === "deployed")) {
-    return "PROBE_DEPLOYED_CANNOT_REMOVE_MDAS";
-  }
-
-  const liquidTank = module.family === "liquid_tank"
-    ? loadout.liquid_tanks.find((tank) => tank.id === module.id)
-    : null;
-  if ((liquidTank?.quantity_l ?? 0) > 0) return "MODULE_RESOURCE_CAPACITY_IN_USE";
-
-  const isLastCargoBay = module.family === "cargo_bay" && familyCount === 1;
-  const integratedProbeVolume = mdas?.slots.reduce((sum, slot) => sum + slot.cargo_volume_m3, 0) ?? 0;
-  const usedAfterRemoval = isLastCargoBay
-    ? loadout.cargo.used_m3
-    : loadout.cargo.used_m3 + module.packaged_volume_m3 + integratedProbeVolume;
-  const cargoCapacityAfterRemoval = Math.max(0, loadout.cargo.capacity_m3 - module.cargo_capacity_m3);
-  const fuelCapacityAfterRemoval = Math.max(1, loadout.fuel.maximum - module.fuel_capacity);
-  const foodCapacityAfterRemoval = Math.max(1, loadout.food.maximum - module.food_capacity);
-  const waterCapacityAfterRemoval = Math.max(1, loadout.water.maximum - module.water_capacity);
-
-  if (usedAfterRemoval > cargoCapacityAfterRemoval + 0.000001) return "INSUFFICIENT_CARGO_CAPACITY";
-  if (loadout.fuel.current > fuelCapacityAfterRemoval) return "MODULE_RESOURCE_CAPACITY_IN_USE";
-  if (loadout.food.current > foodCapacityAfterRemoval) return "MODULE_RESOURCE_CAPACITY_IN_USE";
-  if (loadout.water.current > waterCapacityAfterRemoval) return "MODULE_RESOURCE_CAPACITY_IN_USE";
-
-  if (module.crew_capacity > 0) {
-    if (onboardCrewCount === null) return "CREW_CAPACITY_NOT_VERIFIED";
-    const crewCapacityAfterRemoval = loadout.modules
-      .filter((item) => item.id !== module.id)
-      .reduce((total, item) => total + Math.max(0, item.crew_capacity ?? 0), 0);
-    if (onboardCrewCount > crewCapacityAfterRemoval) return "MODULE_CREW_CAPACITY_IN_USE";
-  }
-
-  return null;
-}
-
 function moduleOperationErrorMessage(message: string): string {
   if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "Acopla la nave a un planeta para gestionar módulos.";
   if (message.includes("INSUFFICIENT_HULL_VOLUME")) return "El casco no dispone de volumen físico suficiente.";
@@ -371,7 +316,6 @@ export function ShipLoadoutPanel({
   shipId,
   canUnpack,
   canManageModules,
-  onboardCrewCount,
   isInFlight,
   currentProbeLocation,
   onShipUpdated,
@@ -386,7 +330,6 @@ export function ShipLoadoutPanel({
   shipId: string;
   canUnpack: boolean;
   canManageModules: boolean;
-  onboardCrewCount: number | null;
   isInFlight: boolean;
   currentProbeLocation: {
     system_x: number;
@@ -410,6 +353,7 @@ export function ShipLoadoutPanel({
   const [busyGood, setBusyGood] = useState<string | null>(null);
   const [busyModule, setBusyModule] = useState<string | null>(null);
   const [busyModuleAction, setBusyModuleAction] = useState<"install" | "remove" | null>(null);
+  const [removableModuleIds, setRemovableModuleIds] = useState<string[]>([]);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [probeCycleSelections, setProbeCycleSelections] = useState<Record<string, number>>({});
   const [tankSelections, setTankSelections] = useState<Record<string, string>>({});
@@ -537,19 +481,35 @@ export function ShipLoadoutPanel({
   }
 
   useEffect(() => {
-    if (!loadout) {
+    let active = true;
+    if (!loadout || !canManageModules) {
+      setRemovableModuleIds([]);
       onRegisterModuleRemoval([], null);
-      return;
+      return () => { active = false; };
     }
-    const removableIds = loadout.modules
-      .filter((module) => moduleRemovalBlocker(loadout, module, canManageModules, onboardCrewCount) === null)
-      .map((module) => module.id);
-    onRegisterModuleRemoval(removableIds, async (moduleId) => {
-      const module = loadout.modules.find((item) => item.id === moduleId);
-      if (module) await removeModule(module);
-    });
-    return () => onRegisterModuleRemoval([], null);
-  }, [loadout, canManageModules, onboardCrewCount, onRegisterModuleRemoval]);
+
+    const refreshRemovalAvailability = async () => {
+      const { data, error: availabilityError } = await supabase.rpc("get_ship_module_removal_availability");
+      if (!active) return;
+      const payload = data && typeof data === "object" && !Array.isArray(data)
+        ? data as { removable_module_ids?: unknown }
+        : null;
+      const removableIds = !availabilityError && Array.isArray(payload?.removable_module_ids)
+        ? payload.removable_module_ids.filter((id): id is string => typeof id === "string")
+        : [];
+      setRemovableModuleIds(removableIds);
+      onRegisterModuleRemoval(removableIds, async (moduleId) => {
+        const module = loadout.modules.find((item) => item.id === moduleId);
+        if (module) await removeModule(module);
+      });
+    };
+
+    void refreshRemovalAvailability();
+    return () => {
+      active = false;
+      onRegisterModuleRemoval([], null);
+    };
+  }, [loadout, canManageModules, onRegisterModuleRemoval]);
 
   async function removeModule(module: ShipModule) {
     if (!canManageModules || busyModule !== null) return;
@@ -1053,7 +1013,7 @@ export function ShipLoadoutPanel({
           {loadout.modules.map((module) => {
             const Icon = familyIcons[module.family] ?? Package;
             const capacity = moduleCapacity(module);
-            const removalBlocker = moduleRemovalBlocker(loadout, module, canManageModules, onboardCrewCount);
+            const canRemove = removableModuleIds.includes(module.id);
             return (
               <article className="ship-module" key={module.id}>
                 <Icon size={16} strokeWidth={1.7} />
@@ -1061,7 +1021,7 @@ export function ShipLoadoutPanel({
                   <strong>{module.name}</strong>
                   <span>{format(module.physical_volume_m3)} m³ instalados{capacity ? " · " + capacity : ""}</span>
                 </div>
-                {removalBlocker === null ? (
+                {canRemove ? (
                   <div className="ship-module__actions">
                     <button
                       type="button"
