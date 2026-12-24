@@ -2020,7 +2020,7 @@ export function DashboardPage() {
               </div>
             ) : null}
             {shipProfileView === "warehouse" ? (
-              <WarehousePanel inventory={shipWarehouseInventory} />
+              <WarehousePanel inventory={shipWarehouseInventory} tanks={shipStorageDetails.liquid_tanks} />
             ) : null}
             </div>
             <footer className="port-ship-profile__views crew-research__branches" aria-label="Vistas de la nave">
