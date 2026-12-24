@@ -41,13 +41,14 @@ import { WarehousePanel } from "../components/ship/WarehousePanel";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { ShipIntegrityPanel, type ShipIntegrityModule, type ShipStorageDetails, type ShipCrewBerth } from "../components/ship/ShipIntegrityPanel";
 import { ProbeReadyAlerts, type DeployedProbeStatus } from "../components/ship/ProbeReadyAlerts";
+import { RescueMissionAlerts } from "../components/missions/RescueMissionAlerts";
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
 import { SettingsDialog } from "../components/settings/SettingsDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useShip } from "../hooks/useShip";
 import { useServerClock } from "../hooks/useServerClock";
 import { formatFuelQuantity, shipResourcePercentage } from "../lib/shipResources";
-import { formatDisplayNumber } from "../lib/numberFormat";
+import { formatDisplayNumber, formatDisplayPercentage } from "../lib/numberFormat";
 import { supabase } from "../lib/supabase";
 import { withWindowContext } from "../lib/navigation";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../lib/backendErrors";
@@ -183,7 +184,7 @@ function ResourceIndicator({
   blinkBelowThreshold?: boolean;
 }) {
   const percentage = resourcePercentage(current, maximum);
-  const formattedPercentage = String(Math.round(percentage));
+  const formattedPercentage = formatDisplayPercentage(percentage);
 
   return (
     <div
@@ -443,9 +444,10 @@ export function DashboardPage() {
   const dismissCarrierPortSignals = useCallback((keys: string[]) => {
     setDismissedCarrierSignalKeys((current) => Array.from(new Set([...current, ...keys])).slice(-500));
   }, []);
-  const hasUnseenRescueMissions = currentRescueBoard.available_rescue_missions.some(
+  const unseenRescueMissions = currentRescueBoard.available_rescue_missions.filter(
     (mission) => !viewedRescueMissionIds.includes(mission.id),
   );
+  const hasUnseenRescueMissions = unseenRescueMissions.length > 0;
   const crewAccessAtJumpPort = Boolean(
     ship
     && system
@@ -1511,7 +1513,7 @@ export function DashboardPage() {
   );
   const isDockedAtPlanet = !hangarLoading
     && carrierReservationReadyForCurrentShip
-    && !["reserved", "boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
+    && !["boarded", "in_transit"].includes(currentCarrierReservation?.status ?? "")
     && !activeTravel
     && interplanetaryTravel?.completed_at !== null
     && !isInInterplanetaryZone
@@ -1750,6 +1752,11 @@ export function DashboardPage() {
           shipId={ship.id}
           notificationPreferences={notificationPreferences.probes}
           onProbeStatusChange={handleProbeStatusChange}
+        />
+        <RescueMissionAlerts
+          missions={unseenRescueMissions}
+          now={now}
+          onOpenMissions={() => setActiveSection("missions")}
         />
       </div>
 
