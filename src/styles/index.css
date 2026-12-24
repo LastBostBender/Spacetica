@@ -18283,3 +18283,18 @@ input:focus-visible {
 :root[data-spacetica-theme="light"] .ship-food-option.is-mounted .ship-food-option__status {
   filter: none;
 }
+
+
+/* Final ship-profile spacing and light-theme state separation. */
+.port-ship-profile__resources .ship-resource-grid {
+  row-gap: 8px;
+  grid-template-rows: repeat(5, minmax(58px, 1fr));
+}
+
+:root[data-spacetica-theme="light"] .port-ship-profile {
+  --ship-profile-state-working: #68736D;
+  --ship-profile-state-complete: #247A3B;
+  --ship-profile-state-stored: #176B9A;
+  --ship-profile-state-loaded: #875018;
+  --ship-profile-state-broken: #A13F35;
+}
