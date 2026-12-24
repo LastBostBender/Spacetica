@@ -904,6 +904,7 @@ function InterplanetaryZonesView({
 }) {
   const [selection, setSelection] = useState<ZoneCellSelection | null>(null);
   const activeTrip = interplanetaryTravel?.completed_at === null
+      && interplanetaryTravel.status !== "out_of_fuel"
     ? interplanetaryTravel
     : null;
   const hasFuelToNavigate = Number(ship.fuel) > 0;
@@ -1273,7 +1274,9 @@ export function HangarPanel(props: HangarPanelProps) {
     props.ship.local_zone_coordinate
     || (!hasFuel && driftCoordinate),
   );
-  const content = props.activeTravel
+  const pausedPlanetaryTravel = props.activeTravel?.status === "out_of_fuel"
+    && props.activeTravel.completed_at === null;
+  const content = props.activeTravel && !pausedPlanetaryTravel
     ? <TransitView {...props} />
     : view === "zones"
       ? (
@@ -1297,6 +1300,7 @@ export function HangarPanel(props: HangarPanelProps) {
       )
       : <PlanetaryTravelView
           {...props}
+          activeTravel={pausedPlanetaryTravel ? null : props.activeTravel}
           driftStartedAt={driftStartedAt}
           driftCoordinate={driftCoordinate}
           driftReferencePlanetNumber={driftReferencePlanetNumber}
