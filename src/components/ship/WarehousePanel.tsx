@@ -86,13 +86,28 @@ export function WarehousePanel({ inventory }: { inventory: WarehouseInventory | 
       };
     });
 
-    const probes: WarehouseCardItem[] = inventory.probeInventory.map((item) => ({
-      id: "probe:" + item.probe_code,
+    const probeGroups = new Map<string, { name: string; quantity: number; volumeM3: number }>();
+    for (const item of inventory.probeInventory) {
+      const current = probeGroups.get(item.probe_code) ?? { name: item.name, quantity: 0, volumeM3: 0 };
+      current.quantity += Number(item.quantity);
+      current.volumeM3 += Number(item.total_volume_m3);
+      probeGroups.set(item.probe_code, current);
+    }
+    for (const probe of inventory.storedProbeInstances) {
+      const current = probeGroups.get(probe.probe_code) ?? {
+        name: probe.probe_name, quantity: 0, volumeM3: 0,
+      };
+      current.quantity += 1;
+      current.volumeM3 += Number(probe.cargo_volume_m3);
+      probeGroups.set(probe.probe_code, current);
+    }
+    const probes: WarehouseCardItem[] = Array.from(probeGroups.entries()).map(([code, item]) => ({
+      id: "probe:" + code,
       name: item.name,
-      quantity: Number(item.quantity),
+      quantity: item.quantity,
       unit: "sondas",
-      volumeM3: Number(item.total_volume_m3),
-      generation: generationByCode[item.probe_code] ?? 1,
+      volumeM3: item.volumeM3,
+      generation: generationByCode[code] ?? 1,
       branch: "engineering",
       node: null,
       kind: "refined",
