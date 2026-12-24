@@ -1,0 +1,164 @@
+import { useEffect, useMemo, useState } from "react";
+import { Box, Component, Package, Package2 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { supabase } from "../../lib/supabase";
+import { formatDisplayNumber } from "../../lib/numberFormat";
+import type { WarehouseInventory } from "./ShipLoadoutPanel";
+
+type NodeOrigin = { branch: string; rank: number; node: number; kind: "raw" | "refined" };
+type WarehouseCardItem = {
+  id: string; name: string; quantity: number; unit: string; volumeM3: number;
+  generation: number; branch: string | null; node: number | null;
+  kind: "raw" | "refined" | "update" | "module"; Icon: LucideIcon;
+};
+
+const nodeOrigins: Record<string, NodeOrigin> = {
+  water: { branch: "agriculture", rank: 1, node: 0, kind: "raw" },
+  freeze_dried_protein: { branch: "agriculture", rank: 1, node: 1, kind: "refined" },
+  synthetic_pizza: { branch: "agriculture", rank: 1, node: 1, kind: "refined" },
+  spatial_viscosity: { branch: "agriculture", rank: 1, node: 1, kind: "raw" },
+  cobrelite_plate: { branch: "defense", rank: 1, node: 1, kind: "refined" },
+  cobrelite_pipe: { branch: "engineering", rank: 1, node: 1, kind: "refined" },
+  cobrelite_screw: { branch: "engineering", rank: 1, node: 1, kind: "refined" },
+  engine_drip_retrofeeder: { branch: "engineering", rank: 1, node: 1, kind: "refined" },
+  cobrelite_bar: { branch: "science", rank: 1, node: 1, kind: "refined" },
+  copper_ore: { branch: "science", rank: 1, node: 1, kind: "raw" },
+  petreoro: { branch: "science", rank: 1, node: 1, kind: "raw" },
+  cobrelite_ammunition: { branch: "warfare", rank: 1, node: 1, kind: "refined" },
+};
+
+function quantityUnit(unit: string): string {
+  if (unit === "unit") return "un";
+  if (unit === "package") return "paq";
+  return unit;
+}
+
+function isModuleUpdate(category: string, functionalType: string): boolean {
+  const normalized = (category + " " + functionalType).toLowerCase();
+  return normalized.includes("upgrade") || normalized.includes("update");
+}
+
+export function WarehousePanel({ inventory }: { inventory: WarehouseInventory | null }) {
+  const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
+  const [generationByCode, setGenerationByCode] = useState<Record<string, number>>({});
+
+  const catalogCodes = useMemo(() => Array.from(new Set([
+    ...(inventory?.cargoItems ?? []).map((item) => item.good_code),
+    ...(inventory?.probeInventory ?? []).map((item) => item.probe_code),
+  ])).sort(), [inventory]);
+
+  useEffect(() => {
+    let active = true;
+    if (catalogCodes.length === 0) {
+      setGenerationByCode({});
+      return () => { active = false; };
+    }
+    void supabase.from("goods").select("code,generation").in("code", catalogCodes).then(({ data, error }) => {
+      if (!active) return;
+      if (error || !data) {
+        setGenerationByCode({});
+        return;
+      }
+      setGenerationByCode(Object.fromEntries(data.map((item) => [item.code, Number(item.generation)])));
+    });
+    return () => { active = false; };
+  }, [catalogCodes]);
+
+  const items = useMemo<WarehouseCardItem[]>(() => {
+    if (!inventory) return [];
+    const goods: WarehouseCardItem[] = inventory.cargoItems.map((item) => {
+      const origin = nodeOrigins[item.good_code];
+      const update = isModuleUpdate(item.category, item.functional_type);
+      const kind = update ? "update" : origin?.kind ?? (
+        item.category === "equipment" || item.category === "warfare" ? "refined" : "raw"
+      );
+      return {
+        id: "good:" + item.good_code,
+        name: item.name,
+        quantity: Number(item.quantity),
+        unit: quantityUnit(item.quantity_unit),
+        volumeM3: Number(item.total_volume_m3),
+        generation: generationByCode[item.good_code] ?? origin?.rank ?? 1,
+        branch: origin?.branch ?? item.branch ?? null,
+        node: origin?.node ?? null,
+        kind,
+        Icon: kind === "update" ? Box : kind === "refined" ? Package2 : Package,
+      };
+    });
+
+    const probes: WarehouseCardItem[] = inventory.probeInventory.map((item) => ({
+      id: "probe:" + item.probe_code,
+      name: item.name,
+      quantity: Number(item.quantity),
+      unit: "sondas",
+      volumeM3: Number(item.total_volume_m3),
+      generation: generationByCode[item.probe_code] ?? 1,
+      branch: "engineering",
+      node: null,
+      kind: "refined",
+      Icon: Package2,
+    }));
+
+    const groupedModules = new Map<string, typeof inventory.packagedModules>();
+    for (const module of inventory.packagedModules) {
+      const group = groupedModules.get(module.module_code) ?? [];
+      group.push(module);
+      groupedModules.set(module.module_code, group);
+    }
+    const modules: WarehouseCardItem[] = Array.from(groupedModules.entries()).map(([code, group]) => ({
+      id: "module:" + code,
+      name: group[0].name,
+      quantity: group.length,
+      unit: "mód.",
+      volumeM3: group.reduce((sum, module) => sum + Number(module.packaged_volume_m3), 0),
+      generation: Number(group[0].generation) || 1,
+      branch: null,
+      node: null,
+      kind: "module",
+      Icon: Component,
+    }));
+
+    return [...goods, ...probes, ...modules].sort((a, b) => (
+      a.generation - b.generation || (a.node ?? 0) - (b.node ?? 0) || a.name.localeCompare(b.name, "es")
+    ));
+  }, [inventory, generationByCode]);
+
+  return (
+    <section className="ship-warehouse" aria-label="Almacenes de la nave">
+      <div className="ship-warehouse__column ship-warehouse__column--containers">
+        <h2>Contenedores</h2>
+        <div className="ship-warehouse__grid">
+          {items.map((item) => {
+            const expanded = expandedItemId === item.id;
+            const Icon = item.Icon;
+            return (
+              <div className="ship-warehouse__entry" key={item.id}>
+                <button
+                  type="button"
+                  className={"ship-warehouse__item ship-warehouse__item--" + item.kind}
+                  data-generation={item.generation}
+                  data-branch={item.branch ?? "unassigned"}
+                  data-node={item.node ?? 0}
+                  aria-label={item.name + " · " + formatDisplayNumber(item.quantity) + " " + item.unit}
+                  aria-expanded={expanded}
+                  title={item.name}
+                  onClick={() => setExpandedItemId((current) => current === item.id ? null : item.id)}
+                >
+                  <Icon className="ship-warehouse__item-icon" size={22} strokeWidth={1.65} aria-hidden="true" />
+                  <span className="ship-warehouse__quantity">{formatDisplayNumber(item.quantity)} {item.unit}</span>
+                </button>
+                {expanded ? (
+                  <div className="ship-warehouse__detail" role="status">
+                    <strong>{item.name}</strong>
+                    <span>• {formatDisplayNumber(item.quantity)} {item.unit}</span>
+                    <span>• {formatDisplayNumber(item.volumeM3)} m³</span>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
