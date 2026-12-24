@@ -1933,8 +1933,7 @@ export type Database = {
           },
         ]
       }
-      ship_rescue_missions: {
-        Row: {
+              Row: {
           accepted_at: string | null
           accepted_by_player_id: string | null
           coordinate: string
@@ -1947,6 +1946,7 @@ export type Database = {
           reference_planet_number: number
           rescued_at: string | null
           rescued_by_player_id: string | null
+          recovered_at: string | null
           reward_credits: number
           ship_id: string
           side: string
@@ -1972,6 +1972,7 @@ export type Database = {
           reference_planet_number: number
           rescued_at?: string | null
           rescued_by_player_id?: string | null
+          recovered_at?: string | null
           reward_credits?: number
           ship_id: string
           side: string
@@ -1996,6 +1997,7 @@ export type Database = {
           reference_planet_number?: number
           rescued_at?: string | null
           rescued_by_player_id?: string | null
+          recovered_at?: string | null
           reward_credits?: number
           ship_id?: string
           side?: string
