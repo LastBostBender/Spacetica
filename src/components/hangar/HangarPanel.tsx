@@ -28,6 +28,7 @@ type HangarPanelProps = {
   interplanetaryTravel: InterplanetaryTravel | null;
   now: number;
   driftStartedAt: string | null;
+  recoveryWindow: boolean;
   driftCoordinate: string | null;
   driftReferencePlanetNumber: number | null;
   systemCoordinate: string;
@@ -97,11 +98,13 @@ function formatCountdown(seconds: number): string {
 
 function DriftCountdown({
   driftStartedAt,
+  recoveryWindow,
   now,
   coordinate,
   planetName,
 }: {
   driftStartedAt: string | null;
+  recoveryWindow: boolean;
   now: number;
   coordinate: string | null;
   planetName: string;
@@ -119,7 +122,7 @@ function DriftCountdown({
     <div
       className="hangar-drift-countdown"
       role="status"
-      aria-label={`${location}: ${countdown} hasta el aterrizaje automático`}
+      aria-label={`${location}: ${countdown} ${recoveryWindow ? "hasta la activación de la misión de rescate" : "hasta el aterrizaje automático"}`}
     >
       <span className="hangar-drift-countdown__location">{location}</span>
       <div className="hangar-drift-countdown__timer">
@@ -542,6 +545,7 @@ function PlanetaryTravelView({
             <div className="hangar-travel-footer__body hangar-drift-footer__body">
               <DriftCountdown
                 driftStartedAt={driftStartedAt}
+                recoveryWindow={recoveryWindow}
                 now={now}
                 coordinate={driftCoordinate}
                 planetName={origin?.name ?? "Planeta"}
@@ -879,6 +883,7 @@ function InterplanetaryZonesView({
   interplanetaryTravel,
   now,
   driftStartedAt,
+  recoveryWindow,
   driftCoordinate,
   driftReferencePlanetNumber,
   startingInterplanetaryTravel,
@@ -895,6 +900,7 @@ function InterplanetaryZonesView({
   interplanetaryTravel: InterplanetaryTravel | null;
   now: number;
   driftStartedAt: string | null;
+  recoveryWindow: boolean;
   driftCoordinate: string | null;
   driftReferencePlanetNumber: number | null;
   startingInterplanetaryTravel: boolean;
@@ -1122,6 +1128,7 @@ function InterplanetaryZonesView({
           <div className="hangar-travel-footer__body hangar-drift-footer__body">
             <DriftCountdown
               driftStartedAt={driftStartedAt}
+              recoveryWindow={recoveryWindow}
               now={now}
               coordinate={currentCoordinate}
               planetName={currentPlanet?.name ?? "Planeta"}
@@ -1290,6 +1297,7 @@ export function HangarPanel(props: HangarPanelProps) {
           interplanetaryTravel={props.interplanetaryTravel}
           now={props.now}
           driftStartedAt={driftStartedAt}
+          recoveryWindow={props.recoveryWindow}
           driftCoordinate={driftCoordinate}
           driftReferencePlanetNumber={driftReferencePlanetNumber}
           startingInterplanetaryTravel={props.startingInterplanetaryTravel}
