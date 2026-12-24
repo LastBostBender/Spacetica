@@ -1434,7 +1434,11 @@ export function DashboardPage() {
     }
 
     const stoppedTrip = data as PlanetaryTravel;
-    setActiveTravel(null);
+    setActiveTravel(
+      stoppedTrip.status === "out_of_fuel" && stoppedTrip.completed_at === null
+        ? stoppedTrip
+        : null,
+    );
     setHangarView("planetary");
     if (stoppedTrip.status === "arrived") {
       setTravelError("La nave alcanzó el destino antes de completar la detención.");
