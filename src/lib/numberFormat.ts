@@ -15,3 +15,13 @@ export function formatDisplayNumber(value: number): string {
       : twoDecimalNumberFormat;
   return formatter.format(value);
 }
+
+
+/**
+ * Resource percentages must not display 100% until the underlying value is full.
+ * This avoids a rounded 99.x% reading being mistaken for a full reservoir.
+ */
+export function formatDisplayPercentage(value: number): string {
+  const percentage = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
+  return String(percentage >= 100 ? 100 : Math.floor(percentage));
+}
