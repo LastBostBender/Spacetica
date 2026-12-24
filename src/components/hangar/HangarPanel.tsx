@@ -640,6 +640,7 @@ function TransitView({
   activeTravel,
   now,
   stopping,
+  travelError,
   onStopTravel,
 }: Omit<HangarPanelProps, "view" | "starting" | "onStartTravel">) {
   const [confirmingStop, setConfirmingStop] = useState(false);
