@@ -448,6 +448,7 @@ function PlanetaryTravelView({
   activeTravel,
   now,
   driftStartedAt,
+  recoveryWindow,
   driftCoordinate,
   driftReferencePlanetNumber,
   starting,
