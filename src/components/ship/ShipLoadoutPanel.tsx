@@ -255,6 +255,7 @@ function unpackErrorMessage(message: string): string {
   if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "Solo puedes transferir suministros estando acoplado a un planeta o durante un vuelo local activo.";
   if (message.includes("SHIP_NOT_IN_ACTIVE_LOCAL_FLIGHT")) return "El viaje ha terminado. Solo puedes transferir suministros durante un vuelo activo.";
   if (message.includes("SHIP_ON_INTERSTELLAR_CARRIER")) return "No se pueden transferir suministros durante un salto intersistémico.";
+  if (message.includes("FUEL_TRANSFER_REQUIRES_REFUELING_STOP")) return "La parada técnica automática de repostaje está en curso. Espera a que termine para transferir combustible manualmente.";
   if (message.includes("FUEL_NOT_COMPATIBLE_WITH_ENGINE")) return "El motor instalado no admite este combustible.";
   if (message.includes("FUEL_TYPE_MISMATCH")) return "No puedes mezclar tipos de combustible en el mismo depósito.";
   if (message.includes("SHIP_FUEL_TYPE_UNKNOWN")) return "No se puede determinar el tipo de combustible actual.";
@@ -859,7 +860,7 @@ export function ShipLoadoutPanel({
     } finally {
       setBusyGood(null);
     }
-  }, [loadout, busyGood, canUnpack, canManageModules, load, onShipUpdated]);
+  }, [loadout, busyGood, canUnpack, load, onShipUpdated]);
 
   useEffect(() => {
     onRegisterRefillHandler(refillResource);
@@ -1375,9 +1376,9 @@ export function ShipLoadoutPanel({
                   const isFuelTank = tank.functional_type === "fuel" && tank.fuel_type !== null;
                   const isWaterTank = tank.functional_type === "water";
                   const transferMaximum = isFuelTank
-                    ? Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current))
+                    ? Math.floor((Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current)) + 1e-9) * 1000) / 1000
                     : isWaterTank
-                      ? Math.min(tank.quantity_l, Math.max(0, loadout.water.maximum - loadout.water.current))
+                      ? Math.floor((Math.min(tank.quantity_l, Math.max(0, loadout.water.maximum - loadout.water.current)) + 1e-9) * 1000) / 1000
                       : 0;
                   const selectedTransfer = transferMaximum > 0
                     ? Math.min(transferMaximum, Math.max(0.001, tankTransferQuantities[tank.id] ?? Math.min(1, transferMaximum)))
