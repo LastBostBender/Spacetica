@@ -20,7 +20,7 @@ import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { formatDisplayNumber } from "../../lib/numberFormat";
 
-type ShipModule = {
+export type ShipModule = {
   id: string;
   integrity: number;
   module_code: string;
@@ -41,7 +41,7 @@ type ShipModule = {
   supported_probe_types: string[];
 };
 
-type ProbeInventoryItem = {
+export type ProbeInventoryItem = {
   probe_code: string;
   name: string;
   probe_type: string;
@@ -104,7 +104,7 @@ export type MdasModule = {
   slots: MdasSlot[];
 };
 
-type CargoItem = {
+export type CargoItem = {
   good_code: string;
   name: string;
   branch: string;
@@ -133,6 +133,12 @@ type LiquidTank = {
   quantity_unit: string | null;
   quantity_l: number;
   free_l: number;
+};
+
+export type WarehouseInventory = {
+  cargoItems: CargoItem[];
+  packagedModules: ShipModule[];
+  probeInventory: ProbeInventoryItem[];
 };
 
 type Loadout = {
@@ -347,6 +353,7 @@ export function ShipLoadoutPanel({
   onRegisterRefillAvailability: (availability: ShipRefillAvailability) => void;
   onFoodControlsChange: (controls: ShipFoodControls | null) => void;
   onRegisterModuleRemoval: (moduleIds: string[], handler: ((moduleId: string) => Promise<void>) | null) => void;
+  onWarehouseInventoryChange: (inventory: WarehouseInventory | null) => void;
 }) {
   const [loadout, setLoadout] = useState<Loadout | null>(null);
   const [loading, setLoading] = useState(true);
@@ -385,11 +392,13 @@ export function ShipLoadoutPanel({
         onModulesChange([]);
         onStorageDetailsChange({ cargo: { used_m3: 0, capacity_m3: 0 }, liquid_tanks: [] });
         onMdasModulesChange([]);
+        onWarehouseInventoryChange(null);
         setError(backendErrorMessage(loadError, "No se pudo consultar la configuración de la nave."));
       } else if (data === null) {
         setLoadout(null);
         onModulesChange([]);
         onStorageDetailsChange({ cargo: { used_m3: 0, capacity_m3: 0 }, liquid_tanks: [] });
+        onWarehouseInventoryChange(null);
         setError("No se encontró una configuración de nave disponible.");
       } else {
         const nextLoadout = data as unknown as Loadout;
@@ -397,6 +406,7 @@ export function ShipLoadoutPanel({
         onModulesChange(nextLoadout.modules);
         onStorageDetailsChange({ cargo: nextLoadout.cargo, liquid_tanks: nextLoadout.liquid_tanks });
         onMdasModulesChange(nextLoadout.mdas_modules);
+        onWarehouseInventoryChange({ cargoItems: nextLoadout.cargo.items, packagedModules: nextLoadout.packaged_modules, probeInventory: nextLoadout.probe_inventory });
         setError(null);
       }
     } catch (loadException) {
@@ -405,6 +415,7 @@ export function ShipLoadoutPanel({
       onModulesChange([]);
       onMdasModulesChange([]);
       onStorageDetailsChange({ cargo: { used_m3: 0, capacity_m3: 0 }, liquid_tanks: [] });
+      onWarehouseInventoryChange(null);
       setError(backendErrorMessage(
         loadException,
         "No se pudo consultar la configuración de la nave. Comprueba la conexión e inténtalo de nuevo.",
@@ -414,7 +425,7 @@ export function ShipLoadoutPanel({
         setLoading(false);
       }
     }
-  }, [onModulesChange, onStorageDetailsChange, onMdasModulesChange]);
+  }, [onModulesChange, onStorageDetailsChange, onMdasModulesChange, onWarehouseInventoryChange]);
 
   useEffect(() => {
     void load();
@@ -751,6 +762,7 @@ export function ShipLoadoutPanel({
   }, [loadout, busyGood, canUnpack, error, notice, onFoodControlsChange]);
 
   useEffect(() => () => onFoodControlsChange(null), [onFoodControlsChange]);
+  useEffect(() => () => onWarehouseInventoryChange(null), [onWarehouseInventoryChange]);
 
   async function storeLiquid(item: CargoItem, tank: LiquidTank, quantity: number) {
     if (quantity <= 0 || busyGood || !canUnpack) return;
