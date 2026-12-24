@@ -289,7 +289,7 @@ function travelErrorMessage(error: unknown): string {
   if (message.includes("INVALID_INTERPLANETARY_COORDINATE")) {
     return "La coordenada seleccionada no es válida.";
   }
-  return "No se pudo iniciar el viaje. Vuelve a intentarlo.";
+  return "No se pudo completar la maniobra de viaje. Vuelve a intentarlo.";
 }
 
 export function DashboardPage() {
