@@ -235,12 +235,68 @@ function moduleCapacity(module: ShipModule): string | null {
   return null;
 }
 
+function moduleRemovalBlocker(
+  loadout: Loadout,
+  module: ShipModule,
+  canManageModules: boolean,
+  onboardCrewCount: number | null,
+): string | null {
+  if (!canManageModules) return "SHIP_NOT_DOCKED_AT_PLANET";
+
+  const familyCount = loadout.modules.filter((item) => item.family === module.family).length;
+  const canRemoveFamily = module.family === "cargo_bay"
+    || module.family === "liquid_tank"
+    || module.family === "mdas"
+    || module.family === "research"
+    || module.family === "fabrication"
+    || familyCount > 1;
+  if (!canRemoveFamily) return "MODULE_FAMILY_REQUIRED";
+
+  const mdas = module.family === "mdas"
+    ? loadout.mdas_modules.find((item) => item.id === module.id)
+    : null;
+  if (mdas?.slots.some((slot) => slot.instance.status === "deployed")) {
+    return "PROBE_DEPLOYED_CANNOT_REMOVE_MDAS";
+  }
+
+  const liquidTank = module.family === "liquid_tank"
+    ? loadout.liquid_tanks.find((tank) => tank.id === module.id)
+    : null;
+  if ((liquidTank?.quantity_l ?? 0) > 0) return "MODULE_RESOURCE_CAPACITY_IN_USE";
+
+  const isLastCargoBay = module.family === "cargo_bay" && familyCount === 1;
+  const integratedProbeVolume = mdas?.slots.reduce((sum, slot) => sum + slot.cargo_volume_m3, 0) ?? 0;
+  const usedAfterRemoval = isLastCargoBay
+    ? loadout.cargo.used_m3
+    : loadout.cargo.used_m3 + module.packaged_volume_m3 + integratedProbeVolume;
+  const cargoCapacityAfterRemoval = Math.max(0, loadout.cargo.capacity_m3 - module.cargo_capacity_m3);
+  const fuelCapacityAfterRemoval = Math.max(1, loadout.fuel.maximum - module.fuel_capacity);
+  const foodCapacityAfterRemoval = Math.max(1, loadout.food.maximum - module.food_capacity);
+  const waterCapacityAfterRemoval = Math.max(1, loadout.water.maximum - module.water_capacity);
+
+  if (usedAfterRemoval > cargoCapacityAfterRemoval + 0.000001) return "INSUFFICIENT_CARGO_CAPACITY";
+  if (loadout.fuel.current > fuelCapacityAfterRemoval) return "MODULE_RESOURCE_CAPACITY_IN_USE";
+  if (loadout.food.current > foodCapacityAfterRemoval) return "MODULE_RESOURCE_CAPACITY_IN_USE";
+  if (loadout.water.current > waterCapacityAfterRemoval) return "MODULE_RESOURCE_CAPACITY_IN_USE";
+
+  if (module.crew_capacity > 0) {
+    if (onboardCrewCount === null) return "CREW_CAPACITY_NOT_VERIFIED";
+    const crewCapacityAfterRemoval = loadout.modules
+      .filter((item) => item.id !== module.id)
+      .reduce((total, item) => total + Math.max(0, item.crew_capacity ?? 0), 0);
+    if (onboardCrewCount > crewCapacityAfterRemoval) return "MODULE_CREW_CAPACITY_IN_USE";
+  }
+
+  return null;
+}
+
 function moduleOperationErrorMessage(message: string): string {
   if (message.includes("SHIP_NOT_DOCKED_AT_PLANET")) return "Acopla la nave a un planeta para gestionar módulos.";
   if (message.includes("INSUFFICIENT_HULL_VOLUME")) return "El casco no dispone de volumen físico suficiente.";
   if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "La bodega no tiene espacio suficiente para embalar el módulo.";
   if (message.includes("MODULE_RESOURCE_CAPACITY_IN_USE")) return "Reduce el contenido de los depósitos antes de retirar este módulo.";
   if (message.includes("MODULE_FAMILY_REQUIRED")) return "Debe permanecer al menos un módulo de este tipo instalado.";
+  if (message.includes("MODULE_CREW_CAPACITY_IN_USE")) return "Hay tripulantes embarcados que necesitan la capacidad de alojamiento de este módulo.";
   if (message.includes("ENGINE_ALREADY_INSTALLED")) return "Ya hay un motor instalado; utiliza la opción de reemplazo.";
   if (message.includes("INSUFFICIENT_ENGINE_FUEL_CAPACITY")) return "El nuevo motor no admite la reserva actual de combustible.";
   if (message.includes("FUEL_NOT_COMPATIBLE_WITH_ENGINE")) return "El nuevo motor no admite el combustible actual. Consume la reserva antes de reemplazarlo.";
@@ -314,6 +370,7 @@ export function ShipLoadoutPanel({
   shipId,
   canUnpack,
   canManageModules,
+  onboardCrewCount,
   isInFlight,
   currentProbeLocation,
   onShipUpdated,
@@ -328,6 +385,7 @@ export function ShipLoadoutPanel({
   shipId: string;
   canUnpack: boolean;
   canManageModules: boolean;
+  onboardCrewCount: number | null;
   isInFlight: boolean;
   currentProbeLocation: {
     system_x: number;
@@ -482,41 +540,15 @@ export function ShipLoadoutPanel({
       onRegisterModuleRemoval([], null);
       return;
     }
-    const removableIds = loadout.modules.filter((module) => {
-      const familyCount = loadout.modules.filter((item) => item.family === module.family).length;
-      const canRemoveFamily = module.family === "cargo_bay"
-        || module.family === "liquid_tank"
-        || module.family === "mdas"
-        || module.family === "research"
-        || module.family === "fabrication"
-        || familyCount > 1;
-      if (!canManageModules || !canRemoveFamily) return false;
-      const isLastCargoBay = module.family === "cargo_bay" && familyCount === 1;
-      const mdas = module.family === "mdas" ? loadout.mdas_modules.find((item) => item.id === module.id) : null;
-      if (mdas?.slots.some((slot) => slot.instance.status === "deployed")) return false;
-      const liquidTank = module.family === "liquid_tank"
-        ? loadout.liquid_tanks.find((tank) => tank.id === module.id)
-        : null;
-      if ((liquidTank?.quantity_l ?? 0) > 0) return false;
-      const integratedProbeVolume = mdas?.slots.reduce((sum, slot) => sum + slot.cargo_volume_m3, 0) ?? 0;
-      const usedAfterRemoval = isLastCargoBay
-        ? loadout.cargo.used_m3
-        : loadout.cargo.used_m3 + module.packaged_volume_m3 + integratedProbeVolume;
-      const cargoCapacityAfterRemoval = Math.max(0, loadout.cargo.capacity_m3 - module.cargo_capacity_m3);
-      const fuelCapacityAfterRemoval = Math.max(1, loadout.fuel.maximum - module.fuel_capacity);
-      const foodCapacityAfterRemoval = Math.max(1, loadout.food.maximum - module.food_capacity);
-      const waterCapacityAfterRemoval = Math.max(1, loadout.water.maximum - module.water_capacity);
-      return usedAfterRemoval <= cargoCapacityAfterRemoval + 0.000001
-        && loadout.fuel.current <= fuelCapacityAfterRemoval
-        && loadout.food.current <= foodCapacityAfterRemoval
-        && loadout.water.current <= waterCapacityAfterRemoval;
-    }).map((module) => module.id);
+    const removableIds = loadout.modules
+      .filter((module) => moduleRemovalBlocker(loadout, module, canManageModules, onboardCrewCount) === null)
+      .map((module) => module.id);
     onRegisterModuleRemoval(removableIds, async (moduleId) => {
       const module = loadout.modules.find((item) => item.id === moduleId);
       if (module) await removeModule(module);
     });
     return () => onRegisterModuleRemoval([], null);
-  }, [loadout, canManageModules, onRegisterModuleRemoval]);
+  }, [loadout, canManageModules, onboardCrewCount, onRegisterModuleRemoval]);
 
   async function removeModule(module: ShipModule) {
     if (!canManageModules || busyModule !== null) return;
@@ -1020,41 +1052,7 @@ export function ShipLoadoutPanel({
           {loadout.modules.map((module) => {
             const Icon = familyIcons[module.family] ?? Package;
             const capacity = moduleCapacity(module);
-            const familyCount = installedFamilyCounts[module.family] ?? 0;
-            const canRemoveFamily = module.family === "cargo_bay"
-              || module.family === "liquid_tank"
-              || module.family === "mdas"
-              || module.family === "research"
-              || module.family === "fabrication"
-              || familyCount > 1;
-            const isLastCargoBay = module.family === "cargo_bay" && familyCount === 1;
-            const integratedProbeVolume = module.family === "mdas"
-              ? (loadout.mdas_modules.find((item) => item.id === module.id)?.slots ?? [])
-                  .reduce((total, slot) => total + slot.cargo_volume_m3, 0)
-              : 0;
-            const usedAfterRemoval = isLastCargoBay
-              ? loadout.cargo.used_m3
-              : loadout.cargo.used_m3 + module.packaged_volume_m3 + integratedProbeVolume;
-            const cargoCapacityAfterRemoval = Math.max(0, loadout.cargo.capacity_m3 - module.cargo_capacity_m3);
-            const fuelCapacityAfterRemoval = Math.max(1, loadout.fuel.maximum - module.fuel_capacity);
-            const foodCapacityAfterRemoval = Math.max(1, loadout.food.maximum - module.food_capacity);
-            const waterCapacityAfterRemoval = Math.max(1, loadout.water.maximum - module.water_capacity);
-            const liquidTank = module.family === "liquid_tank"
-              ? loadout.liquid_tanks.find((tank) => tank.id === module.id)
-              : null;
-            const removalBlocker = !canManageModules
-              ? "Disponible al acoplarse a un planeta."
-              : (liquidTank?.quantity_l ?? 0) > 0
-                ? "Vacía el tanque antes de retirarlo."
-                : usedAfterRemoval > cargoCapacityAfterRemoval + 0.000001
-                ? "La bodega no conservaría espacio suficiente."
-                : loadout.fuel.current > fuelCapacityAfterRemoval
-                  ? "Reduce el combustible antes de retirar este módulo."
-                  : loadout.food.current > foodCapacityAfterRemoval
-                    ? "Reduce los alimentos antes de retirar este módulo."
-                    : loadout.water.current > waterCapacityAfterRemoval
-                      ? "Reduce el agua antes de retirar este módulo."
-                      : null;
+            const removalBlocker = moduleRemovalBlocker(loadout, module, canManageModules, onboardCrewCount);
             return (
               <article className="ship-module" key={module.id}>
                 <Icon size={16} strokeWidth={1.7} />
@@ -1062,17 +1060,16 @@ export function ShipLoadoutPanel({
                   <strong>{module.name}</strong>
                   <span>{format(module.physical_volume_m3)} m³ instalados{capacity ? " · " + capacity : ""}</span>
                 </div>
-                {canRemoveFamily ? (
+                {removalBlocker === null ? (
                   <div className="ship-module__actions">
                     <button
                       type="button"
                       className="ship-loadout__secondary"
-                      disabled={Boolean(removalBlocker) || busyModule !== null}
+                      disabled={busyModule !== null}
                       onClick={() => void removeModule(module)}
                     >
                       {busyModule === module.id && busyModuleAction === "remove" ? "Retirando…" : "Retirar"}
                     </button>
-                    {removalBlocker ? <span className="ship-loadout__muted">{removalBlocker}</span> : null}
                   </div>
                 ) : null}
               </article>
