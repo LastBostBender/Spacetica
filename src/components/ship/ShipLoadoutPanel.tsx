@@ -297,6 +297,7 @@ function moduleOperationErrorMessage(message: string): string {
   if (message.includes("MODULE_RESOURCE_CAPACITY_IN_USE")) return "Reduce el contenido de los depósitos antes de retirar este módulo.";
   if (message.includes("MODULE_FAMILY_REQUIRED")) return "Debe permanecer al menos un módulo de este tipo instalado.";
   if (message.includes("MODULE_CREW_CAPACITY_IN_USE")) return "Hay tripulantes embarcados que necesitan la capacidad de alojamiento de este módulo.";
+  if (message.includes("PROBE_DEPLOYED_CANNOT_REMOVE_MDAS")) return "Recupera las sondas desplegadas antes de retirar el MDAS.";
   if (message.includes("ENGINE_ALREADY_INSTALLED")) return "Ya hay un motor instalado; utiliza la opción de reemplazo.";
   if (message.includes("INSUFFICIENT_ENGINE_FUEL_CAPACITY")) return "El nuevo motor no admite la reserva actual de combustible.";
   if (message.includes("FUEL_NOT_COMPATIBLE_WITH_ENGINE")) return "El nuevo motor no admite el combustible actual. Consume la reserva antes de reemplazarlo.";
