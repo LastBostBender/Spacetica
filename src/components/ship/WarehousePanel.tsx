@@ -45,6 +45,7 @@ export function WarehousePanel({ inventory }: { inventory: WarehouseInventory | 
   const catalogCodes = useMemo(() => Array.from(new Set([
     ...(inventory?.cargoItems ?? []).map((item) => item.good_code),
     ...(inventory?.probeInventory ?? []).map((item) => item.probe_code),
+    ...(inventory?.storedProbeInstances ?? []).map((item) => item.probe_code),
   ])).sort(), [inventory]);
 
   useEffect(() => {
@@ -143,30 +144,39 @@ export function WarehousePanel({ inventory }: { inventory: WarehouseInventory | 
       <div className="ship-warehouse__column ship-warehouse__column--containers">
         <h2>Contenedores</h2>
         <div className="ship-warehouse__grid">
-          {items.map((item) => {
-            const expanded = expandedItemId === item.id;
-            const Icon = item.Icon;
+          {Array.from({ length: Math.ceil(items.length / 4) }, (_, rowIndex) => {
+            const rowItems = items.slice(rowIndex * 4, rowIndex * 4 + 4);
+            const expandedItem = rowItems.find((item) => item.id === expandedItemId) ?? null;
             return (
-              <div className="ship-warehouse__entry" key={item.id}>
-                <button
-                  type="button"
-                  className={"ship-warehouse__item ship-warehouse__item--" + item.kind}
-                  data-generation={item.generation}
-                  data-branch={item.branch ?? "unassigned"}
-                  data-node={item.node ?? 0}
-                  aria-label={item.name + " · " + formatDisplayNumber(item.quantity) + " " + item.unit}
-                  aria-expanded={expanded}
-                  title={item.name}
-                  onClick={() => setExpandedItemId((current) => current === item.id ? null : item.id)}
-                >
-                  <Icon className="ship-warehouse__item-icon" size={22} strokeWidth={1.65} aria-hidden="true" />
-                  <span className="ship-warehouse__quantity">{formatDisplayNumber(item.quantity)} {item.unit}</span>
-                </button>
-                {expanded ? (
+              <div className="ship-warehouse__row" key={rowItems[0]?.id ?? rowIndex}>
+                <div className="ship-warehouse__item-row">
+                  {rowItems.map((item) => {
+                    const expanded = expandedItemId === item.id;
+                    const Icon = item.Icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={"ship-warehouse__item ship-warehouse__item--" + item.kind}
+                        data-generation={item.generation}
+                        data-branch={item.branch ?? "unassigned"}
+                        data-node={item.node ?? 0}
+                        aria-label={item.name + " · " + formatDisplayNumber(item.quantity) + " " + item.unit}
+                        aria-expanded={expanded}
+                        title={item.name}
+                        onClick={() => setExpandedItemId((current) => current === item.id ? null : item.id)}
+                      >
+                        <Icon className="ship-warehouse__item-icon" size={22} strokeWidth={1.65} aria-hidden="true" />
+                        <span className="ship-warehouse__quantity">{formatDisplayNumber(item.quantity)} {item.unit}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {expandedItem ? (
                   <div className="ship-warehouse__detail" role="status">
-                    <strong>{item.name}</strong>
-                    <span>• {formatDisplayNumber(item.quantity)} {item.unit}</span>
-                    <span>• {formatDisplayNumber(item.volumeM3)} m³</span>
+                    <strong>{expandedItem.name}</strong>
+                    <span>• {formatDisplayNumber(expandedItem.quantity)} {expandedItem.unit}</span>
+                    <span>• {formatDisplayNumber(expandedItem.volumeM3)} m³</span>
                   </div>
                 ) : null}
               </div>
