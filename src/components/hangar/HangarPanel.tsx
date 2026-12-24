@@ -1263,7 +1263,9 @@ export function HangarPanel(props: HangarPanelProps) {
     && !isInPlanetarySpace
     && !hasLocalZoneState
     && !isActuallyDrifting;
-  const view = props.view;
+  const pausedPlanetaryTravel = props.activeTravel?.status === "out_of_fuel"
+    && props.activeTravel.completed_at === null;
+  const view = pausedPlanetaryTravel ? "planetary" : props.view;
   const driftStartedAt = isDockedWithNoFuel ? null : props.driftStartedAt;
   const driftCoordinate = isDockedWithNoFuel ? null : props.driftCoordinate;
   const driftReferencePlanetNumber = isDockedWithNoFuel ? null : props.driftReferencePlanetNumber;
@@ -1274,8 +1276,6 @@ export function HangarPanel(props: HangarPanelProps) {
     props.ship.local_zone_coordinate
     || (!hasFuel && driftCoordinate),
   );
-  const pausedPlanetaryTravel = props.activeTravel?.status === "out_of_fuel"
-    && props.activeTravel.completed_at === null;
   const content = props.activeTravel && !pausedPlanetaryTravel
     ? <TransitView {...props} />
     : view === "zones"
