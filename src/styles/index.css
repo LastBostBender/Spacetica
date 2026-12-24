@@ -18478,3 +18478,32 @@ input:focus-visible {
   .ship-warehouse__quantity { font-size:calc(5px * var(--spacetica-font-scale,1)); }
   .ship-warehouse__item-icon { width:19px; height:19px; }
 }
+
+
+/* Gen 1 warehouse inventory is deliberately achromatic: node progression changes
+   tonal weight, while branch hues are reserved for later generations. */
+.ship-warehouse__item[data-generation="1"] {
+  --warehouse-generation-color:#C7CCCA;
+  --warehouse-node-color:#B8BFBC;
+  --warehouse-tint-strength:7%;
+  --warehouse-node-strength:40%;
+}
+.ship-warehouse__item[data-generation="1"][data-node="0"] {
+  --warehouse-node-color:#D5D9D7;
+  --warehouse-node-strength:28%;
+}
+.ship-warehouse__item[data-generation="1"][data-node="1"] {
+  --warehouse-node-color:#AEB6B2;
+  --warehouse-node-strength:48%;
+}
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-generation="1"] {
+  --warehouse-generation-color:#646B67;
+  --warehouse-node-color:#737B76;
+  --warehouse-tint-strength:5%;
+}
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-generation="1"][data-node="0"] {
+  --warehouse-node-color:#858D88;
+}
+:root[data-spacetica-theme="light"] .ship-warehouse__item[data-generation="1"][data-node="1"] {
+  --warehouse-node-color:#59615C;
+}
