@@ -323,6 +323,7 @@ export function ShipLoadoutPanel({
   shipId,
   canUnpack,
   canRefillFuel,
+  displayFuel,
   canManageModules,
   isInFlight,
   currentProbeLocation,
@@ -339,6 +340,7 @@ export function ShipLoadoutPanel({
   shipId: string;
   canUnpack: boolean;
   canRefillFuel: boolean;
+  displayFuel: number;
   canManageModules: boolean;
   isInFlight: boolean;
   currentProbeLocation: {
@@ -438,19 +440,27 @@ export function ShipLoadoutPanel({
   useEffect(() => {
     if (!shipId) return;
     let active = true;
+    const refreshLoadout = () => {
+      if (active) void load(false);
+    };
     const channel = supabase
-      .channel("ship-loadout-resources:" + shipId)
+      .channel("ship-loadout-resources:" + shipId, { config: { private: true } })
       .on("postgres_changes", {
         event: "UPDATE",
         schema: "public",
         table: "ships",
         filter: "id=eq." + shipId,
-      }, () => {
-        if (active) void load(false);
-      })
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED" && active) void load(false);
-      });
+      }, refreshLoadout)
+      .on("broadcast", { event: "INSERT" }, refreshLoadout)
+      .on("broadcast", { event: "UPDATE" }, refreshLoadout)
+      .on("broadcast", { event: "DELETE" }, refreshLoadout);
+    void supabase.realtime.setAuth().then(() => {
+      if (active) {
+        channel.subscribe((status) => {
+          if (status === "SUBSCRIBED" && active) void load(false);
+        });
+      }
+    });
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible") void load(false);
     };
@@ -845,7 +855,7 @@ export function ShipLoadoutPanel({
         const engine = loadout.modules.find((module) => module.family === "engine");
         if (!engine) throw new Error("No hay un motor instalado.");
         const acceptedFuelTypes = engine.accepted_fuel_types ?? [];
-        let current = Number(loadout.fuel.current);
+        let current = Number(displayFuel);
         const maximum = Number(loadout.fuel.maximum);
         let currentFuelType = loadout.fuel.fuel_type;
 
@@ -923,7 +933,7 @@ export function ShipLoadoutPanel({
     } finally {
       setBusyGood(null);
     }
-  }, [loadout, busyGood, canUnpack, canRefillFuel, load, onShipUpdated]);
+  }, [loadout, busyGood, canUnpack, canRefillFuel, displayFuel, load, onShipUpdated]);
 
   useEffect(() => {
     onRegisterRefillHandler(refillResource);
@@ -933,7 +943,7 @@ export function ShipLoadoutPanel({
   useEffect(() => {
     const engine = loadout?.modules.find((module) => module.family === "engine");
     const acceptedFuelTypes = engine?.accepted_fuel_types ?? [];
-    const currentFuel = Number(loadout?.fuel.current ?? 0);
+    const currentFuel = Number(displayFuel);
     const maximumFuel = Number(loadout?.fuel.maximum ?? 0);
     const fuelRemainingCapacity = Math.floor((maximumFuel - currentFuel + 1e-9) * 1000) / 1000;
     const currentFuelType = loadout?.fuel.fuel_type ?? null;
@@ -956,7 +966,7 @@ export function ShipLoadoutPanel({
       fuel: Boolean(loadout && canRefillFuel && fuelRemainingCapacity > 0 && hasCompatibleFuel),
       water: Boolean(loadout && canUnpack && hasWaterModule && waterRemainingCapacity > 0 && hasWater),
     });
-  }, [loadout, canUnpack, canRefillFuel, onRegisterRefillAvailability]);
+  }, [loadout, canUnpack, canRefillFuel, displayFuel, onRegisterRefillAvailability]);
 
   if (loading && !loadout) {
     return <section className="ship-loadout"><p className="ship-loadout__state">Consultando módulos y bodega…</p></section>;
