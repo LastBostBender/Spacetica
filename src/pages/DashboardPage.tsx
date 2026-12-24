@@ -1890,6 +1890,10 @@ export function DashboardPage() {
                   interplanetaryTravel={displayInterplanetaryTravel}
                   now={now}
                   driftStartedAt={driftStartedAt}
+                  recoveryWindow={Boolean(
+                    (activeTravel?.status === "out_of_fuel" && activeTravel.completed_at === null)
+                    || (interplanetaryTravel?.status === "out_of_fuel" && interplanetaryTravel.completed_at === null)
+                  )}
                   driftCoordinate={strandedInterplanetaryCoordinate}
                   driftReferencePlanetNumber={rescuedShipPosition?.reference_planet_number ?? null}
                   systemCoordinate={coordinate}
