@@ -13,6 +13,7 @@ import {
   PlaneTakeoff,
   Rocket,
   Satellite,
+  ShelvingUnit,
   Settings,
   Shield,
   Siren,
@@ -1983,6 +1984,20 @@ export function DashboardPage() {
                 onFoodControlsChange={setShipFoodControls}
               />
             ) : null}
+            <footer className="port-ship-profile__views" aria-label="Vistas de la nave">
+              <button type="button" className="is-active" aria-current="page" aria-label="Perfil de nave" title="Perfil de nave">
+                <Rocket size={17} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+              {shipIntegrityModules.some((module) => module.family === "mdas")
+                && shipMdasModules.some((module) => module.slots.length > 0) ? (
+                  <button type="button" disabled aria-label="Perfil de sondas" title="Perfil de sondas">
+                    <Satellite size={17} strokeWidth={1.8} aria-hidden="true" />
+                  </button>
+                ) : null}
+              <button type="button" disabled aria-label="Almacenes" title="Almacenes">
+                <ShelvingUnit size={17} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            </footer>
           </div>
             </div>
             {showInterstellarJumpScreen ? (
