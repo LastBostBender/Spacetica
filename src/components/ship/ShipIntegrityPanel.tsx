@@ -13,11 +13,12 @@ import {
   SquareChevronsUp,
   SquareDashedPlus,
   RotateCcwSquare,
+  Satellite,
   UserRoundPlus,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { formatDisplayNumber } from "../../lib/numberFormat";
-import type { ShipFoodControls } from "./ShipLoadoutPanel";
+import type { MdasModule, ShipFoodControls } from "./ShipLoadoutPanel";
 
 export type ShipIntegrityModule = {
   id: string;
@@ -171,6 +172,7 @@ function IntegrityBar({
   refillDisabled,
   refillBusy,
   foodControls,
+  mdasModules,
   onOpenFoodSelector,
 }: {
   entry: IntegrityEntry;
@@ -182,6 +184,7 @@ function IntegrityBar({
   refillDisabled?: boolean;
   refillBusy?: boolean;
   foodControls: ShipFoodControls | null;
+  mdasModules: MdasModule[];
   onOpenFoodSelector: () => void;
 }) {
   const current = Math.max(0, Math.min(100, entry.integrity));
@@ -190,6 +193,10 @@ function IntegrityBar({
   const isRoom = entry.family === "room";
   const isStorage = storageFamilies.includes(entry.family);
   const isVending = entry.family === "vending";
+  const mdas = entry.family === "mdas"
+    ? mdasModules.find((module) => module.id === entry.modules[0]?.id)
+    : undefined;
+  const mdasModuleBroken = entry.modules.some((module) => module.integrity <= 0);
   const foodCapacity = entry.modules.reduce((sum, module) => sum + (module.food_capacity ?? 0), 0);
   const refillResource = entry.family === "engine" ? "fuel" : entry.family === "water_tank" ? "water" : null;
   const berthCapacity = entry.modules.reduce((sum, module) => sum + (module.crew_capacity ?? 0), 0);
@@ -229,6 +236,35 @@ function IntegrityBar({
 
       {expanded ? (
         <div className="ship-integrity__hologram">
+          {mdas?.slots.length ? (
+            <div className="ship-integrity__probes" aria-label="Sondas instaladas">
+              {mdas.slots.map((slot, index) => {
+                const probe = slot.instance;
+                const broken = mdasModuleBroken
+                  || probe.remaining_life_cycles <= 0
+                  || probe.stop_reason === "life_exhausted";
+                const state = broken
+                  ? "broken"
+                  : probe.status === "deployed"
+                    ? probe.stop_reason ? "complete" : "working"
+                    : probe.contents.length > 0 ? "loaded" : "stored";
+                const stateLabel = state === "broken" ? "Rota"
+                  : state === "working" ? "Desplegada · trabajando"
+                    : state === "complete" ? "Desplegada · trabajo terminado"
+                      : state === "loaded" ? "Recogida · con contenido" : "Recogida · vacía";
+                return (
+                  <span
+                    className={"ship-integrity__probe is-" + state}
+                    key={probe.id}
+                    title={slot.probe_name + " · " + stateLabel}
+                    aria-label={"Sonda " + (index + 1) + ": " + stateLabel}
+                  >
+                    <Satellite size={17} strokeWidth={1.7} />
+                  </span>
+                );
+              })}
+            </div>
+          ) : null}
           {isRoom ? (
             <div className="ship-integrity__berths" aria-label="Plazas de tripulación">
               {roomSlots.map(({ key, Icon, available }) => (
@@ -344,6 +380,7 @@ export function ShipIntegrityPanel({
   canRefillWater,
   onRefill,
   foodControls,
+  mdasModules,
 }: {
   modules: ShipIntegrityModule[];
   storage: ShipStorageDetails;
@@ -352,6 +389,7 @@ export function ShipIntegrityPanel({
   canRefillWater: boolean;
   onRefill: (resource: "fuel" | "water") => Promise<string>;
   foodControls: ShipFoodControls | null;
+  mdasModules: MdasModule[];
 }) {
   const groups = [
     buildEntries(modules, instanceFamilies, storage),
@@ -415,6 +453,7 @@ export function ShipIntegrityPanel({
                   : true}
               refillBusy={Boolean(refillingResource)}
               foodControls={entry.family === "vending" ? foodControls : null}
+              mdasModules={mdasModules}
               onOpenFoodSelector={() => setFoodSelectorOpen(true)}
             />
           ))}
