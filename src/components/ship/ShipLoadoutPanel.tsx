@@ -444,7 +444,7 @@ export function ShipLoadoutPanel({
       if (active) void load(false);
     };
     const channel = supabase
-      .channel("ship-loadout-resources:" + shipId, { config: { private: true } })
+      .channel("ship-loadout:" + shipId, { config: { private: true } })
       .on("postgres_changes", {
         event: "UPDATE",
         schema: "public",
