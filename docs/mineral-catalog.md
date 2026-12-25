@@ -44,14 +44,14 @@ Los 66 minerales se distribuyen entre los 56 nodos de Ciencia. Cada nodo desbloq
 | I | 3 | 10 | 5, 2, 3 |
 | II | 5 | 7 | 1, 1, 1, 2, 2 |
 | III | 7 | 7 | 1 en cada nodo |
-| IV | 11 | 12 | 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1 |
-| V | 13 | 13 | 1 en cada nodo |
+| IV | 11 | 11 | 1 en cada nodo |
+| V | 13 | 14 | 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 |
 | VI | 17 | 17 | 1 en cada nodo |
 | **Total** | **56** | **66** | |
 
-La distribución conserva los cinco minerales comunes ya desbloqueados en Ciencia I-1 y el descubrimiento de Petrolongo en ese mismo nodo. Los cinco minerales raros/épicos de cada generación se mantienen en sus nodos finales: I-2–I-3, II-3–II-5, III-3–III-7, IV-7–IV-11, V-9–V-13 y VI-13–VI-17.
+La distribución conserva los cinco minerales comunes ya desbloqueados en Ciencia I-1 y el descubrimiento de Petrolongo en ese mismo nodo. Los cinco minerales raros/épicos de cada generación se mantienen en sus nodos finales: I-2–I-3, II-3–II-5, III-3–III-7, IV-7–IV-11, V-9–V-13 y VI-13–VI-17. El único excedente redistribuible se trasladó de IV-6 (posición 21) a V-2 (posición 28), el centro exacto del árbol de 56 nodos; la densidad adicional restante queda condicionada por los cinco desbloqueos iniciales y la ubicación tardía de los raros/épicos.
 
-Para poblar todos los nodos sin duplicar minerales, algunos comunes se desbloquean en rangos posteriores a su generación: chatarix y escarchón en IV-6; grafenio y tragoluz en V-7–V-8; norbio y silicónix en VI-7–VI-8; fulgorcio, heliodrón y plasmurio en VI-9–VI-11; y zumbalita en VI-12. La generación del mineral sigue determinando su disponibilidad geológica, no el rango de investigación que lo desbloquea.
+Para poblar todos los nodos sin duplicar minerales, algunos comunes se desbloquean en rangos posteriores a su generación: chatarix en IV-6; escarchón en V-2; grafenio y tragoluz en V-7–V-8; norbio y silicónix en VI-7–VI-8; fulgorcio, heliodrón y plasmurio en VI-9–VI-11; y zumbalita en VI-12. La generación del mineral sigue determinando su disponibilidad geológica, no el rango de investigación que lo desbloquea.
 
 ## Elegibilidad por anillo y función de prospección
 
