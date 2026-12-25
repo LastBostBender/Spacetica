@@ -8890,6 +8890,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   color:var(--spacetica-ui-seafoam-strong);
   filter:drop-shadow(0 0 3px color-mix(in srgb,var(--spacetica-ui-seafoam-strong) 28%,transparent));
 }
+.crew-research__reward-satellite{
+  flex:none;
+  color:var(--spacetica-ui-mineral);
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--spacetica-ui-mineral) 24%,transparent));
+}
 .crew-research__reward-icons > span{
   display:inline-flex;
   align-items:center;
