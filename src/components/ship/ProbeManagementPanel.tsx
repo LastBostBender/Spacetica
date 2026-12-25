@@ -197,7 +197,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
 
   const selectedBusy = Boolean(selectedProbe && busy === selectedProbe.id);
   const availableCycles = selectedProbe ? Math.min(5, selectedProbe.remaining_life_cycles) : 0;
-  const compatibleStoredProbes = mdas
+  const compatibleStoredProbes = mdas && loadout
     ? loadout.stored_probe_instances.filter((probe) => mdas.supported_probe_types.includes(probe.probe_type))
     : [];
 
