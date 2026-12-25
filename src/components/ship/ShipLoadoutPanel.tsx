@@ -198,11 +198,6 @@ const formatVolume = (value: number) => format(value);
 const formatInventoryQuantity = formatDisplayNumber;
 const formatLitres = formatDisplayNumber;
 
-function probeTypeLabel(type: string): string {
-  if (type === "analysis") return "Análisis";
-  return type.replaceAll("_", " ");
-}
-
 function quantityUnitLabel(unit: string): string {
   if (unit === "kg") return "kg";
   if (unit === "L") return "L";
@@ -291,28 +286,6 @@ function unpackErrorMessage(message: string): string {
   return "No se pudo transferir el recurso.";
 }
 
-function probeErrorMessage(message: string): string {
-  if (message.includes("MDAS_NOT_INSTALLED")) return "No hay un MDAS instalado en la nave.";
-  if (message.includes("MDAS_PROBE_TYPE_UNSUPPORTED")) return "El MDAS instalado no admite este tipo de sonda.";
-  if (message.includes("MDAS_CAPACITY_EXCEEDED")) return "No hay posiciones libres suficientes en el MDAS.";
-  if (message.includes("INSUFFICIENT_PROBE_INVENTORY")) return "No hay suficientes sondas en el almacenamiento.";
-  if (message.includes("PROBE_NOT_AVAILABLE")) return "Esta sonda no está disponible para integración.";
-  if (message.includes("PROBE_NOT_IN_COMPATIBLE_MDAS")) return "La sonda no está integrada en un MDAS compatible.";
-  if (message.includes("PROBE_LIFE_EXHAUSTED")) return "La vida útil de esta sonda se ha agotado.";
-  if (message.includes("PROBE_MUST_BE_UNLOADED_BEFORE_DEPLOYMENT")) return "Descarga los recursos antes de volver a desplegar la sonda.";
-  if (message.includes("NO_DISCOVERABLE_RESOURCES_AT_COORDINATE")) return "Este anillo aún no tiene recursos configurados para el análisis de sondas.";
-  if (message.includes("PROBE_DEPLOYMENT_REQUIRES_INTERPLANETARY_COORDINATE")) return "La sonda solo puede lanzarse desde una coordenada interplanetaria estable.";
-  if (message.includes("INVALID_PROBE_CYCLE_COUNT")) return "Selecciona una cantidad de ciclos válida.";
-  if (message.includes("PROBE_MUST_BE_RECOVERED_AT_DEPLOYMENT_COORDINATE")) return "Debes regresar a la coordenada de despliegue para recuperar la sonda.";
-  if (message.includes("PROBE_NOT_DEPLOYED")) return "La sonda no está desplegada.";
-  if (message.includes("PROBE_MUST_BE_RECOVERED_BEFORE_UNLOADING")) return "Recupera la sonda antes de descargar sus recursos.";
-  if (message.includes("PROBE_DEPLOYED_CANNOT_REMOVE_MDAS")) return "Recupera las sondas desplegadas antes de retirar el MDAS.";
-  if (message.includes("PROBE_SPECIFICATION_MISSING")) return "Esta sonda aún no tiene una especificación operativa.";
-  if (message.includes("INVALID_QUANTITY")) return "Selecciona una cantidad válida de sondas.";
-  if (message.includes("MDAS_CAPACITY_CHANGED_RETRY")) return "La capacidad del MDAS cambió. Actualiza el almacenamiento e inténtalo de nuevo.";
-  return "No se pudo completar la operación de la sonda.";
-}
-
 function rpcErrorMessage(data: unknown): string | null {
   if (data === null || typeof data !== "object" || Array.isArray(data)) return null;
   const error = (data as { error?: unknown }).error;
@@ -326,7 +299,6 @@ export function ShipLoadoutPanel({
   displayFuel,
   canManageModules,
   isInFlight,
-  currentProbeLocation,
   onShipUpdated,
   onModulesChange,
   onStorageDetailsChange,
@@ -343,14 +315,6 @@ export function ShipLoadoutPanel({
   displayFuel: number;
   canManageModules: boolean;
   isInFlight: boolean;
-  currentProbeLocation: {
-    system_x: number;
-    system_y: number;
-    system_z: number;
-    planet_number: number;
-    planet_name: string;
-    coordinate: string;
-  } | null;
   onShipUpdated: () => void;
   onModulesChange: (modules: ShipModule[]) => void;
   onStorageDetailsChange: (details: { cargo: { used_m3: number; capacity_m3: number }; liquid_tanks: LiquidTank[] }) => void;
@@ -368,7 +332,6 @@ export function ShipLoadoutPanel({
   const [busyModuleAction, setBusyModuleAction] = useState<"install" | "remove" | null>(null);
   const [removableModuleIds, setRemovableModuleIds] = useState<string[]>([]);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
-  const [probeCycleSelections, setProbeCycleSelections] = useState<Record<string, number>>({});
   const [tankSelections, setTankSelections] = useState<Record<string, string>>({});
   const [tankTransferQuantities, setTankTransferQuantities] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
@@ -559,107 +522,6 @@ export function ShipLoadoutPanel({
     onShipUpdated();
     setBusyModule(null);
     setBusyModuleAction(null);
-  }
-
-  async function integrateProbe(
-    probe: Pick<ProbeInventoryItem, "probe_code" | "probe_type">,
-    quantity: number,
-  ) {
-    if (quantity <= 0 || busyGood !== null) return;
-    setBusyGood(probe.probe_code);
-    setError(null);
-    setNotice(null);
-    const { data, error: operationError } = await supabase.rpc("integrate_probe_to_mdas", {
-      p_probe_code: probe.probe_code,
-      p_quantity: quantity,
-    });
-    if (operationError) {
-      setError(backendErrorMessage(operationError, probeErrorMessage(operationError.message)));
-    } else {
-      const resultError = rpcErrorMessage(data);
-      if (resultError) {
-        setError(probeErrorMessage(resultError));
-      } else {
-        setNotice(quantity + (quantity === 1 ? " sonda integrada en el MDAS." : " sondas integradas en el MDAS."));
-        await load();
-        onShipUpdated();
-      }
-    }
-    setBusyGood(null);
-  }
-
-  async function integrateStoredProbe(probe: ProbeInstanceSummary) {
-    if (probe.remaining_life_cycles <= 0 || busyGood !== null) return;
-    setBusyGood("probe:" + probe.id);
-    setError(null);
-    setNotice(null);
-    const { data, error: operationError } = await supabase.rpc("integrate_stored_probe_to_mdas", {
-      p_probe_instance_id: probe.id,
-    });
-    if (operationError) {
-      setError(backendErrorMessage(operationError, probeErrorMessage(operationError.message)));
-    } else {
-      const resultError = rpcErrorMessage(data);
-      if (resultError) {
-        setError(probeErrorMessage(resultError));
-      } else {
-        setNotice("Sonda integrada en el MDAS.");
-        await load();
-        onShipUpdated();
-      }
-    }
-    setBusyGood(null);
-  }
-
-  async function runProbeOperation(
-    probe: ProbeInstanceSummary,
-    operation: "deploy" | "retrieve" | "unload",
-    cycles?: number,
-  ) {
-    if (busyGood !== null) return;
-    setBusyGood("probe:" + probe.id);
-    setError(null);
-    setNotice(null);
-
-    try {
-      const response = operation === "deploy"
-        ? await supabase.rpc("deploy_probe", {
-            p_probe_instance_id: probe.id,
-            p_cycles: cycles ?? 1,
-          })
-        : operation === "retrieve"
-          ? await supabase.rpc("retrieve_probe", { p_probe_instance_id: probe.id })
-          : await supabase.rpc("unload_probe", { p_probe_instance_id: probe.id });
-      const { data, error: operationError } = response;
-
-      if (operationError) {
-        setError(backendErrorMessage(operationError, probeErrorMessage(operationError.message)));
-        return;
-      }
-
-      const resultError = rpcErrorMessage(data);
-      if (resultError) {
-        setError(probeErrorMessage(resultError));
-        return;
-      }
-
-      setNotice(
-        operation === "deploy"
-          ? "Sonda desplegada."
-          : operation === "retrieve"
-            ? "Sonda recuperada."
-            : "Recursos transferidos desde la sonda hasta los almacenamientos disponibles.",
-      );
-      await load();
-      onShipUpdated();
-    } catch (operationError) {
-      const message = operationError instanceof Error
-        ? operationError.message
-        : String(operationError);
-      setError(probeErrorMessage(message));
-    } finally {
-      setBusyGood(null);
-    }
   }
 
   async function mountFood(item: CargoItem) {
