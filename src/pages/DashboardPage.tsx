@@ -137,6 +137,7 @@ const navigationGroups: { label: string; items: NavigationItem[] }[] = [
     items: [
       { id: "ship", label: "Registro de la nave", icon: Rocket },
       { id: "crew", label: "Tripulación", icon: UserRoundGroup },
+      { id: "research", label: "Investigación", icon: BookSearch },
     ],
   },
   {
@@ -149,11 +150,10 @@ const navigationGroups: { label: string; items: NavigationItem[] }[] = [
   {
     label: "Qué puedo hacer",
     items: [
-      { id: "market", label: "Mercado", icon: Store },
-      { id: "bank", label: "Banco", icon: PiggyBank },
-      { id: "workshop", label: "Taller", icon: Wrench },
       { id: "missions", label: "Misiones", icon: ClipboardList },
-      { id: "research", label: "Investigación", icon: BookSearch },
+      { id: "market", label: "Mercado", icon: Store },
+      { id: "workshop", label: "Taller", icon: Wrench },
+      { id: "bank", label: "Banco", icon: PiggyBank },
     ],
   },
 ];
