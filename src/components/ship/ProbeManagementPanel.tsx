@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Check,
-  Crosshair,
+  LandPlot,
   Earth,
   Galaxy,
   LoaderCircle,
@@ -274,7 +274,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
               <div className="probe-management__location">
                 <span><Galaxy size={13} aria-hidden="true" />{formatAxisCoordinate(selectedProbe.deployed_system_x)}, {formatAxisCoordinate(selectedProbe.deployed_system_y)}, {formatAxisCoordinate(selectedProbe.deployed_system_z)}</span>
                 <span><Earth size={13} aria-hidden="true" />{selectedProbe.deployed_planet_name ?? selectedProbe.deployed_planet_number}</span>
-                <span><Crosshair size={13} aria-hidden="true" />{selectedProbe.deployed_coordinate}</span>
+                <span><LandPlot size={13} aria-hidden="true" />{selectedProbe.deployed_coordinate}</span>
               </div>
               <div className="probe-management__cycles">
                 {selectedProbe.deployment_cycles_completed} / {selectedProbe.deployment_cycles_planned ?? 0}
