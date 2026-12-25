@@ -47,15 +47,15 @@ Los 66 minerales se distribuyen entre los 56 nodos de Ciencia. Cada nodo desbloq
 |---|---:|---:|---|
 | I | 3 | 10 | 5, 2, 3 |
 | II | 5 | 7 | 1, 1, 1, 2, 2 |
-| III | 7 | 8 | 1, 1, 2, 1, 1, 1, 1 |
-| IV | 11 | 11 | 1 en cada nodo |
+| III | 7 | 7 | 1 en cada nodo |
+| IV | 11 | 12 | 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1 |
 | V | 13 | 13 | 1 en cada nodo |
 | VI | 17 | 17 | 1 en cada nodo |
 | **Total** | **56** | **66** | |
 
 La distribución conserva los cinco minerales comunes ya desbloqueados en Ciencia I-1 y el descubrimiento de Petrolongo en ese mismo nodo. Los cinco minerales raros/épicos de cada generación se mantienen en sus nodos finales: I-2–I-3, II-3–II-5, III-3–III-7, IV-7–IV-11, V-9–V-13 y VI-13–VI-17.
 
-Para poblar todos los nodos sin duplicar minerales, algunos comunes se desbloquean en rangos posteriores a su generación: chatarix en IV-6; grafenio y tragoluz en V-7–V-8; norbio y silicónix en VI-7–VI-8; fulgorcio, heliodrón y plasmurio en VI-9–VI-11; y zumbalita en VI-12. La generación del mineral sigue determinando su disponibilidad geológica, no el rango de investigación que lo desbloquea.
+Para poblar todos los nodos sin duplicar minerales, algunos comunes se desbloquean en rangos posteriores a su generación: chatarix y escarchón en IV-6; grafenio y tragoluz en V-7–V-8; norbio y silicónix en VI-7–VI-8; fulgorcio, heliodrón y plasmurio en VI-9–VI-11; y zumbalita en VI-12. La generación del mineral sigue determinando su disponibilidad geológica, no el rango de investigación que lo desbloquea.
 
 ## Elegibilidad por anillo y función de prospección
 
