@@ -61,7 +61,8 @@ function isRecoverableHere(probe: ProbeInstanceSummary, location: ProbeLocation)
   );
 }
 
-function formatAxisCoordinate(value: number): string {
+function formatAxisCoordinate(value: number | null): string {
+  if (value === null) return "—";
   if (value === 0) return "A";
   return `${value < 0 ? "-" : ""}${String.fromCharCode(65 + Math.abs(value))}`;
 }
