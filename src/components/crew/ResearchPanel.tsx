@@ -208,6 +208,7 @@ export function ResearchPanel({ now }: { now: number }) {
   const [error, setError] = useState<string | null>(null);
   const [busyNode, setBusyNode] = useState<string | null>(null);
   const [expandedNodeCode, setExpandedNodeCode] = useState<string | null>(null);
+  const [resourceNamesByCode, setResourceNamesByCode] = useState<Record<string, string>>({});
 
   const reload = useCallback(async () => {
     if (!user?.id) {
@@ -226,6 +227,29 @@ export function ResearchPanel({ now }: { now: number }) {
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  const resourceDiscoveryCodes = useMemo(() => Array.from(new Set(
+    (data?.crew_members ?? []).flatMap((crewMember) => crewMember.nodes.flatMap((node) => (
+      rewardCodes(node.reward_definition.resource_discovery)
+    ))),
+  )).sort(), [data]);
+
+  useEffect(() => {
+    let active = true;
+    if (resourceDiscoveryCodes.length === 0) {
+      setResourceNamesByCode({});
+      return () => { active = false; };
+    }
+    void supabase.from("goods").select("code,name").in("code", resourceDiscoveryCodes).then(({ data: goods, error: goodsError }) => {
+      if (!active) return;
+      if (goodsError || !goods) {
+        setResourceNamesByCode({});
+        return;
+      }
+      setResourceNamesByCode(Object.fromEntries(goods.map((good) => [good.code, good.name])));
+    });
+    return () => { active = false; };
+  }, [resourceDiscoveryCodes]);
 
   const onboardCrew = useMemo(
     () => (data?.crew_members ?? []).filter((member) => member.is_active),
@@ -474,7 +498,7 @@ export function ResearchPanel({ now }: { now: number }) {
                                         {rewardCodes(reward.resource_discovery).map((code) => (
                                           <div className="crew-research__reward-line" key={"discovery-" + code}>
                                             <ScanSearch className="crew-research__reward-scan" size={14} strokeWidth={1.8} aria-hidden="true" />
-                                            <span>Probabilidad de hallar {researchRewardLabels[code] ?? code.replaceAll("_", " ")} con la sonda</span>
+                                            <span>Probabilidad de hallar {resourceNamesByCode[code] ?? researchRewardLabels[code] ?? code.replaceAll("_", " ")} con la sonda</span>
                                           </div>
                                         ))}
                                         {addsKnowledge ? (
@@ -506,7 +530,7 @@ export function ResearchPanel({ now }: { now: number }) {
                                     {rewardCodes(reward.resource_discovery).map((code) => (
                                       <div className="crew-research__reward-line" key={"discovery-preview-" + code}>
                                         <ScanSearch className="crew-research__reward-scan" size={14} strokeWidth={1.8} aria-hidden="true" />
-                                        <span>Probabilidad de hallar {researchRewardLabels[code] ?? code.replaceAll("_", " ")} con la sonda</span>
+                                        <span>Probabilidad de hallar {resourceNamesByCode[code] ?? researchRewardLabels[code] ?? code.replaceAll("_", " ")} con la sonda</span>
                                       </div>
                                     ))}
                                     {node.status === "locked" ? (
