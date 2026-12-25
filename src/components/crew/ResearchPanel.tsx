@@ -112,7 +112,7 @@ const researchRewardLabels: Record<string, string> = {
   cobrelite_plate: "Placa de cobrelita",
   engine_drip_retrofeeder: "Retroalimentador de goteras",
   engine_leak_patch: "Retroalimentador de goteras",
-  copper_ore: "mineral de cobre",
+  copper_ore: "mineral de cobrelita",
   petreoro: "Petrolongo",
   spatial_viscosity: "viscosidad espacial",
   chatarix: "Chatarix",
@@ -181,6 +181,12 @@ const researchRewardLabels: Record<string, string> = {
   graviton: "Gravitón",
   omniferrita: "Omniferrita",
 };
+
+function formatResourceDiscoveryName(label: string): string {
+  return /^mineral de /i.test(label)
+    ? "Mineral" + label.slice("mineral".length).toLowerCase()
+    : label;
+}
 
 function rewardCodes(value: unknown): string[] {
   return Array.isArray(value)
@@ -500,7 +506,7 @@ export function ResearchPanel({ now }: { now: number }) {
                                           <div className="crew-research__reward-line" key={"discovery-" + code}>
                                             <Plus className="crew-research__reward-plus" size={13} strokeWidth={2.2} aria-hidden="true" />
                                             <Satellite className="crew-research__reward-satellite" size={14} strokeWidth={1.8} aria-hidden="true" />
-                                            <span>{resourceNamesByCode[code] ?? researchRewardLabels[code] ?? code.replaceAll("_", " ")}</span>
+                                            <span>{formatResourceDiscoveryName(resourceNamesByCode[code] ?? researchRewardLabels[code] ?? code.replaceAll("_", " "))}</span>
                                           </div>
                                         ))}
                                         {addsKnowledge ? (
@@ -533,7 +539,7 @@ export function ResearchPanel({ now }: { now: number }) {
                                       <div className="crew-research__reward-line" key={"discovery-preview-" + code}>
                                         <Plus className="crew-research__reward-plus" size={13} strokeWidth={2.2} aria-hidden="true" />
                                             <Satellite className="crew-research__reward-satellite" size={14} strokeWidth={1.8} aria-hidden="true" />
-                                        <span>{resourceNamesByCode[code] ?? researchRewardLabels[code] ?? code.replaceAll("_", " ")}</span>
+                                        <span>{formatResourceDiscoveryName(resourceNamesByCode[code] ?? researchRewardLabels[code] ?? code.replaceAll("_", " "))}</span>
                                       </div>
                                     ))}
                                     {node.status === "locked" ? (
