@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Check,
-  CircleDot,
   LoaderCircle,
   PackageOpen,
   Plus,
@@ -46,7 +45,7 @@ type Props = {
   onShipUpdated: () => void;
 };
 
-type Operation = "deploy" | "retrieve" | "unload" | "integrate" | "restore";
+type Operation = "deploy" | "retrieve" | "unload" | "restore";
 
 function isRecoverableHere(probe: ProbeInstanceSummary, location: ProbeLocation): boolean {
   return Boolean(
@@ -234,7 +233,6 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
         {slots.map(({ slotNumber, slot }) => (
           <button type="button" key={slotNumber}
             className={"probe-management__slot" + (slot ? " is-occupied" : " is-empty") + (slot?.instance.id === selectedProbeId ? " is-selected" : "")}
-            disabled={!slot}
             aria-label={slot ? "Seleccionar sonda " + slotNumber : "Posición vacía " + slotNumber}
             onClick={() => { setSelectedProbeId(slot?.instance.id ?? null); setCyclePickerProbeId(null); }}>
             <span>{slotNumber}</span>
