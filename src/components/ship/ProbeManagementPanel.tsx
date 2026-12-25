@@ -295,35 +295,32 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
             </div>
           ) : null}
 
-          <div className="probe-management__actions">
-            {deployed ? (
-              <button type="button" title="Recuperar" aria-label="Recuperar"
-                disabled={!canRecover || busy !== null} onClick={() => void execute("retrieve", selectedProbe)}>
-                <RotateCcw size={18} />
-              </button>
-            ) : (
-              <>
-                <button type="button" title="Desplegar" aria-label="Desplegar"
-                  disabled={!canDeploy || busy !== null} onClick={() => setCyclePickerProbeId(selectedProbe.id)}>
-                  <SatelliteDish size={18} />
-                </button>
-                <button type="button" title="Descargar" aria-label="Descargar"
-                  disabled={!canUnload || busy !== null} onClick={() => void execute("unload", selectedProbe)}>
-                  <PackageOpen size={18} />
-                </button>
-              </>
-            )}
-          </div>
-
           {cyclePickerProbeId === selectedProbe.id ? (
             <div className="probe-management__cycle-picker" aria-label="Ciclos de despliegue">
               {Array.from({ length: availableCycles }, (_, index) => index + 1).map((cycles) => (
                 <button type="button" key={cycles} disabled={busy !== null}
-                  onClick={() => void execute("deploy", selectedProbe, cycles)}><span className="probe-management__cycle-option"><Circle size={24} strokeWidth={1.5} /><span>{cycles}</span></span></button>
+                  onClick={() => void execute("deploy", selectedProbe, cycles)}>
+                  <span className="probe-management__cycle-option"><Circle size={24} strokeWidth={1.5} /><span>{cycles}</span></span>
+                </button>
               ))}
               <button type="button" className="is-cancel" aria-label="Cancelar" onClick={() => setCyclePickerProbeId(null)}><X size={15} /></button>
             </div>
           ) : null}
+
+          <div className="probe-management__actions">
+            <button type="button" title="Desplegar" aria-label="Desplegar"
+              disabled={!canDeploy || busy !== null} onClick={() => setCyclePickerProbeId(selectedProbe.id)}>
+              <SatelliteDish size={18} />
+            </button>
+            <button type="button" title="Recuperar" aria-label="Recuperar"
+              disabled={!canRecover || busy !== null} onClick={() => void execute("retrieve", selectedProbe)}>
+              <RotateCcw size={18} />
+            </button>
+            <button type="button" title="Descargar" aria-label="Descargar"
+              disabled={!canUnload || busy !== null} onClick={() => void execute("unload", selectedProbe)}>
+              <PackageOpen size={18} />
+            </button>
+          </div>
           {selectedBusy ? <div className="probe-management__busy"><LoaderCircle size={15} /></div> : null}
         </article>
       ) : (
