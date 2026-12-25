@@ -18657,7 +18657,7 @@ input:focus-visible {
 .probe-management__slot i.is-deployed { background:var(--ship-profile-state-stored); }
 .probe-management__slot i.is-spent { background:var(--ship-profile-state-broken); }
 .probe-management__detail {
-  position:relative; display:flex; min-width:0; flex:0 0 auto; flex-direction:column; gap:7px;
+  position:relative; display:flex; min-width:0; min-height:0; flex:1 1 0%; flex-direction:column; gap:7px;
   padding:8px 9px 7px; border:0; border-top:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 48%,var(--spacetica-ui-border));
   border-bottom:1px solid color-mix(in srgb,var(--spacetica-ui-seafoam) 44%,var(--spacetica-ui-border));
   border-radius:0;
@@ -18699,7 +18699,7 @@ input:focus-visible {
 }
 .probe-management__contents > div { display:flex; min-height:20px; flex:0 0 auto; align-items:center; justify-content:space-between; gap:8px; color:var(--spacetica-ui-text-secondary); font-size:calc(8px * var(--spacetica-font-scale,1)); }
 .probe-management__contents strong { color:var(--spacetica-ui-text); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.probe-management__actions { display:flex; width:100%; flex:0 0 auto; align-items:center; justify-content:center; gap:14px; margin-top:auto; padding-top:0; }
+.probe-management__actions { display:flex; width:100%; flex:0 0 auto; align-items:center; justify-content:center; gap:22px; margin-top:auto; padding-top:0; }
 .probe-management__actions button {
   display:grid; width:25px; height:23px; place-items:center; padding:0; border:0; border-radius:0;
   color:var(--spacetica-ui-neon); background:transparent; filter:drop-shadow(0 0 2px var(--spacetica-ui-neon-glow));
@@ -18711,7 +18711,7 @@ input:focus-visible {
 .probe-management__cycle-option > span { position:relative; color:var(--spacetica-ui-text); font-size:calc(8px * var(--spacetica-font-scale,1)); font-variant-numeric:tabular-nums; line-height:1; }
 .probe-management__cycle-picker button {
   display:grid; width:28px; min-width:28px; height:28px; place-items:center; padding:0; border:0;
-  border-radius:0; color:var(--spacetica-ui-text); background:color-mix(in srgb,var(--spacetica-ui-neon) 7%,var(--spacetica-ui-card));
+  border-radius:0; color:var(--spacetica-ui-text); background:transparent;
   font-size:calc(9px * var(--spacetica-font-scale,1)); font-variant-numeric:tabular-nums;
 }
 .probe-management__cycle-picker button:disabled { opacity:.3; }
@@ -18754,5 +18754,5 @@ input:focus-visible {
   flex:0 0 20px; width:20px; height:20px;
 }
 .port-ship-profile__body.is-probes { padding-bottom:0; }
-.probe-management__detail { min-height:0; flex:1 1 auto; }
+.probe-management__detail { min-height:0; flex:1 1 0%; }
 .probe-management__contents { flex:0 1 auto; }
