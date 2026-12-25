@@ -144,7 +144,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
     setCyclePickerProbeId(null);
     setError(null);
     try {
-      let response;
+      let response: { data: unknown; error: { message: string } | null };
       if (operation === "deploy") {
         if (!Number.isInteger(cycles) || !cycles || cycles < 1 || cycles > Math.min(5, probe.remaining_life_cycles)) return;
         response = await supabase.rpc("deploy_probe", { p_probe_instance_id: probe.id, p_cycles: cycles });
