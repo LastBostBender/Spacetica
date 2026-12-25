@@ -42,6 +42,7 @@ function isModuleUpdate(category: string, functionalType: string): boolean {
 export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInventory | null; tanks: ShipStorageDetails["liquid_tanks"] }) {
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [generationByCode, setGenerationByCode] = useState<Record<string, number>>({});
+  const [nameByCode, setNameByCode] = useState<Record<string, string>>({});
 
   const catalogCodes = useMemo(() => Array.from(new Set([
     ...(inventory?.cargoItems ?? []).map((item) => item.good_code),
@@ -53,15 +54,18 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
     let active = true;
     if (catalogCodes.length === 0) {
       setGenerationByCode({});
+      setNameByCode({});
       return () => { active = false; };
     }
-    void supabase.from("goods").select("code,generation").in("code", catalogCodes).then(({ data, error }) => {
+    void supabase.from("goods").select("code,generation,name").in("code", catalogCodes).then(({ data, error }) => {
       if (!active) return;
       if (error || !data) {
         setGenerationByCode({});
+        setNameByCode({});
         return;
       }
       setGenerationByCode(Object.fromEntries(data.map((item) => [item.code, Number(item.generation)])));
+      setNameByCode(Object.fromEntries(data.map((item) => [item.code, item.name])));
     });
     return () => { active = false; };
   }, [catalogCodes]);
@@ -76,7 +80,7 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
       );
       return {
         id: "good:" + item.good_code,
-        name: item.name,
+        name: nameByCode[item.good_code] ?? item.name,
         quantity: Number(item.quantity),
         unit: quantityUnit(item.quantity_unit),
         volumeM3: Number(item.total_volume_m3),
@@ -138,7 +142,7 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
     return [...goods, ...probes, ...modules].sort((a, b) => (
       a.generation - b.generation || (a.node ?? 0) - (b.node ?? 0) || a.name.localeCompare(b.name, "es")
     ));
-  }, [inventory, generationByCode]);
+  }, [inventory, generationByCode, nameByCode]);
 
   return (
     <section className="ship-warehouse" aria-label="Almacenes de la nave">
