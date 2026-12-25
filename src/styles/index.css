@@ -18744,7 +18744,14 @@ input:focus-visible {
   .probe-management__location { gap:4px 9px; }
 }
 
-.port-ship-profile__views.is-probes { min-height:26px; gap:16px; padding-top:0; padding-bottom:max(2px,env(safe-area-inset-bottom)); }
-.port-ship-profile__views.is-probes button { flex-basis:23px; width:23px; height:24px; }
+.port-ship-profile__views.is-probes,
+.crew-research__branches.is-probes {
+  min-height:20px; height:20px; flex:0 0 20px; gap:12px; margin-top:0; padding:0; overflow:visible;
+}
+.port-ship-profile__views.is-probes button,
+.crew-research__branches.is-probes button {
+  flex:0 0 20px; width:20px; height:20px;
+}
+.port-ship-profile__body.is-probes { padding-bottom:0; }
 .probe-management__detail { min-height:0; flex:1 1 auto; }
 .probe-management__contents { flex:0 1 auto; }
