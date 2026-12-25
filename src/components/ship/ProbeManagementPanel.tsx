@@ -197,6 +197,9 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
 
   const selectedBusy = Boolean(selectedProbe && busy === selectedProbe.id);
   const availableCycles = selectedProbe ? Math.min(5, selectedProbe.remaining_life_cycles) : 0;
+  const compatibleStoredProbes = mdas
+    ? loadout.stored_probe_instances.filter((probe) => mdas.supported_probe_types.includes(probe.probe_type))
+    : [];
 
   if (loading && !loadout) {
     return <div className="probe-management"><div className="probe-management__loading"><LoaderCircle size={19} /></div></div>;
@@ -328,11 +331,11 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
         </div>
       ) : null}
 
-      {loadout.stored_probe_instances.filter((probe) => mdas?.supported_probe_types.includes(probe.probe_type)).length > 0 ? (
+      {compatibleStoredProbes.length > 0 ? (
         <div className="probe-management__inventory">
           <div className="probe-management__inventory-head"><strong><Satellite size={15} /></strong><span>{loadout.stored_probe_instances.length}</span></div>
-          {loadout.stored_probe_instances.filter((probe) => mdas?.supported_probe_types.includes(probe.probe_type)).map((probe) => (
-            <button type="button" key={probe.id} disabled={busy !== null || mdas.slots.length >= mdas.probe_capacity || probe.remaining_life_cycles <= 0}
+          {compatibleStoredProbes.map((probe) => (
+            <button type="button" key={probe.id} disabled={busy !== null || (mdas?.slots.length ?? 0) >= (mdas?.probe_capacity ?? 0) || probe.remaining_life_cycles <= 0}
               onClick={() => void execute("restore", probe)}>
               <Check size={15} /><span>{probe.probe_name}</span><strong>{probe.remaining_life_cycles} ciclos</strong>
             </button>
