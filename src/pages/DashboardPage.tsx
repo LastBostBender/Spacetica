@@ -2100,7 +2100,7 @@ export function DashboardPage() {
               <WarehousePanel inventory={shipWarehouseInventory} tanks={shipStorageDetails.liquid_tanks} />
             ) : null}
             </div>
-            <footer className="port-ship-profile__views crew-research__branches" aria-label="Vistas de la nave">
+            <footer className={"port-ship-profile__views crew-research__branches" + (shipProfileView === "probes" ? " is-probes" : "")} aria-label="Vistas de la nave">
               <button type="button" className={shipProfileView === "profile" ? "is-selected" : ""} aria-current={shipProfileView === "profile" ? "page" : undefined} aria-label="Perfil de nave" title="Perfil de nave" onClick={() => setShipProfileView("profile")}>
                 <Rocket size={17} strokeWidth={1.8} aria-hidden="true" />
               </button>
