@@ -1,38 +1,40 @@
-# Mineral catalogue
+# Catálogo de minerales
 
-Spacetica defines 66 raw science minerals across six generations. Each generation contains exactly:
+Spacetica define 66 minerales brutos de ciencia distribuidos en seis generaciones. Cada generación contiene exactamente:
 
-- 6 common minerals
-- 4 rare minerals
-- 1 epic mineral
+- 6 minerales comunes
+- 4 minerales raros
+- 1 mineral épico
 
-Rarity is a prospecting-frequency classification, not a quality, price, or crafting-value classification.
+La rareza clasifica la frecuencia de prospección; no representa calidad, precio ni valor de fabricación.
 
-## Relative probe weights
+## Pesos relativos de las sondas
 
-The weighted resource draw uses these relative selection weights:
+El sorteo ponderado de recursos utiliza estos pesos relativos:
 
-| Rarity | Selection weight |
+| Rareza | Peso de selección |
 |---|---:|
-| Common | 50 |
-| Rare | 15 |
-| Epic | 5 |
+| Común | 50 |
+| Raro | 15 |
+| Épico | 5 |
 
-These weights affect only the resource-selection draw after a probe cycle has already passed its discovery-probability check. They do not change the ring's probability of producing a find, sampling interval, quantity range, payload capacity, or probe life.
+Estos pesos solo afectan la selección del recurso después de que el ciclo de una sonda ya superó su comprobación de probabilidad de hallazgo. No modifican la probabilidad general de encontrar algo, el intervalo de muestreo, el rango de cantidades, la capacidad de carga ni la vida útil de la sonda.
 
-## Catalogue
+## Catálogo
 
-| Generation | Common (6) | Rare (4) | Epic (1) |
+Todos los nombres visibles siguen la convención en minúsculas «mineral de [nombre]». La materia prima de cobrelita sustituye al nombre anterior «mineral de cobre»; el código técnico `copper_ore` se conserva para no romper referencias existentes.
+
+| Generación | Comunes (6) | Raros (4) | Épico (1) |
 |---|---|---|---|
-| I | Mineral de cobre, Chatarix, Ferrumbio, Nicotril, Cobaltrón, Plomurio | Vanadisco, Titanurio, Osmelita, Iridón | Xenocristal |
-| II | Ñorbio, Tragoluz, Brumario, Grafenio, Silicónix, Ferraluz | Paladrito, Rodonio, Luminita, Vortelita | Cronocuarzo |
-| III | Escarchón, Fulgorcio, Heliodrón, Plasmurio, Carbonio, Cuarzón | Neodimio, Vantrax, Prismalio, Densitio | Taquionita |
-| IV | Sombrerio, Pedorio, Zumbalita, Chisporón, Volframio, Cinetita | Obsidrón, Gravital, Arcanita, Umbrelio | Singularita |
-| V | Solomio, Mordeluz, Revoltio, Tardalio, Ferrolux, Silvetrio | Quasarita, Nucleón, Isotoprax, Magnetrilo | Estelario |
-| VI | Pompurio, Raróxido, Estropicio, Mugrélula, Ñambrio, Hiperón | Vacuolita, Exoterrio, Planckita, Gravitón | Omniferrita |
+| I | mineral de cobrelita, mineral de chatarix, mineral de ferrumbio, mineral de nicotril, mineral de cobaltrón, mineral de plomurio | mineral de vanadisco, mineral de titanurio, mineral de osmelita, mineral de iridón | mineral de xenocristal |
+| II | mineral de ñorbio, mineral de tragoluz, mineral de brumario, mineral de grafenio, mineral de silicónix, mineral de ferraluz | mineral de paladrito, mineral de rodonio, mineral de luminita, mineral de vortelita | mineral de cronocuarzo |
+| III | mineral de escarchón, mineral de fulgorcio, mineral de heliodrón, mineral de plasmurio, mineral de carbonio, mineral de cuarzón | mineral de neodimio, mineral de vantrax, mineral de prismalio, mineral de densitio | mineral de taquionita |
+| IV | mineral de sombrerio, mineral de pedorio, mineral de zumbalita, mineral de chisporón, mineral de volframio, mineral de cinetita | mineral de obsidrón, mineral de gravital, mineral de arcanita, mineral de umbrelio | mineral de singularita |
+| V | mineral de solomio, mineral de mordeluz, mineral de revoltio, mineral de tardalio, mineral de ferrolux, mineral de silvetrio | mineral de quasarita, mineral de nucleón, mineral de isotoprax, mineral de magnetrilo | mineral de estelario |
+| VI | mineral de pompurio, mineral de raróxido, mineral de estropicio, mineral de mugrélula, mineral de ñambrio, mineral de hiperón | mineral de vacuolita, mineral de exoterrio, mineral de planckita, mineral de gravitón | mineral de omniferrita |
 
-All minerals remain raw solid science materials measured in kilograms. Their current baseline density, cargo volume, and reference price are intentionally uniform; rarity alone does not imply an economic or fabrication advantage.
+Todos los minerales siguen siendo materiales brutos sólidos de ciencia medidos en kilogramos. La densidad base, el volumen de carga y el precio de referencia permanecen uniformes; la rareza por sí sola no implica ventaja económica ni de fabricación.
 
-## Ring and research eligibility
+## Elegibilidad por anillo e investigación
 
-Each mineral is eligible in its generation's ring and the next two rings, capped at ring VI. Existing ring-specific quantity ranges are preserved. A mineral becomes eligible only when an onboard science specialist has unlocked a research node whose `resource_discovery` reward includes that mineral. The probe sampling function checks unlocked research progress directly, so previously unlocked nodes remain valid when their reward catalogue is expanded.
+Cada mineral puede aparecer en el anillo de su generación y en los dos anillos siguientes, con un máximo en el anillo VI. Se conservan los rangos de cantidad existentes por anillo. Un mineral solo es elegible cuando un especialista de ciencia embarcado ha desbloqueado un nodo de investigación cuya recompensa `resource_discovery` incluye ese mineral. La función de muestreo de sondas consulta directamente el progreso de investigación desbloqueado.
