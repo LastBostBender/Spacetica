@@ -28,7 +28,7 @@ WITH distribution(rank, node_index, goods) AS (
     (4, 3, ARRAY['pedorio']::text[]),
     (4, 4, ARRAY['sombrerio']::text[]),
     (4, 5, ARRAY['volframio']::text[]),
-    (4, 6, ARRAY['zumbalita','chatarix']::text[]),
+    (4, 6, ARRAY['chatarix']::text[]),
     (4, 7, ARRAY['arcanita']::text[]),
     (4, 8, ARRAY['gravital']::text[]),
     (4, 9, ARRAY['obsidron']::text[]),
