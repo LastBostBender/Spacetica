@@ -18616,3 +18616,98 @@ input:focus-visible {
   .ship-warehouse { grid-template-columns:minmax(0,1fr) 82px; }
   .ship-warehouse__tank-reading { right:3px; left:3px; gap:3px; font-size:calc(6px * var(--spacetica-font-scale,1)); }
 }
+
+
+/* Dedicated MDAS probe management. */
+.port-ship-profile__body.is-probes { overflow:hidden; padding-bottom:8px; }
+.probe-management {
+  display:flex; min-width:0; min-height:0; height:100%; flex:1 1 auto; flex-direction:column;
+  gap:12px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+  padding:6px 5px 14px 2px; scrollbar-width:thin; scrollbar-color:#586D8F transparent;
+  color:var(--spacetica-ui-text-primary);
+}
+.probe-management__header {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:4px 3px 10px; border-bottom:1px solid color-mix(in srgb,var(--spacetica-ui-border) 55%,transparent);
+}
+.probe-management__module { display:flex; min-width:0; align-items:center; gap:10px; color:var(--spacetica-ui-neon); }
+.probe-management__module > div { display:flex; min-width:0; flex-direction:column; gap:2px; }
+.probe-management__module strong { overflow:hidden; color:var(--spacetica-ui-text-primary); font-size:12px; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+.probe-management__module span,.probe-management__occupancy { color:var(--spacetica-ui-text-muted); font-size:10px; font-variant-numeric:tabular-nums; }
+.probe-management__mdas-switch { display:flex; gap:8px; }
+.probe-management__mdas-switch button {
+  display:grid; width:27px; height:25px; place-items:center; padding:0; border:0; border-radius:3px;
+  color:var(--spacetica-ui-text-muted); background:transparent; opacity:.5;
+}
+.probe-management__mdas-switch button.is-active { color:var(--spacetica-ui-neon); opacity:1; filter:drop-shadow(0 0 4px var(--spacetica-ui-neon-glow)); }
+.probe-management__slots { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; }
+.probe-management__slot {
+  position:relative; display:flex; min-width:0; height:58px; flex-direction:column; align-items:center; justify-content:center;
+  gap:4px; padding:4px; border:1px solid color-mix(in srgb,var(--spacetica-ui-border) 45%,transparent);
+  border-radius:4px; color:var(--spacetica-ui-text-muted); background:color-mix(in srgb,var(--spacetica-ui-panel) 65%,transparent);
+}
+.probe-management__slot > span { position:absolute; top:3px; left:5px; font-size:8px; opacity:.65; }
+.probe-management__slot.is-occupied { color:var(--spacetica-ui-neon); border-color:color-mix(in srgb,var(--spacetica-ui-neon) 25%,transparent); }
+.probe-management__slot.is-selected { border-color:var(--spacetica-ui-neon); background:color-mix(in srgb,var(--spacetica-ui-neon) 9%,transparent); box-shadow:0 0 9px var(--spacetica-ui-neon-glow); }
+.probe-management__slot.is-empty { border-style:dashed; opacity:.7; }
+.probe-management__slot i { position:absolute; right:5px; bottom:5px; width:5px; height:5px; border-radius:50%; background:#50c78a; box-shadow:0 0 5px currentColor; }
+.probe-management__slot i.is-deployed { background:#42b8e8; }
+.probe-management__slot i.is-spent { background:#c46a63; }
+.probe-management__detail {
+  position:relative; display:flex; min-width:0; flex-direction:column; gap:9px;
+  padding:11px 10px 12px; border:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 22%,var(--spacetica-ui-border));
+  border-radius:5px; background:color-mix(in srgb,var(--spacetica-ui-panel) 78%,transparent);
+  box-shadow:inset 0 0 18px color-mix(in srgb,var(--spacetica-ui-neon) 4%,transparent);
+}
+.probe-management__detail-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.probe-management__detail-head > div { display:flex; min-width:0; flex-direction:column; gap:2px; }
+.probe-management__detail-head strong { overflow:hidden; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
+.probe-management__detail-head span:not(.probe-management__state) { color:var(--spacetica-ui-text-muted); font-size:9px; text-transform:capitalize; }
+.probe-management__state { color:#50c78a; font-size:12px; }
+.probe-management__state.is-deployed { color:#42b8e8; }
+.probe-management__state.is-spent { color:#c46a63; }
+.probe-management__metrics { display:flex; justify-content:space-between; gap:12px; color:var(--spacetica-ui-text-secondary); font-size:10px; font-variant-numeric:tabular-nums; }
+.probe-management__metrics > div { display:flex; align-items:center; gap:6px; }
+.probe-management__metrics small { color:var(--spacetica-ui-neon); font-size:12px; }
+.probe-management__meter { height:3px; overflow:hidden; border-radius:4px; background:color-mix(in srgb,var(--spacetica-ui-border) 70%,transparent); }
+.probe-management__meter > span { display:block; height:100%; background:var(--spacetica-ui-neon); box-shadow:0 0 6px var(--spacetica-ui-neon-glow); }
+.probe-management__meter.is-cargo > span { background:#42b8e8; box-shadow:0 0 6px #42b8e855; }
+.probe-management__location { display:flex; flex-direction:column; gap:3px; color:var(--spacetica-ui-text-muted); font-size:9px; }
+.probe-management__location strong { color:var(--spacetica-ui-text-secondary); font-size:10px; font-weight:550; }
+.probe-management__cycles { align-self:flex-end; color:var(--spacetica-ui-text-muted); font-size:9px; font-variant-numeric:tabular-nums; }
+.probe-management__contents { display:flex; flex-direction:column; gap:5px; padding-top:5px; border-top:1px solid color-mix(in srgb,var(--spacetica-ui-border) 45%,transparent); }
+.probe-management__contents > div { display:flex; justify-content:space-between; gap:8px; color:var(--spacetica-ui-text-secondary); font-size:10px; }
+.probe-management__contents strong { color:var(--spacetica-ui-text-primary); font-variant-numeric:tabular-nums; }
+.probe-management__actions { display:flex; align-items:center; gap:12px; padding-top:2px; }
+.probe-management__actions button {
+  display:grid; width:30px; height:29px; place-items:center; padding:0; border:0; border-radius:0;
+  color:var(--spacetica-ui-neon); background:transparent; filter:drop-shadow(0 0 3px var(--spacetica-ui-neon-glow));
+}
+.probe-management__actions button:disabled { color:var(--spacetica-ui-text-muted); filter:none; opacity:.25; cursor:not-allowed; }
+.probe-management__cycle-picker { display:flex; align-items:center; gap:7px; padding-top:5px; border-top:1px solid color-mix(in srgb,var(--spacetica-ui-border) 45%,transparent); }
+.probe-management__cycle-picker button {
+  display:grid; min-width:29px; height:28px; place-items:center; padding:0 7px; border:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 35%,transparent);
+  border-radius:3px; color:var(--spacetica-ui-neon); background:color-mix(in srgb,var(--spacetica-ui-neon) 7%,transparent);
+  font-size:11px; font-variant-numeric:tabular-nums;
+}
+.probe-management__cycle-picker button:disabled { opacity:.3; }
+.probe-management__cycle-picker button.is-cancel { margin-left:auto; border:0; background:transparent; color:var(--spacetica-ui-text-muted); }
+.probe-management__inventory { display:flex; flex-direction:column; gap:5px; padding-top:8px; border-top:1px solid color-mix(in srgb,var(--spacetica-ui-border) 45%,transparent); }
+.probe-management__inventory-head,.probe-management__inventory button { display:flex; align-items:center; gap:9px; }
+.probe-management__inventory-head { justify-content:space-between; color:var(--spacetica-ui-text-muted); font-size:9px; }
+.probe-management__inventory button {
+  min-width:0; padding:6px 2px; border:0; border-bottom:1px solid color-mix(in srgb,var(--spacetica-ui-border) 28%,transparent);
+  color:var(--spacetica-ui-text-secondary); background:transparent; text-align:left; font-size:10px;
+}
+.probe-management__inventory button > svg { flex:0 0 auto; color:var(--spacetica-ui-neon); }
+.probe-management__inventory button span { min-width:0; flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.probe-management__inventory button strong { color:var(--spacetica-ui-text-muted); font-size:9px; font-variant-numeric:tabular-nums; }
+.probe-management__inventory button:disabled { opacity:.28; cursor:not-allowed; }
+.probe-management__empty,.probe-management__empty-detail,.probe-management__loading { display:grid; min-height:110px; flex:1 1 auto; place-items:center; color:var(--spacetica-ui-text-muted); opacity:.55; }
+.probe-management__busy { position:absolute; right:9px; bottom:9px; color:var(--spacetica-ui-neon); }
+.probe-management__error { margin:0; color:var(--spacetica-ui-danger,#d87970); font-size:10px; }
+@media (max-width:420px) {
+  .probe-management { gap:9px; }
+  .probe-management__slot { height:52px; }
+  .probe-management__detail { padding:9px 8px; }
+}
