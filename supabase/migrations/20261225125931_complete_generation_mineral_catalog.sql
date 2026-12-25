@@ -256,62 +256,67 @@ WHERE node.class_code='science'
 DO $patch_probe_gate$
 DECLARE
   v_definition text;
-  v_old text := $old$
-      OR EXISTS (
-        SELECT 1
-        FROM private.crew_member_knowledge knowledge
-        JOIN public.crew_members member
-          ON member.id = knowledge.crew_member_id
-        WHERE member.owner_player_id = uid
-          AND member.assigned_ship_id = p_ship_id
-          AND member.status = 'onboard'
-          AND knowledge.knowledge_type = 'resource_discovery'
-          AND knowledge.knowledge_code = profile.good_code
-          AND knowledge.source_rank = 1
-          AND knowledge.source_node_index = 1
-          AND knowledge.source_class_code = CASE profile.good_code
-            WHEN 'spatial_viscosity' THEN 'agriculture'
-            ELSE 'science'
-          END
-      )
-$old$;
-  v_new text := $new$
-      OR EXISTS (
-        SELECT 1
-        FROM private.crew_research_node_progress progress
-        JOIN public.crew_members member
-          ON member.id = progress.crew_member_id
-        JOIN private.crew_research_node_catalog node
-          ON node.class_code = progress.class_code
-         AND node.rank = progress.rank
-         AND node.node_index = progress.node_index
-        WHERE member.owner_player_id = uid
-          AND member.assigned_ship_id = p_ship_id
-          AND member.status = 'onboard'
-          AND progress.status = 'unlocked'
-          AND progress.class_code = CASE profile.good_code
-            WHEN 'spatial_viscosity' THEN 'agriculture'
-            ELSE 'science'
-          END
-          AND node.reward_definition->'resource_discovery'
-            @> jsonb_build_array(profile.good_code)
-      )
-$new$;
-  v_occurrences integer;
+  v_old text;
+  v_new text;
+  v_count integer;
 BEGIN
   SELECT pg_get_functiondef(
     'private.process_probe_sampling_cycles(uuid)'::regprocedure
   ) INTO v_definition;
 
-  v_occurrences := (
-    length(v_definition)-length(replace(v_definition,v_old,''))
-  ) / NULLIF(length(v_old),0);
-
-  IF v_occurrences <> 2 THEN
-    RAISE EXCEPTION 'UNEXPECTED_PROBE_RESEARCH_GATE_SHAPE: %',v_occurrences;
+  v_old := 'FROM private.crew_member_knowledge knowledge';
+  v_count := (length(v_definition)-length(replace(v_definition,v_old,'')))/length(v_old);
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'UNEXPECTED_PROBE_KNOWLEDGE_SOURCE_COUNT: %',v_count;
   END IF;
+  v_definition := replace(v_definition,v_old,'FROM private.crew_research_node_progress progress');
 
-  v_definition := replace(v_definition,v_old,v_new);
+  v_old := 'JOIN public.crew_members member ON member.id = knowledge.crew_member_id';
+  v_count := (length(v_definition)-length(replace(v_definition,v_old,'')))/length(v_old);
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'UNEXPECTED_PROBE_MEMBER_JOIN_COUNT: %',v_count;
+  END IF;
+  v_definition := replace(
+    v_definition,
+    v_old,
+    'JOIN public.crew_members member ON member.id = progress.crew_member_id
+        JOIN private.crew_research_node_catalog node
+          ON node.class_code = progress.class_code
+         AND node.rank = progress.rank
+         AND node.node_index = progress.node_index'
+  );
+
+  v_old := 'knowledge.knowledge_type = ''resource_discovery''';
+  v_count := (length(v_definition)-length(replace(v_definition,v_old,'')))/length(v_old);
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'UNEXPECTED_PROBE_KNOWLEDGE_TYPE_COUNT: %',v_count;
+  END IF;
+  v_definition := replace(v_definition,v_old,'progress.status = ''unlocked''');
+
+  v_old := 'knowledge.knowledge_code = profile.good_code';
+  v_count := (length(v_definition)-length(replace(v_definition,v_old,'')))/length(v_old);
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'UNEXPECTED_PROBE_KNOWLEDGE_CODE_COUNT: %',v_count;
+  END IF;
+  v_definition := replace(
+    v_definition,
+    v_old,
+    'node.reward_definition->''resource_discovery'' @> jsonb_build_array(profile.good_code)'
+  );
+
+  v_old := '          AND knowledge.source_rank = 1
+          AND knowledge.source_node_index = 1
+          AND knowledge.source_class_code = CASE profile.good_code';
+  v_count := (length(v_definition)-length(replace(v_definition,v_old,'')))/length(v_old);
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'UNEXPECTED_PROBE_SOURCE_NODE_FILTER_COUNT: %',v_count;
+  END IF;
+  v_definition := replace(
+    v_definition,
+    v_old,
+    '          AND progress.class_code = CASE profile.good_code'
+  );
+
   EXECUTE v_definition;
 END
 $patch_probe_gate$;
