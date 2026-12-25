@@ -35,10 +35,6 @@ Todos los nombres visibles siguen la convención en minúsculas «mineral de [no
 
 Todos los minerales siguen siendo materiales brutos sólidos de ciencia medidos en kilogramos. La densidad base, el volumen de carga y el precio de referencia permanecen uniformes; la rareza por sí sola no implica ventaja económica ni de fabricación.
 
-## Elegibilidad por anillo e investigación
-
-Cada mineral puede aparecer en el anillo de su generación y en los dos anillos siguientes, con un máximo en el anillo VI. Se conservan los rangos de cantidad existentes por anillo. Un mineral solo es elegible cuando un especialista de ciencia embarcado ha desbloqueado un nodo de investigación cuya recompensa `resource_discovery` incluye ese mineral. La función de muestreo de sondas consulta directamente el progreso de investigación desbloqueado.
-
 ## Distribución de descubrimientos por investigación
 
 Los 66 minerales se distribuyen entre los 56 nodos de Ciencia. Cada nodo desbloquea al menos un mineral y cada mineral aparece exactamente una vez. La distribución por generación indica cuántos minerales se desbloquean en los nodos de ese rango; puede incluir minerales de generaciones anteriores para completar los nodos avanzados.
