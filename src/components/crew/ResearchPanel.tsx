@@ -12,6 +12,7 @@ import {
   Shield,
   Cog,
   ScanSearch,
+  Satellite,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
@@ -497,8 +498,9 @@ export function ResearchPanel({ now }: { now: number }) {
                                         ))}
                                         {rewardCodes(reward.resource_discovery).map((code) => (
                                           <div className="crew-research__reward-line" key={"discovery-" + code}>
-                                            <ScanSearch className="crew-research__reward-scan" size={14} strokeWidth={1.8} aria-hidden="true" />
-                                            <span>Probabilidad de hallar {resourceNamesByCode[code] ?? researchRewardLabels[code] ?? code.replaceAll("_", " ")} con la sonda</span>
+                                            <Plus className="crew-research__reward-plus" size={13} strokeWidth={2.2} aria-hidden="true" />
+                                            <Satellite className="crew-research__reward-satellite" size={14} strokeWidth={1.8} aria-hidden="true" />
+                                            <span>{resourceNamesByCode[code] ?? researchRewardLabels[code] ?? code.replaceAll("_", " ")}</span>
                                           </div>
                                         ))}
                                         {addsKnowledge ? (
@@ -529,8 +531,9 @@ export function ResearchPanel({ now }: { now: number }) {
                                   <div className="crew-research__task-overlay">
                                     {rewardCodes(reward.resource_discovery).map((code) => (
                                       <div className="crew-research__reward-line" key={"discovery-preview-" + code}>
-                                        <ScanSearch className="crew-research__reward-scan" size={14} strokeWidth={1.8} aria-hidden="true" />
-                                        <span>Probabilidad de hallar {resourceNamesByCode[code] ?? researchRewardLabels[code] ?? code.replaceAll("_", " ")} con la sonda</span>
+                                        <Plus className="crew-research__reward-plus" size={13} strokeWidth={2.2} aria-hidden="true" />
+                                            <Satellite className="crew-research__reward-satellite" size={14} strokeWidth={1.8} aria-hidden="true" />
+                                        <span>{resourceNamesByCode[code] ?? researchRewardLabels[code] ?? code.replaceAll("_", " ")}</span>
                                       </div>
                                     ))}
                                     {node.status === "locked" ? (
