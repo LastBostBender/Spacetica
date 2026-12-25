@@ -2081,7 +2081,6 @@ export function DashboardPage() {
                 displayFuel={displayShip.fuel}
                 canManageModules={isDockedAtPlanet}
                 isInFlight={Boolean(activeFuelTrip)}
-                currentProbeLocation={currentProbeLocation}
                 onShipUpdated={handleShipLoadoutUpdated}
                 onModulesChange={handleShipModulesChange}
                 onStorageDetailsChange={handleShipStorageDetailsChange}
