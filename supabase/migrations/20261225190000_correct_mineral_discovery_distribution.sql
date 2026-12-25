@@ -61,9 +61,8 @@ WITH distribution(rank,node_index,goods) AS (
   (6,15,ARRAY['planckita']::text[]),
   (6,16,ARRAY['vacuolita']::text[]),
   (6,17,ARRAY['omniferrita']::text[])
-),
-updated AS (
-  UPDATE private.crew_research_node_catalog node
+)
+UPDATE private.crew_research_node_catalog node
   SET reward_definition = jsonb_set(
         COALESCE(node.reward_definition,'{}'::jsonb),
         '{resource_discovery}',
@@ -74,9 +73,8 @@ updated AS (
   FROM distribution
   WHERE node.class_code='science'
     AND node.rank=distribution.rank
-    AND node.node_index=distribution.node_index
-  RETURNING node.rank,node.node_index
-)
+    AND node.node_index=distribution.node_index;
+
 UPDATE private.crew_research_node_catalog node
 SET reward_definition=jsonb_set(
       COALESCE(node.reward_definition,'{}'::jsonb),
