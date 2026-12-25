@@ -18743,3 +18743,8 @@ input:focus-visible {
   .probe-management__contents { max-height:88px; }
   .probe-management__location { gap:4px 9px; }
 }
+
+.port-ship-profile__views.is-probes { min-height:26px; gap:16px; padding-top:0; padding-bottom:max(2px,env(safe-area-inset-bottom)); }
+.port-ship-profile__views.is-probes button { flex-basis:23px; width:23px; height:24px; }
+.probe-management__detail { min-height:0; flex:1 1 auto; }
+.probe-management__contents { flex:0 1 auto; }
