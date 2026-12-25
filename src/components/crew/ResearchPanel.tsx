@@ -503,6 +503,12 @@ export function ResearchPanel({ now }: { now: number }) {
                                     <ChevronDown size={16} />
                                   </div>
                                   <div className="crew-research__task-overlay">
+                                    {rewardCodes(reward.resource_discovery).map((code) => (
+                                      <div className="crew-research__reward-line" key={"discovery-preview-" + code}>
+                                        <ScanSearch className="crew-research__reward-scan" size={14} strokeWidth={1.8} aria-hidden="true" />
+                                        <span>Probabilidad de hallar {researchRewardLabels[code] ?? code.replaceAll("_", " ")} con la sonda</span>
+                                      </div>
+                                    ))}
                                     {node.status === "locked" ? (
                                       <div className="crew-research__prerequisite">
                                         Desbloquear nodo anterior
