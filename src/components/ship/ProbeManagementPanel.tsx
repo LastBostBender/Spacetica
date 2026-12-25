@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Check,
+  Circle,
   LandPlot,
   Earth,
   Galaxy,
@@ -59,6 +60,11 @@ function isRecoverableHere(probe: ProbeInstanceSummary, location: ProbeLocation)
     && location.planet_number === probe.deployed_planet_number
     && location.coordinate === probe.deployed_coordinate,
   );
+}
+
+function formatProbeType(value: string): string {
+  const labels: Record<string, string> = { analysis: "Análisis" };
+  return labels[value] ?? value.replaceAll("_", " ");
 }
 
 function formatAxisCoordinate(value: number | null): string {
@@ -255,7 +261,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
           <div className="probe-management__detail-head">
             <div>
               <strong>{selectedProbe.probe_name}</strong>
-              <span>{selectedProbe.probe_type.replaceAll("_", " ")}</span>
+              <span>{formatProbeType(selectedProbe.probe_type)}</span>
             </div>
             <span className={"probe-management__state is-" + (deployed ? "deployed" : selectedProbe.remaining_life_cycles > 0 ? "ready" : "spent")}>
               {deployed ? "●" : selectedProbe.remaining_life_cycles > 0 ? "●" : "○"}
@@ -263,10 +269,9 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
           </div>
 
           <div className="probe-management__metrics">
-            <div><span>{formatDisplayNumber(selectedProbe.remaining_life_cycles)} / {formatDisplayNumber(selectedProbe.life_capacity_cycles)}</span><small>◈</small></div>
-            <div><span>{formatDisplayNumber(selectedProbe.used_capacity_m3)} / {formatDisplayNumber(selectedProbe.capacity_m3)} m³</span><small>▤</small></div>
+            <div><span>{formatDisplayNumber(selectedProbe.remaining_life_cycles)} / {formatDisplayNumber(selectedProbe.life_capacity_cycles)}</span></div>
+            <div><span>{formatDisplayNumber(selectedProbe.used_capacity_m3)} / {formatDisplayNumber(selectedProbe.capacity_m3)} m³</span></div>
           </div>
-          <div className="probe-management__meter"><span style={{ width: (selectedProbe.life_capacity_cycles > 0 ? selectedProbe.remaining_life_cycles / selectedProbe.life_capacity_cycles * 100 : 0) + "%" }} /></div>
           <div className="probe-management__meter is-cargo"><span style={{ width: (selectedProbe.capacity_m3 > 0 ? selectedProbe.used_capacity_m3 / selectedProbe.capacity_m3 * 100 : 0) + "%" }} /></div>
 
           {deployed ? (
@@ -314,7 +319,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
             <div className="probe-management__cycle-picker" aria-label="Ciclos de despliegue">
               {Array.from({ length: availableCycles }, (_, index) => index + 1).map((cycles) => (
                 <button type="button" key={cycles} disabled={busy !== null}
-                  onClick={() => void execute("deploy", selectedProbe, cycles)}>{cycles}</button>
+                  onClick={() => void execute("deploy", selectedProbe, cycles)}><span className="probe-management__cycle-option"><Circle size={24} strokeWidth={1.5} /><span>{cycles}</span></span></button>
               ))}
               <button type="button" className="is-cancel" aria-label="Cancelar" onClick={() => setCyclePickerProbeId(null)}><X size={15} /></button>
             </div>
