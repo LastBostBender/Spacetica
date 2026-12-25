@@ -18685,10 +18685,8 @@ input:focus-visible {
 .probe-management__state.is-spent { color:var(--ship-profile-state-broken); }
 .probe-management__metrics { display:flex; justify-content:space-between; gap:10px; color:var(--spacetica-ui-text-secondary); font-size:calc(8px * var(--spacetica-font-scale,1)); font-variant-numeric:tabular-nums; }
 .probe-management__metrics > div { display:flex; align-items:center; gap:5px; }
-.probe-management__metrics small { color:var(--spacetica-ui-text-muted); font-size:11px; }
 .probe-management__meter { height:3px; overflow:hidden; background:color-mix(in srgb,var(--spacetica-ui-text-muted) 24%,transparent); }
-.probe-management__meter > span { display:block; height:100%; background:var(--spacetica-ui-neon); box-shadow:0 0 5px var(--spacetica-ui-neon-glow); }
-.probe-management__meter.is-cargo > span { background:var(--ship-profile-state-stored); box-shadow:none; }
+.probe-management__meter.is-cargo > span { display:block; height:100%; background:var(--ship-profile-state-stored); box-shadow:none; }
 .probe-management__location { display:flex; min-width:0; flex-wrap:wrap; align-items:center; gap:5px 12px; padding-top:1px; }
 .probe-management__location span { display:inline-flex; min-width:0; align-items:center; gap:4px; color:var(--spacetica-ui-text-secondary); font-size:calc(8px * var(--spacetica-font-scale,1)); }
 .probe-management__location svg { flex:0 0 auto; color:var(--spacetica-ui-text-muted); }
@@ -18701,15 +18699,18 @@ input:focus-visible {
 }
 .probe-management__contents > div { display:flex; min-height:20px; flex:0 0 auto; align-items:center; justify-content:space-between; gap:8px; color:var(--spacetica-ui-text-secondary); font-size:calc(8px * var(--spacetica-font-scale,1)); }
 .probe-management__contents strong { color:var(--spacetica-ui-text); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.probe-management__actions { display:flex; flex:0 0 auto; align-items:center; gap:10px; padding-top:0; }
+.probe-management__actions { display:flex; width:100%; flex:0 0 auto; align-items:center; justify-content:center; gap:14px; margin-top:auto; padding-top:0; }
 .probe-management__actions button {
   display:grid; width:25px; height:23px; place-items:center; padding:0; border:0; border-radius:0;
   color:var(--spacetica-ui-neon); background:transparent; filter:drop-shadow(0 0 2px var(--spacetica-ui-neon-glow));
 }
 .probe-management__actions button:disabled { color:var(--spacetica-ui-text-muted); filter:none; opacity:.28; cursor:not-allowed; }
-.probe-management__cycle-picker { display:flex; flex:0 0 auto; align-items:center; gap:6px; padding-top:5px; border-top:1px solid color-mix(in srgb,var(--spacetica-ui-border) 48%,transparent); }
+.probe-management__cycle-picker { display:flex; flex:0 0 auto; align-items:center; justify-content:center; gap:9px; padding-top:5px; border-top:1px solid color-mix(in srgb,var(--spacetica-ui-border) 48%,transparent); }
+.probe-management__cycle-option { position:relative; display:grid; width:24px; height:24px; place-items:center; }
+.probe-management__cycle-option > svg { position:absolute; inset:0; }
+.probe-management__cycle-option > span { position:relative; color:var(--spacetica-ui-text); font-size:calc(8px * var(--spacetica-font-scale,1)); font-variant-numeric:tabular-nums; line-height:1; }
 .probe-management__cycle-picker button {
-  display:grid; min-width:26px; height:24px; place-items:center; padding:0 6px; border:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 42%,var(--spacetica-ui-border));
+  display:grid; width:28px; min-width:28px; height:28px; place-items:center; padding:0; border:0;
   border-radius:0; color:var(--spacetica-ui-text); background:color-mix(in srgb,var(--spacetica-ui-neon) 7%,var(--spacetica-ui-card));
   font-size:calc(9px * var(--spacetica-font-scale,1)); font-variant-numeric:tabular-nums;
 }
