@@ -1,3 +1,4 @@
+-- Keep manufactured fuels out of NPC purchase channels until recipe access is designed.
 
 CREATE INDEX IF NOT EXISTS ship_fabrication_liquid_reservations_good_code_idx
   ON private.ship_fabrication_liquid_reservations(good_code);
