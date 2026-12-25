@@ -37,21 +37,21 @@ Todos los minerales siguen siendo materiales brutos sólidos de ciencia medidos 
 
 ## Distribución de descubrimientos por investigación
 
-Los 66 minerales se distribuyen entre los 56 nodos de Ciencia. Cada nodo desbloquea al menos un mineral y cada mineral aparece exactamente una vez. La distribución por generación indica cuántos minerales se desbloquean en los nodos de ese rango; puede incluir minerales de generaciones anteriores para completar los nodos avanzados.
+Los 66 minerales se distribuyen una sola vez entre los 56 nodos de Ciencia. Todos los nodos contienen al menos un mineral. La cantidad de descubrimientos por rango sigue exactamente el vector aprobado:
 
-| Generación | Nodos | Minerales desbloqueados | Cantidad por nodo |
+| Generación de investigación | Nodos | Minerales | Cantidad por nodo |
 |---|---:|---:|---|
-| I | 3 | 10 | 5, 2, 3 |
-| II | 5 | 7 | 1, 1, 1, 2, 2 |
-| III | 7 | 7 | 1 en cada nodo |
-| IV | 11 | 11 | 1 en cada nodo |
-| V | 13 | 14 | 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 |
-| VI | 17 | 17 | 1 en cada nodo |
+| I | 3 | 3 | 1, 1, 1 |
+| II | 5 | 6 | 1, 1, 2, 1, 1 |
+| III | 7 | 9 | 1, 1, 2, 2, 1, 1, 1 |
+| IV | 11 | 15 | 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1 |
+| V | 13 | 15 | 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1 |
+| VI | 17 | 18 | 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1 |
 | **Total** | **56** | **66** | |
 
-La distribución conserva los cinco minerales comunes ya desbloqueados en Ciencia I-1 y el descubrimiento de Petrolongo en ese mismo nodo. Los cinco minerales raros/épicos de cada generación se mantienen en sus nodos finales: I-2–I-3, II-3–II-5, III-3–III-7, IV-7–IV-11, V-9–V-13 y VI-13–VI-17. El único excedente redistribuible se trasladó de IV-6 (posición 21) a V-2 (posición 28), el centro exacto del árbol de 56 nodos; la densidad adicional restante queda condicionada por los cinco desbloqueos iniciales y la ubicación tardía de los raros/épicos.
+Los dos desbloqueos de los nodos dobles se sitúan en posiciones intermedias de cada rango. La asignación de investigación es independiente de la generación geológica: un mineral puede desbloquearse en un rango distinto al suyo, pero solo aparece en los anillos permitidos por su generación.
 
-Para poblar todos los nodos sin duplicar minerales, algunos comunes se desbloquean en rangos posteriores a su generación: chatarix en IV-6; escarchón en V-2; grafenio y tragoluz en V-7–V-8; norbio y silicónix en VI-7–VI-8; fulgorcio, heliodrón y plasmurio en VI-9–VI-11; y zumbalita en VI-12. La generación del mineral sigue determinando su disponibilidad geológica, no el rango de investigación que lo desbloquea.
+Los cinco minerales iniciales —cobaltrón, cobrelita, ferrumbio, nicotril y plomurio— y Petrolongo conservan elegibilidad desde Ciencia I-1 mediante una lista inicial independiente. Esa lista no se presenta como recompensa adicional en la interfaz ni se cuenta dentro de los 66 minerales distribuidos.
 
 ## Elegibilidad por anillo y función de prospección
 
