@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Check,
+  Crosshair,
+  Earth,
+  Galaxy,
   LoaderCircle,
   PackageOpen,
   Plus,
@@ -58,6 +61,11 @@ function isRecoverableHere(probe: ProbeInstanceSummary, location: ProbeLocation)
   );
 }
 
+function formatAxisCoordinate(value: number): string {
+  if (value === 0) return "A";
+  return `${value < 0 ? "-" : ""}${String.fromCharCode(65 + Math.abs(value))}`;
+}
+
 export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }: Props) {
   const [loadout, setLoadout] = useState<ProbeLoadout | null>(null);
   const [loading, setLoading] = useState(true);
@@ -104,7 +112,6 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
     () => loadout?.mdas_modules.find((module) => module.id === selectedMdasId) ?? loadout?.mdas_modules[0] ?? null,
     [loadout, selectedMdasId],
   );
-  const moduleInfo = loadout?.modules.find((module) => module.id === mdas?.id);
   const slots = useMemo(() => {
     if (!mdas) return [];
     const occupied = new Map(mdas.slots.map((slot) => [slot.slot_number, slot]));
@@ -213,10 +220,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
       <header className="probe-management__header">
         <div className="probe-management__module">
           <SatelliteDish size={19} />
-          <div>
-            <strong>{mdas?.name ?? "MDAS"}</strong>
-            <span>G{moduleInfo?.generation ?? 1} · {moduleInfo?.integrity ?? 100}%</span>
-          </div>
+          <strong>{mdas?.name ?? "MDAS"}</strong>
         </div>
         <strong className="probe-management__occupancy">{mdas?.slots.length ?? 0} / {mdas?.probe_capacity ?? 0}</strong>
       </header>
@@ -267,8 +271,9 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
           {deployed ? (
             <>
               <div className="probe-management__location">
-                <span>⌖ {selectedProbe.deployed_planet_name ?? "Planeta " + selectedProbe.deployed_planet_number}</span>
-                <strong>{selectedProbe.deployed_coordinate} · ({selectedProbe.deployed_system_x}, {selectedProbe.deployed_system_y}, {selectedProbe.deployed_system_z})</strong>
+                <span><Galaxy size={13} aria-hidden="true" />{formatAxisCoordinate(selectedProbe.deployed_system_x)}, {formatAxisCoordinate(selectedProbe.deployed_system_y)}, {formatAxisCoordinate(selectedProbe.deployed_system_z)}</span>
+                <span><Earth size={13} aria-hidden="true" />{selectedProbe.deployed_planet_name ?? selectedProbe.deployed_planet_number}</span>
+                <span><Crosshair size={13} aria-hidden="true" />{selectedProbe.deployed_coordinate}</span>
               </div>
               <div className="probe-management__cycles">
                 {selectedProbe.deployment_cycles_completed} / {selectedProbe.deployment_cycles_planned ?? 0}
