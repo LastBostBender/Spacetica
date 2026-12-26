@@ -956,6 +956,7 @@ export function ShipLoadoutPanel({
                 {loadout.liquid_tanks.map((tank) => {
                   const isFuelTank = tank.functional_type === "fuel" && tank.fuel_type !== null;
                   const isWaterTank = tank.functional_type === "water";
+                  const operationalQuantity = operationalLiquidLitres(tank.quantity_l);
                   const transferMaximum = isFuelTank
                     ? operationalLiquidLitres(Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current)))
                     : isWaterTank
@@ -972,7 +973,7 @@ export function ShipLoadoutPanel({
                       <div className="ship-cargo-item__main">
                         <div>
                           <strong>{tank.name}</strong>
-                          <span>{tank.good_name ?? "Vacío"} · {formatLitres(tank.quantity_l)} / {formatLitres(tank.capacity_l)} L</span>
+                          <span>{operationalQuantity > 0 ? tank.good_name ?? "Vacío" : "Vacío"} · {formatLitres(operationalQuantity)} / {formatLitres(tank.capacity_l)} L</span>
                         </div>
                         <span className="ship-cargo-item__tag ship-cargo-item__tag--water">Reserva</span>
                       </div>
@@ -1011,14 +1012,14 @@ export function ShipLoadoutPanel({
                           </div>
                         ) : (
                           <span className="ship-loadout__muted">
-                            {tank.quantity_l <= 0
-                              ? "Sin líquido almacenado."
+                            {operationalQuantity <= 0
+                              ? "Sin líquido transferible."
                               : isFuelTank && !canUnpack
                                 ? "La transferencia no está disponible en esta ubicación."
                                 : isFuelTank ? "Motor lleno." : "Depósito de agua lleno."}
                           </span>
                         )
-                      ) : tank.quantity_l > 0 ? (
+                      ) : operationalQuantity > 0 ? (
                         <span className="ship-loadout__muted">No hay un módulo consumidor compatible.</span>
                       ) : null}
                     </article>
