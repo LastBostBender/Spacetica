@@ -1,0 +1,152 @@
+-- Round orbital distance before deriving fuel consumption.
+-- This avoids a floating-point value such as 1.0000000000000002 being
+-- charged as two fuel units when the intended distance is exactly one.
+
+CREATE OR REPLACE FUNCTION private.start_planetary_travel(p_destination_planet smallint)
+RETURNS public.ship_planetary_travels
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  current_player_id uuid := auth.uid();
+  current_ship public.ships%ROWTYPE;
+  travel_config public.planetary_travel_config%ROWTYPE;
+  current_system public.systems%ROWTYPE;
+  origin_body public.planets%ROWTYPE;
+  destination_body public.planets%ROWTYPE;
+  elapsed_units double precision;
+  origin_phase double precision;
+  destination_phase double precision;
+  origin_angle double precision;
+  destination_angle double precision;
+  orbital_distance double precision;
+  travel_units double precision;
+  travel_seconds double precision;
+  required_fuel integer;
+  departure_time timestamptz := clock_timestamp();
+  created_travel public.ship_planetary_travels%ROWTYPE;
+BEGIN
+  IF current_player_id IS NULL THEN
+    RAISE EXCEPTION 'AUTHENTICATION_REQUIRED' USING ERRCODE = '42501';
+  END IF;
+
+  PERFORM private.resolve_due_planetary_travels();
+
+  SELECT * INTO current_ship
+  FROM public.ships
+  WHERE player_id = current_player_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'SHIP_NOT_FOUND' USING ERRCODE = 'P0002';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.ship_planetary_travels
+    WHERE ship_id = current_ship.id AND completed_at IS NULL
+  ) THEN
+    RAISE EXCEPTION 'SHIP_ALREADY_IN_TRANSIT' USING ERRCODE = '55000';
+  END IF;
+
+  SELECT * INTO travel_config
+  FROM public.planetary_travel_config
+  WHERE singleton = true;
+
+  IF NOT FOUND
+     OR travel_config.orbital_time_unit_seconds IS NULL
+     OR travel_config.ship_speed IS NULL
+     OR travel_config.fuel_per_distance IS NULL THEN
+    RAISE EXCEPTION 'TRAVEL_RULES_NOT_CONFIGURED' USING ERRCODE = '55000';
+  END IF;
+
+  SELECT * INTO current_system
+  FROM public.systems
+  WHERE x = current_ship.x AND y = current_ship.y AND z = current_ship.z;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'CURRENT_SYSTEM_NOT_FOUND' USING ERRCODE = '23503';
+  END IF;
+
+  SELECT * INTO origin_body
+  FROM public.planets
+  WHERE system_x = current_ship.x AND system_y = current_ship.y
+    AND system_z = current_ship.z AND planet_number = current_ship.planet_number;
+
+  SELECT * INTO destination_body
+  FROM public.planets
+  WHERE system_x = current_ship.x AND system_y = current_ship.y
+    AND system_z = current_ship.z AND planet_number = p_destination_planet;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'DESTINATION_NOT_FOUND' USING ERRCODE = '22023';
+  END IF;
+
+  IF p_destination_planet = current_ship.planet_number THEN
+    RAISE EXCEPTION 'DESTINATION_IS_CURRENT_PLANET' USING ERRCODE = '22023';
+  END IF;
+
+  elapsed_units := GREATEST(
+    0,
+    EXTRACT(EPOCH FROM (departure_time - current_system.orbit_epoch))::double precision
+      / travel_config.orbital_time_unit_seconds::double precision
+  );
+
+  origin_phase :=
+    origin_body.initial_phase::double precision
+      + elapsed_units / power(origin_body.orbital_radius::double precision, 1.5);
+  origin_phase := origin_phase - floor(origin_phase);
+
+  destination_phase :=
+    destination_body.initial_phase::double precision
+      + elapsed_units / power(destination_body.orbital_radius::double precision, 1.5);
+  destination_phase := destination_phase - floor(destination_phase);
+
+  origin_angle := 2 * pi() * origin_phase;
+  destination_angle := 2 * pi() * destination_phase;
+
+  orbital_distance := round(
+    sqrt(
+      power(
+        origin_body.orbital_radius::double precision * cos(origin_angle)
+          - destination_body.orbital_radius::double precision * cos(destination_angle), 2
+      )
+      + power(
+        origin_body.orbital_radius::double precision * sin(origin_angle)
+          - destination_body.orbital_radius::double precision * sin(destination_angle), 2
+      )
+    )::numeric,
+    8
+  )::double precision;
+
+  travel_units := orbital_distance / travel_config.ship_speed::double precision;
+  travel_seconds := travel_units * travel_config.orbital_time_unit_seconds::double precision;
+  required_fuel := ceil(
+    orbital_distance * travel_config.fuel_per_distance::double precision - 0.00000001
+  )::integer;
+
+  IF required_fuel > current_ship.fuel THEN
+    RAISE EXCEPTION 'INSUFFICIENT_FUEL' USING ERRCODE = '22023';
+  END IF;
+
+  UPDATE public.ships
+  SET fuel = fuel - required_fuel
+  WHERE id = current_ship.id;
+
+  INSERT INTO public.ship_planetary_travels (
+    ship_id, system_x, system_y, system_z,
+    origin_planet, destination_planet, distance,
+    ship_speed, orbital_time_unit_seconds, fuel_cost,
+    departed_at, arrives_at
+  )
+  VALUES (
+    current_ship.id, current_ship.x, current_ship.y, current_ship.z,
+    current_ship.planet_number, p_destination_planet, orbital_distance,
+    travel_config.ship_speed, travel_config.orbital_time_unit_seconds, required_fuel,
+    departure_time, departure_time + make_interval(secs => travel_seconds)
+  )
+  RETURNING * INTO created_travel;
+
+  RETURN created_travel;
+END;
+$function$;

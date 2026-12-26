@@ -1,0 +1,356 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Check,
+  Circle,
+  LandPlot,
+  Earth,
+  Galaxy,
+  LoaderCircle,
+  PackageOpen,
+  Plus,
+  RotateCcw,
+  Satellite,
+  SatelliteDish,
+  X,
+} from "lucide-react";
+import { supabase } from "../../lib/supabase";
+import { backendErrorMessage } from "../../lib/backendErrors";
+import { formatDisplayNumber } from "../../lib/numberFormat";
+import type {
+  MdasModule,
+  ProbeInstanceSummary,
+  ProbeInventoryItem,
+  ShipModule,
+} from "./ShipLoadoutPanel";
+
+type ProbeLoadout = {
+  modules: ShipModule[];
+  mdas_modules: MdasModule[];
+  probe_inventory: ProbeInventoryItem[];
+  stored_probe_instances: ProbeInstanceSummary[];
+  cargo: { capacity_m3: number; used_m3: number; free_m3: number };
+  liquid_tanks: Array<{ capacity_l: number; quantity_l: number; free_l: number; good_code: string | null }>;
+  fuel: { current: number; maximum: number };
+  water: { current: number; maximum: number };
+};
+
+type ProbeLocation = {
+  system_x: number;
+  system_y: number;
+  system_z: number;
+  planet_number: number;
+  planet_name: string;
+  coordinate: string;
+} | null;
+
+type Props = {
+  shipId: string;
+  currentLocation: ProbeLocation;
+  onShipUpdated: () => void;
+};
+
+type Operation = "deploy" | "retrieve" | "unload" | "restore";
+
+function isRecoverableHere(probe: ProbeInstanceSummary, location: ProbeLocation): boolean {
+  return Boolean(
+    location
+    && location.system_x === probe.deployed_system_x
+    && location.system_y === probe.deployed_system_y
+    && location.system_z === probe.deployed_system_z
+    && location.planet_number === probe.deployed_planet_number
+    && location.coordinate === probe.deployed_coordinate,
+  );
+}
+
+function formatProbeType(value: string): string {
+  const labels: Record<string, string> = { analysis: "Análisis" };
+  return labels[value] ?? value.replaceAll("_", " ");
+}
+
+function formatAxisCoordinate(value: number | null): string {
+  if (value === null) return "—";
+  if (value === 0) return "A";
+  return `${value < 0 ? "-" : ""}${String.fromCharCode(65 + Math.abs(value))}`;
+}
+
+export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }: Props) {
+  const [loadout, setLoadout] = useState<ProbeLoadout | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [selectedMdasId, setSelectedMdasId] = useState<string | null>(null);
+  const [selectedProbeId, setSelectedProbeId] = useState<string | null>(null);
+  const [cyclePickerProbeId, setCyclePickerProbeId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    const { data, error: requestError } = await supabase.rpc("get_ship_loadout");
+    if (requestError) {
+      setError(backendErrorMessage(requestError, "No se pudo consultar el MDAS."));
+      return;
+    }
+    const next = data as unknown as ProbeLoadout;
+    setLoadout(next);
+    setSelectedMdasId((current) => (
+      current && next.mdas_modules.some((module) => module.id === current)
+        ? current
+        : next.mdas_modules[0]?.id ?? null
+    ));
+    const probes = next.mdas_modules.flatMap((module) => module.slots.map((slot) => slot.instance));
+    setSelectedProbeId((current) => (
+      current && probes.some((probe) => probe.id === current)
+        ? current
+        : probes[0]?.id ?? null
+    ));
+    setError(null);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      setLoading(true);
+      await refresh();
+      if (active) setLoading(false);
+    };
+    void load();
+    return () => { active = false; };
+  }, [refresh, shipId]);
+
+  const mdas = useMemo(
+    () => loadout?.mdas_modules.find((module) => module.id === selectedMdasId) ?? loadout?.mdas_modules[0] ?? null,
+    [loadout, selectedMdasId],
+  );
+  const slots = useMemo(() => {
+    if (!mdas) return [];
+    const occupied = new Map(mdas.slots.map((slot) => [slot.slot_number, slot]));
+    return Array.from({ length: Math.min(5, mdas.probe_capacity) }, (_, index) => ({
+      slotNumber: index + 1,
+      slot: occupied.get(index + 1) ?? null,
+    }));
+  }, [mdas]);
+  const selectedProbe = mdas?.slots.find((slot) => slot.instance.id === selectedProbeId)?.instance ?? null;
+  const deployed = selectedProbe?.status === "deployed";
+  const canRecover = Boolean(selectedProbe && deployed && isRecoverableHere(selectedProbe, currentLocation));
+  const canDeploy = Boolean(
+    selectedProbe
+    && selectedProbe.status === "integrated"
+    && selectedProbe.remaining_life_cycles > 0
+    && selectedProbe.contents.length === 0
+    && currentLocation,
+  );
+  const hasStorageCapacity = Boolean(
+    loadout && (
+      loadout.cargo.free_m3 > 0.000001
+      || loadout.liquid_tanks.some((tank) => tank.free_l > 0.000001)
+      || loadout.fuel.current < loadout.fuel.maximum
+      || loadout.water.current < loadout.water.maximum
+    ),
+  );
+  const canUnload = Boolean(
+    selectedProbe
+    && (selectedProbe.status === "integrated" || selectedProbe.status === "stored")
+    && selectedProbe.contents.length > 0
+    && hasStorageCapacity,
+  );
+
+  async function execute(operation: Operation, probe: ProbeInstanceSummary, cycles?: number) {
+    if (busy) return;
+    setBusy(probe.id);
+    setCyclePickerProbeId(null);
+    setError(null);
+    try {
+      let response: { data: unknown; error: { message: string } | null };
+      if (operation === "deploy") {
+        if (!Number.isInteger(cycles) || !cycles || cycles < 1 || cycles > Math.min(5, probe.remaining_life_cycles)) return;
+        response = await supabase.rpc("deploy_probe", { p_probe_instance_id: probe.id, p_cycles: cycles });
+      } else if (operation === "retrieve") {
+        response = await supabase.rpc("retrieve_probe", { p_probe_instance_id: probe.id });
+      } else if (operation === "unload") {
+        response = await supabase.rpc("unload_probe", { p_probe_instance_id: probe.id });
+      } else if (operation === "restore") {
+        response = await supabase.rpc("integrate_stored_probe_to_mdas", { p_probe_instance_id: probe.id });
+      } else {
+        response = await supabase.rpc("integrate_probe_to_mdas", { p_probe_code: probe.probe_code, p_quantity: 1 });
+      }
+      if (response.error) {
+        setError(backendErrorMessage(response.error, response.error.message));
+        return;
+      }
+      const result = response.data as { error?: string } | null;
+      if (result?.error) {
+        setError(result.error);
+        return;
+      }
+      await refresh();
+      onShipUpdated();
+    } catch (cause) {
+      setError(backendErrorMessage(cause, "No se pudo completar la operación de la sonda."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function integrateFromInventory(probe: ProbeInventoryItem) {
+    if (busy || !mdas) return;
+    const compatible = mdas.supported_probe_types.includes(probe.probe_type);
+    const occupied = mdas.slots.length;
+    if (!compatible || occupied >= mdas.probe_capacity) return;
+    setBusy("inventory:" + probe.probe_code);
+    setError(null);
+    const { data, error: requestError } = await supabase.rpc("integrate_probe_to_mdas", {
+      p_probe_code: probe.probe_code,
+      p_quantity: 1,
+    });
+    if (requestError || (data as { error?: string } | null)?.error) {
+      setError(requestError ? backendErrorMessage(requestError, requestError.message) : String((data as { error: string }).error));
+    } else {
+      await refresh();
+      onShipUpdated();
+    }
+    setBusy(null);
+  }
+
+  const selectedBusy = Boolean(selectedProbe && busy === selectedProbe.id);
+  const availableCycles = selectedProbe ? Math.min(5, selectedProbe.remaining_life_cycles) : 0;
+  const compatibleStoredProbes = mdas && loadout
+    ? loadout.stored_probe_instances.filter((probe) => mdas.supported_probe_types.includes(probe.probe_type))
+    : [];
+
+  if (loading && !loadout) {
+    return <div className="probe-management"><div className="probe-management__loading"><LoaderCircle size={19} /></div></div>;
+  }
+  if (!loadout || loadout.mdas_modules.length === 0) {
+    return <div className="probe-management"><div className="probe-management__empty"><SatelliteDish size={24} /></div></div>;
+  }
+
+  return (
+    <section className="probe-management" aria-label="Gestión de sondas">
+      <header className="probe-management__header">
+        <div className="probe-management__module">
+          <SatelliteDish size={19} />
+          <strong>{mdas?.name ?? "MDAS"}</strong>
+        </div>
+        <strong className="probe-management__occupancy">{mdas?.slots.length ?? 0} / {mdas?.probe_capacity ?? 0}</strong>
+      </header>
+
+      {loadout.mdas_modules.length > 1 ? (
+        <div className="probe-management__mdas-switch">
+          {loadout.mdas_modules.map((item) => (
+            <button type="button" key={item.id} className={item.id === mdas?.id ? "is-active" : ""}
+              onClick={() => { setSelectedMdasId(item.id); setSelectedProbeId(item.slots[0]?.instance.id ?? null); }}>
+              <SatelliteDish size={14} />
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="probe-management__slots">
+        {slots.map(({ slotNumber, slot }) => (
+          <button type="button" key={slotNumber}
+            className={"probe-management__slot" + (slot ? " is-occupied" : " is-empty") + (slot?.instance.id === selectedProbeId ? " is-selected" : "")}
+            aria-label={slot ? "Seleccionar sonda " + slotNumber : "Posición vacía " + slotNumber}
+            onClick={() => { setSelectedProbeId(slot?.instance.id ?? null); setCyclePickerProbeId(null); }}>
+            <span>{slotNumber}</span>
+            {slot ? <Satellite size={19} /> : <Plus size={17} />}
+            {slot ? <i className={"is-" + (slot.instance.status === "deployed" ? "deployed" : slot.instance.remaining_life_cycles > 0 ? "ready" : "spent")} /> : null}
+          </button>
+        ))}
+      </div>
+
+      {selectedProbe ? (
+        <article className="probe-management__detail">
+          <div className="probe-management__detail-head">
+            <div>
+              <strong>{selectedProbe.probe_name}</strong>
+              <span>{formatProbeType(selectedProbe.probe_type)}</span>
+            </div>
+            <span className={"probe-management__state is-" + (deployed ? "deployed" : selectedProbe.remaining_life_cycles > 0 ? "ready" : "spent")}>
+              {deployed ? "●" : selectedProbe.remaining_life_cycles > 0 ? "●" : "○"}
+            </span>
+          </div>
+
+          <div className="probe-management__metrics">
+            <div><span>{formatDisplayNumber(selectedProbe.remaining_life_cycles)} / {formatDisplayNumber(selectedProbe.life_capacity_cycles)}</span></div>
+            <div><span>{formatDisplayNumber(selectedProbe.used_capacity_m3)} / {formatDisplayNumber(selectedProbe.capacity_m3)} m³</span></div>
+          </div>
+          <div className="probe-management__meter is-cargo"><span style={{ width: (selectedProbe.capacity_m3 > 0 ? selectedProbe.used_capacity_m3 / selectedProbe.capacity_m3 * 100 : 0) + "%" }} /></div>
+
+          {deployed ? (
+            <>
+              <div className="probe-management__location">
+                <span><Galaxy size={13} aria-hidden="true" />{formatAxisCoordinate(selectedProbe.deployed_system_x)}, {formatAxisCoordinate(selectedProbe.deployed_system_y)}, {formatAxisCoordinate(selectedProbe.deployed_system_z)}</span>
+                <span><Earth size={13} aria-hidden="true" />{selectedProbe.deployed_planet_name ?? selectedProbe.deployed_planet_number}</span>
+                <span><LandPlot size={13} aria-hidden="true" />{selectedProbe.deployed_coordinate}</span>
+              </div>
+              <div className="probe-management__cycles">
+                {selectedProbe.deployment_cycles_completed} / {selectedProbe.deployment_cycles_planned ?? 0}
+              </div>
+            </>
+          ) : null}
+
+          {selectedProbe.contents.length > 0 ? (
+            <div className="probe-management__contents">
+              {selectedProbe.contents.map((item) => (
+                <div key={item.good_code}><span>{item.name}</span><strong>{formatDisplayNumber(item.quantity)} {item.quantity_unit}</strong></div>
+              ))}
+            </div>
+          ) : null}
+
+          {cyclePickerProbeId === selectedProbe.id ? (
+            <div className="probe-management__cycle-picker" aria-label="Ciclos de despliegue">
+              {Array.from({ length: availableCycles }, (_, index) => index + 1).map((cycles) => (
+                <button type="button" key={cycles} disabled={busy !== null}
+                  onClick={() => void execute("deploy", selectedProbe, cycles)}>
+                  <span className="probe-management__cycle-option"><Circle size={24} strokeWidth={1.5} /><span>{cycles}</span></span>
+                </button>
+              ))}
+              <button type="button" className="is-cancel" aria-label="Cancelar" onClick={() => setCyclePickerProbeId(null)}><X size={15} /></button>
+            </div>
+          ) : null}
+
+          <div className="probe-management__actions">
+            <button type="button" title="Desplegar" aria-label="Desplegar"
+              disabled={!canDeploy || busy !== null} onClick={() => setCyclePickerProbeId(selectedProbe.id)}>
+              <SatelliteDish size={18} />
+            </button>
+            <button type="button" title="Recuperar" aria-label="Recuperar"
+              disabled={!canRecover || busy !== null} onClick={() => void execute("retrieve", selectedProbe)}>
+              <RotateCcw size={18} />
+            </button>
+            <button type="button" title="Descargar" aria-label="Descargar"
+              disabled={!canUnload || busy !== null} onClick={() => void execute("unload", selectedProbe)}>
+              <PackageOpen size={18} />
+            </button>
+          </div>
+          {selectedBusy ? <div className="probe-management__busy"><LoaderCircle size={15} /></div> : null}
+        </article>
+      ) : (
+        <div className="probe-management__empty-detail"><Satellite size={24} /></div>
+      )}
+
+      {mdas && loadout.probe_inventory.some((probe) => mdas.supported_probe_types.includes(probe.probe_type)) ? (
+        <div className="probe-management__inventory">
+          <div className="probe-management__inventory-head"><strong>+</strong><span>{loadout.probe_inventory.reduce((sum, item) => sum + item.quantity, 0)} U</span></div>
+          {loadout.probe_inventory.filter((probe) => mdas.supported_probe_types.includes(probe.probe_type)).map((probe) => (
+            <button type="button" key={probe.probe_code} disabled={busy !== null || mdas.slots.length >= mdas.probe_capacity}
+              onClick={() => void integrateFromInventory(probe)}>
+              <Plus size={15} /><span>{probe.name}</span><strong>{probe.quantity} U</strong>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {compatibleStoredProbes.length > 0 ? (
+        <div className="probe-management__inventory">
+          <div className="probe-management__inventory-head"><strong><Satellite size={15} /></strong><span>{loadout.stored_probe_instances.length}</span></div>
+          {compatibleStoredProbes.map((probe) => (
+            <button type="button" key={probe.id} disabled={busy !== null || (mdas?.slots.length ?? 0) >= (mdas?.probe_capacity ?? 0) || probe.remaining_life_cycles <= 0}
+              onClick={() => void execute("restore", probe)}>
+              <Check size={15} /><span>{probe.probe_name}</span><strong>{probe.remaining_life_cycles} ciclos</strong>
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {error ? <p className="probe-management__error" role="alert">{error}</p> : null}
+    </section>
+  );
+}
