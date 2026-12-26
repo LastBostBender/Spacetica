@@ -197,6 +197,13 @@ const format = formatDisplayNumber;
 const formatVolume = (value: number) => format(value);
 const formatInventoryQuantity = formatDisplayNumber;
 const formatLitres = formatDisplayNumber;
+const LIQUID_TRANSFER_SCALE = 1000;
+const LIQUID_RESIDUAL_LITRES = 0.001;
+
+function operationalLiquidLitres(value: number): number {
+  if (!Number.isFinite(value) || value < LIQUID_RESIDUAL_LITRES) return 0;
+  return Math.floor((value + 1e-9) * LIQUID_TRANSFER_SCALE) / LIQUID_TRANSFER_SCALE;
+}
 
 function quantityUnitLabel(unit: string): string {
   if (unit === "kg") return "kg";
@@ -728,7 +735,7 @@ export function ShipLoadoutPanel({
           if (!acceptedFuelTypes.includes(tank.fuel_type)) continue;
           if (current > 0 && (!currentFuelType || currentFuelType !== tank.fuel_type)) continue;
 
-          const quantity = Math.floor((Math.min(tank.quantity_l, remainingCapacity) + 1e-9) * 1000) / 1000;
+          const quantity = operationalLiquidLitres(Math.min(tank.quantity_l, remainingCapacity));
           if (quantity <= 0) continue;
 
           const { data, error: operationError } = await supabase.rpc("transfer_liquid_tank_to_engine", {
@@ -762,7 +769,7 @@ export function ShipLoadoutPanel({
           if (tank.functional_type !== "water" || tank.good_code !== "water" || tank.quantity_l <= 0) continue;
 
           // The only water good currently configured is 1.00 water units per litre.
-          const quantity = Math.floor((Math.min(tank.quantity_l, remainingCapacity) + 1e-9) * 1000) / 1000;
+          const quantity = operationalLiquidLitres(Math.min(tank.quantity_l, remainingCapacity));
           if (quantity <= 0) continue;
 
           const { data, error: operationError } = await supabase.rpc("transfer_liquid_tank_to_water", {
@@ -813,7 +820,7 @@ export function ShipLoadoutPanel({
       && Boolean(loadout?.liquid_tanks.some((tank) => tank.functional_type === "fuel"
         && Boolean(tank.fuel_type)
         && acceptedFuelTypes.includes(tank.fuel_type!)
-        && Math.floor((Number(tank.quantity_l) + 1e-9) * 1000) / 1000 > 0
+        && operationalLiquidLitres(Number(tank.quantity_l)) > 0
         && (currentFuel <= 0 || currentFuelType === tank.fuel_type)));
     const hasWaterModule = Boolean(loadout?.modules.some((module) => module.family === "water_tank"));
     const currentWater = Number(loadout?.water.current ?? 0);
@@ -822,7 +829,7 @@ export function ShipLoadoutPanel({
     const hasWater = Boolean(loadout?.liquid_tanks.some((tank) =>
       tank.functional_type === "water"
       && tank.good_code === "water"
-      && Math.floor((Number(tank.quantity_l) + 1e-9) * 1000) / 1000 > 0,
+      && operationalLiquidLitres(Number(tank.quantity_l)) > 0,
     ));
     onRegisterRefillAvailability({
       fuel: Boolean(loadout && canRefillFuel && fuelRemainingCapacity > 0 && hasCompatibleFuel),
@@ -950,9 +957,9 @@ export function ShipLoadoutPanel({
                   const isFuelTank = tank.functional_type === "fuel" && tank.fuel_type !== null;
                   const isWaterTank = tank.functional_type === "water";
                   const transferMaximum = isFuelTank
-                    ? Math.floor((Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current)) + 1e-9) * 1000) / 1000
+                    ? operationalLiquidLitres(Math.min(tank.quantity_l, Math.max(0, loadout.fuel.maximum - loadout.fuel.current)))
                     : isWaterTank
-                      ? Math.floor((Math.min(tank.quantity_l, Math.max(0, loadout.water.maximum - loadout.water.current)) + 1e-9) * 1000) / 1000
+                      ? operationalLiquidLitres(Math.min(tank.quantity_l, Math.max(0, loadout.water.maximum - loadout.water.current)))
                       : 0;
                   const selectedTransfer = transferMaximum > 0
                     ? Math.min(transferMaximum, Math.max(0.001, tankTransferQuantities[tank.id] ?? Math.min(1, transferMaximum)))
