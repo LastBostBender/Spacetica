@@ -123,6 +123,8 @@ const EMPTY_RESCUE_MISSION_BOARD: RescueMissionBoard = {
   available_rescue_missions: [],
   active_rescue_missions: [],
   stranded_ship_position: null,
+  rescue_probe_installed: false,
+  rescue_targets: [],
 };
 
 type NavigationItem = {
@@ -686,6 +688,8 @@ export function DashboardPage() {
           available_rescue_missions: nextBoard?.available_rescue_missions ?? [],
           active_rescue_missions: nextBoard?.active_rescue_missions ?? [],
           stranded_ship_position: nextBoard?.stranded_ship_position ?? null,
+          rescue_probe_installed: nextBoard?.rescue_probe_installed ?? false,
+          rescue_targets: nextBoard?.rescue_targets ?? [],
         });
         setRescueBoardShipId(shipId);
       } catch {
@@ -1958,6 +1962,9 @@ export function DashboardPage() {
                   driftReferencePlanetNumber={rescuedShipPosition?.reference_planet_number ?? null}
                   systemCoordinate={coordinate}
                   deployedProbeCoordinates={deployedProbeCoordinates}
+                  rescueCoordinates={currentRescueBoard.rescue_targets
+                    .filter((target) => target.reference_planet_number === ship.planet_number)
+                    .map((target) => target.coordinate)}
                    onToggleView={() => {
                      if (
                        activeTravel
