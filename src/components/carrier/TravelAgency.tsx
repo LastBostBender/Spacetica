@@ -102,7 +102,7 @@ function reservationErrorMessage(error: CarrierActionError): string {
     .toUpperCase();
 
   if (diagnostic.includes("BANK_ACTIVE_DEBT_BLOCKS_INTERSTELLAR_TRAVEL")) {
-    return "No puedes reservar el salto mientras tengas una deuda bancaria activa en este sistema. Amortiza el préstamo pendiente y vuelve a intentarlo.";
+    return "No puedes reservar el salto mientras tengas una deuda bancaria activa. Amortiza los préstamos pendientes y vuelve a intentarlo.";
   }
   if (diagnostic.includes("INSUFFICIENT_CREDITS")) return "No tienes créditos suficientes para completar esta operación.";
   if (diagnostic.includes("BANK_LOAN_NOT_FOUND")) return "La deuda ya no está activa. Se actualizará el ticket.";
@@ -365,10 +365,7 @@ export function TravelAgency({
 
     const overview = data as unknown as CarrierBankOverview;
     const debt = overview.loans?.find((loan) =>
-      loan.system_x === system.x
-      && loan.system_y === system.y
-      && loan.system_z === system.z
-      && loan.total_outstanding_credits > 0,
+      loan.total_outstanding_credits > 0,
     ) ?? null;
 
     setBlockingDebt(debt);
