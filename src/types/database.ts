@@ -1668,7 +1668,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           acquisition_price_credits?: number | null
-          acquisition_price_credits?: number | null
           id?: string
           installed_at?: string
           integrity?: number
@@ -1677,6 +1676,7 @@ export type Database = {
           upgrade_acquisition_price_credits?: number
         }
         Update: {
+          acquisition_price_credits?: number | null
           id?: string
           installed_at?: string
           integrity?: number
