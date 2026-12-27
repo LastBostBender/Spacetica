@@ -389,9 +389,9 @@ export function BankPanel({
     () => bank?.loans.find((loan) => bank && sameSystem(loan, bank.current_bank)) ?? null,
     [bank],
   );
-  const remoteLoans = useMemo(
-    () => bank?.loans.filter((loan) => bank && !sameSystem(loan, bank.current_bank)) ?? [],
-    [bank],
+  const additionalLoans = useMemo(
+    () => bank?.loans.filter((loan) => loan.id !== currentLoan?.id) ?? [],
+    [bank, currentLoan?.id],
   );
   const nextDepositInterest = allDeposits.reduce<string | null>((next, deposit) => {
     if (!next || new Date(deposit.next_interest_at).getTime() < new Date(next).getTime()) {
@@ -649,7 +649,7 @@ export function BankPanel({
             {error ? <p className="finance-error" role="alert">{error}</p> : null}
             {notice ? <p className="finance-notice" role="status">{notice}</p> : null}
 
-            {remoteLoans.map((loan) => (
+            {additionalLoans.map((loan) => (
               <OutstandingLoanTicket
                 key={loan.id}
                 loan={loan}
