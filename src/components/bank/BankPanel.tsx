@@ -808,7 +808,7 @@ export function BankPanel({
                             <div className="finance-deposit-ticket__totals">
                               <strong
                                 className={"finance-deposit-ticket__rate finance-deposit-ticket__rate--" + direction}
-                                aria-label={"Interés de depósito " + formatDisplayNumber(deposit.deposit_interest_rate_percent) + " por ciento"}
+                                aria-label={"Interés de depósito " + deposit.deposit_interest_rate_percent.toFixed(2) + " por ciento"}
                                 title="Interés de depósito del sistema"
                               >
                                 <DirectionIcon
