@@ -135,7 +135,7 @@ function RescueMissionCard({
             disabled={busy || remaining <= 0}
             onClick={() => onAccept(mission)}
           >
-            {busy ? "Aceptando…" : remaining <= 0 ? "Plazo vencido" : <><Check size={13} /> Aceptar</>}
+            {busy ? "Procesando…" : remaining <= 0 ? "Plazo vencido" : <><Check size={13} /> Aceptar</>}
           </button>
           <button
             type="button"
