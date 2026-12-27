@@ -383,7 +383,7 @@ export function MissionsPanel({
     <section className="missions-panel">
       <div className="missions-panel__top">
         <ModuleHeader
-          title={missionView === "lore" ? "Misiones de lore" : "Misiones autoprogramadas"}
+          title={missionView === "lore" ? "Misiones de lore" : "Misiones opcionales"}
           titleIcon={missionView === "lore" ? ClipboardPenLine : ClipboardClock}
           planetName={planetName}
           systemCoordinate={systemCoordinate}
@@ -500,6 +500,9 @@ export function MissionsPanel({
           </section>
         ) : null}
 
+        {!board.is_at_jump_port ? (
+          <p className="missions-panel__locked">El tablón se consulta en el puerto de salto.</p>
+        ) : null}
         {board.available_missions.length > 0 ? (
           <section className="missions-panel__section">
             <div className="missions-panel__section-heading">
