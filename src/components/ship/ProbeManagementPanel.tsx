@@ -209,16 +209,21 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
     if (busy || probe.contents.length === 0 || probe.status === "deployed") return;
     setBusy(probe.id);
     setError(null);
-    const { error: requestError } = await supabase.rpc("discard_probe_contents", {
-      p_probe_instance_id: probe.id,
-    });
-    if (requestError) {
-      setError(backendErrorMessage(requestError, requestError.message));
-    } else {
+    try {
+      const { error: requestError } = await supabase.rpc("discard_probe_contents", {
+        p_probe_instance_id: probe.id,
+      });
+      if (requestError) {
+        setError(backendErrorMessage(requestError, requestError.message));
+        return;
+      }
       await refresh();
       onShipUpdated();
+    } catch (cause) {
+      setError(backendErrorMessage(cause, "No se pudo descartar el contenido de la sonda."));
+    } finally {
+      setBusy(null);
     }
-    setBusy(null);
   }
 
   async function uninstallProbe(probe: ProbeInstanceSummary) {
@@ -229,17 +234,22 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
     ) return;
     setBusy(probe.id);
     setError(null);
-    const { error: requestError } = await supabase.rpc("uninstall_probe_from_mdas", {
-      p_probe_instance_id: probe.id,
-    });
-    if (requestError) {
-      setError(backendErrorMessage(requestError, requestError.message));
-    } else {
+    try {
+      const { error: requestError } = await supabase.rpc("uninstall_probe_from_mdas", {
+        p_probe_instance_id: probe.id,
+      });
+      if (requestError) {
+        setError(backendErrorMessage(requestError, requestError.message));
+        return;
+      }
       setSelectedProbeId(null);
       await refresh();
       onShipUpdated();
+    } catch (cause) {
+      setError(backendErrorMessage(cause, "No se pudo desinstalar la sonda."));
+    } finally {
+      setBusy(null);
     }
-    setBusy(null);
   }
 
   async function integrateFromInventory(probe: ProbeInventoryItem) {
