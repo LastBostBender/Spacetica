@@ -1322,6 +1322,7 @@ export type Database = {
           refueling_started_at: string | null
           refueling_until: string | null
           return_of_trip_id: string | null
+          rescue_mission_id: string | null
           ship_id: string
           ship_speed: number
           side: string
@@ -1361,6 +1362,7 @@ export type Database = {
           refueling_started_at?: string | null
           refueling_until?: string | null
           return_of_trip_id?: string | null
+          rescue_mission_id?: string | null
           ship_id: string
           ship_speed: number
           side: string
@@ -1399,6 +1401,7 @@ export type Database = {
           refueling_started_at?: string | null
           refueling_until?: string | null
           return_of_trip_id?: string | null
+          rescue_mission_id?: string | null
           ship_id?: string
           ship_speed?: number
           side?: string
@@ -1429,6 +1432,13 @@ export type Database = {
             columns: ["return_of_trip_id"]
             isOneToOne: false
             referencedRelation: "ship_interplanetary_travels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_interplanetary_travels_rescue_mission_id_fkey"
+            columns: ["rescue_mission_id"]
+            isOneToOne: false
+            referencedRelation: "ship_rescue_missions"
             referencedColumns: ["id"]
           },
           {
@@ -2359,6 +2369,22 @@ export type Database = {
         Returns: Json
       }
       accept_ship_rescue_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
+      discard_probe_contents: {
+        Args: { p_probe_instance_id: string }
+        Returns: Json
+      }
+      uninstall_probe_from_mdas: {
+        Args: { p_probe_instance_id: string }
+        Returns: Json
+      }
+      dock_ship_rescue_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
+      start_ship_rescue_return: {
         Args: { p_mission_id: string }
         Returns: Json
       }
