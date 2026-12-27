@@ -399,8 +399,9 @@ export function BankPanel({
     }
     return next;
   }, null);
-  const isLoanInterestDue = currentLoan !== null &&
-    now >= new Date(currentLoan.next_interest_at).getTime();
+  const isLoanInterestDue = (bank?.loans ?? []).some(
+    (loan) => now >= new Date(loan.next_interest_at).getTime(),
+  );
   const isDepositInterestDue = nextDepositInterest !== null &&
     now >= new Date(nextDepositInterest).getTime();
 
@@ -412,8 +413,7 @@ export function BankPanel({
   }, [
     isLoanInterestDue,
     isDepositInterestDue,
-    currentLoan?.id,
-    currentLoan?.next_interest_at,
+    bank?.loans,
     nextDepositInterest,
     load,
   ]);
