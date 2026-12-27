@@ -4596,11 +4596,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .missions-panel__title span {
   overflow: hidden; color: var(--spacetica-ui-text-muted); font-size: calc(9px * var(--spacetica-font-scale, 1)); text-overflow: ellipsis; white-space: nowrap;
 }
-.missions-panel__count {
-  display: flex; min-width: 38px; height: 28px; align-items: center; justify-content: center;
-  border: 1px solid rgba(181,156,255,.35); background: rgba(111,91,190,.18);
-  color: var(--spacetica-ui-text-secondary); font-size: calc(10px * var(--spacetica-font-scale, 1)); font-weight: 650; font-variant-numeric: tabular-nums;
-}
 .missions-panel__list {
   display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; gap: 15px;
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
@@ -4688,17 +4683,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .missions-panel__error { border-left: 2px solid #D98A9B; background: rgba(124,54,76,.18); color: #FFB4C3; }
 .missions-panel__notice { border-left: 2px solid #72BFB4; background: rgba(47,106,105,.18); color: #B9E5DF; }
-.missions-panel__rescue-notice {
-  display: flex; align-items: center; gap: 6px; margin: 0; padding: 7px 9px;
-  border-left: 2px solid #D98A9B; background: rgba(124,54,76,.18);
-  color: #FFB4C3; font-size: calc(9px * var(--spacetica-font-scale, 1)); line-height: 1.4;
-}
-.missions-panel__rescue-notice svg { flex: 0 0 auto; }
 .mission-card--rescue {
   border-color: rgba(217,138,155,.38);
   background: linear-gradient(115deg, rgba(97,46,68,.32), rgba(25,38,66,.86));
 }
-.missions-panel__rescue-hint { margin: 0; color: var(--spacetica-ui-text-secondary); font-size: calc(9px * var(--spacetica-font-scale, 1)); line-height: 1.45; }
 .missions-panel__locked { margin: 0; padding: 7px 0; color: var(--spacetica-ui-text-muted); font-size: calc(9px * var(--spacetica-font-scale, 1)); line-height: 1.45; }
 .missions-panel--loading, .missions-panel--empty { align-items: center; justify-content: center; }
 .missions-panel--empty { gap: 10px; }
@@ -13024,7 +13012,6 @@ input:focus-visible {
 :root[data-spacetica-theme="light"] .missions-panel__title span,
 :root[data-spacetica-theme="light"] .missions-panel__section-heading > span,
 :root[data-spacetica-theme="light"] .missions-panel__locked,
-:root[data-spacetica-theme="light"] .missions-panel__rescue-hint,
 :root[data-spacetica-theme="light"] .mission-card__identity span,
 :root[data-spacetica-theme="light"] .mission-card__destination,
 :root[data-spacetica-theme="light"] .mission-card__description p {
@@ -13037,11 +13024,6 @@ input:focus-visible {
   border-color: var(--spacetica-ui-border);
 }
 
-:root[data-spacetica-theme="light"] .missions-panel__count {
-  border-color: rgba(139, 104, 38, 0.34);
-  background: rgba(139, 104, 38, 0.10);
-  color: var(--spacetica-ui-butter);
-}
 
 :root[data-spacetica-theme="light"] .missions-panel__section h2 {
   color: var(--spacetica-ui-amber);
@@ -13083,9 +13065,6 @@ input:focus-visible {
 
 :root[data-spacetica-theme="light"] .mission-card__confirm > span,
 :root[data-spacetica-theme="light"] .missions-panel__error,
-:root[data-spacetica-theme="light"] .missions-panel__rescue-notice {
-  color: var(--spacetica-ui-coral);
-}
 
 :root[data-spacetica-theme="light"] .mission-card--rescue {
   border-color: rgba(164, 81, 69, 0.38);
@@ -14987,7 +14966,6 @@ input:focus-visible {
 :root[data-spacetica-theme="dark"] .missions-panel__title span,
 :root[data-spacetica-theme="dark"] .missions-panel__section-heading > span,
 :root[data-spacetica-theme="dark"] .missions-panel__locked,
-:root[data-spacetica-theme="dark"] .missions-panel__rescue-hint,
 :root[data-spacetica-theme="dark"] .mission-card__identity span,
 :root[data-spacetica-theme="dark"] .mission-card__destination,
 :root[data-spacetica-theme="dark"] .mission-card__description p,
