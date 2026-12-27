@@ -1,0 +1,1 @@
+CREATE INDEX ship_rescue_mission_rejections_player_idx ON public.ship_rescue_mission_rejections (player_id);
