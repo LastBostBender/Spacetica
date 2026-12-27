@@ -2362,6 +2362,10 @@ export type Database = {
         Args: { p_mission_id: string }
         Returns: Json
       }
+      reject_ship_rescue_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
       assign_crew_member: {
         Args: { p_assign_to_ship: boolean; p_crew_member_id: string }
         Returns: Json
