@@ -2421,7 +2421,45 @@ export type Database = {
       }
       start_ship_rescue_return: {
         Args: { p_mission_id: string }
-        Returns: Json
+        Returns: {
+          arrives_at: string
+          completed_at: string | null
+          coordinate: string
+          departed_at: string
+          direction: string
+          distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_consumption_remainder: number
+          food_crew_count: number
+          fuel_accounted_until: string
+          fuel_consumed: number
+          fuel_cost: number
+          fuel_paused_seconds: number
+          fuel_per_distance: number
+          fuel_warning_at: string | null
+          id: string
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          payroll_accounted_until: string
+          reference_distance: number
+          refueling_started_at: string | null
+          refueling_until: string | null
+          return_of_trip_id: string | null
+          rescue_mission_id: string | null
+          ship_id: string
+          ship_speed: number
+          side: string
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+          tier_percent: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
+        }
       }
       reject_ship_rescue_mission: {
         Args: { p_mission_id: string }
