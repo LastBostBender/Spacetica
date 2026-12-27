@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Ban, Check, ClipboardClock, ClipboardList, ClipboardPenLine, MapPin, Package, RefreshCw, X } from "lucide-react";
+import { ModuleHeader } from "../ModuleHeader";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../../lib/backendErrors";
@@ -187,7 +188,7 @@ export function MissionsPanel({
   const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
-  const [missionView, setMissionView] = useState<"lore" | "scheduled">("scheduled");
+  const [missionView, setMissionView] = useState<"lore" | "scheduled">("lore");
   const syncing = useRef(false);
   const mounted = useRef(false);
   const busyRef = useRef(false);
@@ -377,33 +378,24 @@ export function MissionsPanel({
 
   return (
     <section className="missions-panel">
-      <header className="missions-panel__top">
-        <div className="missions-panel__title">
-          <ClipboardList size={17} />
-          <div>
-            <h1>Misiones</h1>
-            <span>{board.system.name} · {coordinate(board.system.x, board.system.y, board.system.z)}</span>
-          </div>
-        </div>
-        <div className="missions-panel__header-actions">
-          <span className="missions-panel__count"
-            aria-label={board.active_missions_count + " de " + board.active_mission_limit + " contratos activos"}>
-            {board.active_missions_count}/{board.active_mission_limit}
-          </span>
-          <div className="missions-panel__views" role="group" aria-label="Tipo de misión">
-            <button type="button" className={missionView === "lore" ? "is-selected" : ""}
-              aria-label="Misiones de lore" aria-pressed={missionView === "lore"} title="Misiones de lore"
-              onClick={() => setMissionView("lore")}>
-              <ClipboardPenLine size={17} strokeWidth={1.8} />
-            </button>
-            <button type="button" className={missionView === "scheduled" ? "is-selected" : ""}
-              aria-label="Misiones autoprogramadas" aria-pressed={missionView === "scheduled"} title="Misiones autoprogramadas"
-              onClick={() => setMissionView("scheduled")}>
-              <ClipboardClock size={17} strokeWidth={1.8} />
-            </button>
-          </div>
-        </div>
-      </header>
+      <div className="missions-panel__top">
+        <ModuleHeader
+          title={missionView === "lore" ? "Misiones de lore" : "Misiones autoprogramadas"}
+          titleIcon={missionView === "lore" ? ClipboardPenLine : ClipboardClock}
+          planetName={board.system.name}
+          systemCoordinate={coordinate(board.system.x, board.system.y, board.system.z).slice(1, -1)}
+          actionIcon={missionView === "lore" ? ClipboardClock : ClipboardPenLine}
+          actionLabel={missionView === "lore" ? "Abrir misiones autoprogramadas" : "Volver a misiones de lore"}
+          actionTitle={missionView === "lore" ? "Autoprogramadas" : "Lore"}
+          actionPressed={missionView === "scheduled"}
+          onAction={() => {
+            setMissionView((currentView) => currentView === "lore" ? "scheduled" : "lore");
+            setError(null);
+            setNotice(null);
+            setConfirmCancelId(null);
+          }}
+        />
+      </div>
 
       {error ? <p className="missions-panel__error" role="alert">{error}</p> : null}
       {notice ? <p className="missions-panel__notice" role="status">{notice}</p> : null}
@@ -449,9 +441,7 @@ export function MissionsPanel({
       ) : null}
       <div className="missions-panel__list">
         {missionView === "lore" ? (
-          <section className="missions-panel__section missions-panel__lore-empty">
-            <p className="missions-panel__locked">No hay misiones de lore disponibles.</p>
-          </section>
+          <section className="missions-panel__section missions-panel__lore-empty" aria-label="Misiones de lore" />
         ) : (
           <>
         {board.active_missions.length > 0 ? (
