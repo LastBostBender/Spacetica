@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Ban, ClipboardClock, ClipboardList, ClipboardPenLine, MapPin, RefreshCw, X } from "lucide-react";
+import { Ban, Check, ClipboardClock, ClipboardList, ClipboardPenLine, MapPin, RefreshCw, X } from "lucide-react";
 import { ModuleHeader } from "../ModuleHeader";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
