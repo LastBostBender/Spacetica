@@ -18758,42 +18758,12 @@ input:focus-visible {
 .probe-management__contents { flex:0 1 auto; }
 
 
-/* Mission views and persistent rescue signal dock. */
-.missions-panel__header-actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
-}
-.missions-panel__views {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-.missions-panel__views button {
-  display: grid;
-  width: 31px;
-  height: 31px;
-  place-items: center;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--spacetica-ui-text-secondary);
-  cursor: pointer;
-  transition: color .18s ease, filter .18s ease;
-}
-.missions-panel__views button.is-selected {
-  color: var(--spacetica-ui-neon);
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--spacetica-ui-neon) 58%, transparent));
-}
-.missions-panel__views button:focus-visible {
-  outline: 1px solid var(--spacetica-ui-neon);
-  outline-offset: 2px;
-}
+/* Rescue signals remain outside the mission-view switch. */
 .missions-panel__rescue-dock {
   display: flex;
   min-height: 0;
   max-height: 42%;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   flex-direction: column;
   gap: 9px;
   overflow-x: hidden;
@@ -18828,22 +18798,10 @@ input:focus-visible {
   opacity: .45;
   cursor: wait;
 }
-:root[data-spacetica-theme="light"] .missions-panel__views button {
-  color: var(--spacetica-ui-text-secondary);
-}
-:root[data-spacetica-theme="light"] .missions-panel__views button.is-selected {
-  color: var(--spacetica-ui-seafoam-strong);
-  filter: drop-shadow(0 0 4px rgba(47, 113, 107, .24));
-}
 :root[data-spacetica-theme="light"] .missions-panel__rescue-dock {
   border-bottom-color: rgba(164, 81, 69, .22);
 }
 :root[data-spacetica-theme="light"] .mission-card__rescue-reject {
   border-color: rgba(164, 81, 69, .32);
   color: var(--spacetica-ui-text-secondary);
-}
-@media (max-width: 360px) {
-  .missions-panel__header-actions { gap: 4px; }
-  .missions-panel__views { gap: 0; }
-  .missions-panel__views button { width: 28px; height: 29px; }
 }
