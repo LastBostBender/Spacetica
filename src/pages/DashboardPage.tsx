@@ -434,6 +434,10 @@ export function DashboardPage() {
   const [rescueBoard, setRescueBoard] = useState<RescueMissionBoard>(EMPTY_RESCUE_MISSION_BOARD);
   const [rescueBoardShipId, setRescueBoardShipId] = useState<string | null>(null);
   const currentRescueBoard = rescueBoardShipId === ship?.id ? rescueBoard : EMPTY_RESCUE_MISSION_BOARD;
+  const handleRescueBoardChanged = useCallback((nextBoard: RescueMissionBoard) => {
+    setRescueBoard(nextBoard);
+    setRescueBoardShipId(ship?.id ?? null);
+  }, [ship?.id]);
   const [viewedRescueMissionIds, setViewedRescueMissionIds] = useState<string[]>([]);
   const [viewedRescueMissionOwnerId, setViewedRescueMissionOwnerId] = useState<string | null>(null);
   const currentViewedRescueMissionIds = viewedRescueMissionOwnerId === user?.id ? viewedRescueMissionIds : [];
@@ -2035,6 +2039,7 @@ export function DashboardPage() {
               onMissionChanged={refresh}
               now={now}
               rescueBoard={currentRescueBoard}
+              onRescueBoardChanged={handleRescueBoardChanged}
             />
           ) : null}
 
