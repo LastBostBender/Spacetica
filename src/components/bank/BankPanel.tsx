@@ -98,8 +98,8 @@ type View = "bank" | "history";
 type Operation = "deposit" | "withdraw" | "loan" | "repay";
 
 const interestRateNumberFormat = new Intl.NumberFormat("es-ES", {
-  minimumFractionDigits: 4,
-  maximumFractionDigits: 4,
+  minimumSignificantDigits: 4,
+  maximumSignificantDigits: 4,
 });
 
 const fmtDate = (value: string) =>
@@ -217,6 +217,81 @@ function errorMessage(error: unknown) {
   return backendErrorMessage(error, "No se pudo completar la operación financiera.");
 }
 
+
+function OutstandingLoanTicket({
+  loan,
+  shipCredits,
+  now,
+  busy,
+  expanded,
+  onToggle,
+  onRepay,
+}: {
+  loan: Loan;
+  shipCredits: number;
+  now: number;
+  busy: boolean;
+  expanded: boolean;
+  onToggle: () => void;
+  onRepay: () => void;
+}) {
+  const inGracePeriod = now < new Date(loan.grace_period_ends_at).getTime();
+  return (
+    <article className={"finance-deposit-ticket finance-loan-ticket" + (expanded ? " is-expanded" : "")}>
+      <button
+        type="button"
+        className="finance-deposit-ticket__summary"
+        aria-expanded={expanded}
+        aria-controls={"bank-loan-details-" + loan.id}
+        onClick={onToggle}
+      >
+        <span className="finance-deposit-ticket__system">
+          <BanknoteArrowDown size={18} strokeWidth={1.8} />
+          <strong>Préstamo en {systemCoordinates(loan)}</strong>
+        </span>
+        <span className="finance-deposit-ticket__summary-values">
+          <span>
+            <small>Capital</small>
+            <strong><CreditAmount value={loan.principal_outstanding_credits} iconSize={8} /></strong>
+          </span>
+          <span>
+            <small>Interés pendiente</small>
+            <strong><CreditAmount value={loan.interest_outstanding_credits} iconSize={8} /></strong>
+          </span>
+        </span>
+      </button>
+      {expanded ? (
+        <div className="finance-deposit-ticket__details finance-loan-ticket__details" id={"bank-loan-details-" + loan.id}>
+          <div className="finance-countdown">
+            <Clock3 size={13} />
+            <div>
+              <span>{inGracePeriod ? "Período sin intereses" : "Próximo cobro de intereses"}</span>
+              <strong>{timeRemaining(inGracePeriod ? loan.grace_period_ends_at : loan.next_interest_at, now)}</strong>
+            </div>
+          </div>
+          <div className="finance-loan-ticket__balance">
+            <span>Saldo pendiente</span>
+            <strong><CreditAmount value={loan.total_outstanding_credits} iconSize={9} /></strong>
+          </div>
+          <button
+            type="button"
+            className="finance-deposit-ticket__withdraw finance-loan-ticket__repay"
+            disabled={busy || shipCredits < loan.total_outstanding_credits}
+            onClick={onRepay}
+          >
+            {busy ? "Procesando…" : <>Amortizar <CreditAmount value={loan.total_outstanding_credits} iconSize={8} /></>}
+          </button>
+          {shipCredits < loan.total_outstanding_credits ? (
+            <small className="finance-insufficient">
+              Créditos disponibles: <CreditAmount value={shipCredits} />
+            </small>
+          ) : null}
+        </div>
+      ) : null}
+    </article>
+  );
+}
+
 export function BankPanel({
   onBankChanged,
   now,
@@ -238,6 +313,7 @@ export function BankPanel({
   const [finance, setFinance] = useState<FinancialOverview | null>(null);
   const [view, setView] = useState<View>("bank");
   const [expandedLoan, setExpandedLoan] = useState(false);
+  const [expandedRemoteLoanId, setExpandedRemoteLoanId] = useState("");
   const [expandedDepositId, setExpandedDepositId] = useState("");
   const [depositAmount, setDepositAmount] = useState(1_000);
   const [interestWithdrawAmount, setInterestWithdrawAmount] = useState(0);
@@ -313,6 +389,10 @@ export function BankPanel({
     () => bank?.loans.find((loan) => bank && sameSystem(loan, bank.current_bank)) ?? null,
     [bank],
   );
+  const remoteLoans = useMemo(
+    () => bank?.loans.filter((loan) => bank && !sameSystem(loan, bank.current_bank)) ?? [],
+    [bank],
+  );
   const nextDepositInterest = allDeposits.reduce<string | null>((next, deposit) => {
     if (!next || new Date(deposit.next_interest_at).getTime() < new Date(next).getTime()) {
       return deposit.next_interest_at;
@@ -342,6 +422,7 @@ export function BankPanel({
     operation: Operation | "withdraw-all",
     amount: number,
     depositId?: string,
+    loanId?: string,
   ) {
     if (!bank || busy || payingSalaryMemberId) return;
     if (!Number.isSafeInteger(amount) || amount <= 0) {
@@ -356,7 +437,7 @@ export function BankPanel({
       setError("Ya existe una deuda activa en este sistema.");
       return;
     }
-    if (operation === "repay" && !currentLoan) return;
+    if (operation === "repay" && !loanId) return;
 
     setBusy(operation);
     setError(null);
@@ -373,7 +454,7 @@ export function BankPanel({
           : operation === "loan"
             ? await supabase.rpc("request_bank_loan", { p_amount: amount })
             : await supabase.rpc("repay_bank_loan", {
-                p_loan_id: currentLoan!.id,
+                p_loan_id: loanId!,
                 p_amount: amount,
               });
 
@@ -397,7 +478,10 @@ export function BankPanel({
         : messages[operation],
     );
     if (operation === "loan") setExpandedLoan(true);
-    if (operation === "repay") setExpandedLoan(false);
+    if (operation === "repay") {
+      setExpandedLoan(false);
+      setExpandedRemoteLoanId("");
+    }
     if (operation === "deposit") setDepositAmount(0);
     if (operation === "withdraw" || operation === "withdraw-all") {
       setInterestWithdrawAmount(0);
@@ -565,6 +649,23 @@ export function BankPanel({
             {error ? <p className="finance-error" role="alert">{error}</p> : null}
             {notice ? <p className="finance-notice" role="status">{notice}</p> : null}
 
+            {remoteLoans.map((loan) => (
+              <OutstandingLoanTicket
+                key={loan.id}
+                loan={loan}
+                shipCredits={bank.ship_credits}
+                now={now}
+                busy={busy !== null}
+                expanded={expandedRemoteLoanId === loan.id}
+                onToggle={() => {
+                  setExpandedRemoteLoanId((current) => current === loan.id ? "" : loan.id);
+                  setError(null);
+                  setNotice(null);
+                }}
+                onRepay={() => void runOperation("repay", loan.total_outstanding_credits, undefined, loan.id)}
+              />
+            ))}
+
             <article className={"finance-deposit-ticket finance-loan-ticket" + (expandedLoan ? " is-expanded" : "")}>
               <button
                 type="button"
@@ -640,7 +741,7 @@ export function BankPanel({
                         type="button"
                         className="finance-deposit-ticket__withdraw finance-loan-ticket__repay"
                         disabled={busy !== null || bank.ship_credits < currentLoan.total_outstanding_credits}
-                        onClick={() => void runOperation("repay", currentLoan.total_outstanding_credits)}
+                        onClick={() => void runOperation("repay", currentLoan.total_outstanding_credits, undefined, currentLoan.id)}
                       >
                         {busy === "repay"
                           ? "Procesando…"
