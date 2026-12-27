@@ -2038,6 +2038,8 @@ export function DashboardPage() {
             <MissionsPanel
               onMissionChanged={refresh}
               now={now}
+              planetName={currentPlanetName}
+              systemCoordinate={coordinate}
               rescueBoard={currentRescueBoard}
               onRescueBoardChanged={handleRescueBoardChanged}
             />
