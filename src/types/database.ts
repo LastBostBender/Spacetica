@@ -1607,23 +1607,29 @@ export type Database = {
       }
       ship_module_inventory: {
         Row: {
+          acquisition_price_credits: number | null
           id: string
           module_code: string
           packaged_at: string
           ship_id: string
+          upgrade_acquisition_price_credits: number
         }
         ComputedFields: never
         Insert: {
+          acquisition_price_credits?: number | null
           id?: string
           module_code: string
           packaged_at?: string
           ship_id: string
+          upgrade_acquisition_price_credits?: number
         }
         Update: {
+          acquisition_price_credits?: number | null
           id?: string
           module_code?: string
           packaged_at?: string
           ship_id?: string
+          upgrade_acquisition_price_credits?: number
         }
         Relationships: [
           {
@@ -1651,19 +1657,24 @@ export type Database = {
       }
       ship_modules: {
         Row: {
+          acquisition_price_credits: number | null
           id: string
           installed_at: string
           integrity: number
           module_code: string
           ship_id: string
+          upgrade_acquisition_price_credits: number
         }
         ComputedFields: never
         Insert: {
+          acquisition_price_credits?: number | null
+          acquisition_price_credits?: number | null
           id?: string
           installed_at?: string
           integrity?: number
           module_code: string
           ship_id: string
+          upgrade_acquisition_price_credits?: number
         }
         Update: {
           id?: string
@@ -1671,6 +1682,7 @@ export type Database = {
           integrity?: number
           module_code?: string
           ship_id?: string
+          upgrade_acquisition_price_credits?: number
         }
         Relationships: [
           {
@@ -1959,6 +1971,9 @@ export type Database = {
           rescued_by_player_id: string | null
           recovered_at: string | null
           reward_credits: number
+          reward_reserved_credits: number
+          rescuer_ship_id: string | null
+          rescue_return_travel_id: string | null
           ship_id: string
           side: string
           status: string
@@ -1985,6 +2000,9 @@ export type Database = {
           rescued_by_player_id?: string | null
           recovered_at?: string | null
           reward_credits?: number
+          reward_reserved_credits?: number
+          rescuer_ship_id?: string | null
+          rescue_return_travel_id?: string | null
           ship_id: string
           side: string
           status?: string
@@ -2010,6 +2028,9 @@ export type Database = {
           rescued_by_player_id?: string | null
           recovered_at?: string | null
           reward_credits?: number
+          reward_reserved_credits?: number
+          rescuer_ship_id?: string | null
+          rescue_return_travel_id?: string | null
           ship_id?: string
           side?: string
           status?: string
@@ -2044,6 +2065,20 @@ export type Database = {
               "system_z",
               "planet_number",
             ]
+          },
+          {
+            foreignKeyName: "ship_rescue_missions_rescue_return_travel_id_fkey"
+            columns: ["rescue_return_travel_id"]
+            isOneToOne: false
+            referencedRelation: "ship_interplanetary_travels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_rescue_missions_rescuer_ship_id_fkey"
+            columns: ["rescuer_ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "ship_rescue_missions_interplanetary_travel_id_fkey"
