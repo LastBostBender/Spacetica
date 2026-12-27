@@ -178,15 +178,11 @@ UPDATE public.ship_module_catalog c
 SET properties = jsonb_set(
   c.properties,
   '{supported_probe_types}',
-  (
-    SELECT to_jsonb(array_agg(DISTINCT probe_type ORDER BY probe_type))
-    FROM unnest(
-      COALESCE(
-        ARRAY(SELECT jsonb_array_elements_text(c.properties->'supported_probe_types')),
-        ARRAY[]::text[]
-      ) || ARRAY['rescue']::text[]
-    ) AS probe_type
-  ),
+  CASE
+    WHEN COALESCE(c.properties->'supported_probe_types', '[]'::jsonb) ? 'rescue'
+      THEN COALESCE(c.properties->'supported_probe_types', '[]'::jsonb)
+    ELSE COALESCE(c.properties->'supported_probe_types', '[]'::jsonb) || '["rescue"]'::jsonb
+  END,
   true
 )
 WHERE c.family = 'mdas';
@@ -962,7 +958,7 @@ BEGIN
     WHERE r.ship_id = v_ship.id
       AND r.stranded_player_id = v_user_id
       AND r.system_x = v_ship.x AND r.system_y = v_ship.y AND r.system_z = v_ship.z
-      AND r.status IN ('available', 'recovery_window')
+      AND r.status IN ('available', 'pending_funding', 'recovery_window')
       AND r.rescued_at IS NULL AND r.drifted_at IS NULL AND r.recovered_at IS NULL
       AND r.stranded_at + interval '3 hours' > clock_timestamp()
     ORDER BY r.stranded_at DESC, r.id DESC
@@ -1024,19 +1020,19 @@ END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.discard_probe_contents(p_probe_instance_id uuid)
-RETURNS jsonb LANGUAGE sql SET search_path TO ''
+RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path TO ''
 AS $function$ SELECT private.discard_probe_contents(p_probe_instance_id); $function$;
 
 CREATE OR REPLACE FUNCTION public.uninstall_probe_from_mdas(p_probe_instance_id uuid)
-RETURNS jsonb LANGUAGE sql SET search_path TO ''
+RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path TO ''
 AS $function$ SELECT private.uninstall_probe_from_mdas(p_probe_instance_id); $function$;
 
 CREATE OR REPLACE FUNCTION public.dock_ship_rescue_mission(p_mission_id uuid)
-RETURNS jsonb LANGUAGE sql SET search_path TO ''
+RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path TO ''
 AS $function$ SELECT private.dock_ship_rescue_mission(p_mission_id); $function$;
 
 CREATE OR REPLACE FUNCTION public.start_ship_rescue_return(p_mission_id uuid)
-RETURNS public.ship_interplanetary_travels LANGUAGE sql SET search_path TO ''
+RETURNS public.ship_interplanetary_travels LANGUAGE sql SECURITY DEFINER SET search_path TO ''
 AS $function$ SELECT private.start_ship_rescue_return(p_mission_id); $function$;
 
 REVOKE ALL ON FUNCTION private.preserve_ship_module_acquisition_value() FROM PUBLIC, anon, authenticated;
