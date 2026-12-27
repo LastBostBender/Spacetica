@@ -11,6 +11,8 @@ import {
   RotateCcw,
   Satellite,
   SatelliteDish,
+  SquareChevronsDown,
+  Trash2,
   X,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
@@ -63,7 +65,10 @@ function isRecoverableHere(probe: ProbeInstanceSummary, location: ProbeLocation)
 }
 
 function formatProbeType(value: string): string {
-  const labels: Record<string, string> = { analysis: "Análisis" };
+  const labels: Record<string, string> = {
+    analysis: "Análisis",
+    rescue: "Exploración y rescate",
+  };
   return labels[value] ?? value.replaceAll("_", " ");
 }
 
@@ -133,6 +138,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
   const canDeploy = Boolean(
     selectedProbe
     && selectedProbe.status === "integrated"
+    && selectedProbe.probe_type !== "rescue"
     && selectedProbe.remaining_life_cycles > 0
     && selectedProbe.contents.length === 0
     && currentLocation,
@@ -150,6 +156,16 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
     && (selectedProbe.status === "integrated" || selectedProbe.status === "stored")
     && selectedProbe.contents.length > 0
     && hasStorageCapacity,
+  );
+  const canDiscardContents = Boolean(
+    selectedProbe
+    && (selectedProbe.status === "integrated" || selectedProbe.status === "stored")
+    && selectedProbe.contents.length > 0,
+  );
+  const canUninstall = Boolean(
+    selectedProbe
+    && selectedProbe.status === "integrated"
+    && (selectedProbe.contents.length === 0 || selectedProbe.remaining_life_cycles <= 0),
   );
 
   async function execute(operation: Operation, probe: ProbeInstanceSummary, cycles?: number) {
@@ -187,6 +203,43 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
     } finally {
       setBusy(null);
     }
+  }
+
+  async function discardContents(probe: ProbeInstanceSummary) {
+    if (busy || probe.contents.length === 0 || probe.status === "deployed") return;
+    setBusy(probe.id);
+    setError(null);
+    const { error: requestError } = await supabase.rpc("discard_probe_contents", {
+      p_probe_instance_id: probe.id,
+    });
+    if (requestError) {
+      setError(backendErrorMessage(requestError, requestError.message));
+    } else {
+      await refresh();
+      onShipUpdated();
+    }
+    setBusy(null);
+  }
+
+  async function uninstallProbe(probe: ProbeInstanceSummary) {
+    if (
+      busy
+      || probe.status !== "integrated"
+      || (probe.contents.length > 0 && probe.remaining_life_cycles > 0)
+    ) return;
+    setBusy(probe.id);
+    setError(null);
+    const { error: requestError } = await supabase.rpc("uninstall_probe_from_mdas", {
+      p_probe_instance_id: probe.id,
+    });
+    if (requestError) {
+      setError(backendErrorMessage(requestError, requestError.message));
+    } else {
+      setSelectedProbeId(null);
+      await refresh();
+      onShipUpdated();
+    }
+    setBusy(null);
   }
 
   async function integrateFromInventory(probe: ProbeInventoryItem) {
@@ -316,9 +369,19 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
               disabled={!canRecover || busy !== null} onClick={() => void execute("retrieve", selectedProbe)}>
               <RotateCcw size={18} />
             </button>
-            <button type="button" title="Descargar" aria-label="Descargar"
+            <button type="button" title="Descargar al inventario" aria-label="Descargar al inventario"
               disabled={!canUnload || busy !== null} onClick={() => void execute("unload", selectedProbe)}>
               <PackageOpen size={18} />
+            </button>
+            <button type="button" title="Descartar contenido" aria-label="Descartar contenido"
+              disabled={!canDiscardContents || busy !== null}
+              onClick={() => void discardContents(selectedProbe)}>
+              <Trash2 size={17} />
+            </button>
+            <button type="button" title="Desinstalar sonda" aria-label="Desinstalar sonda"
+              disabled={!canUninstall || busy !== null}
+              onClick={() => void uninstallProbe(selectedProbe)}>
+              <SquareChevronsDown size={18} />
             </button>
           </div>
           {selectedBusy ? <div className="probe-management__busy"><LoaderCircle size={15} /></div> : null}
@@ -343,10 +406,20 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
         <div className="probe-management__inventory">
           <div className="probe-management__inventory-head"><strong><Satellite size={15} /></strong><span>{loadout.stored_probe_instances.length}</span></div>
           {compatibleStoredProbes.map((probe) => (
-            <button type="button" key={probe.id} disabled={busy !== null || (mdas?.slots.length ?? 0) >= (mdas?.probe_capacity ?? 0) || probe.remaining_life_cycles <= 0}
-              onClick={() => void execute("restore", probe)}>
-              <Check size={15} /><span>{probe.probe_name}</span><strong>{probe.remaining_life_cycles} ciclos</strong>
-            </button>
+            <div className="probe-management__stored-row" key={probe.id}>
+              <button type="button" disabled={busy !== null || (mdas?.slots.length ?? 0) >= (mdas?.probe_capacity ?? 0) || probe.remaining_life_cycles <= 0}
+                onClick={() => void execute("restore", probe)}>
+                <Check size={15} /><span>{probe.probe_name}</span><strong>{probe.remaining_life_cycles} ciclos</strong>
+              </button>
+              {probe.contents.length > 0 ? (
+                <button type="button" className="probe-management__discard"
+                  title="Descartar contenido" aria-label={"Descartar contenido de " + probe.probe_name}
+                  disabled={busy !== null}
+                  onClick={() => void discardContents(probe)}>
+                  <Trash2 size={15} />
+                </button>
+              ) : null}
+            </div>
           ))}
         </div>
       ) : null}
