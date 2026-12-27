@@ -200,5 +200,3 @@ BEGIN
   );
 END;
 $function$;
-
-REVOKE ALL ON FUNCTION private.install_ship_module(uuid) FROM PUBLIC, anon, authenticated
