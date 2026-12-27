@@ -1,85 +1,108 @@
 # Matriz de flujos monetarios de Spacetica
 
-Auditoría de referencia: 27 de diciembre de 2026. Alcance: tesorerías por sistema, saldos de naves, carteras de tripulantes, depósitos, préstamos, NPC, P2P, misiones y transporte interestelar.
+Auditoría e implementación: 27 de diciembre de 2026. Alcance: tesorerías por sistema, naves, carteras de tripulantes, depósitos, préstamos, NPC, P2P, misiones y transporte interestelar.
 
-## Convenciones contables
+## Convenciones
 
-- **Caja**: variación inmediata del saldo líquido de la tesorería del sistema.
-- **Patrimonio**: variación de activos financieros, pasivos o resultado. Una transferencia de caja no es automáticamente un ingreso ni un gasto.
-- **Oferta monetaria**: créditos creados, destruidos o transferidos entre cuentas. La transferencia entre cuentas no altera la oferta.
-- **Escrow**: saldo segregado temporalmente; sigue siendo una cuenta monetaria, aunque no esté disponible en la cartera de origen.
-- Los importes de esta matriz se expresan en créditos (UN).
+- **Caja de tesorería**: variación inmediata del saldo líquido de `bank_treasuries.treasury_credits`.
+- **Patrimonio financiero**: activos por préstamos, pasivos por depósitos y resultado financiero/fiscal.
+- **Oferta monetaria**: variación de créditos entre cuentas. Una transferencia no crea ni destruye créditos.
+- **Escrow**: cuenta restringida que conserva los créditos mientras una orden o contrato está pendiente.
+- Los importes se expresan en créditos (UN).
 
-## Matriz operativa
+## Matriz de flujos
 
-| Operación | Origen → destino | Caja de tesorería | Efecto patrimonial | Oferta monetaria | Estado observado |
+| Operación | Origen → destino | Caja de tesorería | Efecto patrimonial | Oferta monetaria | Registro |
 |---|---|---:|---|---|---|
-| Dotación inicial | Emisor del universo → tesorería del sistema | +5.000.000 | Aumenta el efectivo inicial del sistema | Creación | Registrada en el ledger NPC |
-| NPC compra al jugador | Tesorería → nave | −importe | Tesorería cambia efectivo por inventario; nave cambia inventario por efectivo | Transferencia | Registrada |
-| NPC vende en mercado | Nave → tesorería + sumidero comercial | +margen | Nave cambia efectivo por mercancía; el margen es ingreso del sistema | Destrucción de la parte base | Registrada |
-| NPC vende en taller | Nave → tesorería + sumidero comercial | +margen | Igual que la venta NPC de mercado | Destrucción de la parte base | Registrada |
-| Compra de módulo en astillero | Nave → tesorería + proveedor/sumidero externo | +margen | Nave incorpora un módulo; tesorería reconoce el margen | Destrucción de la parte no ingresada | Registro bancario, no ledger NPC |
-| Contratación de tripulante | Nave → tesorería del sistema de contratación | +coste | Transferencia de efectivo; la nave incorpora capacidad laboral | Transferencia | Trigger y bank_transactions |
-| Nómina | Nave → cartera personal del tripulante | 0 | Disminuye efectivo de nave y aumenta cartera del tripulante | Transferencia | Bank transaction registra la salida; falta contrapartida de cartera en el ledger de oferta |
-| Depósito | Nave → tesorería | +principal | Aumenta efectivo y pasivo por depósitos | Transferencia | Registrada en bank_transactions |
-| Interés de depósito devengado | Resultado de tesorería → pasivo del depositante | 0 inmediato | Aumenta pasivo y reconoce gasto financiero | Sin cambio hasta pago | Registrado como devengo |
-| Retirada de depósito | Tesorería → nave | −retirada | Disminuye pasivo por depósitos | Transferencia | Registrada en bank_transactions |
-| Desembolso de préstamo | Tesorería → nave | −principal | Disminuye caja y aumenta activo por préstamo | Transferencia | Registrada en bank_transactions |
-| Interés de préstamo devengado | Deudor → activo financiero de tesorería | 0 inmediato | Aumenta interés por cobrar y resultado financiero | Sin cambio hasta pago | Registrado como devengo |
-| Pago de interés de préstamo | Nave → tesorería | +interés | Se cobra el activo financiero; el interés nuevo es ingreso | Transferencia | Registrado en bank_transactions |
-| Amortización de principal | Nave → tesorería | +principal | Disminuye el activo por préstamo | Transferencia | Registrada en bank_transactions |
-| Comisión P2P | Comprador/escrow → vendedor + tesorería | +comisión | Ingreso por intermediación; el vendedor recibe neto | Transferencia | Función implementada; cero ejecuciones observadas |
-| Reserva de compra P2P | Nave → escrow de orden | 0 | Efectivo disponible pasa a saldo restringido del mismo jugador | Transferencia | Se conserva en la orden; no hay journal completo de la reserva |
-| Liquidación P2P | Escrow → comprador (reembolso) + vendedor + tesorería | +comisión | Se liquida el intercambio y la comisión | Transferencia | Sin ejecuciones observadas |
-| Recompensa de misión de demanda | Emisión del sistema → nave | 0 actualmente | Aumenta efectivo de la nave | Creación actualmente | **Desajuste: no se debita la tesorería** |
-| Cancelación de misión | Nave → tesorería | +multa | Ingreso fiscal; disminuye efectivo del jugador | Transferencia | Registrada en bank_transactions |
-| Billete de transporte | Nave → operador externo | 0 | Pago por servicio externo | Transferencia a sector externo | Registrado en bank_transactions |
-| Reembolso de transporte | Operador externo → nave | 0 | Reversión parcial del pago | Transferencia | Registrado en bank_transactions |
-| Multa por cancelación de transporte | Operador externo → tesorería | +multa | Ingreso fiscal | Transferencia | Registrada en bank_transactions |
-| Asignación inicial de créditos | Emisor → nave | 0 | Aumenta efectivo del jugador | Creación | Registrada en bank_transactions |
-| Concesión administrativa | Emisor → nave | 0 | Aumenta efectivo del jugador | Creación | Existe tipo de evento; revisar todos sus puntos de uso |
+| Dotación inicial | Emisor → tesorería del sistema | +5.000.000 | Capitalización inicial del sistema | Creación | Ledger permanente, canal system |
+| NPC compra al jugador | Tesorería → nave | −importe | Efectivo cambia por inventario NPC | Transferencia | Ledger permanente, canal market/workshop |
+| NPC vende en mercado/taller | Nave → tesorería + sumidero NPC | +margen | Ingreso del margen comercial | Destrucción de la parte base | Ledger permanente; se conservan los seis casos históricos no reconciliados |
+| Compra de módulo | Nave → tesorería + proveedor/sumidero | +margen | La nave incorpora un módulo | Destrucción de la parte no ingresada | Ledger bancario permanente |
+| Contratación | Nave → tesorería del sistema de contratación | +coste | Ingreso por contratación | Transferencia | Ledger bancario permanente |
+| Nómina | Nave → cartera del tripulante | 0 | Baja saldo de nave y aumenta cartera del tripulante | Transferencia | Ledger bancario permanente con contrapartida crew |
+| Depósito | Nave → tesorería | +principal | Aumentan efectivo y pasivo por depósitos | Transferencia | Ledger bancario permanente |
+| Interés de depósito devengado | Resultado → pasivo del depositante | 0 inmediato | Aumenta pasivo y reduce resultado | Sin cambio | Ledger registra pasivo y resultado |
+| Retirada de depósito | Tesorería → nave | −importe | Disminuye pasivo por depósitos | Transferencia | Ledger bancario permanente |
+| Desembolso de préstamo | Tesorería → nave | −principal | Aumenta activo por préstamo | Transferencia | Ledger registra activo financiero |
+| Interés de préstamo devengado | Deudor → activo por cobrar | 0 inmediato | Aumenta activo y resultado financiero | Sin cambio | Ledger registra activo e ingreso devengado |
+| Pago de interés | Nave → tesorería | +interés | Reduce interés por cobrar; reconoce solo interés nuevo como resultado | Transferencia | Ledger bancario permanente |
+| Amortización de principal | Nave → tesorería | +principal | Disminuye activo por préstamo | Transferencia | Ledger bancario permanente |
+| Orden P2P de compra | Nave → escrow P2P | 0 | Efectivo disponible pasa a activo restringido del jugador | Transferencia | Ledger permanente |
+| Liquidación P2P | Escrow → vendedor + tesorería + comprador (reembolso) | +comisión | Vendedor recibe neto; comprador recupera mejora de precio | Transferencia | Ledger permanente; cero ejecuciones observadas |
+| Recompensa de misión de demanda | Tesorería → escrow → nave | −reserva al aceptar; sin segundo débito al pagar | Se reconoce el gasto al liquidar el contrato | Transferencia | Reserva y liquidación registradas en ledger |
+| Cancelación de misión | Escrow → tesorería; nave → tesorería (multa) | +reserva liberada + multa | Se devuelve la reserva; la multa es ingreso | Transferencia | Ledger bancario permanente |
+| Billete de transporte | Nave → operador externo | 0 | Pago por servicio externo | Transferencia a sector externo | Ledger permanente con contrapartida externa |
+| Reembolso de transporte | Operador externo → nave | 0 | Reversión parcial del pago | Transferencia | Ledger permanente |
+| Multa por cancelación de transporte | Operador externo → tesorería | +multa | Ingreso fiscal | Transferencia | Ledger permanente |
+| Dotación inicial de nave | Emisor → nave | 0 | Aumenta efectivo del jugador | Creación | Ledger bancario permanente |
+| Concesión administrativa | Emisor → nave | 0 | Aumenta efectivo del jugador | Creación | Ledger bancario permanente si se registra mediante bank_transactions |
+| Recompensa de rescate | Sin flujo de liquidación identificado | 0 | No hay obligación liquidada ni pago | Sin cambio actualmente | Pendiente de definir financiador y evento de rescate completado |
 
-## Fórmulas de conservación
+## Libro mayor permanente
 
-Para un flujo completo:
+El ledger NPC fue renombrado a `private.system_credit_supply_ledger` y ampliado para registrar movimientos de mercado, taller y banco. `bank_transactions` continúa siendo el historial personal limitado a 50 movimientos; ya no es la única fuente de auditoría del sistema.
 
-`tesorería + naves + carteras_tripulación + escrow + sector_externo
+Cada fila permanente registra, como mínimo:
+
+- Variación de tesorería, nave, cartera de tripulante, escrow y sector externo.
+- Créditos creados y destruidos, sujetos a una restricción de conservación.
+- Variación del activo por préstamos.
+- Variación del pasivo por depósitos.
+- Resultado financiero/fiscal de tesorería.
+
+La restricción de conservación es:
+
+`tesorería + nave + tripulación + escrow + sector_externo
 = créditos_creados - créditos_destruidos`
 
-La igualdad se evalúa sobre las variaciones del flujo, no sobre saldos absolutos. Los movimientos de activos y pasivos (préstamos y depósitos) se registran aparte: no deben confundirse con emisión monetaria.
+La ecuación se aplica a las variaciones de cada operación. Los movimientos patrimoniales de préstamos y depósitos se registran aparte y no se confunden con emisión monetaria.
 
-## Evidencia de base de datos
+## Evidencia y conciliación
 
-- Hay 1.331 tesorerías, cada una con dotación inicial de 5.000.000 UN.
-- La suma actual de tesorerías es 6.655.334.883 UN.
-- El ledger NPC contiene 1.331 dotaciones iniciales y los flujos de mercado/taller.
-- En el ledger NPC se observan 1.415.232 UN destruidas por ventas NPC; el margen acumulado de esas ventas es 141.306 UN.
+Estado inmediatamente después de la migración:
+
+| Indicador | Valor |
+|---|---:|
+| Tesorerías | 1.331 |
+| Saldo agregado de tesorerías | 6.655.334.883 UN |
+| Filas del ledger permanente | 1.538 |
+| Créditos creados registrados | 6.655.161.780 UN |
+| Créditos destruidos registrados | 1.433.232 UN |
+| Variación acumulada de tesorería en el ledger | 6.654.964.987 UN |
+| Violaciones de conservación | 0 |
+| Diferencia histórica no reconciliada | 369.896 UN |
+
+La diferencia de 369.896 UN no se corrige artificialmente. El ledger anterior no registraba operaciones bancarias y `bank_transactions` elimina movimientos antiguos al superar el límite de 50 por jugador. Los movimientos previos ya eliminados no se pueden reconstruir con certeza. El nuevo ledger captura los flujos futuros y se hizo backfill de los movimientos personales que todavía estaban retenidos.
+
+Otros datos observados:
+
+- La dotación inicial registrada es de 6.655.000.000 UN.
+- Las ventas NPC han destruido 1.415.232 UN; el margen comercial registrado es 141.306 UN.
 - Las compras NPC a jugadores retiraron 282.507 UN de tesorería.
-- Hay seis operaciones históricas no reconciliadas por 40.136 UN.
-- El ledger NPC no contiene depósitos, préstamos, nóminas, módulos, multas ni transporte.
-- bank_transactions conserva como máximo 50 movimientos por jugador. Por ello no sirve como libro mayor permanente del sistema.
-- La suma de caja de tesorería no se puede reconstruir con el ledger NPC y los bank_transactions retenidos. La diferencia aritmética actual entre ambos totales es 476.084 UN, pero no debe etiquetarse como dinero perdido: incluye operaciones bancarias que el ledger NPC no contempla y movimientos históricos que ya no están en bank_transactions.
-- La tabla P2P no tiene ejecuciones registradas; por tanto, la comisión y liquidación no tienen validación operativa con datos reales.
-- La tabla de rescates tiene un campo reward_credits, pero no se identificó un flujo de liquidación de recompensas.
+- Hay seis operaciones NPC históricas no reconciliadas por 40.136 UN. Se preservaron sin inventar contrapartidas.
+- La compra de módulo observada registra 19.800 UN pagados, 1.800 UN ingresados a tesorería y 18.000 UN destruidos.
+- Nóminas registradas: 22.698 UN transferidas a carteras de tripulantes.
+- La recompensa histórica de misión por 111.780 UN se conserva como emisión, porque se pagó antes de la nueva regla.
+- No había misiones de demanda aceptadas al aplicar la migración; no se descontó dinero de jugadores ni se modificó el saldo de las tesorerías por contratos preexistentes.
+- No hay ejecuciones P2P registradas; el escrow y la liquidación están instrumentados, pero falta validación con operaciones reales.
+- No se identificó un flujo que liquide recompensas de rescate.
 
-## Decisiones recomendadas para la implementación
+## Reglas implementadas y límites
 
-1. Mantener una sola contabilidad permanente de movimientos monetarios del sistema, con cuentas explícitas para tesorería, nave, tripulación, escrow y sector externo. bank_transactions debe seguir siendo el historial personal limitado, no el libro mayor.
-2. Registrar por separado variaciones de caja, activos, pasivos, patrimonio y oferta monetaria.
-3. Financiar las recompensas de misiones de demanda con la tesorería del sistema de origen. Reservar el importe al aceptar el contrato; liberar la reserva a la nave al completarlo; devolverla a tesorería al cancelar. La multa de cancelación sigue siendo un flujo separado.
-4. Tratar el billete y el reembolso del transporte como movimientos contra una cuenta externa del operador, no como emisión o destrucción.
-5. Registrar la nómina como transferencia nave → cartera de tripulante.
-6. Registrar P2P como escrow → vendedor/comisión/reembolso, sin duplicar el débito de la nave ni la comisión.
-7. No pagar recompensas de rescate hasta definir quién las financia y qué evento constituye el rescate completado.
-8. Mantener el comportamiento actual de destrucción monetaria en ventas NPC solo si se confirma como regla económica intencional; no sustituirlo por ingresos íntegros a tesorería.
-9. No modificar saldos históricos ni inferir contrapartidas ausentes. Los movimientos antiguos no reconciliados deben permanecer identificados como tales.
+1. Las recompensas nuevas de misiones de demanda se financian con la tesorería del sistema de origen. La aceptación reserva el total; la entrega lo transfiere al jugador; la cancelación devuelve la reserva y cobra la multa por separado. Si no hay liquidez suficiente, la aceptación falla sin alterar la oferta.
+2. El escrow de órdenes P2P se trata como saldo del jugador, no como gasto. La mejora de precio se devuelve y no se duplica el débito de compra.
+3. El transporte se contabiliza contra el sector externo del operador.
+4. La nómina se registra como transferencia nave → cartera de tripulante.
+5. Se conserva la regla actual de destrucción de la parte base en ventas NPC. No se cambió el modelo de precios.
+6. Las recompensas de rescate permanecen sin pago hasta definir quién las financia y cuál es el evento de liquidación.
+7. No se reescribieron saldos históricos ni se forzó la conciliación de operaciones antiguas.
 
 ## Criterios de aceptación
 
-- Cada operación nueva produce un registro permanente, idempotente y atómico con sus contrapartidas.
-- La suma de variaciones de cuentas coincide con créditos creados menos créditos destruidos.
-- Préstamos y depósitos cuadran con sus activos y pasivos.
-- Las reservas P2P y de misiones no desaparecen ni se cuentan dos veces.
-- Los saldos de tesorería se pueden reconstruir desde el saldo inicial más los movimientos permanentes.
-- Los movimientos antiguos no se reescriben ni se alteran para forzar una conciliación.
-- No se introducen tablas, funciones, columnas o componentes sin consumidores reales.
+- Cada flujo nuevo genera un registro permanente, atómico e idempotente.
+- Las variaciones de cuentas coinciden con créditos creados menos destruidos.
+- Préstamos y depósitos actualizan sus activos y pasivos sin alterar artificialmente la oferta monetaria.
+- Las reservas de misiones y P2P no desaparecen ni se cuentan dos veces.
+- El saldo de tesorería puede reconstruirse con el saldo inicial y los movimientos permanentes posteriores a la migración.
+- Los datos históricos no reconciliados permanecen identificados.
+- No se incorporan tablas, funciones, columnas ni componentes sin uso.
