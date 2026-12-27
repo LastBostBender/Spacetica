@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Ban, Check, ClipboardClock, ClipboardList, ClipboardPenLine, MapPin, Package, RefreshCw, X } from "lucide-react";
+import { Ban, ClipboardClock, ClipboardList, ClipboardPenLine, MapPin, RefreshCw, X } from "lucide-react";
 import { ModuleHeader } from "../ModuleHeader";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
@@ -172,12 +172,16 @@ function errorText(error: unknown): string {
 export function MissionsPanel({
   onMissionChanged,
   now,
+  planetName,
+  systemCoordinate,
   rescueBoard,
   onRescueBoardChanged,
 }: {
   onMissionChanged: () => void;
   onRescueBoardChanged: (board: RescueMissionBoard) => void;
   now: number;
+  planetName: string;
+  systemCoordinate: string;
   rescueBoard: RescueMissionBoard;
 }) {
   const { authRevision } = useAuth();
@@ -239,26 +243,6 @@ export function MissionsPanel({
       window.clearInterval(timer);
     };
   }, [loadBoard, authRevision]);
-
-  async function accept(mission: Mission) {
-    busyRef.current = true;
-    setBusyId(mission.id);
-    setError(null);
-    setNotice(null);
-    const { error: actionError } = await supabase.rpc("accept_planetary_demand_mission", {
-      p_mission_id: mission.id,
-    });
-    if (actionError) {
-      setError(errorText(actionError));
-      if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
-    } else {
-      setNotice("Contrato aceptado: " + mission.mission_name + ".");
-      await loadBoard(true);
-      onMissionChanged();
-    }
-    busyRef.current = false;
-    setBusyId(null);
-  }
 
   const refreshRescueBoard = useCallback(async () => {
     const { data, error: requestError } = await supabase.rpc("get_ship_rescue_missions_board");
@@ -372,18 +356,14 @@ export function MissionsPanel({
     );
   }
 
-  const canAccept = board.is_at_jump_port
-    && board.active_missions_count < board.active_mission_limit
-    && busyId === null;
-
   return (
     <section className="missions-panel">
       <div className="missions-panel__top">
         <ModuleHeader
           title={missionView === "lore" ? "Misiones de lore" : "Misiones autoprogramadas"}
           titleIcon={missionView === "lore" ? ClipboardPenLine : ClipboardClock}
-          planetName={board.system.name}
-          systemCoordinate={coordinate(board.system.x, board.system.y, board.system.z).slice(1, -1)}
+          planetName={planetName}
+          systemCoordinate={systemCoordinate}
           actionIcon={missionView === "lore" ? ClipboardClock : ClipboardPenLine}
           actionLabel={missionView === "lore" ? "Abrir misiones autoprogramadas" : "Volver a misiones de lore"}
           actionTitle={missionView === "lore" ? "Autoprogramadas" : "Lore"}
@@ -497,44 +477,7 @@ export function MissionsPanel({
           </section>
         ) : null}
 
-        <section className="missions-panel__section">
-          <div className="missions-panel__section-heading">
-            <h2>Ofertas disponibles</h2>
-            <span>{board.available_missions.length}</span>
-          </div>
-          {!board.is_at_jump_port ? (
-            <p className="missions-panel__locked">El tablón se consulta en el puerto de salto.</p>
-          ) : board.active_missions_count >= board.active_mission_limit ? (
-            <p className="missions-panel__locked">Has alcanzado el límite de contratos activos.</p>
-          ) : null}
 
-          {board.is_at_jump_port ? board.available_missions.map((mission) => (
-            <article className="mission-card" key={mission.id}>
-              <div className="mission-card__heading">
-                <div className="mission-card__identity">
-                  <h3>{mission.mission_name}</h3>
-                  <span><Package size={12} /> {mission.quantity.toLocaleString("es-ES")} {missionQuantityUnit(mission.quantity_unit, mission.quantity)} × {mission.good_name}</span>
-                </div>
-                <strong className="mission-card__reward"><CreditAmount value={mission.reward_credits} iconSize={9} /></strong>
-              </div>
-              <p className="mission-card__destination">
-                <MapPin size={12} /> {mission.destination_name} · {coordinate(mission.system_x, mission.system_y, mission.system_z)}
-              </p>
-              <details className="mission-card__description">
-                <summary>Descripción</summary>
-                <p>{mission.description}</p>
-              </details>
-              <button type="button" className="mission-card__accept" disabled={!canAccept}
-                onClick={() => void accept(mission)}>
-                {busyId === mission.id ? "Aceptando…" : <><Check size={13} /> Aceptar misión</>}
-              </button>
-            </article>
-          )) : null}
-
-          {board.is_at_jump_port && board.available_missions.length === 0 ? (
-            <p className="missions-panel__locked">No hay ofertas disponibles en este momento.</p>
-          ) : null}
-        </section>
           </>
         )}
       </div>
