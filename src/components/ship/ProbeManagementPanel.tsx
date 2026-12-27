@@ -373,16 +373,18 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
               disabled={!canUnload || busy !== null} onClick={() => void execute("unload", selectedProbe)}>
               <PackageOpen size={18} />
             </button>
-            <button type="button" title="Descartar contenido" aria-label="Descartar contenido"
-              disabled={!canDiscardContents || busy !== null}
-              onClick={() => void discardContents(selectedProbe)}>
-              <Trash2 size={17} />
-            </button>
-            <button type="button" title="Desinstalar sonda" aria-label="Desinstalar sonda"
-              disabled={!canUninstall || busy !== null}
-              onClick={() => void uninstallProbe(selectedProbe)}>
-              <SquareChevronsDown size={18} />
-            </button>
+            {canDiscardContents ? (
+              <button type="button" title="Descartar contenido" aria-label="Descartar contenido"
+                disabled={busy !== null} onClick={() => void discardContents(selectedProbe)}>
+                <Trash2 size={17} />
+              </button>
+            ) : null}
+            {canUninstall ? (
+              <button type="button" title="Desinstalar sonda" aria-label="Desinstalar sonda"
+                disabled={busy !== null} onClick={() => void uninstallProbe(selectedProbe)}>
+                <SquareChevronsDown size={18} />
+              </button>
+            ) : null}
           </div>
           {selectedBusy ? <div className="probe-management__busy"><LoaderCircle size={15} /></div> : null}
         </article>
