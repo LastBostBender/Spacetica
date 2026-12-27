@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Ban, Check, ClipboardList, MapPin, Package, RefreshCw } from "lucide-react";
+import { Ban, Check, ClipboardClock, ClipboardList, ClipboardPenLine, MapPin, Package, RefreshCw, X } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { backendErrorMessage, isAuthOrRateLimitError } from "../../lib/backendErrors";
@@ -94,12 +94,14 @@ function RescueMissionCard({
   accepted,
   busy,
   onAccept,
+  onReject,
 }: {
   mission: RescueMission;
   now: number;
   accepted: boolean;
   busy: boolean;
   onAccept: (mission: RescueMission) => void;
+  onReject?: (mission: RescueMission) => void;
 }) {
   const remaining = rescueSecondsRemaining(mission, now);
 
@@ -126,14 +128,24 @@ function RescueMissionCard({
       {accepted ? (
         <span className="mission-card__rescue-status">En tu registro</span>
       ) : (
-        <button
-          type="button"
-          className="mission-card__accept mission-card__rescue-accept"
-          disabled={busy || remaining <= 0}
-          onClick={() => onAccept(mission)}
-        >
-          {busy ? "Aceptando…" : remaining <= 0 ? "Plazo vencido" : <><Check size={13} /> Aceptar misión</>}
-        </button>
+        <div className="mission-card__rescue-actions">
+          <button
+            type="button"
+            className="mission-card__rescue-accept"
+            disabled={busy || remaining <= 0}
+            onClick={() => onAccept(mission)}
+          >
+            {busy ? "Aceptando…" : remaining <= 0 ? "Plazo vencido" : <><Check size={13} /> Aceptar</>}
+          </button>
+          <button
+            type="button"
+            className="mission-card__rescue-reject"
+            disabled={busy || remaining <= 0}
+            onClick={() => onReject?.(mission)}
+          >
+            <X size={12} /> Rechazar
+          </button>
+        </div>
       )}
     </article>
   );
@@ -145,6 +157,8 @@ function errorText(error: unknown): string {
     : typeof error === "string" ? error : "";
   if (message.includes("RESCUE_MISSION_EXPIRED")) return "El plazo de rescate ha terminado.";
   if (message.includes("RESCUE_MISSION_NOT_AVAILABLE")) return "La señal ya no está disponible.";
+  if (message.includes("RESCUE_MISSION_REJECTED")) return "Ya rechazaste esta señal.";
+  if (message.includes("RESCUE_MISSION_ALREADY_ACCEPTED")) return "Ya aceptaste esta señal.";
   if (message.includes("MISSION_ACTIVE_LIMIT_REACHED")) return "Ya tienes cinco contratos activos.";
   if (message.includes("MISSION_NOT_AVAILABLE")) return "La oferta ya no está disponible. El tablón se actualizará.";
   if (message.includes("SHIP_NOT_AT_JUMP_PORT")) return "Debes estar acoplado en el puerto de salto para aceptar contratos.";
@@ -158,8 +172,10 @@ export function MissionsPanel({
   onMissionChanged,
   now,
   rescueBoard,
+  onRescueBoardChanged,
 }: {
   onMissionChanged: () => void;
+  onRescueBoardChanged: (board: RescueMissionBoard) => void;
   now: number;
   rescueBoard: RescueMissionBoard;
 }) {
@@ -171,6 +187,7 @@ export function MissionsPanel({
   const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
+  const [missionView, setMissionView] = useState<"lore" | "scheduled">("scheduled");
   const syncing = useRef(false);
   const mounted = useRef(false);
   const busyRef = useRef(false);
@@ -242,24 +259,69 @@ export function MissionsPanel({
     setBusyId(null);
   }
 
+  const refreshRescueBoard = useCallback(async () => {
+    const { data, error: requestError } = await supabase.rpc("get_ship_rescue_missions_board");
+    if (requestError) {
+      setError(errorText(requestError));
+      if (isAuthOrRateLimitError(requestError)) authBlocked.current = true;
+      return false;
+    }
+    const nextBoard = data as unknown as RescueMissionBoard | null;
+    onRescueBoardChanged({
+      available_rescue_missions: nextBoard?.available_rescue_missions ?? [],
+      active_rescue_missions: nextBoard?.active_rescue_missions ?? [],
+      stranded_ship_position: nextBoard?.stranded_ship_position ?? null,
+    });
+    return true;
+  }, [onRescueBoardChanged]);
+
   async function acceptRescue(mission: RescueMission) {
     busyRef.current = true;
     setBusyId("rescue:" + mission.id);
     setError(null);
     setNotice(null);
-    const { error: actionError } = await supabase.rpc("accept_ship_rescue_mission", {
-      p_mission_id: mission.id,
-    });
-    if (actionError) {
+    try {
+      const { error: actionError } = await supabase.rpc("accept_ship_rescue_mission", {
+        p_mission_id: mission.id,
+      });
+      if (actionError) {
+        setError(errorText(actionError));
+        if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
+      } else {
+        setNotice("Señal de rescate añadida a tu registro: " + mission.ship_name + ".");
+        await refreshRescueBoard();
+        onMissionChanged();
+      }
+    } catch (actionError) {
       setError(errorText(actionError));
-      if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
-    } else {
-      setNotice("Señal de rescate añadida a tu registro: " + mission.ship_name + ".");
-      await loadBoard(true);
-      onMissionChanged();
+    } finally {
+      busyRef.current = false;
+      setBusyId(null);
     }
-    busyRef.current = false;
-    setBusyId(null);
+  }
+
+  async function rejectRescue(mission: RescueMission) {
+    busyRef.current = true;
+    setBusyId("rescue:" + mission.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const { error: actionError } = await supabase.rpc("reject_ship_rescue_mission", {
+        p_mission_id: mission.id,
+      });
+      if (actionError) {
+        setError(errorText(actionError));
+        if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
+      } else {
+        setNotice("Señal descartada.");
+        await refreshRescueBoard();
+      }
+    } catch (actionError) {
+      setError(errorText(actionError));
+    } finally {
+      busyRef.current = false;
+      setBusyId(null);
+    }
   }
 
   async function cancel(mission: Mission) {
@@ -323,53 +385,76 @@ export function MissionsPanel({
             <span>{board.system.name} · {coordinate(board.system.x, board.system.y, board.system.z)}</span>
           </div>
         </div>
-        <span className="missions-panel__count"
-          aria-label={board.active_missions_count + " de " + board.active_mission_limit + " contratos activos"}>
-          {board.active_missions_count}/{board.active_mission_limit}
-        </span>
+        <div className="missions-panel__header-actions">
+          <span className="missions-panel__count"
+            aria-label={board.active_missions_count + " de " + board.active_mission_limit + " contratos activos"}>
+            {board.active_missions_count}/{board.active_mission_limit}
+          </span>
+          <div className="missions-panel__views" role="group" aria-label="Tipo de misión">
+            <button type="button" className={missionView === "lore" ? "is-selected" : ""}
+              aria-label="Misiones de lore" aria-pressed={missionView === "lore"} title="Misiones de lore"
+              onClick={() => setMissionView("lore")}>
+              <ClipboardPenLine size={17} strokeWidth={1.8} />
+            </button>
+            <button type="button" className={missionView === "scheduled" ? "is-selected" : ""}
+              aria-label="Misiones autoprogramadas" aria-pressed={missionView === "scheduled"} title="Misiones autoprogramadas"
+              onClick={() => setMissionView("scheduled")}>
+              <ClipboardClock size={17} strokeWidth={1.8} />
+            </button>
+          </div>
+        </div>
       </header>
 
       {error ? <p className="missions-panel__error" role="alert">{error}</p> : null}
       {notice ? <p className="missions-panel__notice" role="status">{notice}</p> : null}
+      {(board.available_rescue_missions.length > 0 || board.active_rescue_missions.length > 0) ? (
+        <section className="missions-panel__rescue-dock" aria-label="Señales de auxilio">
+          {board.available_rescue_missions.length > 0 ? (
+            <section className="missions-panel__section missions-panel__section--rescue">
+              <div className="missions-panel__section-heading">
+                <h2>Señales de auxilio</h2>
+                <span>{board.available_rescue_missions.length}</span>
+              </div>
+              {board.available_rescue_missions.map((mission) => (
+                <RescueMissionCard
+                  key={mission.id}
+                  mission={mission}
+                  now={now}
+                  accepted={false}
+                  busy={busyId === "rescue:" + mission.id}
+                  onAccept={(selectedMission) => void acceptRescue(selectedMission)}
+                  onReject={(selectedMission) => void rejectRescue(selectedMission)}
+                />
+              ))}
+            </section>
+          ) : null}
+          {board.active_rescue_missions.length > 0 ? (
+            <section className="missions-panel__section missions-panel__section--rescue">
+              <div className="missions-panel__section-heading">
+                <h2>Rescates en tu registro</h2>
+                <span>{board.active_rescue_missions.length}</span>
+              </div>
+              {board.active_rescue_missions.map((mission) => (
+                <RescueMissionCard
+                  key={mission.id}
+                  mission={mission}
+                  now={now}
+                  accepted
+                  busy={false}
+                  onAccept={() => undefined}
+                />
+              ))}
+            </section>
+          ) : null}
+        </section>
+      ) : null}
       <div className="missions-panel__list">
-        {board.available_rescue_missions.length > 0 ? (
-          <section className="missions-panel__section missions-panel__section--rescue">
-            <div className="missions-panel__section-heading">
-              <h2>Señales de auxilio</h2>
-              <span>{board.available_rescue_missions.length}</span>
-            </div>
-            {board.available_rescue_missions.map((mission) => (
-              <RescueMissionCard
-                key={mission.id}
-                mission={mission}
-                now={now}
-                accepted={false}
-                busy={busyId === "rescue:" + mission.id}
-                onAccept={(selectedMission) => void acceptRescue(selectedMission)}
-              />
-            ))}
+        {missionView === "lore" ? (
+          <section className="missions-panel__section missions-panel__lore-empty">
+            <p className="missions-panel__locked">No hay misiones de lore disponibles.</p>
           </section>
-        ) : null}
-
-        {board.active_rescue_missions.length > 0 ? (
-          <section className="missions-panel__section missions-panel__section--rescue">
-            <div className="missions-panel__section-heading">
-              <h2>Rescates en tu registro</h2>
-              <span>{board.active_rescue_missions.length}</span>
-            </div>
-            {board.active_rescue_missions.map((mission) => (
-              <RescueMissionCard
-                key={mission.id}
-                mission={mission}
-                now={now}
-                accepted
-                busy={false}
-                onAccept={() => undefined}
-              />
-            ))}
-          </section>
-        ) : null}
-
+        ) : (
+          <>
         {board.active_missions.length > 0 ? (
           <section className="missions-panel__section">
             <h2>Contratos activos</h2>
@@ -461,6 +546,7 @@ export function MissionsPanel({
             <p className="missions-panel__locked">No hay ofertas disponibles en este momento.</p>
           ) : null}
         </section>
+          </>
       </div>
     </section>
   );
