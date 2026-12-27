@@ -199,6 +199,6 @@ BEGIN
     'free_module_volume_m3', s.hull_volume_m3 - occupied
   );
 END;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION private.install_ship_module(uuid) FROM PUBLIC, anon, authenticated
