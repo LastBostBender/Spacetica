@@ -36,6 +36,7 @@ export type RescueMission = {
   accepted_at?: string | null;
   can_dock?: boolean;
   towing?: boolean;
+  returning?: boolean;
 };
 
 export type RescueMissionTarget = {
@@ -130,10 +131,12 @@ function RescueMissionCard({
         </div>
         <strong className="mission-card__reward"><CreditAmount value={mission.reward_credits} iconSize={9} /></strong>
       </div>
-      <div className="mission-card__rescue-timer">
-        <span>Tiempo de rescate</span>
-        <strong>{formatCountdown(remaining)}</strong>
-      </div>
+      {!mission.towing ? (
+        <div className="mission-card__rescue-timer">
+          <span>Tiempo de rescate</span>
+          <strong>{formatCountdown(remaining)}</strong>
+        </div>
+      ) : null}
       <p className="mission-card__destination">
         <MapPin size={12} />
         {mission.reference_planet_name} · {mission.coordinate} · {mission.side === "inner" ? "Hacia el Sol" : "Hacia el exterior"}
@@ -143,14 +146,16 @@ function RescueMissionCard({
       </p>
       {accepted ? (
         <div className="mission-card__rescue-actions">
-          <span className="mission-card__rescue-status">{mission.towing ? "Nave acoplada" : "En tu registro"}</span>
+          <span className="mission-card__rescue-status">
+            {mission.returning ? "Regresando" : mission.towing ? "Nave acoplada" : "En tu registro"}
+          </span>
           {mission.can_dock ? (
             <button type="button" className="mission-card__rescue-accept"
               disabled={busy || remaining <= 0} onClick={() => onDock?.(mission)}>
               {busy ? "Procesando…" : "Acoplar"}
             </button>
           ) : null}
-          {mission.towing ? (
+          {mission.towing && !mission.returning ? (
             <button type="button" className="mission-card__rescue-accept"
               disabled={busy} onClick={() => onReturn?.(mission)}>
               {busy ? "Procesando…" : "Regresar"}
