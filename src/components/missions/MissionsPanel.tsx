@@ -100,7 +100,7 @@ function RescueMissionCard({
   now: number;
   accepted: boolean;
   busy: boolean;
-  onAccept: (mission: RescueMission) => void;
+  onAccept?: (mission: RescueMission) => void;
   onReject?: (mission: RescueMission) => void;
 }) {
   const remaining = rescueSecondsRemaining(mission, now);
@@ -133,7 +133,7 @@ function RescueMissionCard({
             type="button"
             className="mission-card__rescue-accept"
             disabled={busy || remaining <= 0}
-            onClick={() => onAccept(mission)}
+            onClick={() => onAccept?.(mission)}
           >
             {busy ? "Procesando…" : remaining <= 0 ? "Plazo vencido" : <><Check size={13} /> Aceptar</>}
           </button>
@@ -441,7 +441,6 @@ export function MissionsPanel({
                   now={now}
                   accepted
                   busy={false}
-                  onAccept={() => undefined}
                 />
               ))}
             </section>
