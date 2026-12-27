@@ -34,6 +34,15 @@ export type RescueMission = {
   deadline_at: string;
   reward_credits: number;
   accepted_at?: string | null;
+  can_dock?: boolean;
+  towing?: boolean;
+};
+
+export type RescueMissionTarget = {
+  id: string;
+  coordinate: string;
+  side: "inner" | "outer";
+  reference_planet_number: number;
 };
 
 type Board = {
@@ -54,6 +63,8 @@ export type StrandedShipPosition = Pick<
 
 export type RescueMissionBoard = Pick<Board, "available_rescue_missions" | "active_rescue_missions"> & {
   stranded_ship_position: StrandedShipPosition | null;
+  rescue_probe_installed: boolean;
+  rescue_targets: RescueMissionTarget[];
 };
 type DemandBoard = Omit<Board, "available_rescue_missions" | "active_rescue_missions">;
 
@@ -96,6 +107,8 @@ function RescueMissionCard({
   busy,
   onAccept,
   onReject,
+  onDock,
+  onReturn,
 }: {
   mission: RescueMission;
   now: number;
@@ -103,6 +116,8 @@ function RescueMissionCard({
   busy: boolean;
   onAccept?: (mission: RescueMission) => void;
   onReject?: (mission: RescueMission) => void;
+  onDock?: (mission: RescueMission) => void;
+  onReturn?: (mission: RescueMission) => void;
 }) {
   const remaining = rescueSecondsRemaining(mission, now);
 
@@ -127,7 +142,21 @@ function RescueMissionCard({
         La nave del capitán {mission.captain_name}, {mission.ship_name}, se ha quedado varada.
       </p>
       {accepted ? (
-        <span className="mission-card__rescue-status">En tu registro</span>
+        <div className="mission-card__rescue-actions">
+          <span className="mission-card__rescue-status">{mission.towing ? "Nave acoplada" : "En tu registro"}</span>
+          {mission.can_dock ? (
+            <button type="button" className="mission-card__rescue-accept"
+              disabled={busy || remaining <= 0} onClick={() => onDock?.(mission)}>
+              {busy ? "Procesando…" : "Acoplar"}
+            </button>
+          ) : null}
+          {mission.towing ? (
+            <button type="button" className="mission-card__rescue-accept"
+              disabled={busy} onClick={() => onReturn?.(mission)}>
+              {busy ? "Procesando…" : "Regresar"}
+            </button>
+          ) : null}
+        </div>
       ) : (
         <div className="mission-card__rescue-actions">
           <button
@@ -160,6 +189,10 @@ function errorText(error: unknown): string {
   if (message.includes("RESCUE_MISSION_NOT_AVAILABLE")) return "La señal ya no está disponible.";
   if (message.includes("RESCUE_MISSION_REJECTED")) return "Ya rechazaste esta señal.";
   if (message.includes("RESCUE_MISSION_ALREADY_ACCEPTED")) return "Ya aceptaste esta señal.";
+  if (message.includes("RESCUE_PROBE_REQUIRED")) return "La nave necesita una sonda de exploración y rescate instalada en el MDAS.";
+  if (message.includes("RESCUE_COORDINATE_NOT_REACHED")) return "La nave no está en la coordenada de rescate.";
+  if (message.includes("RESCUE_MISSION_NOT_AVAILABLE_OR_NOT_ACCEPTED")) return "La señal ya no está disponible o no está en tu registro.";
+  if (message.includes("RESCUE_NOT_READY_TO_RETURN")) return "La nave no está acoplada o ya inició el regreso.";
   if (message.includes("MISSION_ACTIVE_LIMIT_REACHED")) return "Ya tienes cinco contratos activos.";
   if (message.includes("MISSION_NOT_AVAILABLE")) return "La oferta ya no está disponible. El tablón se actualizará.";
   if (message.includes("SHIP_NOT_AT_JUMP_PORT")) return "Debes estar acoplado en el puerto de salto para aceptar contratos.";
@@ -276,6 +309,8 @@ export function MissionsPanel({
       available_rescue_missions: nextBoard?.available_rescue_missions ?? [],
       active_rescue_missions: nextBoard?.active_rescue_missions ?? [],
       stranded_ship_position: nextBoard?.stranded_ship_position ?? null,
+      rescue_probe_installed: nextBoard?.rescue_probe_installed ?? false,
+      rescue_targets: nextBoard?.rescue_targets ?? [],
     });
     return true;
   }, [onRescueBoardChanged]);
@@ -294,6 +329,56 @@ export function MissionsPanel({
         if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
       } else {
         setNotice("Señal de rescate añadida a tu registro: " + mission.ship_name + ".");
+        await refreshRescueBoard();
+        onMissionChanged();
+      }
+    } catch (actionError) {
+      setError(errorText(actionError));
+    } finally {
+      busyRef.current = false;
+      setBusyId(null);
+    }
+  }
+
+  async function dockRescue(mission: RescueMission) {
+    busyRef.current = true;
+    setBusyId("rescue:" + mission.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const { error: actionError } = await supabase.rpc("dock_ship_rescue_mission", {
+        p_mission_id: mission.id,
+      });
+      if (actionError) {
+        setError(errorText(actionError));
+        if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
+      } else {
+        setNotice("Nave acoplada. Puedes iniciar el regreso al planeta.");
+        await refreshRescueBoard();
+        onMissionChanged();
+      }
+    } catch (actionError) {
+      setError(errorText(actionError));
+    } finally {
+      busyRef.current = false;
+      setBusyId(null);
+    }
+  }
+
+  async function returnRescue(mission: RescueMission) {
+    busyRef.current = true;
+    setBusyId("rescue:" + mission.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const { error: actionError } = await supabase.rpc("start_ship_rescue_return", {
+        p_mission_id: mission.id,
+      });
+      if (actionError) {
+        setError(errorText(actionError));
+        if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
+      } else {
+        setNotice("Regreso iniciado. La recompensa se abonará al completar el atraque.");
         await refreshRescueBoard();
         onMissionChanged();
       }
@@ -435,7 +520,9 @@ export function MissionsPanel({
                   mission={mission}
                   now={now}
                   accepted
-                  busy={false}
+                  busy={busyId === "rescue:" + mission.id}
+                  onDock={(selectedMission) => void dockRescue(selectedMission)}
+                  onReturn={(selectedMission) => void returnRescue(selectedMission)}
                 />
               ))}
             </section>
