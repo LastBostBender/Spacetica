@@ -323,7 +323,8 @@ BEGIN
       AND NOT EXISTS (SELECT 1 FROM public.ship_interplanetary_travels t WHERE t.ship_id=v_ship.id AND t.completed_at IS NULL)
       AND NOT EXISTS (SELECT 1 FROM public.ship_planetary_travels t WHERE t.ship_id=v_ship.id AND t.completed_at IS NULL)
     ),
-    'towing', r.status = 'accepted'
+    'towing', r.status = 'accepted',
+    'returning', r.rescue_return_travel_id IS NOT NULL
   ) ORDER BY COALESCE(a.accepted_at, r.accepted_at), r.stranded_at, r.id), '[]'::jsonb)
   INTO v_active
   FROM public.ship_rescue_missions r
