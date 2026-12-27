@@ -16,7 +16,6 @@ import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
 import { ModuleLoadingState } from "../ModuleLoadingState";
 import { CreditAmount } from "../CreditAmount";
-import { formatDisplayNumber } from "../../lib/numberFormat";
 import { formatCredits } from "../../lib/credits";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -61,12 +60,6 @@ type BankOverview = {
     system_name: string;
     is_transit_destination: boolean;
     treasury_credits: number;
-    p2p_commission_income_credits: number;
-    npc_credits_created_credits: number;
-    npc_credits_destroyed_credits: number;
-    npc_legacy_unreconciled_sales_count: number;
-    npc_legacy_unreconciled_destroyed_min_credits: number;
-    npc_legacy_unreconciled_destroyed_max_credits: number;
     deposit_interest_rate_percent: number;
     loan_interest_rate_percent: number;
     deposit_rate_direction: "up" | "down" | "stable";
@@ -103,6 +96,11 @@ type SalaryDebtOverview = {
 };
 type View = "bank" | "history";
 type Operation = "deposit" | "withdraw" | "loan" | "repay";
+
+const interestRateNumberFormat = new Intl.NumberFormat("es-ES", {
+  minimumFractionDigits: 4,
+  maximumFractionDigits: 4,
+});
 
 const fmtDate = (value: string) =>
   new Date(value).toLocaleString("es-ES", {
@@ -167,7 +165,7 @@ function RateCard({
           size={12}
           strokeWidth={2.5}
         />
-        {formatDisplayNumber(value)}%
+        {interestRateNumberFormat.format(value)}%
       </strong>
       <span className="finance-rate__label">{label}</span>
     </div>
@@ -558,32 +556,7 @@ export function BankPanel({
                 />
               </div>
 
-              <div className="finance-commercial-summary" aria-label="Actividad comercial y monetaria NPC">
-                <div className="finance-commercial-summary__item">
-                  <span>Comisiones comerciales P2P</span>
-                  <strong><CreditAmount value={current.p2p_commission_income_credits} /></strong>
-                </div>
-                <div className="finance-commercial-summary__item">
-                  <span>Emisión inicial NPC</span>
-                  <strong><CreditAmount value={current.npc_credits_created_credits} /></strong>
-                </div>
-                <div className="finance-commercial-summary__item">
-                  <span>Destrucción NPC auditada</span>
-                  <strong><CreditAmount value={current.npc_credits_destroyed_credits} /></strong>
-                </div>
-                {current.npc_legacy_unreconciled_sales_count > 0 ? (
-                  <div className="finance-commercial-summary__item">
-                    <span>
-                      Destrucción histórica no reconciliada · {current.npc_legacy_unreconciled_sales_count} operaciones
-                    </span>
-                    <strong>
-                      <CreditAmount value={current.npc_legacy_unreconciled_destroyed_min_credits} />
-                      {" – "}
-                      <CreditAmount value={current.npc_legacy_unreconciled_destroyed_max_credits} />
-                    </strong>
-                  </div>
-                ) : null}
-              </div>
+
             </div>
 
           </div>
