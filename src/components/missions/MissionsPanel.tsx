@@ -358,7 +358,6 @@ export function MissionsPanel({
         setError(errorText(actionError));
         if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
       } else {
-        setNotice("Nave acoplada. Puedes iniciar el regreso al planeta.");
         await refreshRescueBoard();
         onMissionChanged();
       }
@@ -383,7 +382,6 @@ export function MissionsPanel({
         setError(errorText(actionError));
         if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
       } else {
-        setNotice("Regreso iniciado. La recompensa se abonará al completar el atraque.");
         await refreshRescueBoard();
         onMissionChanged();
       }
