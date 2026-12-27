@@ -547,6 +547,7 @@ export function MissionsPanel({
           ) : null}
         </section>
           </>
+        )}
       </div>
     </section>
   );
