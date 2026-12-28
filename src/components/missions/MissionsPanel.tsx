@@ -51,6 +51,9 @@ export type NpcRescueMission = {
   id: string;
   mission_name: string;
   description: string;
+  system_x: number;
+  system_y: number;
+  system_z: number;
   ship_name: string;
   generation: number;
   hull_integrity: number;
@@ -241,7 +244,7 @@ function NpcRescueMissionCard({
       </div>
       <p className="mission-card__destination">
         <MapPin size={12} />
-        {mission.reference_planet_name}
+        {mission.reference_planet_name} · {coordinate(mission.system_x, mission.system_y, mission.system_z)}
         {mission.coordinate
           ? " · " + mission.coordinate + " · " + (mission.side === "inner" ? "Hacia el Sol" : "Hacia el exterior")
           : " · Sonda de rescate requerida"}
@@ -297,6 +300,7 @@ function errorText(error: unknown): string {
   if (message.includes("RESCUE_NOT_READY_TO_RETURN")) return "La nave no está acoplada o ya inició el regreso.";
   if (message.includes("NPC_RESCUE_TARGET_NOT_AVAILABLE")) return "La nave NPC ya no está disponible para el acoplamiento.";
   if (message.includes("NPC_RESCUE_TOW_TRAVEL_NOT_ATTACHED")) return "No se pudo asociar el remolque al viaje de regreso.";
+  if (message.includes("RESCUE_TOW_CAPACITY_OCCUPIED")) return "La nave ya está remolcando otra nave de rescate.";
   if (message.includes("MISSION_ACTIVE_LIMIT_REACHED")) return "Ya tienes cinco contratos activos.";
   if (message.includes("MISSION_NOT_AVAILABLE")) return "La oferta ya no está disponible. El tablón se actualizará.";
   if (message.includes("SHIP_NOT_AT_JUMP_PORT")) return "Debes estar acoplado en el puerto de salto para aceptar contratos.";
