@@ -5300,6 +5300,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   right: 3px;
   color: var(--warehouse-node-color,var(--warehouse-generation-color));
 }
+.ship-warehouse__upgrade-slots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--spacetica-ui-text-secondary);
+}
+.ship-warehouse__upgrade-slots .is-installed {
+  color: var(--spacetica-ui-neon);
+}
+
 .ship-warehouse__upgrade-detail {
   display: inline-flex;
   align-items: center;
