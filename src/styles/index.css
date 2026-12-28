@@ -18427,12 +18427,12 @@ input:focus-visible {
 .port-ship-profile__views button:focus-visible { outline:1px solid var(--spacetica-ui-neon); outline-offset:3px; }
 .ship-integrity__module-actions {
   display:flex;
-  min-height:34px;
+  min-height:26px;
   align-items:center;
   justify-content:space-between;
   gap:8px;
   margin-top:2px;
-  padding:2px 10px;
+  padding:2px 8px;
   border-top:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 22%,transparent);
   border-bottom:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 22%,transparent);
 }
@@ -18446,13 +18446,18 @@ input:focus-visible {
 .ship-integrity__module-actions-end { justify-content:flex-end; }
 .ship-integrity__upgrade-trigger {
   display:inline-flex;
-  width:30px;
-  height:30px;
+  flex:0 0 16px;
+  width:16px;
+  min-width:16px;
+  max-width:16px;
+  height:16px;
+  min-height:16px;
+  max-height:16px;
   align-items:center;
   justify-content:center;
   padding:0;
   border:1px dashed color-mix(in srgb,var(--spacetica-ui-neon) 65%,transparent);
-  border-radius:6px;
+  border-radius:4px;
   background:transparent;
   color:var(--spacetica-ui-neon);
   cursor:pointer;
