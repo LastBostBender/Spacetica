@@ -44,6 +44,7 @@ export type RescueMissionTarget = {
   coordinate: string;
   side: "inner" | "outer";
   reference_planet_number: number;
+  mission_type?: "npc_rescue" | "ship_rescue";
 };
 
 export type NpcRescueMission = {
@@ -246,9 +247,11 @@ function NpcRescueMissionCard({
           : " · Sonda de rescate requerida"}
       </p>
       <p className="mission-card__rescue-description">
-        {mission.towing
-          ? "La nave está acoplada. Regresa a un planeta para completar el rescate."
-          : "Localiza la nave con la sonda especializada, acóplala y remólcala hasta un planeta."}
+        {mission.returning
+          ? "La nave está siendo remolcada hacia el planeta de origen."
+          : mission.towing
+            ? "La nave está acoplada. Inicia el regreso para completar el rescate."
+            : "Localiza la nave con la sonda especializada, acóplala y remólcala hasta un planeta."}
       </p>
       {accepted ? (
         <div className="mission-card__rescue-actions">
