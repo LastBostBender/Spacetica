@@ -59,6 +59,7 @@ type FabricationRecipe = {
   recipe_code: string;
   output_good_code: string;
   output_name: string;
+  output_functional_type: string;
   output_quantity: number;
   output_quantity_unit: string;
   unlocked: boolean;
@@ -71,6 +72,7 @@ type FabricationJob = {
   job_id: string;
   recipe_code: string;
   output_name: string;
+  output_functional_type: string;
   total_units: number;
   produced_units: number;
   remaining_units: number;
@@ -213,7 +215,7 @@ function fabricationRecipeDescription(recipe: FabricationRecipe): string {
     "placa de cobrelita": "Blindaje estructural para cuando la diplomacia, la suerte y el casco original dejan de cooperar.",
     "tuberías de cobrelita": "Conductos resistentes para transportar líquidos sin convertir cada pasillo en una piscina temática.",
     "tornillos de cobrelita": "Pequeños, imprescindibles y fáciles de perder justo cuando la nave empieza a desarmarse.",
-    "retroalimentador de goteras": "Un módulo para contener fugas. Porque llamar «fuente ornamental» a una tubería rota no engaña al seguro.",
+    "retroalimentador de goteras": "Actualización irreversible para motores de generación 1: añade 20 L a su capacidad máxima de combustible.",
     "pizza sintética": "Una aproximación científica a la pizza. La ciencia confirma que es comestible; el departamento de gastronomía ha presentado su renuncia.",
   };
   return descriptions[name] ?? "Fabricación de precisión con materiales seleccionados. El resultado promete ser más fiable que el manual de mantenimiento.";
@@ -586,7 +588,10 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
             return (
               <article className="fabrication-job" key={job.job_id}>
                 <div className="fabrication-job__heading">
-                  <strong>{job.output_name}</strong>
+                  <strong>
+                    {job.output_functional_type === "module_upgrade" ? <Wrench className="fabrication-upgrade-icon" size={13} strokeWidth={1.8} aria-hidden="true" /> : null}
+                    {job.output_name}
+                  </strong>
                   <div className="fabrication-job__actions">
                     <span className="fabrication-job__rate">
                       {job.paused ? "Pausada" : remainingMs <= 0 ? "Entregando…" : remainingSeconds + " s"}
@@ -690,7 +695,10 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                   aria-controls={recipeId}
                   onClick={() => setExpandedRecipeCode((current) => current === recipe.recipe_code ? null : recipe.recipe_code)}
                 >
-                  <strong>{recipe.output_name}</strong>
+                  <strong>
+                    {recipe.output_functional_type === "module_upgrade" ? <Wrench className="fabrication-upgrade-icon" size={13} strokeWidth={1.8} aria-hidden="true" /> : null}
+                    {recipe.output_name}
+                  </strong>
                   <ChevronDown className={expanded ? "is-expanded" : ""} size={15} aria-hidden="true" />
                 </button>
                 {expanded ? (
