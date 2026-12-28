@@ -61,6 +61,9 @@ CREATE TABLE public.planetary_npc_rescue_details (
   generation smallint NOT NULL CHECK (generation BETWEEN 1 AND 5),
   hull_integrity numeric(5,2) NOT NULL CHECK (hull_integrity BETWEEN 0 AND 100),
   condition_class text NOT NULL CHECK (condition_class IN ('operational', 'damaged', 'critical')),
+  system_x smallint NOT NULL,
+  system_y smallint NOT NULL,
+  system_z smallint NOT NULL,
   reference_planet_number smallint NOT NULL,
   side text NOT NULL CHECK (side IN ('inner', 'outer')),
   coordinate text NOT NULL CHECK (coordinate ~ '^[A-F]([1-9]|1[0-2])$'),
@@ -73,8 +76,9 @@ CREATE TABLE public.planetary_npc_rescue_details (
   rescue_trip_id uuid REFERENCES public.ship_interplanetary_travels(id) ON DELETE SET NULL,
   completed_at timestamptz,
   CONSTRAINT planetary_npc_rescue_reference_planet_fkey
-    FOREIGN KEY (reference_planet_number)
-    REFERENCES public.planets(planet_number) DEFERRABLE INITIALLY DEFERRED,
+    FOREIGN KEY (system_x, system_y, system_z, reference_planet_number)
+    REFERENCES public.planets(system_x, system_y, system_z, planet_number)
+    ON DELETE RESTRICT,
   CONSTRAINT planetary_npc_rescue_towing_state_check CHECK (
     (target_status = 'available' AND towed_by_ship_id IS NULL AND towed_at IS NULL
       AND rescue_trip_id IS NULL AND completed_at IS NULL)
@@ -86,14 +90,6 @@ CREATE TABLE public.planetary_npc_rescue_details (
       AND completed_at IS NOT NULL)
   )
 );
-
--- Replace the single-column planet reference above with a system-scoped FK.
-ALTER TABLE public.planetary_npc_rescue_details
-  DROP CONSTRAINT planetary_npc_rescue_reference_planet_fkey,
-  ADD CONSTRAINT planetary_npc_rescue_reference_planet_fkey
-    FOREIGN KEY (mission_id, reference_planet_number)
-    REFERENCES public.planetary_demand_missions(id, destination_planet)
-    DEFERRABLE INITIALLY DEFERRED;
 
 ALTER TABLE public.ship_interplanetary_travels
   ADD COLUMN npc_rescue_mission_id uuid
@@ -229,12 +225,12 @@ BEGIN
 
   INSERT INTO public.planetary_npc_rescue_details (
     mission_id, ship_name, generation, hull_integrity, condition_class,
-    reference_planet_number, side, coordinate,
+    system_x, system_y, system_z, reference_planet_number, side, coordinate,
     distance_multiplier, condition_multiplier
   )
   VALUES (
     v_mission_id, v_ship_name, v_generation, v_hull_integrity, v_condition,
-    v_planet.planet_number, v_side, v_coordinate,
+    p_system_x, p_system_y, p_system_z, v_planet.planet_number, v_side, v_coordinate,
     v_distance_multiplier, v_condition_multiplier
   );
 
