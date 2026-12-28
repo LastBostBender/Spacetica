@@ -46,6 +46,25 @@ export type RescueMissionTarget = {
   reference_planet_number: number;
 };
 
+export type NpcRescueMission = {
+  id: string;
+  mission_name: string;
+  description: string;
+  ship_name: string;
+  generation: number;
+  hull_integrity: number;
+  condition_class: "operational" | "damaged" | "critical";
+  reference_planet_number: number;
+  reference_planet_name: string;
+  coordinate: string | null;
+  side: "inner" | "outer";
+  reward_credits: number;
+  accepted_at?: string | null;
+  towing: boolean;
+  returning: boolean;
+  can_dock: boolean;
+};
+
 type Board = {
   system: { name: string; x: number; y: number; z: number };
   is_at_jump_port: boolean;
@@ -53,6 +72,8 @@ type Board = {
   active_missions: Mission[];
   available_rescue_missions: RescueMission[];
   active_rescue_missions: RescueMission[];
+  available_npc_rescue_missions: NpcRescueMission[];
+  active_npc_rescue_missions: NpcRescueMission[];
   active_missions_count: number;
   active_mission_limit: number;
 };
@@ -186,6 +207,79 @@ function RescueMissionCard({
   );
 }
 
+
+function NpcRescueMissionCard({
+  mission,
+  accepted,
+  busy,
+  canAccept,
+  onAccept,
+  onDock,
+  onReturn,
+}: {
+  mission: NpcRescueMission;
+  accepted: boolean;
+  busy: boolean;
+  canAccept: boolean;
+  onAccept?: (mission: NpcRescueMission) => void;
+  onDock?: (mission: NpcRescueMission) => void;
+  onReturn?: (mission: NpcRescueMission) => void;
+}) {
+  const conditionLabel = mission.condition_class === "critical"
+    ? "Estado crítico"
+    : mission.condition_class === "damaged" ? "Dañada" : "Operativa";
+
+  return (
+    <article className="mission-card mission-card--rescue">
+      <div className="mission-card__heading">
+        <div className="mission-card__identity">
+          <h3>{mission.mission_name}</h3>
+          <span>Gen {mission.generation} · {conditionLabel} · {mission.hull_integrity}%</span>
+        </div>
+        <strong className="mission-card__reward"><CreditAmount value={mission.reward_credits} iconSize={9} /></strong>
+      </div>
+      <p className="mission-card__destination">
+        <MapPin size={12} />
+        {mission.reference_planet_name}
+        {mission.coordinate
+          ? " · " + mission.coordinate + " · " + (mission.side === "inner" ? "Hacia el Sol" : "Hacia el exterior")
+          : " · Sonda de rescate requerida"}
+      </p>
+      <p className="mission-card__rescue-description">
+        {mission.towing
+          ? "La nave está acoplada. Regresa a un planeta para completar el rescate."
+          : "Localiza la nave con la sonda especializada, acóplala y remólcala hasta un planeta."}
+      </p>
+      {accepted ? (
+        <div className="mission-card__rescue-actions">
+          <span className="mission-card__rescue-status">
+            {mission.returning ? "Remolcando" : mission.towing ? "Acoplada" : "En tu registro"}
+          </span>
+          {mission.can_dock ? (
+            <button type="button" className="mission-card__rescue-accept"
+              disabled={busy} onClick={() => onDock?.(mission)}>
+              {busy ? "Procesando…" : "Acoplar"}
+            </button>
+          ) : null}
+          {mission.towing && !mission.returning ? (
+            <button type="button" className="mission-card__rescue-accept"
+              disabled={busy} onClick={() => onReturn?.(mission)}>
+              {busy ? "Procesando…" : "Iniciar remolque"}
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <div className="mission-card__rescue-actions">
+          <button type="button" className="mission-card__rescue-accept"
+            disabled={!canAccept || busy} onClick={() => onAccept?.(mission)}>
+            {busy ? "Procesando…" : <><Check size={13} /> Aceptar misión</>}
+          </button>
+        </div>
+      )}
+    </article>
+  );
+}
+
 function errorText(error: unknown): string {
   const message = error && typeof error === "object" && "message" in error
     ? String((error as { message?: unknown }).message ?? "")
@@ -198,6 +292,8 @@ function errorText(error: unknown): string {
   if (message.includes("RESCUE_COORDINATE_NOT_REACHED")) return "La nave no está en la coordenada de rescate.";
   if (message.includes("RESCUE_MISSION_NOT_AVAILABLE_OR_NOT_ACCEPTED")) return "La señal ya no está disponible o no está en tu registro.";
   if (message.includes("RESCUE_NOT_READY_TO_RETURN")) return "La nave no está acoplada o ya inició el regreso.";
+  if (message.includes("NPC_RESCUE_TARGET_NOT_AVAILABLE")) return "La nave NPC ya no está disponible para el acoplamiento.";
+  if (message.includes("NPC_RESCUE_TOW_TRAVEL_NOT_ATTACHED")) return "No se pudo asociar el remolque al viaje de regreso.";
   if (message.includes("MISSION_ACTIVE_LIMIT_REACHED")) return "Ya tienes cinco contratos activos.";
   if (message.includes("MISSION_NOT_AVAILABLE")) return "La oferta ya no está disponible. El tablón se actualizará.";
   if (message.includes("SHIP_NOT_AT_JUMP_PORT")) return "Debes estar acoplado en el puerto de salto para aceptar contratos.";
@@ -382,6 +478,82 @@ export function MissionsPanel({
         setError(errorText(actionError));
         if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
       } else {
+        await refreshRescueBoard();
+        onMissionChanged();
+      }
+    } catch (actionError) {
+      setError(errorText(actionError));
+    } finally {
+      busyRef.current = false;
+      setBusyId(null);
+    }
+  }
+
+  async function acceptNpcRescue(mission: NpcRescueMission) {
+    busyRef.current = true;
+    setBusyId("npc-rescue:" + mission.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const { error: actionError } = await supabase.rpc("accept_planetary_npc_rescue_mission", {
+        p_mission_id: mission.id,
+      });
+      if (actionError) {
+        setError(errorText(actionError));
+        if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
+      } else {
+        setNotice("Misión de rescate aceptada: " + mission.ship_name + ".");
+        await loadBoard(true);
+        await refreshRescueBoard();
+        onMissionChanged();
+      }
+    } catch (actionError) {
+      setError(errorText(actionError));
+    } finally {
+      busyRef.current = false;
+      setBusyId(null);
+    }
+  }
+
+  async function dockNpcRescue(mission: NpcRescueMission) {
+    busyRef.current = true;
+    setBusyId("npc-rescue:" + mission.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const { error: actionError } = await supabase.rpc("dock_planetary_npc_rescue_mission", {
+        p_mission_id: mission.id,
+      });
+      if (actionError) {
+        setError(errorText(actionError));
+        if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
+      } else {
+        await loadBoard(true);
+        await refreshRescueBoard();
+        onMissionChanged();
+      }
+    } catch (actionError) {
+      setError(errorText(actionError));
+    } finally {
+      busyRef.current = false;
+      setBusyId(null);
+    }
+  }
+
+  async function returnNpcRescue(mission: NpcRescueMission) {
+    busyRef.current = true;
+    setBusyId("npc-rescue:" + mission.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const { error: actionError } = await supabase.rpc("start_planetary_npc_rescue_return", {
+        p_mission_id: mission.id,
+      });
+      if (actionError) {
+        setError(errorText(actionError));
+        if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
+      } else {
+        await loadBoard(true);
         await refreshRescueBoard();
         onMissionChanged();
       }
@@ -587,6 +759,45 @@ export function MissionsPanel({
                 </article>
               );
             })}
+          </section>
+        ) : null}
+
+        {board.active_npc_rescue_missions.length > 0 ? (
+          <section className="missions-panel__section missions-panel__section--rescue">
+            <div className="missions-panel__section-heading">
+              <h2>Rescates NPC en curso</h2>
+              <span>{board.active_npc_rescue_missions.length}</span>
+            </div>
+            {board.active_npc_rescue_missions.map((mission) => (
+              <NpcRescueMissionCard
+                key={mission.id}
+                mission={mission}
+                accepted
+                canAccept={false}
+                busy={busyId === "npc-rescue:" + mission.id}
+                onDock={(selectedMission) => void dockNpcRescue(selectedMission)}
+                onReturn={(selectedMission) => void returnNpcRescue(selectedMission)}
+              />
+            ))}
+          </section>
+        ) : null}
+
+        {board.available_npc_rescue_missions.length > 0 ? (
+          <section className="missions-panel__section missions-panel__section--rescue">
+            <div className="missions-panel__section-heading">
+              <h2>Rescates disponibles</h2>
+              <span>{board.available_npc_rescue_missions.length}</span>
+            </div>
+            {board.available_npc_rescue_missions.map((mission) => (
+              <NpcRescueMissionCard
+                key={mission.id}
+                mission={mission}
+                accepted={false}
+                canAccept={canAccept}
+                busy={busyId === "npc-rescue:" + mission.id}
+                onAccept={(selectedMission) => void acceptNpcRescue(selectedMission)}
+              />
+            ))}
           </section>
         ) : null}
 
