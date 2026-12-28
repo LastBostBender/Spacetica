@@ -1067,12 +1067,14 @@ export type Database = {
           delivered_quantity: number
           description: string
           destination_planet: number
-          good_code: string
+          good_code: string | null
           id: string
           mission_name: string
+          mission_type: string
           player_id: string | null
           quantity: number
           reward_credits: number
+          reward_reserved_credits: number
           status: string
           system_x: number
           system_y: number
@@ -1085,12 +1087,14 @@ export type Database = {
           delivered_quantity?: number
           description: string
           destination_planet: number
-          good_code: string
+          good_code: string | null
           id?: string
           mission_name: string
+          mission_type?: string
           player_id?: string | null
           quantity: number
           reward_credits: number
+          reward_reserved_credits?: number
           status?: string
           system_x: number
           system_y: number
@@ -1102,12 +1106,14 @@ export type Database = {
           delivered_quantity?: number
           description?: string
           destination_planet?: number
-          good_code?: string
+          good_code?: string | null
           id?: string
           mission_name?: string
+          mission_type?: string
           player_id?: string | null
           quantity?: number
           reward_credits?: number
+          reward_reserved_credits?: number
           status?: string
           system_x?: number
           system_y?: number
@@ -1323,6 +1329,7 @@ export type Database = {
           refueling_until: string | null
           return_of_trip_id: string | null
           rescue_mission_id: string | null
+          npc_rescue_mission_id: string | null
           ship_id: string
           ship_speed: number
           side: string
@@ -1363,6 +1370,7 @@ export type Database = {
           refueling_until?: string | null
           return_of_trip_id?: string | null
           rescue_mission_id?: string | null
+          npc_rescue_mission_id?: string | null
           ship_id: string
           ship_speed: number
           side: string
@@ -2400,6 +2408,18 @@ export type Database = {
     }
     Functions: {
       accept_planetary_demand_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
+      accept_planetary_npc_rescue_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
+      dock_planetary_npc_rescue_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
+      start_planetary_npc_rescue_return: {
         Args: { p_mission_id: string }
         Returns: Json
       }
