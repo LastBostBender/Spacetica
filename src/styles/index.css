@@ -5245,6 +5245,65 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   margin: 0;
 }
 
+.ship-module__upgrade-slots {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--spacetica-ui-text-secondary);
+}
+.ship-module__upgrade-slots .is-installed {
+  color: var(--spacetica-ui-neon);
+  filter: drop-shadow(0 0 2px color-mix(in srgb,var(--spacetica-ui-neon) 35%,transparent));
+}
+.ship-module__upgrade {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+.ship-module__upgrade > svg {
+  flex: 0 0 auto;
+  color: var(--spacetica-ui-neon);
+}
+.ship-module__upgrade-action {
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+.ship-module__upgrade-action > span {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ship-module__upgrade-action .ship-loadout__secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px;
+}
+.ship-warehouse__upgrade-indicator {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  color: var(--warehouse-node-color,var(--warehouse-generation-color));
+}
+.ship-warehouse__upgrade-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--spacetica-ui-text);
+}
+.ship-warehouse__upgrade-detail svg {
+  flex: 0 0 auto;
+  color: var(--spacetica-ui-neon);
+}
+
 /* Finance panel — same type scale, palette and spacing as the planetary market. */
 
 
