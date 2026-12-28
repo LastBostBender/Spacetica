@@ -329,6 +329,29 @@ function IntegrityBar({
           <span style={{ width: current + "%" }} />
         </span>
       </button>
+      <div className="ship-integrity__module-actions">
+        <span className="ship-integrity__module-actions-start">
+          {!isStorage ? entry.modules.map((module) => (
+            <ModuleRemovalAction
+              key={"remove-" + module.id}
+              module={module}
+              removableModuleIds={removableModuleIds}
+              onRemoveModule={onRemoveModule}
+            />
+          )) : null}
+        </span>
+        <span className="ship-integrity__module-actions-end">
+          {entry.modules.map((module) => (
+            <ModuleUpgradeAction
+              key={module.id}
+              module={module}
+              canManageModules={canManageModules}
+              installingUpgradeModuleId={installingUpgradeModuleId}
+              onOpenUpgradeSelector={onOpenUpgradeSelector}
+            />
+          ))}
+        </span>
+      </div>
 
       {expanded ? (
         <div className="ship-integrity__hologram">
@@ -461,25 +484,6 @@ function IntegrityBar({
               </div>
             </>
           ) : null}
-          <div className="ship-integrity__upgrade">
-            {entry.modules.map((module) => (
-              <ModuleUpgradeAction
-                key={module.id}
-                module={module}
-                canManageModules={canManageModules}
-                installingUpgradeModuleId={installingUpgradeModuleId}
-                onOpenUpgradeSelector={onOpenUpgradeSelector}
-              />
-            ))}
-            {!isStorage ? entry.modules.map((module) => (
-              <ModuleRemovalAction
-                key={"remove-" + module.id}
-                module={module}
-                removableModuleIds={removableModuleIds}
-                onRemoveModule={onRemoveModule}
-              />
-            )) : null}
-          </div>
         </div>
       ) : null}
     </article>
