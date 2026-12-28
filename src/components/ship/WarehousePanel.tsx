@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Box, Component, Package, Package2 } from "lucide-react";
+import { Box, Component, Package, Package2, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { formatDisplayNumber } from "../../lib/numberFormat";
@@ -11,6 +11,7 @@ type WarehouseCardItem = {
   id: string; name: string; quantity: number; unit: string; volumeM3: number;
   generation: number; branch: string | null; node: number | null;
   kind: "raw" | "refined" | "update" | "module"; Icon: LucideIcon;
+  upgrades: string[];
 };
 
 const nodeOrigins: Record<string, NodeOrigin> = {
@@ -88,6 +89,7 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
         branch: origin?.branch ?? item.branch ?? null,
         node: origin?.node ?? null,
         kind,
+        upgrades: [],
         Icon: kind === "update" ? Box : kind === "refined" ? Package2 : Package,
       };
     });
@@ -117,17 +119,23 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
       branch: "engineering",
       node: null,
       kind: "refined",
+      upgrades: [],
       Icon: Package2,
     }));
 
     const groupedModules = new Map<string, typeof inventory.packagedModules>();
     for (const module of inventory.packagedModules) {
-      const group = groupedModules.get(module.module_code) ?? [];
+      const upgradeKey = (module.installed_upgrades ?? [])
+        .map((upgrade) => upgrade.good_code)
+        .sort()
+        .join("|");
+      const groupKey = module.module_code + "::" + upgradeKey;
+      const group = groupedModules.get(groupKey) ?? [];
       group.push(module);
-      groupedModules.set(module.module_code, group);
+      groupedModules.set(groupKey, group);
     }
-    const modules: WarehouseCardItem[] = Array.from(groupedModules.entries()).map(([code, group]) => ({
-      id: "module:" + code,
+    const modules: WarehouseCardItem[] = Array.from(groupedModules.entries()).map(([groupKey, group]) => ({
+      id: "module:" + groupKey,
       name: group[0].name,
       quantity: group.length,
       unit: "mód.",
@@ -136,6 +144,7 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
       branch: null,
       node: null,
       kind: "module",
+      upgrades: (group[0].installed_upgrades ?? []).map((upgrade) => upgrade.name),
       Icon: Component,
     }));
 
@@ -172,6 +181,9 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
                         onClick={() => setExpandedItemId((current) => current === item.id ? null : item.id)}
                       >
                         <Icon className="ship-warehouse__item-icon" size={22} strokeWidth={1.65} aria-hidden="true" />
+                        {item.upgrades.length > 0 ? (
+                          <Wrench className="ship-warehouse__upgrade-indicator" size={11} strokeWidth={1.8} aria-hidden="true" />
+                        ) : null}
                         <span className="ship-warehouse__quantity">{formatDisplayNumber(item.quantity)} {item.unit}</span>
                       </button>
                     );
@@ -182,6 +194,11 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
                     <strong>{expandedItem.name}</strong>
                     <span>• {formatDisplayNumber(expandedItem.quantity)} {expandedItem.unit}</span>
                     <span>• {formatDisplayNumber(expandedItem.volumeM3)} m³</span>
+                    {expandedItem.upgrades.map((upgrade) => (
+                      <span className="ship-warehouse__upgrade-detail" key={upgrade}>
+                        <Wrench size={10} strokeWidth={1.8} aria-hidden="true" /> {upgrade}
+                      </span>
+                    ))}
                   </div>
                 ) : null}
               </div>
