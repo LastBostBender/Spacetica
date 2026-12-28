@@ -315,6 +315,19 @@ function IntegrityBar({
         <>
           <div className="ship-integrity__module-actions">
             <span className="ship-integrity__module-actions-start">
+              {refillResource && onRefill ? (
+                <button
+                  type="button"
+                  className="ship-integrity__refill"
+                  title={refillResource === "fuel" ? "Recargar motor desde los depósitos compatibles" : "Recargar agua desde los depósitos de reserva"}
+                  aria-label={refillResource === "fuel" ? "Recargar combustible" : "Recargar agua"}
+                  aria-busy={Boolean(refillBusy)}
+                  disabled={Boolean(refillDisabled || refillBusy)}
+                  onClick={onRefill}
+                >
+                  <RotateCcwSquare size={17} strokeWidth={1.7} />
+                </button>
+              ) : null}
               {entry.modules.map((module) => (
                 <ModuleRemovalAction
                   key={"remove-" + module.id}
@@ -336,6 +349,7 @@ function IntegrityBar({
               ))}
             </span>
           </div>
+          {mdas?.slots.length || isRoom || isStorage || isVending ? (
           <div className="ship-integrity__hologram">
           {mdas?.slots.length ? (
             <div className="ship-integrity__probes" aria-label="Sondas instaladas">
@@ -412,19 +426,6 @@ function IntegrityBar({
             </div>
           ) : null}
 
-          {refillResource && onRefill ? (
-            <button
-              type="button"
-              className="ship-integrity__refill"
-              title={refillResource === "fuel" ? "Recargar motor desde los depósitos compatibles" : "Recargar agua desde los depósitos de reserva"}
-              aria-label={refillResource === "fuel" ? "Recargar combustible" : "Recargar agua"}
-              aria-busy={Boolean(refillBusy)}
-              disabled={Boolean(refillDisabled || refillBusy)}
-              onClick={onRefill}
-            >
-              <RotateCcwSquare size={17} strokeWidth={1.7} />
-            </button>
-          ) : null}
           {isVending ? (
             <>
               {foodControls?.mountedGoodCode ? (
@@ -458,6 +459,7 @@ function IntegrityBar({
             </>
           ) : null}
           </div>
+          ) : null}
         </>
       ) : null}
     </article>
