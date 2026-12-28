@@ -5274,24 +5274,85 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex: 0 0 auto;
   color: var(--spacetica-ui-text-secondary);
 }
-.ship-module__upgrade-action {
+.ship-module__upgrade-selector {
+  position: relative;
   display: flex;
-  flex-direction: row !important;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 3px;
+  margin-top: 4px;
 }
-.ship-module__upgrade-action > span {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-.ship-module__upgrade-action .ship-loadout__secondary {
+.ship-module__upgrade-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 5px 7px;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid var(--spacetica-ui-border);
+  border-radius: 3px;
+  background: var(--spacetica-ui-card);
+  color: var(--spacetica-ui-text);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.ship-module__upgrade-trigger:hover:not(:disabled),
+.ship-module__upgrade-trigger[aria-expanded="true"] {
+  background: var(--spacetica-ui-card-raised);
+  border-color: var(--spacetica-ui-outline);
+}
+.ship-module__upgrade-trigger:disabled {
+  color: var(--spacetica-ui-text-muted);
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.ship-module__upgrade-trigger:focus-visible,
+.ship-module__upgrade-option:focus-visible {
+  outline: 1px solid var(--spacetica-ui-outline);
+  outline-offset: 2px;
+}
+.ship-module__upgrade-list {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 340px);
+  border: 1px solid var(--spacetica-ui-border);
+  border-radius: 3px;
+  background: var(--spacetica-ui-card);
+  overflow: hidden;
+}
+.ship-module__upgrade-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--spacetica-ui-border);
+  background: transparent;
+  color: var(--spacetica-ui-text);
+  text-align: left;
+  cursor: pointer;
+}
+.ship-module__upgrade-option:last-child {
+  border-bottom: 0;
+}
+.ship-module__upgrade-option:hover:not(:disabled) {
+  background: var(--spacetica-ui-card-raised);
+}
+.ship-module__upgrade-option strong {
+  color: var(--spacetica-ui-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.ship-module__upgrade-option span {
+  color: var(--spacetica-ui-text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+.ship-module__upgrade-option:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 .ship-warehouse__upgrade-indicator {
   position: absolute;
