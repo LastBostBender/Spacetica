@@ -372,19 +372,17 @@ function IntegrityBar({
             <div className="ship-integrity__storage-list">
               {entry.family === "cargo_bay" ? (
                 <StorageMeter
-                  name={entry.name}
-                  occupied={storage.cargo.used_m3}
-                  capacity={storage.cargo.capacity_m3}
-                  unit="m³"
-                  modules={entry.modules}
-                   canManageModules={canManageModules}
-                   installingUpgradeModuleId={installingUpgradeModuleId}
-                   removableModuleIds={removableModuleIds}
-                   onOpenUpgradeSelector={onOpenUpgradeSelector}
-                   onRemoveModule={onRemoveModule}
-                  removableModuleIds={removableModuleIds}
-                  onRemoveModule={onRemoveModule}
-                />
+                    name={entry.name}
+                    occupied={storage.cargo.used_m3}
+                    capacity={storage.cargo.capacity_m3}
+                    unit="m³"
+                    modules={entry.modules}
+                    canManageModules={canManageModules}
+                    installingUpgradeModuleId={installingUpgradeModuleId}
+                    removableModuleIds={removableModuleIds}
+                    onOpenUpgradeSelector={onOpenUpgradeSelector}
+                    onRemoveModule={onRemoveModule}
+                  />
               ) : (() => {
                 const tanks = entry.modules.map((module) => ({
                   module,
@@ -403,7 +401,10 @@ function IntegrityBar({
                     capacity={capacity}
                     unit="L"
                     modules={entry.modules}
+                    canManageModules={canManageModules}
+                    installingUpgradeModuleId={installingUpgradeModuleId}
                     removableModuleIds={removableModuleIds}
+                    onOpenUpgradeSelector={onOpenUpgradeSelector}
                     onRemoveModule={onRemoveModule}
                   />
                 );
@@ -432,9 +433,11 @@ function IntegrityBar({
                   occupied={foodControls.mountedFoodUnits}
                   capacity={foodCapacity}
                   unit="UN"
-                  upgradeIcons={[]}
                   modules={[]}
+                  canManageModules={canManageModules}
+                  installingUpgradeModuleId={installingUpgradeModuleId}
                   removableModuleIds={removableModuleIds}
+                  onOpenUpgradeSelector={onOpenUpgradeSelector}
                   onRemoveModule={onRemoveModule}
                 />
               ) : null}
