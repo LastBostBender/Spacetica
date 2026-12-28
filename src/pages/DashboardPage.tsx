@@ -478,6 +478,7 @@ export function DashboardPage() {
     && ship.space_x === null
     && ship.space_y === null
     && ship.local_zone_trip_id === null
+      && ship.local_zone_planetary_trip_id === null
     && ship.local_zone_side === null
     && ship.local_zone_coordinate === null
     && ship.planet_number === system.jump_port_planet
@@ -742,7 +743,8 @@ export function DashboardPage() {
       && ship.space_y === null
       && ship.local_zone_side === null
       && ship.local_zone_coordinate === null
-      && ship.local_zone_trip_id === null;
+      && ship.local_zone_trip_id === null
+      && ship.local_zone_planetary_trip_id === null;
 
     if (isInPlanetaryOrbit || isInInterplanetaryGrid) {
       setHangarView("zones");
@@ -757,6 +759,7 @@ export function DashboardPage() {
     ship?.local_zone_side,
     ship?.local_zone_coordinate,
     ship?.local_zone_trip_id,
+    ship?.local_zone_planetary_trip_id,
     activeTravel?.id,
     interplanetaryTravel?.completed_at,
     currentRescueBoard.stranded_ship_position?.coordinate,
@@ -1029,7 +1032,7 @@ export function DashboardPage() {
           .maybeSingle(),
         supabase
           .from("ships")
-          .select("fuel, space_x, space_y, local_zone_trip_id, local_zone_side, local_zone_coordinate")
+          .select("fuel, space_x, space_y, local_zone_trip_id, local_zone_planetary_trip_id, local_zone_side, local_zone_coordinate")
           .eq("id", ship.id)
           .maybeSingle(),
         supabase
@@ -1121,6 +1124,7 @@ export function DashboardPage() {
           && shipZoneResult.data?.space_x === null
           && shipZoneResult.data?.space_y === null
           && shipZoneResult.data?.local_zone_trip_id === null
+          && shipZoneResult.data?.local_zone_planetary_trip_id === null
           && shipZoneResult.data?.local_zone_side === null
           && shipZoneResult.data?.local_zone_coordinate === null;
         if (isDockedWithNoFuel) {
@@ -1129,6 +1133,7 @@ export function DashboardPage() {
           localTravelResult.data
           || hasSavedZonePosition
           || shipZoneResult.data?.local_zone_trip_id
+          || shipZoneResult.data?.local_zone_planetary_trip_id
           || hasRecentInterplanetaryDrift
         ) {
           setHangarView("zones");
@@ -1158,6 +1163,7 @@ export function DashboardPage() {
       && interplanetaryTravel.completed_at !== null
       && ship
       && ship.local_zone_trip_id === null
+      && ship.local_zone_planetary_trip_id === null
       && ship.local_zone_side === null
       && ship.local_zone_coordinate === null
     ) {
@@ -1168,6 +1174,7 @@ export function DashboardPage() {
     interplanetaryTravel?.status,
     interplanetaryTravel?.completed_at,
     ship?.local_zone_trip_id,
+    ship?.local_zone_planetary_trip_id,
     ship?.local_zone_side,
     ship?.local_zone_coordinate,
   ]);
@@ -1528,7 +1535,7 @@ export function DashboardPage() {
   ].join(", ");
   const isInPlanetarySpace = ship.space_x !== null && ship.space_y !== null;
   const hasPersistedSpacePosition = isInPlanetarySpace || Boolean(
-    ship.local_zone_trip_id || (ship.local_zone_side && ship.local_zone_coordinate),
+    ship.local_zone_trip_id || ship.local_zone_planetary_trip_id || (ship.local_zone_side && ship.local_zone_coordinate),
   );
   const isOutOfFuel = Number(ship.fuel) <= 0;
   const rescuedShipPosition = isOutOfFuel
@@ -1565,6 +1572,7 @@ export function DashboardPage() {
     && ship.space_x === null
     && ship.space_y === null
     && ship.local_zone_trip_id === null
+      && ship.local_zone_planetary_trip_id === null
     && ship.local_zone_side === null
     && ship.local_zone_coordinate === null;
   const isAtJumpPort = isDockedAtPlanet && ship.planet_number === system.jump_port_planet;
@@ -1576,7 +1584,7 @@ export function DashboardPage() {
     !hangarLoading
     && ship.local_zone_coordinate
     && ship.local_zone_side
-    && ship.local_zone_trip_id
+    && (ship.local_zone_trip_id || ship.local_zone_planetary_trip_id)
     && !activeTravel
     && interplanetaryTravel?.completed_at !== null
     && ship.space_x === null
