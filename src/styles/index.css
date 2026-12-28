@@ -9682,7 +9682,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   gap: 8px;
 }
 .market-good__heading .market-good__name {
+  display: flex;
   min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.market-good__type-icon {
+  flex: 0 0 auto;
+  color: var(--spacetica-ui-neon);
 }
 .market-good__heading .market-good__button {
   width: auto;
