@@ -839,6 +839,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.get_planetary_demand_board()
 RETURNS jsonb
 LANGUAGE plpgsql
+SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
@@ -858,6 +859,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.get_ship_rescue_missions_board()
 RETURNS jsonb
 LANGUAGE plpgsql
+SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
