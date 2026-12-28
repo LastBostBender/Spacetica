@@ -496,28 +496,35 @@ export function ShipLoadoutPanel({
   }
 
   const installModuleUpgrade = useCallback(async (module: ShipModule, upgrade: ModuleUpgrade): Promise<string | null> => {
-    if (!canManageModules || busyModule !== null) return "Acopla la nave a un planeta para gestionar módulos.";
+    if (!canManageModules) return "Acopla la nave a un planeta para gestionar módulos.";
+    if (busyModule !== null) return "Hay otra operación de módulo en curso.";
     setBusyModule(module.id);
     setBusyModuleAction("upgrade");
     setError(null);
     setNotice(null);
-    const { error: operationError } = await supabase.rpc("install_ship_module_upgrade", {
-      p_module_id: module.id,
-      p_upgrade_code: upgrade.good_code,
-    });
-    if (operationError) {
-      const message = backendErrorMessage(operationError, moduleOperationErrorMessage(operationError.message));
+    try {
+      const { error: operationError } = await supabase.rpc("install_ship_module_upgrade", {
+        p_module_id: module.id,
+        p_upgrade_code: upgrade.good_code,
+      });
+      if (operationError) {
+        const message = backendErrorMessage(operationError, moduleOperationErrorMessage(operationError.message));
+        setError(message);
+        return message;
+      }
+      setNotice(upgrade.name + " instalado.");
+      await load();
+      onShipUpdated();
+      return null;
+    } catch (operationException) {
+      const rawMessage = operationException instanceof Error ? operationException.message : "";
+      const message = backendErrorMessage(operationException, moduleOperationErrorMessage(rawMessage));
       setError(message);
+      return message;
+    } finally {
       setBusyModule(null);
       setBusyModuleAction(null);
-      return message;
     }
-    setNotice(upgrade.name + " instalado.");
-    await load();
-    onShipUpdated();
-    setBusyModule(null);
-    setBusyModuleAction(null);
-    return null;
   }, [canManageModules, busyModule, load, onShipUpdated]);
 
   useEffect(() => {
