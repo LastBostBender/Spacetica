@@ -143,19 +143,10 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
     && selectedProbe.contents.length === 0
     && currentLocation,
   );
-  const hasStorageCapacity = Boolean(
-    loadout && (
-      loadout.cargo.free_m3 > 0.000001
-      || loadout.liquid_tanks.some((tank) => tank.free_l > 0.000001)
-      || loadout.fuel.current < loadout.fuel.maximum
-      || loadout.water.current < loadout.water.maximum
-    ),
-  );
   const canUnload = Boolean(
     selectedProbe
     && (selectedProbe.status === "integrated" || selectedProbe.status === "stored")
     && selectedProbe.contents.length > 0
-    && hasStorageCapacity,
   );
   const canDiscardContents = Boolean(
     selectedProbe
@@ -191,9 +182,23 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
         setError(backendErrorMessage(response.error, response.error.message));
         return;
       }
-      const result = response.data as { error?: string } | null;
+      const result = response.data as {
+        error?: string;
+        transferred?: unknown[];
+        normalized_residuals?: unknown[];
+      } | null;
       if (result?.error) {
         setError(result.error);
+        return;
+      }
+      if (
+        operation === "unload"
+        && result
+        && Array.isArray(result.transferred)
+        && result.transferred.length === 0
+        && (!Array.isArray(result.normalized_residuals) || result.normalized_residuals.length === 0)
+      ) {
+        setError("No hay capacidad compatible para descargar el contenido.");
         return;
       }
       await refresh();
