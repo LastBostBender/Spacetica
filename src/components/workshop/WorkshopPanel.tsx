@@ -122,6 +122,7 @@ type WorkshopModule = {
   packaged_volume_m3: number;
   cargo_capacity_m3: number;
   fuel_capacity: number;
+  max_upgrades: number;
   food_capacity: number;
   water_capacity: number;
   liquid_capacity_l: number;
@@ -242,6 +243,7 @@ function moduleCapacitySummary(module: WorkshopModule): string[] {
   ];
   if (module.cargo_capacity_m3 > 0) details.push(format(module.cargo_capacity_m3) + " m³ de bodega");
   if (module.fuel_capacity > 0) details.push(format(module.fuel_capacity) + " L de combustible");
+  if (module.max_upgrades > 0) details.push(format(module.max_upgrades) + " actualizaciones");
   if (module.food_capacity > 0) details.push(format(module.food_capacity) + " UN de alimentos");
   if (module.water_capacity > 0) details.push(format(module.water_capacity) + " L de agua");
   if (module.liquid_capacity_l > 0) details.push(format(module.liquid_capacity_l) + " L de reserva · un solo líquido");
