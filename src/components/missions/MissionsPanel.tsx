@@ -251,7 +251,7 @@ function NpcRescueMissionCard({
       </p>
       <p className="mission-card__rescue-description">
         {mission.returning
-          ? "La nave está siendo remolcada hacia el planeta de origen."
+          ? "El remolque está en curso. El rescate se completará al llegar a un planeta."
           : mission.towing
             ? "La nave está acoplada. Inicia el regreso para completar el rescate."
             : "Localiza la nave con la sonda especializada, acóplala y remólcala hasta un planeta."}
