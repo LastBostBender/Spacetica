@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  BaggageClaim, Cog, FlaskConical, History, Layers, Leaf, Package, Shield, Swords, Store, TagPlus, TagX, X,
+  BaggageClaim, Cog, FlaskConical, History, Layers, Leaf, Package, Shield, Swords, Store, TagPlus, TagX, Wrench, X,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
@@ -15,6 +15,7 @@ type P2PGood = {
   name: string;
   branch: string;
   category: string;
+  functional_type: string;
   generation: number;
   quantity_unit: string;
   physical_state: string;
@@ -385,7 +386,12 @@ export function P2PMarketPanel({
             return (
               <article className={"market-good market-good--sell " + generationClassName(good.generation)} key={good.code}>
                 <div className="market-good__heading">
-                  <h2 className="market-good__name">{good.name}</h2>
+                  <h2 className="market-good__name">
+                    {good.functional_type === "module_upgrade" ? (
+                      <Wrench className="market-good__type-icon" size={13} strokeWidth={1.8} aria-hidden="true" />
+                    ) : null}
+                    {good.name}
+                  </h2>
                   <button
                     type="button"
                     className="market-good__button market-good__button--sell"
@@ -444,7 +450,12 @@ export function P2PMarketPanel({
           return (
             <article className={"market-good market-good--buy " + generationClassName(good.generation)} key={order.id}>
               <div className="market-good__heading">
-                <h2 className="market-good__name">{good.name}</h2>
+                <h2 className="market-good__name">
+                    {good.functional_type === "module_upgrade" ? (
+                      <Wrench className="market-good__type-icon" size={13} strokeWidth={1.8} aria-hidden="true" />
+                    ) : null}
+                    {good.name}
+                  </h2>
                 <button
                   type="button"
                   className="market-good__button market-good__button--buy"
