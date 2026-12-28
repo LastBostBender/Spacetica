@@ -204,11 +204,11 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
                         aria-label={expandedItem.upgrades.length + " de " + expandedItem.upgradeCapacity + " plazas ocupadas"}
                       >
                         {Array.from({ length: expandedItem.upgradeCapacity }, (_, index) => (
-                          {index < expandedItem.upgrades.length ? (
+                          index < expandedItem.upgrades.length ? (
                             <SquareChevronsUp key={index} size={12} strokeWidth={1.8} className="is-installed" />
                           ) : (
                             <Wrench key={index} size={11} strokeWidth={1.8} />
-                          )}
+                          )
                         ))}
                       </span>
                     ) : null}
