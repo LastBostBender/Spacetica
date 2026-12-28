@@ -138,16 +138,15 @@ function ModuleUpgradeAction({
   module,
   canManageModules,
   installingUpgradeModuleId,
-  removableModuleIds,
+  module,
+  canManageModules,
+  installingUpgradeModuleId,
   onOpenUpgradeSelector,
-  onRemoveModule,
 }: {
   module: ShipIntegrityModule;
   canManageModules: boolean;
   installingUpgradeModuleId: string | null;
-  removableModuleIds: string[];
   onOpenUpgradeSelector: (module: ShipIntegrityModule) => void;
-  onRemoveModule: (moduleId: string) => void;
 }) {
   const installed = module.installed_upgrades ?? [];
   const available = (module.available_upgrades ?? []).filter(
@@ -185,18 +184,30 @@ function ModuleUpgradeAction({
           <Plus size={15} strokeWidth={1.9} aria-hidden="true" />
         </button>
       ) : null}
-      {removableModuleIds.includes(module.id) ? (
-        <button
-          type="button"
-          className="ship-integrity__uninstall"
-          title={"Desinstalar " + module.name}
-          aria-label={"Desinstalar " + module.name}
-          onClick={() => onRemoveModule(module.id)}
-        >
-          <SquareChevronsDown size={15} strokeWidth={1.7} />
-        </button>
-      ) : null}
     </span>
+  );
+}
+
+function ModuleRemovalAction({
+  module,
+  removableModuleIds,
+  onRemoveModule,
+}: {
+  module: ShipIntegrityModule;
+  removableModuleIds: string[];
+  onRemoveModule: (moduleId: string) => void;
+}) {
+  if (!removableModuleIds.includes(module.id)) return null;
+  return (
+    <button
+      type="button"
+      className="ship-integrity__uninstall"
+      title={"Desinstalar " + module.name}
+      aria-label={"Desinstalar " + module.name}
+      onClick={() => onRemoveModule(module.id)}
+    >
+      <SquareChevronsDown size={15} strokeWidth={1.7} />
+    </button>
   );
 }
 
@@ -206,10 +217,7 @@ function StorageMeter({
   capacity,
   unit,
   modules,
-  canManageModules,
-  installingUpgradeModuleId,
   removableModuleIds,
-  onOpenUpgradeSelector,
   onRemoveModule,
 }: {
   name: string;
@@ -217,10 +225,7 @@ function StorageMeter({
   capacity: number;
   unit: string;
   modules: ShipIntegrityModule[];
-  canManageModules: boolean;
-  installingUpgradeModuleId: string | null;
   removableModuleIds: string[];
-  onOpenUpgradeSelector: (module: ShipIntegrityModule) => void;
   onRemoveModule: (moduleId: string) => void;
 }) {
   const percentage = capacity > 0 ? Math.min(100, Math.max(0, occupied / capacity * 100)) : 0;
@@ -233,16 +238,13 @@ function StorageMeter({
       <div className="ship-integrity__storage-track">
         <span style={{ width: percentage + "%" }} />
       </div>
-      {modules.length > 0 ? (
+      {modules.some((module) => removableModuleIds.includes(module.id)) ? (
         <div className="ship-integrity__storage-upgrade">
           {modules.map((module) => (
-            <ModuleUpgradeAction
+            <ModuleRemovalAction
               key={module.id}
               module={module}
-              canManageModules={canManageModules}
-              installingUpgradeModuleId={installingUpgradeModuleId}
               removableModuleIds={removableModuleIds}
-              onOpenUpgradeSelector={onOpenUpgradeSelector}
               onRemoveModule={onRemoveModule}
             />
           ))}
@@ -316,20 +318,33 @@ function IntegrityBar({
 
   return (
     <article className={"ship-integrity__item" + (expanded ? " is-expanded" : "")}>
-      <button
-        type="button"
-        className="ship-integrity__toggle"
-        aria-expanded={expanded}
-        onClick={onToggle}
-      >
-        <span className="ship-integrity__heading">
-          <strong>{entry.family === "cargo_bay" ? "Contenedores" : entry.family === "liquid_tank" ? "Depósitos" : entry.name}{entry.modules.length > 1 ? " × " + entry.modules.length : ""}</strong>
-          <span>{formatDisplayNumber(current)} / 100</span>
-        </span>
-        <span className="ship-integrity__track">
-          <span style={{ width: current + "%" }} />
-        </span>
-      </button>
+      <div className="ship-integrity__bar-header">
+        <button
+          type="button"
+          className="ship-integrity__toggle"
+          aria-expanded={expanded}
+          onClick={onToggle}
+        >
+          <span className="ship-integrity__heading">
+            <strong>{entry.family === "cargo_bay" ? "Contenedores" : entry.family === "liquid_tank" ? "Depósitos" : entry.name}{entry.modules.length > 1 ? " × " + entry.modules.length : ""}</strong>
+            <span>{formatDisplayNumber(current)} / 100</span>
+          </span>
+          <span className="ship-integrity__track">
+            <span style={{ width: current + "%" }} />
+          </span>
+        </button>
+        <div className="ship-integrity__upgrade-actions">
+          {entry.modules.map((module) => (
+            <ModuleUpgradeAction
+              key={module.id}
+              module={module}
+              canManageModules={canManageModules}
+              installingUpgradeModuleId={installingUpgradeModuleId}
+              onOpenUpgradeSelector={onOpenUpgradeSelector}
+            />
+          ))}
+        </div>
+      </div>
 
       {expanded ? (
         <div className="ship-integrity__hologram">
@@ -385,10 +400,7 @@ function IntegrityBar({
                     capacity={storage.cargo.capacity_m3}
                     unit="m³"
                     modules={entry.modules}
-                    canManageModules={canManageModules}
-                    installingUpgradeModuleId={installingUpgradeModuleId}
                     removableModuleIds={removableModuleIds}
-                    onOpenUpgradeSelector={onOpenUpgradeSelector}
                     onRemoveModule={onRemoveModule}
                   />
               ) : (() => {
@@ -442,10 +454,7 @@ function IntegrityBar({
                   capacity={foodCapacity}
                   unit="UN"
                   modules={[]}
-                  canManageModules={canManageModules}
-                  installingUpgradeModuleId={installingUpgradeModuleId}
                   removableModuleIds={removableModuleIds}
-                  onOpenUpgradeSelector={onOpenUpgradeSelector}
                   onRemoveModule={onRemoveModule}
                 />
               ) : null}
@@ -471,16 +480,13 @@ function IntegrityBar({
               </div>
             </>
           ) : null}
-          {!isStorage ? (
-            <div className="ship-integrity__upgrade-actions">
+          {!isStorage && entry.modules.some((module) => removableModuleIds.includes(module.id)) ? (
+            <div className="ship-integrity__upgrade-actions ship-integrity__removal-actions">
               {entry.modules.map((module) => (
-                <ModuleUpgradeAction
+                <ModuleRemovalAction
                   key={module.id}
                   module={module}
-                  canManageModules={canManageModules}
-                  installingUpgradeModuleId={installingUpgradeModuleId}
                   removableModuleIds={removableModuleIds}
-                  onOpenUpgradeSelector={onOpenUpgradeSelector}
                   onRemoveModule={onRemoveModule}
                 />
               ))}
