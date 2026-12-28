@@ -1410,6 +1410,7 @@ export type Database = {
           refueling_until?: string | null
           return_of_trip_id?: string | null
           rescue_mission_id?: string | null
+          npc_rescue_mission_id?: string | null
           ship_id?: string
           ship_speed?: number
           side?: string
