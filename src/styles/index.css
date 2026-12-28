@@ -5263,7 +5263,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .ship-module__upgrade-slots .is-installed {
   color: var(--spacetica-ui-text);
 }
-}
 .ship-module__upgrade {
   display: flex;
   flex-direction: row;
