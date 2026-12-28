@@ -178,7 +178,7 @@ function ModuleUpgradeAction({
           disabled={installDisabled}
           onClick={() => onOpenUpgradeSelector(module)}
         >
-          <Plus size={15} strokeWidth={1.9} aria-hidden="true" />
+          <Plus size={8} strokeWidth={2} aria-hidden="true" />
         </button>
       ) : null}
     </span>
@@ -325,7 +325,7 @@ function IntegrityBar({
                   disabled={Boolean(refillDisabled || refillBusy)}
                   onClick={onRefill}
                 >
-                  <RotateCcwSquare size={17} strokeWidth={1.7} />
+                  <RotateCcwSquare size={15} strokeWidth={1.7} />
                 </button>
               ) : null}
               {entry.modules.map((module) => (
