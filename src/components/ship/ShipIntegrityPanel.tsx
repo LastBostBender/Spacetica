@@ -213,17 +213,11 @@ function StorageMeter({
   occupied,
   capacity,
   unit,
-  modules,
-  removableModuleIds,
-  onRemoveModule,
 }: {
   name: string;
   occupied: number;
   capacity: number;
   unit: string;
-  modules: ShipIntegrityModule[];
-  removableModuleIds: string[];
-  onRemoveModule: (moduleId: string) => void;
 }) {
   const percentage = capacity > 0 ? Math.min(100, Math.max(0, occupied / capacity * 100)) : 0;
   return (
@@ -235,18 +229,6 @@ function StorageMeter({
       <div className="ship-integrity__storage-track">
         <span style={{ width: percentage + "%" }} />
       </div>
-      {modules.some((module) => removableModuleIds.includes(module.id)) ? (
-        <div className="ship-integrity__storage-upgrade">
-          {modules.map((module) => (
-            <ModuleRemovalAction
-              key={module.id}
-              module={module}
-              removableModuleIds={removableModuleIds}
-              onRemoveModule={onRemoveModule}
-            />
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -287,7 +269,6 @@ function IntegrityBar({
 }) {
   const current = Math.max(0, Math.min(100, entry.integrity));
   const isRoom = entry.family === "room";
-  const isStorage = storageFamilies.includes(entry.family);
   const isVending = entry.family === "vending";
   const mdas = entry.family === "mdas"
     ? mdasModules.find((module) => module.id === entry.modules[0]?.id)
@@ -331,14 +312,14 @@ function IntegrityBar({
       </button>
       <div className="ship-integrity__module-actions">
         <span className="ship-integrity__module-actions-start">
-          {!isStorage ? entry.modules.map((module) => (
+          {entry.modules.map((module) => (
             <ModuleRemovalAction
               key={"remove-" + module.id}
               module={module}
               removableModuleIds={removableModuleIds}
               onRemoveModule={onRemoveModule}
             />
-          )) : null}
+          ))}
         </span>
         <span className="ship-integrity__module-actions-end">
           {entry.modules.map((module) => (
@@ -406,9 +387,6 @@ function IntegrityBar({
                     occupied={storage.cargo.used_m3}
                     capacity={storage.cargo.capacity_m3}
                     unit="m³"
-                    modules={entry.modules}
-                    removableModuleIds={removableModuleIds}
-                    onRemoveModule={onRemoveModule}
                   />
               ) : (() => {
                 const tanks = entry.modules.map((module) => ({
@@ -427,9 +405,6 @@ function IntegrityBar({
                     occupied={occupied}
                     capacity={capacity}
                     unit="L"
-                    modules={entry.modules}
-                    removableModuleIds={removableModuleIds}
-                    onRemoveModule={onRemoveModule}
                   />
                 );
               })()}
