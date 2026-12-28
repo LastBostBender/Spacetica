@@ -311,32 +311,32 @@ function IntegrityBar({
           <span style={{ width: current + "%" }} />
         </span>
       </button>
-      <div className="ship-integrity__module-actions">
-        <span className="ship-integrity__module-actions-start">
-          {entry.modules.map((module) => (
-            <ModuleRemovalAction
-              key={"remove-" + module.id}
-              module={module}
-              removableModuleIds={removableModuleIds}
-              onRemoveModule={onRemoveModule}
-            />
-          ))}
-        </span>
-        <span className="ship-integrity__module-actions-end">
-          {entry.modules.map((module) => (
-            <ModuleUpgradeAction
-              key={module.id}
-              module={module}
-              canManageModules={canManageModules}
-              installingUpgradeModuleId={installingUpgradeModuleId}
-              onOpenUpgradeSelector={onOpenUpgradeSelector}
-            />
-          ))}
-        </span>
-      </div>
-
       {expanded ? (
-        <div className="ship-integrity__hologram">
+        <>
+          <div className="ship-integrity__module-actions">
+            <span className="ship-integrity__module-actions-start">
+              {entry.modules.map((module) => (
+                <ModuleRemovalAction
+                  key={"remove-" + module.id}
+                  module={module}
+                  removableModuleIds={removableModuleIds}
+                  onRemoveModule={onRemoveModule}
+                />
+              ))}
+            </span>
+            <span className="ship-integrity__module-actions-end">
+              {entry.modules.map((module) => (
+                <ModuleUpgradeAction
+                  key={module.id}
+                  module={module}
+                  canManageModules={canManageModules}
+                  installingUpgradeModuleId={installingUpgradeModuleId}
+                  onOpenUpgradeSelector={onOpenUpgradeSelector}
+                />
+              ))}
+            </span>
+          </div>
+          <div className="ship-integrity__hologram">
           {mdas?.slots.length ? (
             <div className="ship-integrity__probes" aria-label="Sondas instaladas">
               {mdas.slots.map((slot, index) => {
@@ -457,7 +457,8 @@ function IntegrityBar({
               </div>
             </>
           ) : null}
-        </div>
+          </div>
+        </>
       ) : null}
     </article>
   );
