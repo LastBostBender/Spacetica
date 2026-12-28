@@ -20,6 +20,15 @@ import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { formatDisplayNumber } from "../../lib/numberFormat";
 
+export type ModuleUpgrade = {
+  good_code: string;
+  name: string;
+  description: string;
+  effects: Record<string, number>;
+  available_quantity?: number;
+  installed_at?: string;
+};
+
 export type ShipModule = {
   id: string;
   integrity: number;
@@ -39,6 +48,9 @@ export type ShipModule = {
   accepted_fuel_types: string[];
   probe_capacity: number;
   supported_probe_types: string[];
+  upgrade_capacity: number;
+  installed_upgrades: ModuleUpgrade[];
+  available_upgrades: ModuleUpgrade[];
 };
 
 export type ProbeInventoryItem = {
@@ -251,6 +263,11 @@ function moduleOperationErrorMessage(message: string): string {
   if (message.includes("MODULE_RESOURCE_CAPACITY_IN_USE")) return "Reduce el contenido de los depósitos antes de retirar este módulo.";
   if (message.includes("MODULE_FAMILY_REQUIRED")) return "Debe permanecer al menos un módulo de este tipo instalado.";
   if (message.includes("MODULE_CREW_CAPACITY_IN_USE")) return "Hay tripulantes embarcados que necesitan la capacidad de alojamiento de este módulo.";
+  if (message.includes("MODULE_UPGRADE_CAPACITY_REACHED")) return "El módulo ya no tiene plazas de actualización libres.";
+  if (message.includes("MODULE_UPGRADE_ALREADY_INSTALLED")) return "Esta actualización ya está instalada.";
+  if (message.includes("MODULE_UPGRADE_INCOMPATIBLE")) return "La actualización no es compatible con este módulo.";
+  if (message.includes("MODULE_UPGRADE_NOT_IN_INVENTORY")) return "La actualización ya no está en la bodega.";
+  if (message.includes("MODULE_HAS_NO_UPGRADE_CAPACITY")) return "Este módulo no admite actualizaciones.";
   if (message.includes("PROBE_DEPLOYED_CANNOT_REMOVE_MDAS")) return "Recupera las sondas desplegadas antes de retirar el MDAS.";
   if (message.includes("ENGINE_ALREADY_INSTALLED")) return "Ya hay un motor instalado; utiliza la opción de reemplazo.";
   if (message.includes("INSUFFICIENT_ENGINE_FUEL_CAPACITY")) return "El nuevo motor no admite la reserva actual de combustible.";
@@ -336,7 +353,7 @@ export function ShipLoadoutPanel({
   const [loading, setLoading] = useState(true);
   const [busyGood, setBusyGood] = useState<string | null>(null);
   const [busyModule, setBusyModule] = useState<string | null>(null);
-  const [busyModuleAction, setBusyModuleAction] = useState<"install" | "remove" | null>(null);
+  const [busyModuleAction, setBusyModuleAction] = useState<"install" | "remove" | "upgrade" | null>(null);
   const [removableModuleIds, setRemovableModuleIds] = useState<string[]>([]);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [tankSelections, setTankSelections] = useState<Record<string, string>>({});
@@ -469,6 +486,29 @@ export function ShipLoadoutPanel({
       return;
     }
     setNotice(module.name + " instalado.");
+    await load();
+    onShipUpdated();
+    setBusyModule(null);
+    setBusyModuleAction(null);
+  }
+
+  async function installModuleUpgrade(module: ShipModule, upgrade: ModuleUpgrade) {
+    if (!canManageModules || busyModule !== null) return;
+    setBusyModule(module.id);
+    setBusyModuleAction("upgrade");
+    setError(null);
+    setNotice(null);
+    const { error: operationError } = await supabase.rpc("install_ship_module_upgrade", {
+      p_module_id: module.id,
+      p_upgrade_code: upgrade.good_code,
+    });
+    if (operationError) {
+      setError(backendErrorMessage(operationError, moduleOperationErrorMessage(operationError.message)));
+      setBusyModule(null);
+      setBusyModuleAction(null);
+      return;
+    }
+    setNotice(upgrade.name + " instalado.");
     await load();
     onShipUpdated();
     setBusyModule(null);
@@ -914,12 +954,49 @@ export function ShipLoadoutPanel({
             const Icon = familyIcons[module.family] ?? Package;
             const capacity = moduleCapacity(module);
             const canRemove = removableModuleIds.includes(module.id);
+            const installedUpgrades = module.installed_upgrades ?? [];
+            const availableUpgrades = module.available_upgrades ?? [];
             return (
               <article className="ship-module" key={module.id}>
                 <Icon size={16} strokeWidth={1.7} />
                 <div className="ship-module__identity">
                   <strong>{module.name}</strong>
                   <span>{format(module.physical_volume_m3)} m³ instalados{capacity ? " · " + capacity : ""}</span>
+                  {module.upgrade_capacity > 0 ? (
+                    <div
+                      className="ship-module__upgrade-slots"
+                      aria-label={installedUpgrades.length + " de " + module.upgrade_capacity + " plazas de actualización ocupadas"}
+                    >
+                      {Array.from({ length: module.upgrade_capacity }, (_, index) => (
+                        <Wrench
+                          key={index}
+                          size={11}
+                          strokeWidth={1.8}
+                          className={index < installedUpgrades.length ? "is-installed" : ""}
+                        />
+                      ))}
+                    </div>
+                  ) : null}
+                  {installedUpgrades.map((upgrade) => (
+                    <div className="ship-module__upgrade" key={upgrade.good_code}>
+                      <Wrench size={11} strokeWidth={1.8} />
+                      <span>{upgrade.name}</span>
+                    </div>
+                  ))}
+                  {installedUpgrades.length < module.upgrade_capacity ? availableUpgrades.map((upgrade) => (
+                    <div className="ship-module__upgrade-action" key={upgrade.good_code}>
+                      <span>{upgrade.name}</span>
+                      <button
+                        type="button"
+                        className="ship-loadout__secondary"
+                        disabled={!canManageModules || busyModule !== null}
+                        onClick={() => void installModuleUpgrade(module, upgrade)}
+                      >
+                        <Wrench size={11} strokeWidth={1.8} />
+                        {busyModule === module.id && busyModuleAction === "upgrade" ? "Instalando…" : "Instalar"}
+                      </button>
+                    </div>
+                  )) : null}
                 </div>
                 {canRemove ? (
                   <div className="ship-module__actions">
