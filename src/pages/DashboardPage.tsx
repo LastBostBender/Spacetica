@@ -379,6 +379,19 @@ export function DashboardPage() {
     const handler = moduleRemovalHandlerRef.current;
     if (handler) void handler(moduleId);
   }, []);
+
+  const moduleUpgradeHandlerRef = useRef<((moduleId: string, upgradeCode: string) => Promise<string | null>) | null>(null);
+  const registerModuleUpgradeHandler = useCallback((
+    handler: ((moduleId: string, upgradeCode: string) => Promise<string | null>) | null,
+  ) => {
+    moduleUpgradeHandlerRef.current = handler;
+  }, []);
+  const handleShipModuleUpgrade = useCallback((moduleId: string, upgradeCode: string) => {
+    const handler = moduleUpgradeHandlerRef.current;
+    return handler
+      ? handler(moduleId, upgradeCode)
+      : Promise.resolve("La configuración de actualizaciones todavía se está cargando.");
+  }, []);
   const [shipMdasModules, setShipMdasModules] = useState<MdasModule[]>([]);
   const handleShipModulesChange = useCallback((modules: ShipIntegrityModule[]) => {
     setShipIntegrityModules((current) => (
@@ -2086,6 +2099,8 @@ export function DashboardPage() {
                   crew={shipCrewRoster}
                   removableModuleIds={removableShipModuleIds}
                   onRemoveModule={handleShipModuleRemoval}
+                  canManageModules={isDockedAtPlanet}
+                  onInstallModuleUpgrade={handleShipModuleUpgrade}
                   foodControls={shipFoodControls}
                   canRefillFuel={shipRefillAvailability.fuel}
                   canRefillWater={shipRefillAvailability.water}
@@ -2111,6 +2126,7 @@ export function DashboardPage() {
                 onRegisterRefillAvailability={registerShipRefillAvailability}
                 onFoodControlsChange={setShipFoodControls}
                 onRegisterModuleRemoval={registerModuleRemoval}
+                onRegisterModuleUpgradeHandler={registerModuleUpgradeHandler}
                 onWarehouseInventoryChange={handleWarehouseInventoryChange}
               />
               </div>
