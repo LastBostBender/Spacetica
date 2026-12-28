@@ -4,6 +4,8 @@ import {
   Fuel,
   HandTruck,
   Package,
+  Plus,
+  SquareChevronsUp,
   FlaskConical,
   Anvil,
   Radar,
@@ -354,6 +356,7 @@ export function ShipLoadoutPanel({
   const [busyGood, setBusyGood] = useState<string | null>(null);
   const [busyModule, setBusyModule] = useState<string | null>(null);
   const [busyModuleAction, setBusyModuleAction] = useState<"install" | "remove" | "upgrade" | null>(null);
+  const [expandedUpgradeModuleId, setExpandedUpgradeModuleId] = useState<string | null>(null);
   const [removableModuleIds, setRemovableModuleIds] = useState<string[]>([]);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [tankSelections, setTankSelections] = useState<Record<string, string>>({});
@@ -509,6 +512,7 @@ export function ShipLoadoutPanel({
       return;
     }
     setNotice(upgrade.name + " instalado.");
+    setExpandedUpgradeModuleId(null);
     await load();
     onShipUpdated();
     setBusyModule(null);
@@ -968,35 +972,51 @@ export function ShipLoadoutPanel({
                       aria-label={installedUpgrades.length + " de " + module.upgrade_capacity + " plazas de actualización ocupadas"}
                     >
                       {Array.from({ length: module.upgrade_capacity }, (_, index) => (
-                        <Wrench
-                          key={index}
-                          size={11}
-                          strokeWidth={1.8}
-                          className={index < installedUpgrades.length ? "is-installed" : ""}
-                        />
+                        {index < installedUpgrades.length ? (
+                          <SquareChevronsUp key={index} size={12} strokeWidth={1.8} className="is-installed" aria-hidden="true" />
+                        ) : (
+                          <Wrench key={index} size={11} strokeWidth={1.8} aria-hidden="true" />
+                        )}
                       ))}
                     </div>
                   ) : null}
                   {installedUpgrades.map((upgrade) => (
                     <div className="ship-module__upgrade" key={upgrade.good_code}>
-                      <Wrench size={11} strokeWidth={1.8} />
+                      <SquareChevronsUp size={12} strokeWidth={1.8} />
                       <span>{upgrade.name}</span>
                     </div>
                   ))}
-                  {installedUpgrades.length < module.upgrade_capacity ? availableUpgrades.map((upgrade) => (
-                    <div className="ship-module__upgrade-action" key={upgrade.good_code}>
-                      <span>{upgrade.name}</span>
+                  {installedUpgrades.length < module.upgrade_capacity ? (
+                    <div className="ship-module__upgrade-selector">
                       <button
                         type="button"
-                        className="ship-loadout__secondary"
-                        disabled={!canManageModules || busyModule !== null}
-                        onClick={() => void installModuleUpgrade(module, upgrade)}
+                        className="ship-module__upgrade-trigger"
+                        aria-label={"Mostrar actualizaciones disponibles para " + module.name}
+                        aria-expanded={expandedUpgradeModuleId === module.id}
+                        title="Actualizar módulo"
+                        disabled={!canManageModules || availableUpgrades.length === 0 || busyModule !== null}
+                        onClick={() => setExpandedUpgradeModuleId((current) => current === module.id ? null : module.id)}
                       >
-                        <Wrench size={11} strokeWidth={1.8} />
-                        {busyModule === module.id && busyModuleAction === "upgrade" ? "Instalando…" : "Instalar"}
+                        <Plus size={15} strokeWidth={1.9} />
                       </button>
+                      {expandedUpgradeModuleId === module.id && availableUpgrades.length > 0 ? (
+                        <div className="ship-module__upgrade-list" role="group" aria-label="Actualizaciones disponibles">
+                          {availableUpgrades.map((upgrade) => (
+                            <button
+                              type="button"
+                              className="ship-module__upgrade-option"
+                              key={upgrade.good_code}
+                              disabled={!canManageModules || busyModule !== null}
+                              onClick={() => void installModuleUpgrade(module, upgrade)}
+                            >
+                              <strong>{upgrade.name}</strong>
+                              <span>{upgrade.description}</span>
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
-                  )) : null}
+                  ) : null}
                 </div>
                 {canRemove ? (
                   <div className="ship-module__actions">
