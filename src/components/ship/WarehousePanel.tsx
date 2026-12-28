@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Box, Component, Package, Package2, Wrench } from "lucide-react";
+import { Box, Component, Package, Package2, SquareChevronsUp, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { formatDisplayNumber } from "../../lib/numberFormat";
@@ -186,7 +186,7 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
                       >
                         <Icon className="ship-warehouse__item-icon" size={22} strokeWidth={1.65} aria-hidden="true" />
                         {item.upgrades.length > 0 ? (
-                          <Wrench className="ship-warehouse__upgrade-indicator" size={11} strokeWidth={1.8} aria-hidden="true" />
+                          <SquareChevronsUp className="ship-warehouse__upgrade-indicator" size={12} strokeWidth={1.8} aria-hidden="true" />
                         ) : null}
                         <span className="ship-warehouse__quantity">{formatDisplayNumber(item.quantity)} {item.unit}</span>
                       </button>
@@ -204,18 +204,17 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
                         aria-label={expandedItem.upgrades.length + " de " + expandedItem.upgradeCapacity + " plazas ocupadas"}
                       >
                         {Array.from({ length: expandedItem.upgradeCapacity }, (_, index) => (
-                          <Wrench
-                            key={index}
-                            size={11}
-                            strokeWidth={1.8}
-                            className={index < expandedItem.upgrades.length ? "is-installed" : ""}
-                          />
+                          {index < expandedItem.upgrades.length ? (
+                            <SquareChevronsUp key={index} size={12} strokeWidth={1.8} className="is-installed" />
+                          ) : (
+                            <Wrench key={index} size={11} strokeWidth={1.8} />
+                          )}
                         ))}
                       </span>
                     ) : null}
                     {expandedItem.upgrades.map((upgrade) => (
                       <span className="ship-warehouse__upgrade-detail" key={upgrade}>
-                        <Wrench size={10} strokeWidth={1.8} aria-hidden="true" /> {upgrade}
+                        <SquareChevronsUp size={11} strokeWidth={1.8} aria-hidden="true" /> {upgrade}
                       </span>
                     ))}
                   </div>
