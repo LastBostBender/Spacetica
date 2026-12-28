@@ -1442,6 +1442,7 @@ export type Database = {
           refueling_started_at: string | null
           refueling_until: string | null
           rescue_mission_id: string | null
+          return_of_planetary_trip_id: string | null
           return_of_trip_id: string | null
           ship_id: string
           ship_speed: number
@@ -1483,6 +1484,7 @@ export type Database = {
           refueling_started_at?: string | null
           refueling_until?: string | null
           rescue_mission_id?: string | null
+          return_of_planetary_trip_id?: string | null
           return_of_trip_id?: string | null
           ship_id: string
           ship_speed: number
@@ -1523,6 +1525,7 @@ export type Database = {
           refueling_started_at?: string | null
           refueling_until?: string | null
           rescue_mission_id?: string | null
+          return_of_planetary_trip_id?: string | null
           return_of_trip_id?: string | null
           ship_id?: string
           ship_speed?: number
@@ -1561,6 +1564,13 @@ export type Database = {
             columns: ["rescue_mission_id"]
             isOneToOne: false
             referencedRelation: "ship_rescue_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_interplanetary_travels_return_of_planetary_trip_id_fkey"
+            columns: ["return_of_planetary_trip_id"]
+            isOneToOne: false
+            referencedRelation: "ship_planetary_travels"
             referencedColumns: ["id"]
           },
           {
@@ -2328,6 +2338,7 @@ export type Database = {
           hull_volume_m3: number
           id: string
           local_zone_coordinate: string | null
+          local_zone_planetary_trip_id: string | null
           local_zone_side: string | null
           local_zone_trip_id: string | null
           max_food: number
@@ -2361,6 +2372,7 @@ export type Database = {
           hull_volume_m3?: number
           id?: string
           local_zone_coordinate?: string | null
+          local_zone_planetary_trip_id?: string | null
           local_zone_side?: string | null
           local_zone_trip_id?: string | null
           max_food?: number
@@ -2393,6 +2405,7 @@ export type Database = {
           hull_volume_m3?: number
           id?: string
           local_zone_coordinate?: string | null
+          local_zone_planetary_trip_id?: string | null
           local_zone_side?: string | null
           local_zone_trip_id?: string | null
           max_food?: number
@@ -2413,6 +2426,13 @@ export type Database = {
           z?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "ships_local_zone_planetary_trip_id_fkey"
+            columns: ["local_zone_planetary_trip_id"]
+            isOneToOne: false
+            referencedRelation: "ship_planetary_travels"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ships_local_zone_trip_fkey"
             columns: ["local_zone_trip_id"]
@@ -2686,6 +2706,7 @@ export type Database = {
           hull_volume_m3: number
           id: string
           local_zone_coordinate: string | null
+          local_zone_planetary_trip_id: string | null
           local_zone_side: string | null
           local_zone_trip_id: string | null
           max_food: number
@@ -2987,6 +3008,7 @@ export type Database = {
           refueling_started_at: string | null
           refueling_until: string | null
           rescue_mission_id: string | null
+          return_of_planetary_trip_id: string | null
           return_of_trip_id: string | null
           ship_id: string
           ship_speed: number
@@ -3036,6 +3058,7 @@ export type Database = {
           refueling_started_at: string | null
           refueling_until: string | null
           rescue_mission_id: string | null
+          return_of_planetary_trip_id: string | null
           return_of_trip_id: string | null
           ship_id: string
           ship_speed: number
@@ -3085,6 +3108,7 @@ export type Database = {
           refueling_started_at: string | null
           refueling_until: string | null
           rescue_mission_id: string | null
+          return_of_planetary_trip_id: string | null
           return_of_trip_id: string | null
           ship_id: string
           ship_speed: number
@@ -3185,6 +3209,7 @@ export type Database = {
           refueling_started_at: string | null
           refueling_until: string | null
           rescue_mission_id: string | null
+          return_of_planetary_trip_id: string | null
           return_of_trip_id: string | null
           ship_id: string
           ship_speed: number
