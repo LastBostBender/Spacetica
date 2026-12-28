@@ -12,6 +12,7 @@ type WarehouseCardItem = {
   generation: number; branch: string | null; node: number | null;
   kind: "raw" | "refined" | "update" | "module"; Icon: LucideIcon;
   upgrades: string[];
+  upgradeCapacity: number;
 };
 
 const nodeOrigins: Record<string, NodeOrigin> = {
@@ -90,6 +91,7 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
         node: origin?.node ?? null,
         kind,
         upgrades: [],
+        upgradeCapacity: 0,
         Icon: kind === "update" ? Box : kind === "refined" ? Package2 : Package,
       };
     });
@@ -120,6 +122,7 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
       node: null,
       kind: "refined",
       upgrades: [],
+      upgradeCapacity: 0,
       Icon: Package2,
     }));
 
@@ -145,6 +148,7 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
       node: null,
       kind: "module",
       upgrades: (group[0].installed_upgrades ?? []).map((upgrade) => upgrade.name),
+      upgradeCapacity: Number(group[0].upgrade_capacity) || 0,
       Icon: Component,
     }));
 
@@ -194,6 +198,21 @@ export function WarehousePanel({ inventory, tanks }: { inventory: WarehouseInven
                     <strong>{expandedItem.name}</strong>
                     <span>• {formatDisplayNumber(expandedItem.quantity)} {expandedItem.unit}</span>
                     <span>• {formatDisplayNumber(expandedItem.volumeM3)} m³</span>
+                    {expandedItem.upgradeCapacity > 0 ? (
+                      <span
+                        className="ship-warehouse__upgrade-slots"
+                        aria-label={expandedItem.upgrades.length + " de " + expandedItem.upgradeCapacity + " plazas ocupadas"}
+                      >
+                        {Array.from({ length: expandedItem.upgradeCapacity }, (_, index) => (
+                          <Wrench
+                            key={index}
+                            size={11}
+                            strokeWidth={1.8}
+                            className={index < expandedItem.upgrades.length ? "is-installed" : ""}
+                          />
+                        ))}
+                      </span>
+                    ) : null}
                     {expandedItem.upgrades.map((upgrade) => (
                       <span className="ship-warehouse__upgrade-detail" key={upgrade}>
                         <Wrench size={10} strokeWidth={1.8} aria-hidden="true" /> {upgrade}
