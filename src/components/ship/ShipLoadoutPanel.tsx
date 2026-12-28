@@ -4,7 +4,6 @@ import {
   Fuel,
   HandTruck,
   Package,
-  Plus,
   SquareChevronsUp,
   FlaskConical,
   Anvil,
@@ -333,6 +332,7 @@ export function ShipLoadoutPanel({
   onRegisterRefillAvailability,
   onFoodControlsChange,
   onRegisterModuleRemoval,
+  onRegisterModuleUpgradeHandler,
   onWarehouseInventoryChange,
 }: {
   shipId: string;
@@ -349,6 +349,7 @@ export function ShipLoadoutPanel({
   onRegisterRefillAvailability: (availability: ShipRefillAvailability) => void;
   onFoodControlsChange: (controls: ShipFoodControls | null) => void;
   onRegisterModuleRemoval: (moduleIds: string[], handler: ((moduleId: string) => Promise<void>) | null) => void;
+  onRegisterModuleUpgradeHandler: (handler: ((moduleId: string, upgradeCode: string) => Promise<string | null>) | null) => void;
   onWarehouseInventoryChange: (inventory: WarehouseInventory | null) => void;
 }) {
   const [loadout, setLoadout] = useState<Loadout | null>(null);
@@ -356,7 +357,6 @@ export function ShipLoadoutPanel({
   const [busyGood, setBusyGood] = useState<string | null>(null);
   const [busyModule, setBusyModule] = useState<string | null>(null);
   const [busyModuleAction, setBusyModuleAction] = useState<"install" | "remove" | "upgrade" | null>(null);
-  const [expandedUpgradeModuleId, setExpandedUpgradeModuleId] = useState<string | null>(null);
   const [removableModuleIds, setRemovableModuleIds] = useState<string[]>([]);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [tankSelections, setTankSelections] = useState<Record<string, string>>({});
@@ -495,8 +495,8 @@ export function ShipLoadoutPanel({
     setBusyModuleAction(null);
   }
 
-  async function installModuleUpgrade(module: ShipModule, upgrade: ModuleUpgrade) {
-    if (!canManageModules || busyModule !== null) return;
+  const installModuleUpgrade = useCallback(async (module: ShipModule, upgrade: ModuleUpgrade): Promise<string | null> => {
+    if (!canManageModules || busyModule !== null) return "Acopla la nave a un planeta para gestionar módulos.";
     setBusyModule(module.id);
     setBusyModuleAction("upgrade");
     setError(null);
@@ -506,18 +506,33 @@ export function ShipLoadoutPanel({
       p_upgrade_code: upgrade.good_code,
     });
     if (operationError) {
-      setError(backendErrorMessage(operationError, moduleOperationErrorMessage(operationError.message)));
+      const message = backendErrorMessage(operationError, moduleOperationErrorMessage(operationError.message));
+      setError(message);
       setBusyModule(null);
       setBusyModuleAction(null);
-      return;
+      return message;
     }
     setNotice(upgrade.name + " instalado.");
-    setExpandedUpgradeModuleId(null);
     await load();
     onShipUpdated();
     setBusyModule(null);
     setBusyModuleAction(null);
-  }
+    return null;
+  }, [canManageModules, busyModule, load, onShipUpdated]);
+
+  useEffect(() => {
+    if (!loadout || !canManageModules) {
+      onRegisterModuleUpgradeHandler(null);
+      return;
+    }
+    onRegisterModuleUpgradeHandler(async (moduleId, upgradeCode) => {
+      const module = loadout.modules.find((item) => item.id === moduleId);
+      const upgrade = module?.available_upgrades.find((item) => item.good_code === upgradeCode);
+      if (!module || !upgrade) return "La actualización ya no está disponible en la bodega.";
+      return installModuleUpgrade(module, upgrade);
+    });
+    return () => onRegisterModuleUpgradeHandler(null);
+  }, [loadout, canManageModules, installModuleUpgrade, onRegisterModuleUpgradeHandler]);
 
   const refreshRemovalAvailability = useCallback(async () => {
     if (!loadout || !canManageModules) {
@@ -959,7 +974,6 @@ export function ShipLoadoutPanel({
             const capacity = moduleCapacity(module);
             const canRemove = removableModuleIds.includes(module.id);
             const installedUpgrades = module.installed_upgrades ?? [];
-            const availableUpgrades = module.available_upgrades ?? [];
             return (
               <article className="ship-module" key={module.id}>
                 <Icon size={16} strokeWidth={1.7} />
@@ -986,37 +1000,7 @@ export function ShipLoadoutPanel({
                       <span>{upgrade.name}</span>
                     </div>
                   ))}
-                  {installedUpgrades.length < module.upgrade_capacity ? (
-                    <div className="ship-module__upgrade-selector">
-                      <button
-                        type="button"
-                        className="ship-module__upgrade-trigger"
-                        aria-label={"Mostrar actualizaciones disponibles para " + module.name}
-                        aria-expanded={expandedUpgradeModuleId === module.id}
-                        title="Actualizar módulo"
-                        disabled={!canManageModules || availableUpgrades.length === 0 || busyModule !== null}
-                        onClick={() => setExpandedUpgradeModuleId((current) => current === module.id ? null : module.id)}
-                      >
-                        <Plus size={15} strokeWidth={1.9} />
-                      </button>
-                      {expandedUpgradeModuleId === module.id && availableUpgrades.length > 0 ? (
-                        <div className="ship-module__upgrade-list" role="group" aria-label="Actualizaciones disponibles">
-                          {availableUpgrades.map((upgrade) => (
-                            <button
-                              type="button"
-                              className="ship-module__upgrade-option"
-                              key={upgrade.good_code}
-                              disabled={!canManageModules || busyModule !== null}
-                              onClick={() => void installModuleUpgrade(module, upgrade)}
-                            >
-                              <strong>{upgrade.name}</strong>
-                              <span>{upgrade.description}</span>
-                            </button>
-                          ))}
-                        </div>
-                      ) : null}
-                    </div>
-                  ) : null}
+
                 </div>
                 {canRemove ? (
                   <div className="ship-module__actions">
