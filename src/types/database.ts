@@ -420,6 +420,7 @@ export type Database = {
           functional_type: string
           generation: number
           market_buyable: boolean
+          mineral_rarity: string | null
           name: string
           physical_state: string
           probe_type: string | null
@@ -442,6 +443,7 @@ export type Database = {
           functional_type?: string
           generation?: number
           market_buyable?: boolean
+          mineral_rarity?: string | null
           name: string
           physical_state: string
           probe_type?: string | null
@@ -463,6 +465,7 @@ export type Database = {
           functional_type?: string
           generation?: number
           market_buyable?: boolean
+          mineral_rarity?: string | null
           name?: string
           physical_state?: string
           probe_type?: string | null
@@ -1087,12 +1090,12 @@ export type Database = {
           delivered_quantity?: number
           description: string
           destination_planet: number
-          good_code: string | null
+          good_code?: string | null
           id?: string
           mission_name: string
           mission_type?: string
           player_id?: string | null
-          quantity: number
+          quantity?: number
           reward_credits: number
           reward_reserved_credits?: number
           status?: string
@@ -1152,6 +1155,116 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "systems"
             referencedColumns: ["x", "y", "z"]
+          },
+        ]
+      }
+      planetary_npc_rescue_details: {
+        Row: {
+          completed_at: string | null
+          condition_class: string
+          condition_multiplier: number
+          coordinate: string
+          distance_multiplier: number
+          generation: number
+          hull_integrity: number
+          mission_id: string
+          reference_planet_number: number
+          rescue_trip_id: string | null
+          ship_name: string
+          side: string
+          system_x: number
+          system_y: number
+          system_z: number
+          target_status: string
+          towed_at: string | null
+          towed_by_ship_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          condition_class: string
+          condition_multiplier: number
+          coordinate: string
+          distance_multiplier: number
+          generation: number
+          hull_integrity: number
+          mission_id: string
+          reference_planet_number: number
+          rescue_trip_id?: string | null
+          ship_name: string
+          side: string
+          system_x: number
+          system_y: number
+          system_z: number
+          target_status?: string
+          towed_at?: string | null
+          towed_by_ship_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          condition_class?: string
+          condition_multiplier?: number
+          coordinate?: string
+          distance_multiplier?: number
+          generation?: number
+          hull_integrity?: number
+          mission_id?: string
+          reference_planet_number?: number
+          rescue_trip_id?: string | null
+          ship_name?: string
+          side?: string
+          system_x?: number
+          system_y?: number
+          system_z?: number
+          target_status?: string
+          towed_at?: string | null
+          towed_by_ship_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planetary_npc_rescue_details_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: true
+            referencedRelation: "planetary_demand_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "planetary_npc_rescue_details_rescue_trip_id_fkey"
+            columns: ["rescue_trip_id"]
+            isOneToOne: false
+            referencedRelation: "ship_interplanetary_travels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "planetary_npc_rescue_details_towed_by_ship_id_fkey"
+            columns: ["towed_by_ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "planetary_npc_rescue_details_towed_by_ship_id_fkey"
+            columns: ["towed_by_ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "planetary_npc_rescue_reference_planet_fkey"
+            columns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "reference_planet_number",
+            ]
+            isOneToOne: false
+            referencedRelation: "planets"
+            referencedColumns: [
+              "system_x",
+              "system_y",
+              "system_z",
+              "planet_number",
+            ]
           },
         ]
       }
@@ -1321,15 +1434,15 @@ export type Database = {
           fuel_per_distance: number
           fuel_warning_at: string | null
           id: string
+          npc_rescue_mission_id: string | null
           orbital_time_unit_seconds: number
           origin_planet: number
           payroll_accounted_until: string
           reference_distance: number
           refueling_started_at: string | null
           refueling_until: string | null
-          return_of_trip_id: string | null
           rescue_mission_id: string | null
-          npc_rescue_mission_id: string | null
+          return_of_trip_id: string | null
           ship_id: string
           ship_speed: number
           side: string
@@ -1362,15 +1475,15 @@ export type Database = {
           fuel_per_distance: number
           fuel_warning_at?: string | null
           id?: string
+          npc_rescue_mission_id?: string | null
           orbital_time_unit_seconds: number
           origin_planet: number
           payroll_accounted_until?: string
           reference_distance: number
           refueling_started_at?: string | null
           refueling_until?: string | null
-          return_of_trip_id?: string | null
           rescue_mission_id?: string | null
-          npc_rescue_mission_id?: string | null
+          return_of_trip_id?: string | null
           ship_id: string
           ship_speed: number
           side: string
@@ -1402,15 +1515,15 @@ export type Database = {
           fuel_per_distance?: number
           fuel_warning_at?: string | null
           id?: string
+          npc_rescue_mission_id?: string | null
           orbital_time_unit_seconds?: number
           origin_planet?: number
           payroll_accounted_until?: string
           reference_distance?: number
           refueling_started_at?: string | null
           refueling_until?: string | null
-          return_of_trip_id?: string | null
           rescue_mission_id?: string | null
-          npc_rescue_mission_id?: string | null
+          return_of_trip_id?: string | null
           ship_id?: string
           ship_speed?: number
           side?: string
@@ -1425,6 +1538,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "ship_interplanetary_travels_npc_rescue_mission_id_fkey"
+            columns: ["npc_rescue_mission_id"]
+            isOneToOne: false
+            referencedRelation: "planetary_demand_missions"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "ship_interplanetary_travels_origin_fkey"
             columns: ["system_x", "system_y", "system_z", "origin_planet"]
             isOneToOne: false
@@ -1437,17 +1557,17 @@ export type Database = {
             ]
           },
           {
-            foreignKeyName: "ship_interplanetary_travels_return_of_trip_id_fkey"
-            columns: ["return_of_trip_id"]
-            isOneToOne: false
-            referencedRelation: "ship_interplanetary_travels"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "ship_interplanetary_travels_rescue_mission_id_fkey"
             columns: ["rescue_mission_id"]
             isOneToOne: false
             referencedRelation: "ship_rescue_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_interplanetary_travels_return_of_trip_id_fkey"
+            columns: ["return_of_trip_id"]
+            isOneToOne: false
+            referencedRelation: "ship_interplanetary_travels"
             referencedColumns: ["id"]
           },
           {
@@ -1562,6 +1682,7 @@ export type Database = {
           fuel_capacity: number
           generation: number
           liquid_capacity_l: number
+          max_upgrades: number
           module_code: string
           name: string
           packaged_volume_m3: number
@@ -1583,6 +1704,7 @@ export type Database = {
           fuel_capacity?: number
           generation?: number
           liquid_capacity_l?: number
+          max_upgrades?: number
           module_code: string
           name: string
           packaged_volume_m3: number
@@ -1603,6 +1725,7 @@ export type Database = {
           fuel_capacity?: number
           generation?: number
           liquid_capacity_l?: number
+          max_upgrades?: number
           module_code?: string
           name?: string
           packaged_volume_m3?: number
@@ -1964,6 +2087,40 @@ export type Database = {
           },
         ]
       }
+      ship_rescue_mission_rejections: {
+        Row: {
+          mission_id: string
+          player_id: string
+          rejected_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          mission_id: string
+          player_id: string
+          rejected_at?: string
+        }
+        Update: {
+          mission_id?: string
+          player_id?: string
+          rejected_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ship_rescue_mission_rejections_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "ship_rescue_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_rescue_mission_rejections_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ship_rescue_missions: {
         Row: {
           accepted_at: string | null
@@ -1975,14 +2132,14 @@ export type Database = {
           interplanetary_travel_id: string | null
           position_x: number | null
           position_y: number | null
+          recovered_at: string | null
           reference_planet_number: number
+          rescue_return_travel_id: string | null
           rescued_at: string | null
           rescued_by_player_id: string | null
-          recovered_at: string | null
+          rescuer_ship_id: string | null
           reward_credits: number
           reward_reserved_credits: number
-          rescuer_ship_id: string | null
-          rescue_return_travel_id: string | null
           ship_id: string
           side: string
           status: string
@@ -2004,14 +2161,14 @@ export type Database = {
           interplanetary_travel_id?: string | null
           position_x?: number | null
           position_y?: number | null
+          recovered_at?: string | null
           reference_planet_number: number
+          rescue_return_travel_id?: string | null
           rescued_at?: string | null
           rescued_by_player_id?: string | null
-          recovered_at?: string | null
+          rescuer_ship_id?: string | null
           reward_credits?: number
           reward_reserved_credits?: number
-          rescuer_ship_id?: string | null
-          rescue_return_travel_id?: string | null
           ship_id: string
           side: string
           status?: string
@@ -2032,14 +2189,14 @@ export type Database = {
           interplanetary_travel_id?: string | null
           position_x?: number | null
           position_y?: number | null
+          recovered_at?: string | null
           reference_planet_number?: number
+          rescue_return_travel_id?: string | null
           rescued_at?: string | null
           rescued_by_player_id?: string | null
-          recovered_at?: string | null
+          rescuer_ship_id?: string | null
           reward_credits?: number
           reward_reserved_credits?: number
-          rescuer_ship_id?: string | null
-          rescue_return_travel_id?: string | null
           ship_id?: string
           side?: string
           status?: string
@@ -2076,20 +2233,6 @@ export type Database = {
             ]
           },
           {
-            foreignKeyName: "ship_rescue_missions_rescue_return_travel_id_fkey"
-            columns: ["rescue_return_travel_id"]
-            isOneToOne: false
-            referencedRelation: "ship_interplanetary_travels"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "ship_rescue_missions_rescuer_ship_id_fkey"
-            columns: ["rescuer_ship_id"]
-            isOneToOne: false
-            referencedRelation: "ships"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "ship_rescue_missions_interplanetary_travel_id_fkey"
             columns: ["interplanetary_travel_id"]
             isOneToOne: false
@@ -2114,10 +2257,31 @@ export type Database = {
             ]
           },
           {
+            foreignKeyName: "ship_rescue_missions_rescue_return_travel_id_fkey"
+            columns: ["rescue_return_travel_id"]
+            isOneToOne: false
+            referencedRelation: "ship_interplanetary_travels"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "ship_rescue_missions_rescued_by_player_id_fkey"
             columns: ["rescued_by_player_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ship_rescue_missions_rescuer_ship_id_fkey"
+            columns: ["rescuer_ship_id"]
+            isOneToOne: false
+            referencedRelation: "ship_hull_integrity"
+            referencedColumns: ["ship_id"]
+          },
+          {
+            foreignKeyName: "ship_rescue_missions_rescuer_ship_id_fkey"
+            columns: ["rescuer_ship_id"]
+            isOneToOne: false
+            referencedRelation: "ships"
             referencedColumns: ["id"]
           },
           {
@@ -2416,74 +2580,7 @@ export type Database = {
         Args: { p_mission_id: string }
         Returns: Json
       }
-      dock_planetary_npc_rescue_mission: {
-        Args: { p_mission_id: string }
-        Returns: Json
-      }
-      start_planetary_npc_rescue_return: {
-        Args: { p_mission_id: string }
-        Returns: Json
-      }
       accept_ship_rescue_mission: {
-        Args: { p_mission_id: string }
-        Returns: Json
-      }
-      discard_probe_contents: {
-        Args: { p_probe_instance_id: string }
-        Returns: Json
-      }
-      uninstall_probe_from_mdas: {
-        Args: { p_probe_instance_id: string }
-        Returns: Json
-      }
-      dock_ship_rescue_mission: {
-        Args: { p_mission_id: string }
-        Returns: Json
-      }
-      start_ship_rescue_return: {
-        Args: { p_mission_id: string }
-        Returns: {
-          arrives_at: string
-          completed_at: string | null
-          coordinate: string
-          departed_at: string
-          direction: string
-          distance: number
-          food_accounted_until: string
-          food_consumed: number
-          food_consumption_multiplier: number
-          food_consumption_remainder: number
-          food_crew_count: number
-          fuel_accounted_until: string
-          fuel_consumed: number
-          fuel_cost: number
-          fuel_paused_seconds: number
-          fuel_per_distance: number
-          fuel_warning_at: string | null
-          id: string
-          orbital_time_unit_seconds: number
-          origin_planet: number
-          payroll_accounted_until: string
-          reference_distance: number
-          refueling_started_at: string | null
-          refueling_until: string | null
-          return_of_trip_id: string | null
-          rescue_mission_id: string | null
-          npc_rescue_mission_id: string | null
-          ship_id: string
-          ship_speed: number
-          side: string
-          status: string
-          system_x: number
-          system_y: number
-          system_z: number
-          tier_percent: number
-          water_accounted_until: string
-          water_consumed: number
-          water_consumption_multiplier: number
-        }
-      }
-      reject_ship_rescue_mission: {
         Args: { p_mission_id: string }
         Returns: Json
       }
@@ -2620,6 +2717,10 @@ export type Database = {
         Returns: Json
       }
       deposit_bank_credits: { Args: { p_amount: number }; Returns: Json }
+      discard_probe_contents: {
+        Args: { p_probe_instance_id: string }
+        Returns: Json
+      }
       disembark_interstellar_carrier: {
         Args: { p_reservation_id: string }
         Returns: {
@@ -2654,6 +2755,14 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      dock_planetary_npc_rescue_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
+      dock_ship_rescue_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
       }
       fabricate_ship_good: {
         Args: { p_quantity: number; p_recipe_code: string }
@@ -2721,9 +2830,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
-      get_ship_module_removal_availability: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_loadout: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_loadout_base: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_ship_module_removal_availability: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_ship_probe_status: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ship_rescue_missions_board: {
         Args: Record<PropertyKey, never>
@@ -2734,6 +2846,10 @@ export type Database = {
         Returns: Json
       }
       install_ship_module: { Args: { p_module_id: string }; Returns: Json }
+      install_ship_module_upgrade: {
+        Args: { p_module_id: string; p_upgrade_code: string }
+        Returns: Json
+      }
       integrate_probe_to_mdas: {
         Args: { p_probe_code: string; p_quantity?: number }
         Returns: Json
@@ -2771,6 +2887,10 @@ export type Database = {
         | { Args: Record<PropertyKey, never>; Returns: Json }
         | { Args: { p_job_id: string }; Returns: Json }
       promote_crew_member: { Args: { p_crew_member_id: string }; Returns: Json }
+      reject_ship_rescue_mission: {
+        Args: { p_mission_id: string }
+        Returns: Json
+      }
       reload_ship_food: { Args: Record<PropertyKey, never>; Returns: Json }
       remove_ship_module: { Args: { p_module_id: string }; Returns: Json }
       repay_bank_loan: {
@@ -2859,15 +2979,15 @@ export type Database = {
           fuel_per_distance: number
           fuel_warning_at: string | null
           id: string
+          npc_rescue_mission_id: string | null
           orbital_time_unit_seconds: number
           origin_planet: number
           payroll_accounted_until: string
           reference_distance: number
           refueling_started_at: string | null
           refueling_until: string | null
-          return_of_trip_id: string | null
           rescue_mission_id: string | null
-          npc_rescue_mission_id: string | null
+          return_of_trip_id: string | null
           ship_id: string
           ship_speed: number
           side: string
@@ -2908,15 +3028,64 @@ export type Database = {
           fuel_per_distance: number
           fuel_warning_at: string | null
           id: string
+          npc_rescue_mission_id: string | null
           orbital_time_unit_seconds: number
           origin_planet: number
           payroll_accounted_until: string
           reference_distance: number
           refueling_started_at: string | null
           refueling_until: string | null
-          return_of_trip_id: string | null
           rescue_mission_id: string | null
+          return_of_trip_id: string | null
+          ship_id: string
+          ship_speed: number
+          side: string
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+          tier_percent: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ship_interplanetary_travels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      start_planetary_npc_rescue_return: {
+        Args: { p_mission_id: string }
+        Returns: {
+          arrives_at: string
+          completed_at: string | null
+          coordinate: string
+          departed_at: string
+          direction: string
+          distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_consumption_remainder: number
+          food_crew_count: number
+          fuel_accounted_until: string
+          fuel_consumed: number
+          fuel_cost: number
+          fuel_paused_seconds: number
+          fuel_per_distance: number
+          fuel_warning_at: string | null
+          id: string
           npc_rescue_mission_id: string | null
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          payroll_accounted_until: string
+          reference_distance: number
+          refueling_started_at: string | null
+          refueling_until: string | null
+          rescue_mission_id: string | null
+          return_of_trip_id: string | null
           ship_id: string
           ship_speed: number
           side: string
@@ -2987,6 +3156,55 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      start_ship_rescue_return: {
+        Args: { p_mission_id: string }
+        Returns: {
+          arrives_at: string
+          completed_at: string | null
+          coordinate: string
+          departed_at: string
+          direction: string
+          distance: number
+          food_accounted_until: string
+          food_consumed: number
+          food_consumption_multiplier: number
+          food_consumption_remainder: number
+          food_crew_count: number
+          fuel_accounted_until: string
+          fuel_consumed: number
+          fuel_cost: number
+          fuel_paused_seconds: number
+          fuel_per_distance: number
+          fuel_warning_at: string | null
+          id: string
+          npc_rescue_mission_id: string | null
+          orbital_time_unit_seconds: number
+          origin_planet: number
+          payroll_accounted_until: string
+          reference_distance: number
+          refueling_started_at: string | null
+          refueling_until: string | null
+          rescue_mission_id: string | null
+          return_of_trip_id: string | null
+          ship_id: string
+          ship_speed: number
+          side: string
+          status: string
+          system_x: number
+          system_y: number
+          system_z: number
+          tier_percent: number
+          water_accounted_until: string
+          water_consumed: number
+          water_consumption_multiplier: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ship_interplanetary_travels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       stop_planetary_travel: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3048,6 +3266,10 @@ export type Database = {
       }
       transfer_liquid_tank_to_water: {
         Args: { p_module_id: string; p_quantity: number }
+        Returns: Json
+      }
+      uninstall_probe_from_mdas: {
+        Args: { p_probe_instance_id: string }
         Returns: Json
       }
       unload_probe: { Args: { p_probe_instance_id: string }; Returns: Json }
@@ -3200,17 +3422,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
-export type Planet = Tables<"planets">;
-export type Ship = Tables<"ships">;
-export type System = Tables<"systems">;
-export type InterstellarCarrier = Tables<"interstellar_carriers">;
-export type InterstellarCarrierReservation = Tables<"interstellar_carrier_reservations">;
-export type InterstellarCarrierWalkupQueue = Tables<"interstellar_carrier_walkup_queue">;
-export type InterstellarCarrierPhase = "loading" | "last_call" | "in_transit";
-export type InterstellarCarrierPortSide = "a" | "b";
-export type InterstellarCarrierReservationStatus =
-  | "reserved" | "cancelled" | "expired" | "boarded" | "in_transit" | "disembarked" | "completed";
-export type InterstellarCarrierWalkupQueueStatus =
-  | "waiting" | "boarded" | "cancelled" | "missed" | "rejected";
-export type InterstellarCarrierBoardingSource = "reservation" | "walkup";
