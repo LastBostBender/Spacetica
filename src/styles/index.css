@@ -5248,7 +5248,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .fabrication-upgrade-icon {
   display: inline-block;
   margin-right: 5px;
-  color: var(--spacetica-ui-neon);
+  color: var(--spacetica-ui-text-secondary);
   vertical-align: middle;
 }
 
@@ -5261,8 +5261,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   color: var(--spacetica-ui-text-secondary);
 }
 .ship-module__upgrade-slots .is-installed {
-  color: var(--spacetica-ui-neon);
-  filter: drop-shadow(0 0 2px color-mix(in srgb,var(--spacetica-ui-neon) 35%,transparent));
+  color: var(--spacetica-ui-text);
+}
 }
 .ship-module__upgrade {
   display: flex;
@@ -5273,7 +5273,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .ship-module__upgrade > svg {
   flex: 0 0 auto;
-  color: var(--spacetica-ui-neon);
+  color: var(--spacetica-ui-text-secondary);
 }
 .ship-module__upgrade-action {
   display: flex;
@@ -5307,7 +5307,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   color: var(--spacetica-ui-text-secondary);
 }
 .ship-warehouse__upgrade-slots .is-installed {
-  color: var(--spacetica-ui-neon);
+  color: var(--spacetica-ui-text);
 }
 
 .ship-warehouse__upgrade-detail {
@@ -5318,7 +5318,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .ship-warehouse__upgrade-detail svg {
   flex: 0 0 auto;
-  color: var(--spacetica-ui-neon);
+  color: var(--spacetica-ui-text-secondary);
 }
 
 /* Finance panel — same type scale, palette and spacing as the planetary market. */
@@ -9706,7 +9706,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .market-good__type-icon {
   flex: 0 0 auto;
-  color: var(--spacetica-ui-neon);
+  color: var(--spacetica-ui-text-secondary);
 }
 .market-good__heading .market-good__button {
   width: auto;
