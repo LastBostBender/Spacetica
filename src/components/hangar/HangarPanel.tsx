@@ -1100,10 +1100,9 @@ function InterplanetaryZonesView({
     || !hasFuelToNavigate,
   );
   const hasPersistedReturnOrigin = Boolean(
-    ship.local_zone_trip_id
+    (ship.local_zone_trip_id || ship.local_zone_planetary_trip_id)
     && ship.local_zone_side
-    && currentPoint
-    && interplanetaryTravel,
+    && currentPoint,
   );
   const returnDisabled = Boolean(
     !isInLocalZone
