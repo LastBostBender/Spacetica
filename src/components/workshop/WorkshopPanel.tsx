@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Anvil, CheckCircle2, ChevronDown, Circle, Cog, Crosshair, FlaskConical, Fuel, Layers, Leaf, Radar, Shield, TagPlus, TagX, Wrench } from "lucide-react";
+import { Anvil, CheckCircle2, ChevronDown, Circle, Cog, Crosshair, FlaskConical, Fuel, Layers, Leaf, Radar, Shield, TagPlus, TagX, Wrench, X } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { ModuleHeader } from "../ModuleHeader";
@@ -82,6 +82,7 @@ type FabricationJob = {
   next_unit_at: string;
   paused?: boolean;
   paused_remaining_seconds?: number | null;
+  waiting_for_resources?: boolean;
 };
 type FabricationPayload = {
   recipes: FabricationRecipe[];
@@ -232,6 +233,7 @@ function fabricationErrorMessage(error: unknown): string {
     : typeof error === "string" ? error : "";
   if (message.includes("FABRICATION_RECIPE_NOT_UNLOCKED")) return "La receta requiere un equipo de la profesión correspondiente con ese conocimiento a bordo.";
   if (message.includes("INSUFFICIENT_RECIPE_INGREDIENT")) return "No hay suficientes ingredientes en la bodega o en los tanques de reserva.";
+  if (message.includes("FABRICATION_JOB_NOT_ACTIVE")) return "El trabajo de fabricación ya no está activo.";
   if (message.includes("INSUFFICIENT_CARGO_CAPACITY")) return "No hay espacio libre suficiente en la bodega.";
   if (message.includes("FABRICATION_MODULE_NOT_INSTALLED")) return "El Taller de fabricación no está instalado.";
   if (message.includes("FABRICATION_CAPACITY_REACHED")) return "El taller ya tiene ocupados todos sus puestos de fabricación.";
@@ -561,6 +563,25 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
     }
   }
 
+  async function cancelFabrication(job: FabricationJob) {
+    if (busy !== null) return;
+
+    setBusy("fabrication-cancel");
+    setError(null);
+    try {
+      const { error: rpcError } = await supabase.rpc("cancel_ship_fabrication", {
+        p_job_id: job.job_id,
+      });
+      if (rpcError) throw rpcError;
+      await refresh();
+      onTransactionComplete();
+    } catch (rpcError) {
+      setError(fabricationErrorMessage(rpcError));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   if (loading && !fabrication) {
     return <ModuleLoadingState message="Consultando recetas de fabricación…" />;
   }
@@ -594,7 +615,7 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                   </strong>
                   <div className="fabrication-job__actions">
                     <span className="fabrication-job__rate">
-                      {job.paused ? "Pausada" : remainingMs <= 0 ? "Entregando…" : remainingSeconds + " s"}
+                      {job.paused ? "Pausada" : job.waiting_for_resources ? "Sin recursos" : remainingMs <= 0 ? "Entregando…" : remainingSeconds + " s"}
                     </span>
                     <button
                       type="button"
@@ -603,6 +624,16 @@ function ProductionWorkshopContent({ onTransactionComplete }: { onTransactionCom
                       onClick={() => void toggleFabricationPause(job)}
                     >
                       {busy === "fabrication-control" ? "…" : job.paused ? "Reanudar" : "Pausar"}
+                    </button>
+                    <button
+                      type="button"
+                      className="fabrication-job__control fabrication-job__control--cancel"
+                      disabled={busy !== null}
+                      aria-label="Cancelar fabricación"
+                      title="Cancelar fabricación"
+                      onClick={() => void cancelFabrication(job)}
+                    >
+                      {busy === "fabrication-cancel" ? "…" : <X size={14} strokeWidth={1.8} aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
