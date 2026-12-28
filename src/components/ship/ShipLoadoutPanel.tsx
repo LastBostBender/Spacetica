@@ -972,11 +972,11 @@ export function ShipLoadoutPanel({
                       aria-label={installedUpgrades.length + " de " + module.upgrade_capacity + " plazas de actualización ocupadas"}
                     >
                       {Array.from({ length: module.upgrade_capacity }, (_, index) => (
-                        {index < installedUpgrades.length ? (
+                        index < installedUpgrades.length ? (
                           <SquareChevronsUp key={index} size={12} strokeWidth={1.8} className="is-installed" aria-hidden="true" />
                         ) : (
                           <Wrench key={index} size={11} strokeWidth={1.8} aria-hidden="true" />
-                        )}
+                        )
                       ))}
                     </div>
                   ) : null}
