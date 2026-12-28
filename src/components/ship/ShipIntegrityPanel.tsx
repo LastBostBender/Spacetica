@@ -158,7 +158,7 @@ function ModuleUpgradeAction({
   return (
     <span className="ship-integrity__storage-module-action" key={module.id}>
       {installed.length > 0 ? (
-        <SquareChevronsUp size={15} strokeWidth={1.7} aria-label="Actualización instalada" />
+        <SquareChevronsUp className="is-installed" size={15} strokeWidth={1.7} aria-label="Actualización instalada" />
       ) : null}
       {hasFreeSlot ? (
         <button
