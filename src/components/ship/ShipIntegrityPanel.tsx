@@ -269,6 +269,7 @@ function IntegrityBar({
 }) {
   const current = Math.max(0, Math.min(100, entry.integrity));
   const isRoom = entry.family === "room";
+  const isStorage = storageFamilies.includes(entry.family);
   const isVending = entry.family === "vending";
   const mdas = entry.family === "mdas"
     ? mdasModules.find((module) => module.id === entry.modules[0]?.id)
