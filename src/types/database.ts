@@ -2785,6 +2785,7 @@ export type Database = {
         Args: { p_mission_id: string }
         Returns: Json
       }
+      cancel_ship_fabrication: { Args: { p_job_id: string }; Returns: Json }
       fabricate_ship_good: {
         Args: { p_quantity: number; p_recipe_code: string }
         Returns: Json
