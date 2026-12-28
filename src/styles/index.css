@@ -18427,14 +18427,14 @@ input:focus-visible {
 .port-ship-profile__views button:focus-visible { outline:1px solid var(--spacetica-ui-neon); outline-offset:3px; }
 .ship-integrity__module-actions {
   display:flex;
-  min-height:42px;
+  min-height:34px;
   align-items:center;
   justify-content:space-between;
   gap:8px;
-  margin-top:5px;
-  padding:4px 12px;
-  border-top:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 28%,transparent);
-  border-bottom:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 28%,transparent);
+  margin-top:2px;
+  padding:2px 10px;
+  border-top:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 22%,transparent);
+  border-bottom:1px solid color-mix(in srgb,var(--spacetica-ui-neon) 22%,transparent);
 }
 .ship-integrity__module-actions-start,
 .ship-integrity__module-actions-end {
@@ -18581,7 +18581,7 @@ input:focus-visible {
   line-height:1.35;
 }
 .ship-integrity__uninstall {
-  display:inline-flex; width:19px; height:19px; align-items:center; justify-content:center;
+  display:inline-flex; width:24px; height:24px; align-items:center; justify-content:center;
   padding:0; border:0; background:transparent; color:var(--spacetica-ui-text-muted); cursor:pointer; opacity:.78;
 }
 .ship-integrity__uninstall:hover { color:var(--spacetica-ui-neon); opacity:1; filter:drop-shadow(0 0 3px var(--spacetica-ui-neon-glow)); }
