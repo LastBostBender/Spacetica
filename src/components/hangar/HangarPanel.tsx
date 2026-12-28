@@ -179,6 +179,19 @@ function getPlanetName(planets: Planet[], planetNumber: number): string {
     ?? "Nombre desconocido";
 }
 
+function getPlanetVocationClass(vocation: Planet["vocation"] | null | undefined): string {
+  switch (vocation) {
+    case "agriculture":
+    case "engineering":
+    case "science":
+    case "warfare":
+    case "defense":
+      return " hangar-planet-vocation--" + vocation;
+    default:
+      return "";
+  }
+}
+
 function HangarHeader({
   planetName,
   systemCoordinate,
@@ -346,6 +359,7 @@ function PlanetaryMap({
                 : 1;
           const markerClass =
             "hangar-orbit-marker" +
+            getPlanetVocationClass(planet.vocation) +
             (isCurrent ? " is-current" : "") +
             (isSelected ? " is-selected" : "");
 
@@ -758,13 +772,15 @@ function ZoneEndpoint({
   label,
   kind,
   position,
+  vocation,
 }: {
   label: string;
   kind: ZoneEndpointKind;
   position: "inner" | "outer";
+  vocation?: Planet["vocation"] | null;
 }) {
   return (
-    <div className={"hangar-zone-endpoint is-" + kind + " is-" + position}>
+    <div className={"hangar-zone-endpoint is-" + kind + " is-" + position + getPlanetVocationClass(vocation)}>
       <span className="hangar-zone-endpoint__glyph">
         {kind === "planet" ? (
           <PlanetGlyph size={20} strokeWidth={1.4} />
@@ -788,6 +804,7 @@ function GlobalZoneGrid({
   stranded,
   currentPoint,
   currentPlanetName,
+  currentPlanetVocation,
   innerEndpoint,
   outerEndpoint,
   disabled,
@@ -800,8 +817,9 @@ function GlobalZoneGrid({
   stranded: boolean;
   currentPoint: ZonePoint | null;
   currentPlanetName: string;
-  innerEndpoint: { label: string; kind: ZoneEndpointKind };
-  outerEndpoint: { label: string; kind: ZoneEndpointKind };
+  currentPlanetVocation: Planet["vocation"] | null;
+  innerEndpoint: { label: string; kind: ZoneEndpointKind; vocation?: Planet["vocation"] | null };
+  outerEndpoint: { label: string; kind: ZoneEndpointKind; vocation?: Planet["vocation"] | null };
   disabled: boolean;
   onSelectCell: (selection: ZoneCellSelection) => void;
 }) {
@@ -874,7 +892,7 @@ function GlobalZoneGrid({
         })}
         <div className="hangar-zone-center" style={{ gridColumn: "1 / -1", gridRow: 7 }}>
           <span className="hangar-zone-center__orbit" aria-hidden="true" />
-          <span className="hangar-zone-center__planet"><PlanetGlyph size={22} strokeWidth={1.25} /></span>
+          <span className={"hangar-zone-center__planet" + getPlanetVocationClass(currentPlanetVocation)}><PlanetGlyph size={22} strokeWidth={1.25} /></span>
           <strong title={currentPlanetName}>{currentPlanetName}</strong>
           <span className="hangar-zone-center__orbit" aria-hidden="true" />
         </div>
@@ -1123,11 +1141,12 @@ function InterplanetaryZonesView({
           stranded={isStranded && Boolean(currentCoordinate)}
           currentPoint={currentPoint}
           currentPlanetName={currentPlanet?.name ?? "Planeta"}
+          currentPlanetVocation={currentPlanet?.vocation ?? null}
           innerEndpoint={innerNeighbor
-            ? { label: innerNeighbor.name, kind: "planet" }
+            ? { label: innerNeighbor.name, kind: "planet", vocation: innerNeighbor.vocation }
             : { label: "Sol", kind: "sun" }}
           outerEndpoint={outerNeighbor
-            ? { label: outerNeighbor.name, kind: "planet" }
+            ? { label: outerNeighbor.name, kind: "planet", vocation: outerNeighbor.vocation }
             : { label: "Sistema intergaláctico", kind: "galaxy" }}
           disabled={Boolean(activeTrip || startingInterplanetaryTravel || returningInterplanetaryTravel)}
           onSelectCell={setSelection}
