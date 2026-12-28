@@ -433,9 +433,6 @@ function IntegrityBar({
                   occupied={foodControls.mountedFoodUnits}
                   capacity={foodCapacity}
                   unit="UN"
-                  modules={[]}
-                  removableModuleIds={removableModuleIds}
-                  onRemoveModule={onRemoveModule}
                 />
               ) : null}
               <div className="ship-integrity__food-controls">
