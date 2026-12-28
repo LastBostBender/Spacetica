@@ -154,24 +154,32 @@ function ModuleUpgradeAction({
     (upgrade) => !installed.some((item) => item.good_code === upgrade.good_code),
   );
   const hasFreeSlot = module.upgrade_capacity > installed.length;
+  const showInstallButton = installed.length === 0 || hasFreeSlot;
   const busy = installingUpgradeModuleId === module.id;
+  const installDisabled = !canManageModules
+    || !hasFreeSlot
+    || available.length === 0
+    || installingUpgradeModuleId !== null;
   return (
-    <span className="ship-integrity__storage-module-action" key={module.id}>
+    <span className="ship-integrity__storage-module-action">
       {installed.length > 0 ? (
         <SquareChevronsUp className="is-installed" size={15} strokeWidth={1.7} aria-label="Actualización instalada" />
       ) : null}
-      {hasFreeSlot ? (
+      {showInstallButton ? (
         <button
           type="button"
           className="ship-integrity__upgrade-trigger"
           aria-label={"Actualizar " + module.name}
+          aria-haspopup="dialog"
           title={!canManageModules
             ? "Disponible al acoplarse a un planeta"
-            : available.length === 0
-              ? "No hay actualizaciones compatibles en la bodega"
-              : "Actualizar " + module.name}
+            : !hasFreeSlot
+              ? "Este módulo no admite actualizaciones"
+              : available.length === 0
+                ? "No hay actualizaciones compatibles en la bodega"
+                : "Actualizar " + module.name}
           aria-busy={busy}
-          disabled={!canManageModules || available.length === 0 || installingUpgradeModuleId !== null}
+          disabled={installDisabled}
           onClick={() => onOpenUpgradeSelector(module)}
         >
           <Plus size={15} strokeWidth={1.9} aria-hidden="true" />
