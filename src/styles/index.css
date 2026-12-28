@@ -5245,6 +5245,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   margin: 0;
 }
 
+.fabrication-upgrade-icon {
+  display: inline-block;
+  margin-right: 5px;
+  color: var(--spacetica-ui-neon);
+  vertical-align: middle;
+}
+
 .ship-module__upgrade-slots {
   display: flex;
   flex-direction: row;
