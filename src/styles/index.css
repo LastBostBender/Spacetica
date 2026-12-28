@@ -17544,7 +17544,6 @@ input:focus-visible {
 .ship-integrity__storage-heading span { flex:0 0 auto; color:var(--spacetica-ui-text-secondary); font-size:calc(7px * var(--spacetica-font-scale,1)); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .ship-integrity__storage-track { height:4px; overflow:hidden; background:color-mix(in srgb,var(--spacetica-ui-text-secondary) 22%,transparent); }
 .ship-integrity__storage-track > span { display:block; height:100%; background:var(--spacetica-ui-seafoam); box-shadow:0 0 5px color-mix(in srgb,var(--spacetica-ui-seafoam) 42%,transparent); }
-.ship-integrity__storage-upgrade { display:flex; justify-content:flex-end; margin-top:5px; color:var(--spacetica-ui-neon); opacity:.9; }
 .ship-integrity__description { margin:0; color:var(--spacetica-ui-text-secondary); font-size:calc(8px * var(--spacetica-font-scale,1)); }
 .ship-integrity__upgrade { position:absolute; right:7px; bottom:6px; display:flex; align-items:center; justify-content:center; color:var(--spacetica-ui-neon); opacity:.92; }
 .ship-integrity__refill {
