@@ -18882,3 +18882,83 @@ input:focus-visible {
   background: transparent !important;
   box-shadow: none !important;
 }
+
+/* Hangar route markers: keep origin and selected destination unmistakable
+   without replacing each planet's vocation color. */
+.hangar-orbit-marker {
+  position: relative;
+  isolation: isolate;
+}
+
+.hangar-orbit-marker .hangar-orbit-marker__icon {
+  position: relative;
+  z-index: 1;
+}
+
+.hangar-orbit-marker.is-current {
+  z-index: 4;
+}
+
+.hangar-orbit-marker.is-current::before {
+  position: absolute;
+  inset: -3px;
+  border: 1px solid color-mix(in srgb, currentColor 88%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 5px color-mix(in srgb, currentColor 34%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.hangar-orbit-marker.is-selected {
+  z-index: 5;
+}
+
+.hangar-orbit-marker.is-selected::before,
+.hangar-orbit-marker.is-selected::after {
+  position: absolute;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.hangar-orbit-marker.is-selected::before {
+  inset: -4px;
+  border: 1.5px solid currentColor;
+  box-shadow:
+    0 0 4px color-mix(in srgb, currentColor 58%, transparent),
+    0 0 9px color-mix(in srgb, currentColor 34%, transparent);
+}
+
+.hangar-orbit-marker.is-selected::after {
+  inset: -7px;
+  border: 1px dashed color-mix(in srgb, currentColor 82%, transparent);
+  animation: hangar-destination-marker-pulse 1.8s ease-in-out infinite;
+}
+
+.hangar-orbit-marker.is-current .hangar-orbit-marker__icon {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 62%, transparent));
+}
+
+.hangar-orbit-marker.is-selected .hangar-orbit-marker__icon {
+  filter:
+    drop-shadow(0 0 5px color-mix(in srgb, currentColor 92%, transparent))
+    drop-shadow(0 0 2px color-mix(in srgb, currentColor 52%, transparent));
+}
+
+@keyframes hangar-destination-marker-pulse {
+  0%, 100% {
+    opacity: 0.58;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hangar-orbit-marker.is-selected::after {
+    animation: none;
+    opacity: 0.9;
+  }
+}
