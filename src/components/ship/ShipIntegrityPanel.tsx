@@ -138,9 +138,6 @@ function ModuleUpgradeAction({
   module,
   canManageModules,
   installingUpgradeModuleId,
-  module,
-  canManageModules,
-  installingUpgradeModuleId,
   onOpenUpgradeSelector,
 }: {
   module: ShipIntegrityModule;
@@ -421,10 +418,7 @@ function IntegrityBar({
                     capacity={capacity}
                     unit="L"
                     modules={entry.modules}
-                    canManageModules={canManageModules}
-                    installingUpgradeModuleId={installingUpgradeModuleId}
                     removableModuleIds={removableModuleIds}
-                    onOpenUpgradeSelector={onOpenUpgradeSelector}
                     onRemoveModule={onRemoveModule}
                   />
                 );
