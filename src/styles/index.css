@@ -18786,3 +18786,99 @@ input:focus-visible {
   color: #9D5967;
   filter: none;
 }
+
+
+/* Hangar planet vocation glyphs: reuse the crew identity palette in both themes. */
+.hangar-orbit-marker,
+.hangar-orbit-marker__ghost {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--spacetica-ui-text-secondary);
+}
+
+.hangar-orbit-marker:hover:not(:disabled),
+.hangar-orbit-marker.is-current,
+.hangar-orbit-marker.is-selected,
+.hangar-orbit-marker__ghost {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.hangar-orbit-marker:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+}
+
+.hangar-planet-vocation--agriculture { --hangar-planet-color: var(--spacetica-crew-agriculture); }
+.hangar-planet-vocation--engineering { --hangar-planet-color: var(--spacetica-crew-engineering); }
+.hangar-planet-vocation--science { --hangar-planet-color: var(--spacetica-crew-science); }
+.hangar-planet-vocation--warfare { --hangar-planet-color: var(--spacetica-crew-warfare); }
+.hangar-planet-vocation--defense { --hangar-planet-color: var(--spacetica-crew-defense); }
+
+.hangar-orbit-marker.hangar-planet-vocation--agriculture,
+.hangar-orbit-marker.hangar-planet-vocation--engineering,
+.hangar-orbit-marker.hangar-planet-vocation--science,
+.hangar-orbit-marker.hangar-planet-vocation--warfare,
+.hangar-orbit-marker.hangar-planet-vocation--defense {
+  color: var(--hangar-planet-color);
+}
+
+.hangar-orbit-marker .hangar-orbit-marker__icon,
+.hangar-orbit-marker__ghost .hangar-orbit-marker__icon,
+.hangar-zone-endpoint.hangar-planet-vocation--agriculture .hangar-orbit-marker__icon,
+.hangar-zone-endpoint.hangar-planet-vocation--engineering .hangar-orbit-marker__icon,
+.hangar-zone-endpoint.hangar-planet-vocation--science .hangar-orbit-marker__icon,
+.hangar-zone-endpoint.hangar-planet-vocation--warfare .hangar-orbit-marker__icon,
+.hangar-zone-endpoint.hangar-planet-vocation--defense .hangar-orbit-marker__icon,
+.hangar-zone-center__planet.hangar-planet-vocation--agriculture .hangar-orbit-marker__icon,
+.hangar-zone-center__planet.hangar-planet-vocation--engineering .hangar-orbit-marker__icon,
+.hangar-zone-center__planet.hangar-planet-vocation--science .hangar-orbit-marker__icon,
+.hangar-zone-center__planet.hangar-planet-vocation--warfare .hangar-orbit-marker__icon,
+.hangar-zone-center__planet.hangar-planet-vocation--defense .hangar-orbit-marker__icon {
+  color: var(--hangar-planet-color, var(--spacetica-ui-text-secondary));
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--hangar-planet-color, var(--spacetica-ui-seafoam)) 42%, transparent));
+}
+
+.hangar-orbit-marker.is-current .hangar-orbit-marker__icon,
+.hangar-orbit-marker.is-selected .hangar-orbit-marker__icon {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--hangar-planet-color, var(--spacetica-ui-seafoam)) 68%, transparent));
+}
+
+.hangar-zone-center__planet,
+.hangar-zone-center__planet.hangar-planet-vocation--agriculture,
+.hangar-zone-center__planet.hangar-planet-vocation--engineering,
+.hangar-zone-center__planet.hangar-planet-vocation--science,
+.hangar-zone-center__planet.hangar-planet-vocation--warfare,
+.hangar-zone-center__planet.hangar-planet-vocation--defense {
+  background: transparent;
+  box-shadow: none;
+  color: var(--hangar-planet-color, var(--spacetica-ui-text-secondary));
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hangar-planet-color, var(--spacetica-ui-seafoam)) 48%, transparent));
+}
+
+/* The ship remains a luminous glyph, never a filled marker or a neon disk. */
+.hangar-orbit-free-ship,
+.hangar-orbit-track__ship {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--spacetica-ui-text);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--spacetica-ui-seafoam) 72%, transparent));
+}
+
+:root[data-spacetica-theme="light"] .hangar-orbit-marker,
+:root[data-spacetica-theme="light"] .hangar-orbit-marker__ghost,
+:root[data-spacetica-theme="dark"] .hangar-orbit-marker,
+:root[data-spacetica-theme="dark"] .hangar-orbit-marker__ghost,
+:root[data-spacetica-theme="light"] .hangar-orbit-free-ship,
+:root[data-spacetica-theme="light"] .hangar-orbit-track__ship,
+:root[data-spacetica-theme="dark"] .hangar-orbit-free-ship,
+:root[data-spacetica-theme="dark"] .hangar-orbit-track__ship {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
