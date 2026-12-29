@@ -2147,7 +2147,17 @@ export function DashboardPage() {
               <ProbeManagementPanel
                 shipId={ship.id}
                 currentLocation={currentProbeLocation}
-                activeNpcRescueMissions={currentRescueBoard.active_npc_rescue_missions}
+                activeRescueMissions={[
+                  ...currentRescueBoard.active_rescue_missions.map((mission) => ({
+                    ...mission,
+                    mission_type: "ship_rescue" as const,
+                    can_scan: Boolean(mission.can_scan),
+                  })),
+                  ...currentRescueBoard.active_npc_rescue_missions.map((mission) => ({
+                    ...mission,
+                    mission_type: "npc_rescue" as const,
+                  })),
+                ]}
                 onShipUpdated={handleShipLoadoutUpdated}
               />
             ) : null}
