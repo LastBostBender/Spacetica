@@ -47,7 +47,7 @@ export type RescueMissionTarget = {
   mission_type?: "npc_rescue" | "ship_rescue";
 };
 
-export export type NpcRescueMission = {
+export type NpcRescueMission = {
   id: string;
   mission_name: string;
   description: string;
