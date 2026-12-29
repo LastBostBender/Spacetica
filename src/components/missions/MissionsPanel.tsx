@@ -28,8 +28,8 @@ export type RescueMission = {
   captain_name: string;
   reference_planet_number: number;
   reference_planet_name: string;
-  coordinate: string;
-  side: "inner" | "outer";
+  coordinate: string | null;
+  side: "inner" | "outer" | null;
   stranded_at: string;
   deadline_at: string;
   reward_credits: number;
