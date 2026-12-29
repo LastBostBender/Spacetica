@@ -1435,10 +1435,37 @@ export function DashboardPage() {
     setReturningInterplanetaryTravel(true);
     setTravelError(null);
 
-    const { data, error: returnError } = await supabase.rpc("start_interplanetary_return");
+    const playerTow = currentRescueBoard.active_rescue_missions.find(
+      (mission) => mission.towing && !mission.returning,
+    );
+    const npcTow = currentRescueBoard.active_npc_rescue_missions.find(
+      (mission) => mission.towing && !mission.returning,
+    );
+    const rescueTow = playerTow
+      ? { missionId: playerTow.id, source: "ship" as const }
+      : npcTow
+        ? { missionId: npcTow.id, source: "npc" as const }
+        : null;
+
+    const { data, error: returnError } = rescueTow
+      ? await supabase.rpc("start_rescue_mission_return", {
+          p_mission_id: rescueTow.missionId,
+          p_source: rescueTow.source,
+        })
+      : await supabase.rpc("start_interplanetary_return");
 
     if (returnError) {
-      setTravelError(travelErrorMessage(returnError));
+      const message = returnError.message ?? "";
+      setTravelError(
+        message.includes("RESCUE_NOT_READY_TO_RETURN")
+          ? "La nave de rescate no está acoplada o el regreso ya comenzó."
+          : message.includes("RESCUE_TOW_TRAVEL_NOT_ATTACHED")
+            || message.includes("NPC_RESCUE_TOW_TRAVEL_NOT_ATTACHED")
+            ? "No se pudo asociar la nave remolcada al viaje de regreso."
+            : message.includes("RESCUE_TOW_CAPACITY_OCCUPIED")
+              ? "La nave ya está remolcando otra nave."
+              : travelErrorMessage(returnError),
+      );
       setReturningInterplanetaryTravel(false);
       return;
     }
