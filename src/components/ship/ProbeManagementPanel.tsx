@@ -262,7 +262,15 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
                   ? "La nave de rescate no está acoplada o ya inició el regreso."
                   : requestError.message.includes("RESCUE_TOW_CAPACITY_OCCUPIED")
                     ? "Ya estás remolcando otra nave de rescate."
-                    : backendErrorMessage(requestError, "No se pudo completar la operación de rescate.");
+                    : requestError.message.includes("RESCUE_TOW_TRAVEL_NOT_ATTACHED")
+                      || requestError.message.includes("NPC_RESCUE_TOW_TRAVEL_NOT_ATTACHED")
+                      ? "No se pudo asociar la nave remolcada al viaje de regreso."
+                      : requestError.message.includes("RESCUE_MISSION_NOT_AVAILABLE_OR_NOT_ACCEPTED")
+                        || requestError.message.includes("MISSION_NOT_AVAILABLE_OR_NOT_ACCEPTED")
+                        ? "La misión de rescate ya no está disponible o no está en tu registro."
+                        : requestError.message.includes("NO_FUEL_TO_MOVE")
+                          ? "Necesitas combustible para iniciar el regreso."
+                          : backendErrorMessage(requestError, "No se pudo completar la operación de rescate.");
         setError(message);
         return;
       }
