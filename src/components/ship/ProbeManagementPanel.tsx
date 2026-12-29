@@ -146,9 +146,14 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
   }, [mdas]);
   const selectedProbe = mdas?.slots.find((slot) => slot.instance.id === selectedProbeId)?.instance ?? null;
   const deployed = selectedProbe?.status === "deployed";
-  const pendingRescueScanMission = activeRescueMissions.find((mission) => mission.can_scan) ?? null;
-  const pendingRescueDockMission = activeRescueMissions.find((mission) => mission.can_dock) ?? null;
+  const hasActiveRescueTow = activeRescueMissions.some((mission) => mission.towing);
   const pendingRescueReturnMission = activeRescueMissions.find((mission) => mission.towing && !mission.returning) ?? null;
+  const pendingRescueDockMission = hasActiveRescueTow
+    ? null
+    : activeRescueMissions.find((mission) => mission.can_dock) ?? null;
+  const pendingRescueScanMission = hasActiveRescueTow
+    ? null
+    : activeRescueMissions.find((mission) => mission.can_scan) ?? null;
   const canRecover = Boolean(selectedProbe && deployed && isRecoverableHere(selectedProbe, currentLocation));
   const canDeploy = Boolean(
     selectedProbe
