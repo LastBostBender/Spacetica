@@ -578,7 +578,7 @@ export function MissionsPanel({
           <>
         {board.active_missions.length > 0 || board.active_npc_rescue_missions.length > 0 ? (
           <section className="missions-panel__section">
-            <h2>Contratos activos</h2>
+            <h2>Misiones activas</h2>
             {board.active_missions.map((mission) => {
               const progress = Math.min(100, mission.delivered_quantity / mission.quantity * 100);
               const fee = Math.ceil(mission.reward_credits * 0.20);
