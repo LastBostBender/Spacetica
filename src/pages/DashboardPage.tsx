@@ -2152,6 +2152,9 @@ export function DashboardPage() {
                     ...mission,
                     mission_type: "ship_rescue" as const,
                     can_scan: Boolean(mission.can_scan),
+                    can_dock: Boolean(mission.can_dock),
+                    towing: Boolean(mission.towing),
+                    returning: Boolean(mission.returning),
                   })),
                   ...currentRescueBoard.active_npc_rescue_missions.map((mission) => ({
                     ...mission,
