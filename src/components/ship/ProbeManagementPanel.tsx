@@ -310,7 +310,11 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
         p_probe_instance_id: probe.id,
       });
       if (requestError) {
-        setError(backendErrorMessage(requestError, requestError.message));
+        setError(
+          requestError.message.includes("RESCUE_PROBE_LOCKED_WHILE_TOWING")
+            ? "No puedes desinstalar la sonda mientras remolcas una nave."
+            : backendErrorMessage(requestError, requestError.message),
+        );
         return;
       }
       setSelectedProbeId(null);
