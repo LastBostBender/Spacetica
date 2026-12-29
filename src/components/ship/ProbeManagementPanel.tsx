@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ArrowRight,
   Check,
   Circle,
   LandPlot,
@@ -142,9 +143,8 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeNpcRescueM
   }, [mdas]);
   const selectedProbe = mdas?.slots.find((slot) => slot.instance.id === selectedProbeId)?.instance ?? null;
   const deployed = selectedProbe?.status === "deployed";
-  const pendingNpcRescueMission = activeNpcRescueMissions.find((mission) => mission.can_dock)
-    ?? activeNpcRescueMissions.find((mission) => !mission.towing && !mission.returning)
-    ?? null;
+  const pendingNpcRescueMission = activeNpcRescueMissions.find((mission) => mission.can_dock) ?? null;
+  const pendingNpcRescueReturnMission = activeNpcRescueMissions.find((mission) => mission.towing && !mission.returning) ?? null;
   const canRecover = Boolean(selectedProbe && deployed && isRecoverableHere(selectedProbe, currentLocation));
   const canDeploy = Boolean(
     selectedProbe
@@ -167,7 +167,8 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeNpcRescueM
   const canUninstall = Boolean(
     selectedProbe
     && selectedProbe.status === "integrated"
-    && (selectedProbe.contents.length === 0 || selectedProbe.remaining_life_cycles <= 0),
+    && (selectedProbe.contents.length === 0 || selectedProbe.remaining_life_cycles <= 0)
+    && activeNpcRescueMissions.length === 0,
   );
 
   async function execute(operation: Operation, probe: ProbeInstanceSummary, cycles?: number) {
@@ -254,6 +255,32 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeNpcRescueM
     }
   }
 
+  async function startNpcRescueTow() {
+    const mission = pendingNpcRescueReturnMission;
+    if (busy || !mission) return;
+
+    setBusy("npc-rescue:" + mission.id);
+    setError(null);
+    try {
+      const { error: requestError } = await supabase.rpc("start_planetary_npc_rescue_return", {
+        p_mission_id: mission.id,
+      });
+      if (requestError) {
+        const message = requestError.message.includes("RESCUE_NOT_READY_TO_RETURN")
+          ? "La nave de rescate no está acoplada."
+          : backendErrorMessage(requestError, "No se pudo iniciar el remolque.");
+        setError(message);
+        return;
+      }
+      await refresh();
+      onShipUpdated();
+    } catch (cause) {
+      setError(backendErrorMessage(cause, "No se pudo iniciar el remolque."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function discardContents(probe: ProbeInstanceSummary) {
     if (busy || probe.contents.length === 0 || probe.status === "deployed") return;
     setBusy(probe.id);
@@ -278,6 +305,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeNpcRescueM
   async function uninstallProbe(probe: ProbeInstanceSummary) {
     if (
       busy
+      || activeNpcRescueMissions.length > 0
       || probe.status !== "integrated"
       || (probe.contents.length > 0 && probe.remaining_life_cycles > 0)
     ) return;
@@ -424,9 +452,16 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeNpcRescueM
               <>
                 {pendingNpcRescueMission ? (
                   <button type="button" title="Acoplar nave de rescate" aria-label="Acoplar nave de rescate"
-                    disabled={!pendingNpcRescueMission.can_dock || busy !== null}
+                    disabled={busy !== null}
                     onClick={() => void dockNpcRescue(selectedProbe)}>
                     <Satellite size={18} />
+                  </button>
+                ) : null}
+                {pendingNpcRescueReturnMission ? (
+                  <button type="button" title="Iniciar remolque" aria-label="Iniciar remolque"
+                    disabled={busy !== null}
+                    onClick={() => void startNpcRescueTow()}>
+                    <ArrowRight size={18} />
                   </button>
                 ) : null}
                 {canUninstall ? (
