@@ -7,7 +7,7 @@ CREATE OR REPLACE FUNCTION private.scan_rescue_mission(p_mission_id uuid, p_sour
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
   v_user_id uuid := auth.uid();
   v_ship public.ships%ROWTYPE;
@@ -106,7 +106,7 @@ BEGIN
     'scanned', true, 'coordinate', v_detail.coordinate, 'side', v_detail.side
   );
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.dock_rescue_mission(p_mission_id uuid, p_source text)
@@ -114,7 +114,7 @@ CREATE OR REPLACE FUNCTION private.dock_rescue_mission(p_mission_id uuid, p_sour
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
   v_user_id uuid := auth.uid();
   v_ship_id uuid;
@@ -160,7 +160,7 @@ BEGIN
   IF NOT v_scanned THEN RAISE EXCEPTION 'RESCUE_SCAN_REQUIRED' USING ERRCODE = '55000'; END IF;
   RETURN private.dock_planetary_npc_rescue_mission(p_mission_id);
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.start_rescue_mission_return(p_mission_id uuid, p_source text)
@@ -168,7 +168,7 @@ CREATE OR REPLACE FUNCTION private.start_rescue_mission_return(p_mission_id uuid
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
   v_user_id uuid := auth.uid();
   v_ship_id uuid;
@@ -275,7 +275,7 @@ BEGIN
   WHERE t.id = v_trip.id;
   RETURN v_trip;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.start_ship_rescue_return(p_mission_id uuid)
@@ -283,9 +283,9 @@ CREATE OR REPLACE FUNCTION private.start_ship_rescue_return(p_mission_id uuid)
  LANGUAGE sql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
   SELECT private.start_rescue_mission_return(p_mission_id, 'ship');
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.start_planetary_npc_rescue_return(p_mission_id uuid)
@@ -293,9 +293,9 @@ CREATE OR REPLACE FUNCTION private.start_planetary_npc_rescue_return(p_mission_i
  LANGUAGE sql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
   SELECT private.start_rescue_mission_return(p_mission_id, 'npc');
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.apply_planetary_npc_tow_travel_modifier()
@@ -303,7 +303,7 @@ CREATE OR REPLACE FUNCTION private.apply_planetary_npc_tow_travel_modifier()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
   v_npc_mission_id uuid;
   v_ship_mission_id uuid;
@@ -324,7 +324,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.prevent_active_npc_rescue_probe_detachment()
@@ -332,7 +332,7 @@ CREATE OR REPLACE FUNCTION private.prevent_active_npc_rescue_probe_detachment()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
   v_ship_id uuid;
 BEGIN
@@ -365,7 +365,7 @@ BEGIN
   IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
   RETURN NEW;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.get_planetary_npc_rescue_targets()
@@ -373,7 +373,7 @@ CREATE OR REPLACE FUNCTION private.get_planetary_npc_rescue_targets()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
   v_user_id uuid := auth.uid();
   v_ship public.ships%ROWTYPE;
@@ -400,7 +400,7 @@ BEGIN
       AND m.system_x = v_ship.x AND m.system_y = v_ship.y AND m.system_z = v_ship.z
   ), '[]'::jsonb);
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.scan_rescue_mission(p_mission_id uuid, p_source text)
@@ -408,9 +408,9 @@ CREATE OR REPLACE FUNCTION public.scan_rescue_mission(p_mission_id uuid, p_sourc
  LANGUAGE sql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
   SELECT private.scan_rescue_mission(p_mission_id, p_source);
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.dock_rescue_mission(p_mission_id uuid, p_source text)
@@ -418,9 +418,9 @@ CREATE OR REPLACE FUNCTION public.dock_rescue_mission(p_mission_id uuid, p_sourc
  LANGUAGE sql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
   SELECT private.dock_rescue_mission(p_mission_id, p_source);
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.start_rescue_mission_return(p_mission_id uuid, p_source text)
@@ -428,9 +428,9 @@ CREATE OR REPLACE FUNCTION public.start_rescue_mission_return(p_mission_id uuid,
  LANGUAGE sql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
   SELECT private.start_rescue_mission_return(p_mission_id, p_source);
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.dock_ship_rescue_mission(p_mission_id uuid)
@@ -438,9 +438,9 @@ CREATE OR REPLACE FUNCTION public.dock_ship_rescue_mission(p_mission_id uuid)
  LANGUAGE sql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
   SELECT private.dock_rescue_mission(p_mission_id, 'ship');
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.dock_planetary_npc_rescue_mission(p_mission_id uuid)
@@ -448,9 +448,9 @@ CREATE OR REPLACE FUNCTION public.dock_planetary_npc_rescue_mission(p_mission_id
  LANGUAGE sql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
   SELECT private.dock_rescue_mission(p_mission_id, 'npc');
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.start_ship_rescue_return(p_mission_id uuid)
@@ -458,9 +458,9 @@ CREATE OR REPLACE FUNCTION public.start_ship_rescue_return(p_mission_id uuid)
  LANGUAGE sql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
   SELECT private.start_rescue_mission_return(p_mission_id, 'ship');
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.start_planetary_npc_rescue_return(p_mission_id uuid)
@@ -468,9 +468,9 @@ CREATE OR REPLACE FUNCTION public.start_planetary_npc_rescue_return(p_mission_id
  LANGUAGE sql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
   SELECT private.start_rescue_mission_return(p_mission_id, 'npc');
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.get_planetary_demand_board()
@@ -478,7 +478,7 @@ CREATE OR REPLACE FUNCTION public.get_planetary_demand_board()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
   v_board jsonb;
   v_npc_board jsonb;
@@ -517,7 +517,7 @@ BEGIN
       + jsonb_array_length(COALESCE(v_active_npc,'[]'::jsonb))
   );
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.get_ship_rescue_missions_board()
@@ -525,7 +525,7 @@ CREATE OR REPLACE FUNCTION public.get_ship_rescue_missions_board()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
   v_board jsonb;
   v_available jsonb;
@@ -652,7 +652,7 @@ BEGIN
     '{rescue_targets}', COALESCE(v_targets,'[]'::jsonb), true
   ) || jsonb_build_object('active_npc_rescue_missions', COALESCE(v_npc_active,'[]'::jsonb));
 END;
-$function$
+$function$;
 
 
 REVOKE ALL ON FUNCTION private.scan_rescue_mission(uuid,text) FROM PUBLIC, anon, authenticated;
