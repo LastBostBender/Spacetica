@@ -3138,57 +3138,6 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      start_planetary_travel: {
-        Args: { p_destination_planet: number }
-        Returns: {
-          arrives_at: string
-          completed_at: string | null
-          departed_at: string
-          destination_planet: number
-          distance: number
-          food_accounted_until: string
-          food_consumed: number
-          food_consumption_multiplier: number
-          food_consumption_remainder: number
-          food_crew_count: number
-          fuel_accounted_until: string
-          fuel_consumed: number
-          fuel_cost: number
-          fuel_paused_seconds: number
-          fuel_per_distance: number
-          fuel_warning_at: string | null
-          id: string
-          orbital_time_unit_seconds: number
-          origin_planet: number
-          origin_was_in_space: boolean
-          payroll_accounted_until: string
-          refueling_position_x: number | null
-          refueling_position_y: number | null
-          refueling_progress: number | null
-          refueling_reference_planet_number: number | null
-          refueling_started_at: string | null
-          refueling_until: string | null
-          route_end_x: number
-          route_end_y: number
-          route_start_x: number
-          route_start_y: number
-          ship_id: string
-          ship_speed: number
-          status: string
-          system_x: number
-          system_y: number
-          system_z: number
-          water_accounted_until: string
-          water_consumed: number
-          water_consumption_multiplier: number
-        }
-        SetofOptions: {
-          from: "*"
-          to: "ship_planetary_travels"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
       start_rescue_mission_return: {
         Args: { p_mission_id: string; p_source: string }
         Returns: {
