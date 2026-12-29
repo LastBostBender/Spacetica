@@ -1170,6 +1170,7 @@ export type Database = {
           mission_id: string
           reference_planet_number: number
           rescue_trip_id: string | null
+          scanned_at: string | null
           ship_name: string
           side: string
           system_x: number
@@ -1191,6 +1192,7 @@ export type Database = {
           mission_id: string
           reference_planet_number: number
           rescue_trip_id?: string | null
+          scanned_at?: string | null
           ship_name: string
           side: string
           system_x: number
@@ -1211,6 +1213,7 @@ export type Database = {
           mission_id?: string
           reference_planet_number?: number
           rescue_trip_id?: string | null
+          scanned_at?: string | null
           ship_name?: string
           side?: string
           system_x?: number
@@ -2068,17 +2071,20 @@ export type Database = {
           accepted_at: string
           mission_id: string
           player_id: string
+          scanned_at: string | null
         }
         ComputedFields: never
         Insert: {
           accepted_at?: string
           mission_id: string
           player_id: string
+          scanned_at?: string | null
         }
         Update: {
           accepted_at?: string
           mission_id?: string
           player_id?: string
+          scanned_at?: string | null
         }
         Relationships: [
           {
