@@ -407,6 +407,7 @@ export function MissionsPanel({
       stranded_ship_position: nextBoard?.stranded_ship_position ?? null,
       rescue_probe_installed: nextBoard?.rescue_probe_installed ?? false,
       rescue_targets: nextBoard?.rescue_targets ?? [],
+      active_npc_rescue_missions: nextBoard?.active_npc_rescue_missions ?? [],
     });
     return true;
   }, [onRescueBoardChanged]);
@@ -751,7 +752,7 @@ export function MissionsPanel({
           <section className="missions-panel__section">
             <div className="missions-panel__section-heading">
               <h2>Disponibles</h2>
-              <span>{board.available_missions.length}</span>
+              <span>{board.available_missions.length + board.available_npc_rescue_missions.length}</span>
             </div>
             {board.is_at_jump_port ? board.available_missions.map((mission) => (
               <article className="mission-card" key={mission.id}>
