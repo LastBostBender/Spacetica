@@ -2777,6 +2777,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      // Shared player/NPC rescue actions use a source discriminator.
       dock_planetary_npc_rescue_mission: {
         Args: { p_mission_id: string }
         Returns: Json
