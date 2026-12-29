@@ -62,7 +62,7 @@ export type NpcRescueMission = {
   reference_planet_number: number;
   reference_planet_name: string;
   coordinate: string | null;
-  side: "inner" | "outer";
+  side: "inner" | "outer" | null;
   can_scan: boolean;
   reward_credits: number;
   accepted_at?: string | null;
@@ -84,10 +84,14 @@ type Board = {
   active_mission_limit: number;
 };
 
-export type StrandedShipPosition = Pick<
-  RescueMission,
-  "reference_planet_number" | "reference_planet_name" | "coordinate" | "side" | "stranded_at" | "deadline_at"
->;
+export type StrandedShipPosition = {
+  reference_planet_number: number;
+  reference_planet_name: string;
+  coordinate: string;
+  side: "inner" | "outer";
+  stranded_at: string;
+  deadline_at: string;
+};
 
 export type RescueMissionBoard = Pick<Board, "available_rescue_missions" | "active_rescue_missions"> & {
   active_npc_rescue_missions: NpcRescueMission[];
