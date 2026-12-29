@@ -3,7 +3,7 @@ CREATE OR REPLACE FUNCTION private.dock_rescue_mission(p_mission_id uuid, p_sour
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
   v_user_id uuid := auth.uid();
   v_ship_id uuid;
@@ -49,7 +49,7 @@ BEGIN
   IF NOT v_scanned THEN RAISE EXCEPTION 'RESCUE_SCAN_REQUIRED' USING ERRCODE = '55000'; END IF;
   RETURN private.dock_planetary_npc_rescue_mission(p_mission_id);
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.prevent_active_npc_rescue_probe_detachment()
@@ -57,7 +57,7 @@ CREATE OR REPLACE FUNCTION private.prevent_active_npc_rescue_probe_detachment()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
   v_ship_id uuid;
 BEGIN
@@ -90,7 +90,7 @@ BEGIN
   IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
   RETURN NEW;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.scan_rescue_mission(p_mission_id uuid, p_source text)
@@ -98,7 +98,7 @@ CREATE OR REPLACE FUNCTION private.scan_rescue_mission(p_mission_id uuid, p_sour
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
   v_user_id uuid := auth.uid();
   v_ship public.ships%ROWTYPE;
@@ -197,5 +197,5 @@ BEGIN
     'scanned', true, 'coordinate', v_detail.coordinate, 'side', v_detail.side
   );
 END;
-$function$
+$function$;
 
