@@ -34,6 +34,7 @@ export type RescueMission = {
   deadline_at: string;
   reward_credits: number;
   accepted_at?: string | null;
+  can_scan?: boolean;
   can_dock?: boolean;
   towing?: boolean;
   returning?: boolean;
@@ -62,6 +63,7 @@ export type NpcRescueMission = {
   reference_planet_name: string;
   coordinate: string | null;
   side: "inner" | "outer";
+  can_scan: boolean;
   reward_credits: number;
   accepted_at?: string | null;
   towing: boolean;
@@ -134,8 +136,6 @@ function RescueMissionCard({
   busy,
   onAccept,
   onReject,
-  onDock,
-  onReturn,
 }: {
   mission: RescueMission;
   now: number;
@@ -143,8 +143,6 @@ function RescueMissionCard({
   busy: boolean;
   onAccept?: (mission: RescueMission) => void;
   onReject?: (mission: RescueMission) => void;
-  onDock?: (mission: RescueMission) => void;
-  onReturn?: (mission: RescueMission) => void;
 }) {
   const remaining = rescueSecondsRemaining(mission, now);
 
@@ -165,7 +163,7 @@ function RescueMissionCard({
       ) : null}
       <p className="mission-card__destination">
         <MapPin size={12} />
-        {mission.reference_planet_name} · {mission.coordinate} · {mission.side === "inner" ? "Hacia el Sol" : "Hacia el exterior"}
+        {mission.reference_planet_name}
       </p>
       <p className="mission-card__rescue-description">
         La nave del capitán {mission.captain_name}, {mission.ship_name}, se ha quedado varada.
@@ -175,18 +173,6 @@ function RescueMissionCard({
           <span className="mission-card__rescue-status">
             {mission.returning ? "Regresando" : mission.towing ? "Nave acoplada" : "En tu registro"}
           </span>
-          {mission.can_dock ? (
-            <button type="button" className="mission-card__rescue-accept"
-              disabled={busy || remaining <= 0} onClick={() => onDock?.(mission)}>
-              {busy ? "Procesando…" : "Acoplar"}
-            </button>
-          ) : null}
-          {mission.towing && !mission.returning ? (
-            <button type="button" className="mission-card__rescue-accept"
-              disabled={busy} onClick={() => onReturn?.(mission)}>
-              {busy ? "Procesando…" : "Regresar"}
-            </button>
-          ) : null}
         </div>
       ) : (
         <div className="mission-card__rescue-actions">
@@ -242,9 +228,6 @@ function NpcRescueMissionCard({
       <p className="mission-card__destination">
         <MapPin size={12} />
         {mission.reference_planet_name} · {coordinate(mission.system_x, mission.system_y, mission.system_z)}
-        {mission.coordinate
-          ? " · " + mission.coordinate + " · " + (mission.side === "inner" ? "Hacia el Sol" : "Hacia el exterior")
-          : " · Sonda de rescate requerida"}
       </p>
       <p className="mission-card__destination">
         {mission.returning
@@ -428,54 +411,6 @@ export function MissionsPanel({
     }
   }
 
-  async function dockRescue(mission: RescueMission) {
-    busyRef.current = true;
-    setBusyId("rescue:" + mission.id);
-    setError(null);
-    setNotice(null);
-    try {
-      const { error: actionError } = await supabase.rpc("dock_ship_rescue_mission", {
-        p_mission_id: mission.id,
-      });
-      if (actionError) {
-        setError(errorText(actionError));
-        if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
-      } else {
-        await refreshRescueBoard();
-        onMissionChanged();
-      }
-    } catch (actionError) {
-      setError(errorText(actionError));
-    } finally {
-      busyRef.current = false;
-      setBusyId(null);
-    }
-  }
-
-  async function returnRescue(mission: RescueMission) {
-    busyRef.current = true;
-    setBusyId("rescue:" + mission.id);
-    setError(null);
-    setNotice(null);
-    try {
-      const { error: actionError } = await supabase.rpc("start_ship_rescue_return", {
-        p_mission_id: mission.id,
-      });
-      if (actionError) {
-        setError(errorText(actionError));
-        if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
-      } else {
-        await refreshRescueBoard();
-        onMissionChanged();
-      }
-    } catch (actionError) {
-      setError(errorText(actionError));
-    } finally {
-      busyRef.current = false;
-      setBusyId(null);
-    }
-  }
-
   async function acceptNpcRescue(mission: NpcRescueMission) {
     busyRef.current = true;
     setBusyId("npc-rescue:" + mission.id);
@@ -633,8 +568,6 @@ export function MissionsPanel({
                   now={now}
                   accepted
                   busy={busyId === "rescue:" + mission.id}
-                  onDock={(selectedMission) => void dockRescue(selectedMission)}
-                  onReturn={(selectedMission) => void returnRescue(selectedMission)}
                 />
               ))}
             </section>
