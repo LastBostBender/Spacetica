@@ -255,13 +255,12 @@ function NpcRescueMissionCard({
               ? "Misión aceptada"
               : "Localiza la nave con la sonda de rescate y remólcala hasta un planeta."}
       </p>
-      {accepted ? (
-      ) : (
+      {!accepted ? (
         <button type="button" className="mission-card__accept"
           disabled={!canAccept || busy} onClick={() => onAccept?.(mission)}>
           {busy ? "Procesando…" : <><Check size={13} /> Aceptar misión</>}
         </button>
-      )}
+      ) : null}
     </article>
   );
 }
