@@ -219,14 +219,12 @@ function NpcRescueMissionCard({
   busy,
   canAccept,
   onAccept,
-  onReturn,
 }: {
   mission: NpcRescueMission;
   accepted: boolean;
   busy: boolean;
   canAccept: boolean;
   onAccept?: (mission: NpcRescueMission) => void;
-  onReturn?: (mission: NpcRescueMission) => void;
 }) {
   const conditionLabel = mission.condition_class === "critical"
     ? "Estado crítico"
@@ -258,12 +256,6 @@ function NpcRescueMissionCard({
               : "Localiza la nave con la sonda de rescate y remólcala hasta un planeta."}
       </p>
       {accepted ? (
-        mission.towing && !mission.returning ? (
-          <button type="button" className="mission-card__accept"
-            disabled={busy} onClick={() => onReturn?.(mission)}>
-            {busy ? "Procesando…" : "Iniciar remolque"}
-          </button>
-        ) : null
       ) : (
         <button type="button" className="mission-card__accept"
           disabled={!canAccept || busy} onClick={() => onAccept?.(mission)}>
@@ -511,31 +503,6 @@ export function MissionsPanel({
     }
   }
 
-  async function returnNpcRescue(mission: NpcRescueMission) {
-    busyRef.current = true;
-    setBusyId("npc-rescue:" + mission.id);
-    setError(null);
-    setNotice(null);
-    try {
-      const { error: actionError } = await supabase.rpc("start_planetary_npc_rescue_return", {
-        p_mission_id: mission.id,
-      });
-      if (actionError) {
-        setError(errorText(actionError));
-        if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
-      } else {
-        await loadBoard(true);
-        await refreshRescueBoard();
-        onMissionChanged();
-      }
-    } catch (actionError) {
-      setError(errorText(actionError));
-    } finally {
-      busyRef.current = false;
-      setBusyId(null);
-    }
-  }
-
   async function rejectRescue(mission: RescueMission) {
     busyRef.current = true;
     setBusyId("rescue:" + mission.id);
@@ -737,7 +704,6 @@ export function MissionsPanel({
                 accepted
                 canAccept={false}
                 busy={busyId === "npc-rescue:" + mission.id}
-                onReturn={(selectedMission) => void returnNpcRescue(selectedMission)}
               />
             ))}
           </section>
