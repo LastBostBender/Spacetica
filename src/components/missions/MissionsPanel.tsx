@@ -171,7 +171,7 @@ function RescueMissionCard({
       {accepted ? (
         <div className="mission-card__rescue-actions">
           <span className="mission-card__rescue-status">
-            {mission.returning ? "Regresando" : mission.towing ? "Nave acoplada" : "En tu registro"}
+            {mission.returning ? "Remolque en curso" : mission.towing ? "Nave acoplada" : "En tu registro"}
           </span>
         </div>
       ) : (
@@ -263,7 +263,7 @@ function errorText(error: unknown): string {
   if (message.includes("NPC_RESCUE_TARGET_NOT_AVAILABLE")) return "La nave NPC ya no está disponible para el acoplamiento.";
   if (message.includes("NPC_RESCUE_TOW_TRAVEL_NOT_ATTACHED")) return "No se pudo asociar el remolque al viaje de regreso.";
   if (message.includes("RESCUE_TOW_CAPACITY_OCCUPIED")) return "La nave ya está remolcando otra nave de rescate.";
-  if (message.includes("MISSION_ACTIVE_LIMIT_REACHED")) return "Ya tienes cinco contratos activos.";
+  if (message.includes("MISSION_ACTIVE_LIMIT_REACHED")) return "Ya tienes cinco misiones activas.";
   if (message.includes("MISSION_NOT_AVAILABLE")) return "La oferta ya no está disponible. El tablón se actualizará.";
   if (message.includes("SHIP_NOT_AT_JUMP_PORT")) return "Debes estar acoplado en el puerto de salto para aceptar contratos.";
   if (message.includes("INSUFFICIENT_CREDITS_FOR_CANCELLATION")) return "No tienes créditos suficientes para pagar la cancelación.";
