@@ -47,7 +47,7 @@ export type RescueMissionTarget = {
   mission_type?: "npc_rescue" | "ship_rescue";
 };
 
-export type NpcRescueMission = {
+export export type NpcRescueMission = {
   id: string;
   mission_name: string;
   description: string;
@@ -88,6 +88,7 @@ export type StrandedShipPosition = Pick<
 >;
 
 export type RescueMissionBoard = Pick<Board, "available_rescue_missions" | "active_rescue_missions"> & {
+  active_npc_rescue_missions: NpcRescueMission[];
   stranded_ship_position: StrandedShipPosition | null;
   rescue_probe_installed: boolean;
   rescue_targets: RescueMissionTarget[];
@@ -218,7 +219,6 @@ function NpcRescueMissionCard({
   busy,
   canAccept,
   onAccept,
-  onDock,
   onReturn,
 }: {
   mission: NpcRescueMission;
@@ -226,7 +226,6 @@ function NpcRescueMissionCard({
   busy: boolean;
   canAccept: boolean;
   onAccept?: (mission: NpcRescueMission) => void;
-  onDock?: (mission: NpcRescueMission) => void;
   onReturn?: (mission: NpcRescueMission) => void;
 }) {
   const conditionLabel = mission.condition_class === "critical"
@@ -234,7 +233,7 @@ function NpcRescueMissionCard({
     : mission.condition_class === "damaged" ? "Dañada" : "Operativa";
 
   return (
-    <article className="mission-card mission-card--rescue">
+    <article className={"mission-card" + (accepted ? " mission-card--active" : "")}>
       <div className="mission-card__heading">
         <div className="mission-card__identity">
           <h3>{mission.mission_name}</h3>
@@ -249,38 +248,27 @@ function NpcRescueMissionCard({
           ? " · " + mission.coordinate + " · " + (mission.side === "inner" ? "Hacia el Sol" : "Hacia el exterior")
           : " · Sonda de rescate requerida"}
       </p>
-      <p className="mission-card__rescue-description">
+      <p className="mission-card__destination">
         {mission.returning
-          ? "El remolque está en curso. El rescate se completará al llegar a un planeta."
+          ? "Remolque en curso"
           : mission.towing
-            ? "La nave está acoplada. Inicia el regreso para completar el rescate."
-            : "Localiza la nave con la sonda especializada, acóplala y remólcala hasta un planeta."}
+            ? "Nave acoplada"
+            : accepted
+              ? "Misión aceptada"
+              : "Localiza la nave con la sonda de rescate y remólcala hasta un planeta."}
       </p>
       {accepted ? (
-        <div className="mission-card__rescue-actions">
-          <span className="mission-card__rescue-status">
-            {mission.returning ? "Remolcando" : mission.towing ? "Acoplada" : "En tu registro"}
-          </span>
-          {mission.can_dock ? (
-            <button type="button" className="mission-card__rescue-accept"
-              disabled={busy} onClick={() => onDock?.(mission)}>
-              {busy ? "Procesando…" : "Acoplar"}
-            </button>
-          ) : null}
-          {mission.towing && !mission.returning ? (
-            <button type="button" className="mission-card__rescue-accept"
-              disabled={busy} onClick={() => onReturn?.(mission)}>
-              {busy ? "Procesando…" : "Iniciar remolque"}
-            </button>
-          ) : null}
-        </div>
-      ) : (
-        <div className="mission-card__rescue-actions">
-          <button type="button" className="mission-card__rescue-accept"
-            disabled={!canAccept || busy} onClick={() => onAccept?.(mission)}>
-            {busy ? "Procesando…" : <><Check size={13} /> Aceptar misión</>}
+        mission.towing && !mission.returning ? (
+          <button type="button" className="mission-card__accept"
+            disabled={busy} onClick={() => onReturn?.(mission)}>
+            {busy ? "Procesando…" : "Iniciar remolque"}
           </button>
-        </div>
+        ) : null
+      ) : (
+        <button type="button" className="mission-card__accept"
+          disabled={!canAccept || busy} onClick={() => onAccept?.(mission)}>
+          {busy ? "Procesando…" : <><Check size={13} /> Aceptar misión</>}
+        </button>
       )}
     </article>
   );
@@ -522,31 +510,6 @@ export function MissionsPanel({
     }
   }
 
-  async function dockNpcRescue(mission: NpcRescueMission) {
-    busyRef.current = true;
-    setBusyId("npc-rescue:" + mission.id);
-    setError(null);
-    setNotice(null);
-    try {
-      const { error: actionError } = await supabase.rpc("dock_planetary_npc_rescue_mission", {
-        p_mission_id: mission.id,
-      });
-      if (actionError) {
-        setError(errorText(actionError));
-        if (isAuthOrRateLimitError(actionError)) authBlocked.current = true;
-      } else {
-        await loadBoard(true);
-        await refreshRescueBoard();
-        onMissionChanged();
-      }
-    } catch (actionError) {
-      setError(errorText(actionError));
-    } finally {
-      busyRef.current = false;
-      setBusyId(null);
-    }
-  }
-
   async function returnNpcRescue(mission: NpcRescueMission) {
     busyRef.current = true;
     setBusyId("npc-rescue:" + mission.id);
@@ -716,7 +679,7 @@ export function MissionsPanel({
           <section className="missions-panel__section missions-panel__lore-empty" aria-label="Misiones de lore" />
         ) : (
           <>
-        {board.active_missions.length > 0 ? (
+        {board.active_missions.length > 0 || board.active_npc_rescue_missions.length > 0 ? (
           <section className="missions-panel__section">
             <h2>Contratos activos</h2>
             {board.active_missions.map((mission) => {
@@ -766,15 +729,6 @@ export function MissionsPanel({
                 </article>
               );
             })}
-          </section>
-        ) : null}
-
-        {board.active_npc_rescue_missions.length > 0 ? (
-          <section className="missions-panel__section missions-panel__section--rescue">
-            <div className="missions-panel__section-heading">
-              <h2>Rescates NPC en curso</h2>
-              <span>{board.active_npc_rescue_missions.length}</span>
-            </div>
             {board.active_npc_rescue_missions.map((mission) => (
               <NpcRescueMissionCard
                 key={mission.id}
@@ -782,36 +736,18 @@ export function MissionsPanel({
                 accepted
                 canAccept={false}
                 busy={busyId === "npc-rescue:" + mission.id}
-                onDock={(selectedMission) => void dockNpcRescue(selectedMission)}
                 onReturn={(selectedMission) => void returnNpcRescue(selectedMission)}
               />
             ))}
           </section>
         ) : null}
 
-        {board.available_npc_rescue_missions.length > 0 ? (
-          <section className="missions-panel__section missions-panel__section--rescue">
-            <div className="missions-panel__section-heading">
-              <h2>Rescates disponibles</h2>
-              <span>{board.available_npc_rescue_missions.length}</span>
-            </div>
-            {board.available_npc_rescue_missions.map((mission) => (
-              <NpcRescueMissionCard
-                key={mission.id}
-                mission={mission}
-                accepted={false}
-                canAccept={canAccept}
-                busy={busyId === "npc-rescue:" + mission.id}
-                onAccept={(selectedMission) => void acceptNpcRescue(selectedMission)}
-              />
-            ))}
-          </section>
-        ) : null}
+
 
         {!board.is_at_jump_port ? (
           <p className="missions-panel__locked">El tablón se consulta en el puerto de salto.</p>
         ) : null}
-        {board.available_missions.length > 0 ? (
+        {board.available_missions.length > 0 || board.available_npc_rescue_missions.length > 0 ? (
           <section className="missions-panel__section">
             <div className="missions-panel__section-heading">
               <h2>Disponibles</h2>
@@ -839,6 +775,16 @@ export function MissionsPanel({
                 </button>
               </article>
             )) : null}
+            {board.available_npc_rescue_missions.map((mission) => (
+              <NpcRescueMissionCard
+                key={mission.id}
+                mission={mission}
+                accepted={false}
+                canAccept={canAccept}
+                busy={busyId === "npc-rescue:" + mission.id}
+                onAccept={(selectedMission) => void acceptNpcRescue(selectedMission)}
+              />
+            ))}
           </section>
         ) : null}
 
