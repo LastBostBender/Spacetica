@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ArrowRight,
   Check,
   Radar,
   Circle,
@@ -147,7 +146,6 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
   const selectedProbe = mdas?.slots.find((slot) => slot.instance.id === selectedProbeId)?.instance ?? null;
   const deployed = selectedProbe?.status === "deployed";
   const hasActiveRescueTow = activeRescueMissions.some((mission) => mission.towing);
-  const pendingRescueReturnMission = activeRescueMissions.find((mission) => mission.towing && !mission.returning) ?? null;
   const pendingRescueDockMission = hasActiveRescueTow
     ? null
     : activeRescueMissions.find((mission) => mission.can_dock) ?? null;
@@ -232,18 +230,14 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
   }
 
   async function runRescueOperation(
-    operation: "scan" | "dock" | "return",
+    operation: "scan" | "dock",
     mission: ActiveRescueMission,
   ) {
     if (busy) return;
     setBusy(selectedProbe?.id ?? ("rescue:" + mission.id));
     setError(null);
     const source = mission.mission_type === "npc_rescue" ? "npc" : "ship";
-    const rpc = operation === "scan"
-      ? "scan_rescue_mission"
-      : operation === "dock"
-        ? "dock_rescue_mission"
-        : "start_rescue_mission_return";
+    const rpc = operation === "scan" ? "scan_rescue_mission" : "dock_rescue_mission";
     try {
       const { error: requestError } = await supabase.rpc(rpc, {
         p_mission_id: mission.id,
@@ -456,13 +450,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
           <div className="probe-management__actions">
             {selectedProbe.probe_type === "rescue" ? (
               <>
-                {pendingRescueReturnMission ? (
-                  <button type="button" title="Regresar al planeta" aria-label="Regresar al planeta"
-                    disabled={busy !== null}
-                    onClick={() => void runRescueOperation("return", pendingRescueReturnMission)}>
-                    <ArrowRight size={18} />
-                  </button>
-                ) : pendingRescueDockMission ? (
+                {pendingRescueDockMission ? (
                   <button type="button" title="Acoplar nave de rescate" aria-label="Acoplar nave de rescate"
                     disabled={busy !== null}
                     onClick={() => void runRescueOperation("dock", pendingRescueDockMission)}>
