@@ -231,7 +231,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
     mission: ActiveRescueMission,
   ) {
     if (busy) return;
-    setBusy("rescue:" + mission.id);
+    setBusy(selectedProbe?.id ?? ("rescue:" + mission.id));
     setError(null);
     const source = mission.mission_type === "npc_rescue" ? "npc" : "ship";
     const rpc = operation === "scan"
@@ -255,7 +255,9 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
                 ? "La sonda de rescate no está funcional en el MDAS."
                 : requestError.message.includes("RESCUE_NOT_READY_TO_RETURN")
                   ? "La nave de rescate no está acoplada o ya inició el regreso."
-                  : backendErrorMessage(requestError, "No se pudo completar la operación de rescate.");
+                  : requestError.message.includes("RESCUE_TOW_CAPACITY_OCCUPIED")
+                    ? "Ya estás remolcando otra nave de rescate."
+                    : backendErrorMessage(requestError, "No se pudo completar la operación de rescate.");
         setError(message);
         return;
       }
@@ -437,11 +439,11 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
           <div className="probe-management__actions">
             {selectedProbe.probe_type === "rescue" ? (
               <>
-                {pendingRescueScanMission ? (
-                  <button type="button" title="Sondear" aria-label="Sondear"
+                {pendingRescueReturnMission ? (
+                  <button type="button" title="Regresar al planeta" aria-label="Regresar al planeta"
                     disabled={busy !== null}
-                    onClick={() => void runRescueOperation("scan", pendingRescueScanMission)}>
-                    <Radar size={18} />
+                    onClick={() => void runRescueOperation("return", pendingRescueReturnMission)}>
+                    <ArrowRight size={18} />
                   </button>
                 ) : pendingRescueDockMission ? (
                   <button type="button" title="Acoplar nave de rescate" aria-label="Acoplar nave de rescate"
@@ -449,11 +451,11 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
                     onClick={() => void runRescueOperation("dock", pendingRescueDockMission)}>
                     <Satellite size={18} />
                   </button>
-                ) : pendingRescueReturnMission ? (
-                  <button type="button" title="Regresar al planeta" aria-label="Regresar al planeta"
+                ) : pendingRescueScanMission ? (
+                  <button type="button" title="Sondear" aria-label="Sondear"
                     disabled={busy !== null}
-                    onClick={() => void runRescueOperation("return", pendingRescueReturnMission)}>
-                    <ArrowRight size={18} />
+                    onClick={() => void runRescueOperation("scan", pendingRescueScanMission)}>
+                    <Radar size={18} />
                   </button>
                 ) : null}
                 {canUninstall ? (
