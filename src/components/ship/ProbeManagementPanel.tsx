@@ -45,9 +45,17 @@ type ProbeLocation = {
   coordinate: string;
 } | null;
 
+type ActiveNpcRescueMission = {
+  id: string;
+  can_dock: boolean;
+  towing: boolean;
+  returning: boolean;
+};
+
 type Props = {
   shipId: string;
   currentLocation: ProbeLocation;
+  activeNpcRescueMissions: ActiveNpcRescueMission[];
   onShipUpdated: () => void;
 };
 
@@ -78,7 +86,7 @@ function formatAxisCoordinate(value: number | null): string {
   return `${value < 0 ? "-" : ""}${String.fromCharCode(65 + Math.abs(value))}`;
 }
 
-export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }: Props) {
+export function ProbeManagementPanel({ shipId, currentLocation, activeNpcRescueMissions, onShipUpdated }: Props) {
   const [loadout, setLoadout] = useState<ProbeLoadout | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -134,6 +142,9 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
   }, [mdas]);
   const selectedProbe = mdas?.slots.find((slot) => slot.instance.id === selectedProbeId)?.instance ?? null;
   const deployed = selectedProbe?.status === "deployed";
+  const pendingNpcRescueMission = activeNpcRescueMissions.find((mission) => mission.can_dock)
+    ?? activeNpcRescueMissions.find((mission) => !mission.towing && !mission.returning)
+    ?? null;
   const canRecover = Boolean(selectedProbe && deployed && isRecoverableHere(selectedProbe, currentLocation));
   const canDeploy = Boolean(
     selectedProbe
@@ -205,6 +216,39 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
       onShipUpdated();
     } catch (cause) {
       setError(backendErrorMessage(cause, "No se pudo completar la operación de la sonda."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function dockNpcRescue(probe: ProbeInstanceSummary) {
+    const mission = pendingNpcRescueMission;
+    if (
+      busy
+      || !mission?.can_dock
+      || probe.probe_type !== "rescue"
+      || probe.status !== "integrated"
+    ) return;
+
+    setBusy(probe.id);
+    setError(null);
+    try {
+      const { error: requestError } = await supabase.rpc("dock_planetary_npc_rescue_mission", {
+        p_mission_id: mission.id,
+      });
+      if (requestError) {
+        const message = requestError.message.includes("RESCUE_COORDINATE_NOT_REACHED")
+          ? "La nave no está en la coordenada de rescate."
+          : requestError.message.includes("RESCUE_PROBE_REQUIRED")
+            ? "La sonda de rescate no está funcional en el MDAS."
+            : backendErrorMessage(requestError, "No se pudo acoplar la nave de rescate.");
+        setError(message);
+        return;
+      }
+      await refresh();
+      onShipUpdated();
+    } catch (cause) {
+      setError(backendErrorMessage(cause, "No se pudo acoplar la nave de rescate."));
     } finally {
       setBusy(null);
     }
@@ -376,30 +420,50 @@ export function ProbeManagementPanel({ shipId, currentLocation, onShipUpdated }:
           ) : null}
 
           <div className="probe-management__actions">
-            <button type="button" title="Desplegar" aria-label="Desplegar"
-              disabled={!canDeploy || busy !== null} onClick={() => setCyclePickerProbeId(selectedProbe.id)}>
-              <SatelliteDish size={18} />
-            </button>
-            <button type="button" title="Recuperar" aria-label="Recuperar"
-              disabled={!canRecover || busy !== null} onClick={() => void execute("retrieve", selectedProbe)}>
-              <RotateCcw size={18} />
-            </button>
-            <button type="button" title="Descargar al inventario" aria-label="Descargar al inventario"
-              disabled={!canUnload || busy !== null} onClick={() => void execute("unload", selectedProbe)}>
-              <PackageOpen size={18} />
-            </button>
-            {canDiscardContents ? (
-              <button type="button" title="Descartar contenido" aria-label="Descartar contenido"
-                disabled={busy !== null} onClick={() => void discardContents(selectedProbe)}>
-                <Trash2 size={17} />
-              </button>
-            ) : null}
-            {canUninstall ? (
-              <button type="button" title="Desinstalar sonda" aria-label="Desinstalar sonda"
-                disabled={busy !== null} onClick={() => void uninstallProbe(selectedProbe)}>
-                <SquareChevronsDown size={18} />
-              </button>
-            ) : null}
+            {selectedProbe.probe_type === "rescue" ? (
+              <>
+                {pendingNpcRescueMission ? (
+                  <button type="button" title="Acoplar nave de rescate" aria-label="Acoplar nave de rescate"
+                    disabled={!pendingNpcRescueMission.can_dock || busy !== null}
+                    onClick={() => void dockNpcRescue(selectedProbe)}>
+                    <Satellite size={18} />
+                  </button>
+                ) : null}
+                {canUninstall ? (
+                  <button type="button" title="Desinstalar sonda" aria-label="Desinstalar sonda"
+                    disabled={busy !== null} onClick={() => void uninstallProbe(selectedProbe)}>
+                    <SquareChevronsDown size={18} />
+                  </button>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <button type="button" title="Desplegar" aria-label="Desplegar"
+                  disabled={!canDeploy || busy !== null} onClick={() => setCyclePickerProbeId(selectedProbe.id)}>
+                  <SatelliteDish size={18} />
+                </button>
+                <button type="button" title="Recuperar" aria-label="Recuperar"
+                  disabled={!canRecover || busy !== null} onClick={() => void execute("retrieve", selectedProbe)}>
+                  <RotateCcw size={18} />
+                </button>
+                <button type="button" title="Descargar al inventario" aria-label="Descargar al inventario"
+                  disabled={!canUnload || busy !== null} onClick={() => void execute("unload", selectedProbe)}>
+                  <PackageOpen size={18} />
+                </button>
+                {canDiscardContents ? (
+                  <button type="button" title="Descartar contenido" aria-label="Descartar contenido"
+                    disabled={busy !== null} onClick={() => void discardContents(selectedProbe)}>
+                    <Trash2 size={17} />
+                  </button>
+                ) : null}
+                {canUninstall ? (
+                  <button type="button" title="Desinstalar sonda" aria-label="Desinstalar sonda"
+                    disabled={busy !== null} onClick={() => void uninstallProbe(selectedProbe)}>
+                    <SquareChevronsDown size={18} />
+                  </button>
+                ) : null}
+              </>
+            )}
           </div>
           {selectedBusy ? <div className="probe-management__busy"><LoaderCircle size={15} /></div> : null}
         </article>
