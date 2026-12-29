@@ -260,13 +260,6 @@ function errorText(error: unknown): string {
   if (message.includes("RESCUE_MISSION_NOT_AVAILABLE")) return "La señal ya no está disponible.";
   if (message.includes("RESCUE_MISSION_REJECTED")) return "Ya rechazaste esta señal.";
   if (message.includes("RESCUE_MISSION_ALREADY_ACCEPTED")) return "Ya aceptaste esta señal.";
-  if (message.includes("RESCUE_PROBE_REQUIRED")) return "La nave necesita una sonda de exploración y rescate instalada en el MDAS.";
-  if (message.includes("RESCUE_COORDINATE_NOT_REACHED")) return "La nave no está en la coordenada de rescate.";
-  if (message.includes("RESCUE_MISSION_NOT_AVAILABLE_OR_NOT_ACCEPTED")) return "La señal ya no está disponible o no está en tu registro.";
-  if (message.includes("RESCUE_NOT_READY_TO_RETURN")) return "La nave no está acoplada o ya inició el regreso.";
-  if (message.includes("NPC_RESCUE_TARGET_NOT_AVAILABLE")) return "La nave NPC ya no está disponible para el acoplamiento.";
-  if (message.includes("NPC_RESCUE_TOW_TRAVEL_NOT_ATTACHED")) return "No se pudo asociar el remolque al viaje de regreso.";
-  if (message.includes("RESCUE_TOW_CAPACITY_OCCUPIED")) return "La nave ya está remolcando otra nave de rescate.";
   if (message.includes("MISSION_ACTIVE_LIMIT_REACHED")) return "Ya tienes cinco misiones activas.";
   if (message.includes("MISSION_NOT_AVAILABLE")) return "La oferta ya no está disponible. El tablón se actualizará.";
   if (message.includes("SHIP_NOT_AT_JUMP_PORT")) return "Debes estar acoplado en el puerto de salto para aceptar contratos.";
