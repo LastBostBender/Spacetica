@@ -168,7 +168,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeNpcRescueM
     selectedProbe
     && selectedProbe.status === "integrated"
     && (selectedProbe.contents.length === 0 || selectedProbe.remaining_life_cycles <= 0)
-    && activeNpcRescueMissions.length === 0,
+    && !activeNpcRescueMissions.some((mission) => mission.towing),
   );
 
   async function execute(operation: Operation, probe: ProbeInstanceSummary, cycles?: number) {
@@ -305,7 +305,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeNpcRescueM
   async function uninstallProbe(probe: ProbeInstanceSummary) {
     if (
       busy
-      || activeNpcRescueMissions.length > 0
+      || activeNpcRescueMissions.some((mission) => mission.towing)
       || probe.status !== "integrated"
       || (probe.contents.length > 0 && probe.remaining_life_cycles > 0)
     ) return;
