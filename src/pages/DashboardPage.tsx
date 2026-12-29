@@ -125,6 +125,7 @@ const EMPTY_RESCUE_MISSION_BOARD: RescueMissionBoard = {
   stranded_ship_position: null,
   rescue_probe_installed: false,
   rescue_targets: [],
+  active_npc_rescue_missions: [],
 };
 
 type NavigationItem = {
@@ -453,6 +454,20 @@ export function DashboardPage() {
     setRescueBoard(nextBoard);
     setRescueBoardShipId(ship?.id ?? null);
   }, [ship?.id]);
+
+  const fetchRescueBoard = useCallback(async (): Promise<RescueMissionBoard | null> => {
+    const { data, error: rescueBoardError } = await supabase.rpc("get_ship_rescue_missions_board");
+    if (rescueBoardError) return null;
+    const nextBoard = data as unknown as RescueMissionBoard | null;
+    return {
+      available_rescue_missions: nextBoard?.available_rescue_missions ?? [],
+      active_rescue_missions: nextBoard?.active_rescue_missions ?? [],
+      stranded_ship_position: nextBoard?.stranded_ship_position ?? null,
+      rescue_probe_installed: nextBoard?.rescue_probe_installed ?? false,
+      rescue_targets: nextBoard?.rescue_targets ?? [],
+      active_npc_rescue_missions: nextBoard?.active_npc_rescue_missions ?? [],
+    };
+  }, []);
   const [viewedRescueMissionIds, setViewedRescueMissionIds] = useState<string[]>([]);
   const [viewedRescueMissionOwnerId, setViewedRescueMissionOwnerId] = useState<string | null>(null);
   const currentViewedRescueMissionIds = viewedRescueMissionOwnerId === user?.id ? viewedRescueMissionIds : [];
@@ -581,7 +596,10 @@ export function DashboardPage() {
   const handleShipLoadoutUpdated = useCallback(() => {
     refresh();
     void refreshInstalledModuleFamilies();
-  }, [refresh, refreshInstalledModuleFamilies]);
+    void fetchRescueBoard().then((nextBoard) => {
+      if (nextBoard) handleRescueBoardChanged(nextBoard);
+    });
+  }, [refresh, refreshInstalledModuleFamilies, fetchRescueBoard, handleRescueBoardChanged]);
 
   useEffect(() => {
     void refreshActiveCrewCount();
@@ -695,17 +713,9 @@ export function DashboardPage() {
       syncing = true;
 
       try {
-        const { data, error: rescueBoardError } = await supabase.rpc("get_ship_rescue_missions_board");
-        if (!active || rescueBoardError) return;
-        const nextBoard = data as unknown as RescueMissionBoard | null;
-        setRescueBoard({
-          available_rescue_missions: nextBoard?.available_rescue_missions ?? [],
-          active_rescue_missions: nextBoard?.active_rescue_missions ?? [],
-          stranded_ship_position: nextBoard?.stranded_ship_position ?? null,
-          rescue_probe_installed: nextBoard?.rescue_probe_installed ?? false,
-          rescue_targets: nextBoard?.rescue_targets ?? [],
-        });
-        setRescueBoardShipId(shipId);
+        const nextBoard = await fetchRescueBoard();
+        if (!active || !nextBoard) return;
+        handleRescueBoardChanged(nextBoard);
       } catch {
         // Keep the last valid signal board and retry on the next visible refresh.
       } finally {
@@ -738,6 +748,8 @@ export function DashboardPage() {
     system?.z,
     user?.id,
     authRevision,
+    fetchRescueBoard,
+    handleRescueBoardChanged,
   ]);
 
   useEffect(() => {
@@ -2132,7 +2144,12 @@ export function DashboardPage() {
               </div>
             ) : null}
             {shipProfileView === "probes" ? (
-              <ProbeManagementPanel shipId={ship.id} currentLocation={currentProbeLocation} onShipUpdated={handleShipLoadoutUpdated} />
+              <ProbeManagementPanel
+                shipId={ship.id}
+                currentLocation={currentProbeLocation}
+                activeNpcRescueMissions={currentRescueBoard.active_npc_rescue_missions}
+                onShipUpdated={handleShipLoadoutUpdated}
+              />
             ) : null}
             {shipProfileView === "warehouse" ? (
               <WarehousePanel inventory={shipWarehouseInventory} tanks={shipStorageDetails.liquid_tanks} />
