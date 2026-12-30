@@ -42,7 +42,7 @@ import { WarehousePanel } from "../components/ship/WarehousePanel";
 import { ShipResourceGrid } from "../components/ship/ShipResourceGrid";
 import { ShipIntegrityPanel, type ShipIntegrityModule, type ShipStorageDetails, type ShipCrewBerth } from "../components/ship/ShipIntegrityPanel";
 import { ProbeReadyAlerts, type DeployedProbeStatus } from "../components/ship/ProbeReadyAlerts";
-import { RescueMissionAlerts } from "../components/missions/RescueMissionAlerts";
+import { RescueMissionAlerts, type FoundRescueMissionAlert } from "../components/missions/RescueMissionAlerts";
 import { EditProfileDialog } from "../components/profile/EditProfileDialog";
 import { SettingsDialog } from "../components/settings/SettingsDialog";
 import { useAuth } from "../hooks/useAuth";
@@ -449,6 +449,19 @@ export function DashboardPage() {
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   const [rescueBoard, setRescueBoard] = useState<RescueMissionBoard>(EMPTY_RESCUE_MISSION_BOARD);
   const [rescueBoardShipId, setRescueBoardShipId] = useState<string | null>(null);
+  const [foundRescueNotifications, setFoundRescueNotifications] = useState<FoundRescueMissionAlert[]>([]);
+  const handleRescueDiscovered = useCallback((mission: FoundRescueMissionAlert) => {
+    setFoundRescueNotifications((current) => [
+      ...current.filter((item) => item.id !== mission.id),
+      mission,
+    ]);
+  }, []);
+  const handleOpenFoundRescue = useCallback((missionId: string) => {
+    setFoundRescueNotifications((current) => current.filter((mission) => mission.id !== missionId));
+    setActiveSection("ship");
+    setShipProfileView("probes");
+  }, []);
+
   const currentRescueBoard = rescueBoardShipId === ship?.id ? rescueBoard : EMPTY_RESCUE_MISSION_BOARD;
   const handleRescueBoardChanged = useCallback((nextBoard: RescueMissionBoard) => {
     setRescueBoard(nextBoard);
@@ -1423,6 +1436,7 @@ export function DashboardPage() {
       void syncServerClock();
       setInterplanetaryTravel(data);
       setHangarView("zones");
+      setActiveSection("hangar");
       refresh();
     } else {
       setTravelError("El servidor no devolvió el registro del desplazamiento.");
@@ -1860,8 +1874,10 @@ export function DashboardPage() {
         />
         <RescueMissionAlerts
           missions={unseenRescueMissions}
+          foundMissions={foundRescueNotifications}
           now={now}
           onOpenMissions={() => setActiveSection("missions")}
+          onOpenFound={handleOpenFoundRescue}
         />
       </div>
 
@@ -2188,6 +2204,17 @@ export function DashboardPage() {
                     mission_type: "npc_rescue" as const,
                   })),
                 ]}
+                travelContext={{
+                  originPlanetNumber: ship.planet_number,
+                  planets,
+                  system,
+                  travelConfig,
+                  activeCrewCount,
+                  now,
+                  canStart: Boolean(isDockedAtPlanet && Number(ship.fuel) > 0 && !startingInterplanetaryTravel),
+                }}
+                onStartRescueTravel={(coordinate) => { void handleStartInterplanetaryTravel(coordinate); }}
+                onRescueDiscovered={handleRescueDiscovered}
                 onShipUpdated={handleShipLoadoutUpdated}
               />
             ) : null}
