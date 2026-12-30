@@ -39,7 +39,7 @@ export function estimateInterplanetaryTravel(input: {
     || !secondsPerUnit || secondsPerUnit <= 0
     || !shipSpeed || shipSpeed <= 0
     || !fuelRate || fuelRate <= 0
-    || crewCount === null || !Number.isFinite(crewCount) || crewCount <= 0
+    || crewCount === null || !Number.isFinite(crewCount) || crewCount < 0
   ) return null;
 
   const currentPlanet = input.planets.find(
