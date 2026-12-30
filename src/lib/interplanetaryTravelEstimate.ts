@@ -1,6 +1,6 @@
 import type { Planet, System, Tables } from "../types/database";
-import { getOrbitalDistance } from "./orbits";
-import { getZoneCellTravelTier, parseZoneCoordinate } from "./interplanetaryZones";
+import { getOrbitalDistance } from "./orbits.ts";
+import { getZoneCellTravelTier, parseZoneCoordinate } from "./interplanetaryZones.ts";
 
 type TravelConfig = Pick<
   Tables<"planetary_travel_config">,
