@@ -72,7 +72,7 @@ type ActiveRescueMission = {
 type RescueTravelContext = {
   originPlanetNumber: number;
   planets: Planet[];
-  system: System;
+  system: System | null;
   travelConfig: Tables<"planetary_travel_config"> | null;
   activeCrewCount: number | null;
   now: number;
@@ -518,7 +518,7 @@ export function ProbeManagementPanel({
 
           {selectedProbe.probe_type === "rescue" && foundRescueMissions.map((mission) => {
             const atReferencePlanet = mission.reference_planet_number === travelContext.originPlanetNumber;
-            const estimate = atReferencePlanet
+            const estimate = atReferencePlanet && travelContext.system
               ? estimateInterplanetaryTravel({
                   coordinate: mission.coordinate!,
                   originPlanetNumber: travelContext.originPlanetNumber,
