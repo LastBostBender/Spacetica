@@ -2211,7 +2211,13 @@ export function DashboardPage() {
                   travelConfig,
                   activeCrewCount,
                   now,
-                  canStart: Boolean(isDockedAtPlanet && Number(ship.fuel) > 0 && !startingInterplanetaryTravel),
+                  canStart: Boolean(
+                    isDockedAtPlanet
+                    && Number(ship.fuel) > 0
+                    && !startingTravel
+                    && !startingInterplanetaryTravel
+                    && !returningInterplanetaryTravel
+                  ),
                 }}
                 onStartRescueTravel={(coordinate) => { void handleStartInterplanetaryTravel(coordinate); }}
                 onRescueDiscovered={handleRescueDiscovered}
