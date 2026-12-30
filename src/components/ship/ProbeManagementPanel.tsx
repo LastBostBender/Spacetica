@@ -3,9 +3,12 @@ import {
   Check,
   Radar,
   Circle,
-  LandPlot,
+  Clock,
+  Droplets,
   Earth,
+  Fuel,
   Galaxy,
+  LandPlot,
   LoaderCircle,
   PackageOpen,
   Plus,
@@ -13,12 +16,18 @@ import {
   Satellite,
   SatelliteDish,
   SquareChevronsDown,
+  Utensils,
   Trash2,
   X,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { formatDisplayNumber } from "../../lib/numberFormat";
+import {
+  estimateInterplanetaryTravel,
+  formatInterplanetaryTravelDuration,
+} from "../../lib/interplanetaryTravelEstimate";
+import type { Planet, System, Tables } from "../../types/database";
 import type {
   MdasModule,
   ProbeInstanceSummary,
@@ -49,16 +58,34 @@ type ProbeLocation = {
 type ActiveRescueMission = {
   id: string;
   mission_type: "ship_rescue" | "npc_rescue";
+  ship_name: string;
+  reference_planet_number: number;
+  reference_planet_name: string;
+  coordinate: string | null;
+  next_scan_at?: string | null;
   can_scan: boolean;
   can_dock: boolean;
   towing: boolean;
   returning: boolean;
 };
 
+type RescueTravelContext = {
+  originPlanetNumber: number;
+  planets: Planet[];
+  system: System;
+  travelConfig: Tables<"planetary_travel_config"> | null;
+  activeCrewCount: number | null;
+  now: number;
+  canStart: boolean;
+};
+
 type Props = {
   shipId: string;
   currentLocation: ProbeLocation;
   activeRescueMissions: ActiveRescueMission[];
+  travelContext: RescueTravelContext;
+  onStartRescueTravel: (coordinate: string) => void;
+  onRescueDiscovered: (mission: ActiveRescueMission & { coordinate: string }) => void;
   onShipUpdated: () => void;
 };
 
@@ -89,7 +116,15 @@ function formatAxisCoordinate(value: number | null): string {
   return `${value < 0 ? "-" : ""}${String.fromCharCode(65 + Math.abs(value))}`;
 }
 
-export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMissions, onShipUpdated }: Props) {
+export function ProbeManagementPanel({
+  shipId,
+  currentLocation,
+  activeRescueMissions,
+  travelContext,
+  onStartRescueTravel,
+  onRescueDiscovered,
+  onShipUpdated,
+}: Props) {
   const [loadout, setLoadout] = useState<ProbeLoadout | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -151,7 +186,13 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
     : activeRescueMissions.find((mission) => mission.can_dock) ?? null;
   const pendingRescueScanMission = hasActiveRescueTow
     ? null
-    : activeRescueMissions.find((mission) => mission.can_scan) ?? null;
+    : activeRescueMissions.find((mission) => mission.can_scan)
+      ?? activeRescueMissions.find((mission) => !mission.coordinate && !mission.towing && !mission.returning)
+      ?? null;
+  const foundRescueMissions = activeRescueMissions.filter(
+    (mission) => Boolean(mission.coordinate) && !mission.towing && !mission.returning,
+  );
+  const hasPendingRescueTarget = foundRescueMissions.length > 0;
   const canRecover = Boolean(selectedProbe && deployed && isRecoverableHere(selectedProbe, currentLocation));
   const canDeploy = Boolean(
     selectedProbe
@@ -175,7 +216,8 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
     selectedProbe
     && selectedProbe.status === "integrated"
     && (selectedProbe.contents.length === 0 || selectedProbe.remaining_life_cycles <= 0)
-    && !activeRescueMissions.some((mission) => mission.towing),
+    && !activeRescueMissions.some((mission) => mission.towing)
+    && !hasPendingRescueTarget,
   );
 
   async function execute(operation: Operation, probe: ProbeInstanceSummary, cycles?: number) {
@@ -239,7 +281,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
     const source = mission.mission_type === "npc_rescue" ? "npc" : "ship";
     const rpc = operation === "scan" ? "scan_rescue_mission" : "dock_rescue_mission";
     try {
-      const { error: requestError } = await supabase.rpc(rpc, {
+      const { data, error: requestError } = await supabase.rpc(rpc, {
         p_mission_id: mission.id,
         p_source: source,
       });
@@ -250,8 +292,12 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
             ? "Debes estar en el planeta de referencia para sondear."
             : requestError.message.includes("RESCUE_COORDINATE_NOT_REACHED")
               ? "La nave no está en la coordenada de rescate."
-              : requestError.message.includes("RESCUE_PROBE_REQUIRED")
-                ? "La sonda de rescate no está funcional en el MDAS."
+              : requestError.message.includes("RESCUE_PROBE_COOLDOWN")
+                ? "El siguiente sondeo aún no está disponible."
+                : requestError.message.includes("PROBE_LIFE_EXHAUSTED")
+                  ? "La sonda agotó su vida útil."
+                  : requestError.message.includes("RESCUE_PROBE_REQUIRED")
+                    ? "La sonda de rescate no está integrada en el MDAS."
                 : requestError.message.includes("RESCUE_NOT_READY_TO_RETURN")
                   ? "La nave de rescate no está acoplada o ya inició el regreso."
                   : requestError.message.includes("RESCUE_TOW_CAPACITY_OCCUPIED")
@@ -267,6 +313,13 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
                           : backendErrorMessage(requestError, "No se pudo completar la operación de rescate.");
         setError(message);
         return;
+      }
+      const result = data as {
+        found?: boolean;
+        coordinate?: string | null;
+      } | null;
+      if (operation === "scan" && result?.found && result.coordinate) {
+        onRescueDiscovered({ ...mission, coordinate: result.coordinate });
       }
       await refresh();
       onShipUpdated();
@@ -293,6 +346,32 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
       onShipUpdated();
     } catch (cause) {
       setError(backendErrorMessage(cause, "No se pudo descartar el contenido de la sonda."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function discardBrokenProbe(probe: ProbeInstanceSummary) {
+    if (
+      busy
+      || probe.status !== "stored"
+      || probe.remaining_life_cycles > 0
+      || probe.contents.length > 0
+    ) return;
+    setBusy(probe.id);
+    setError(null);
+    try {
+      const { error: requestError } = await supabase.rpc("discard_broken_stored_probe", {
+        p_probe_instance_id: probe.id,
+      });
+      if (requestError) {
+        setError(backendErrorMessage(requestError, requestError.message));
+        return;
+      }
+      await refresh();
+      onShipUpdated();
+    } catch (cause) {
+      setError(backendErrorMessage(cause, "No se pudo eliminar la sonda agotada."));
     } finally {
       setBusy(null);
     }
@@ -435,6 +514,48 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
             </div>
           ) : null}
 
+          {selectedProbe.probe_type === "rescue" && foundRescueMissions.map((mission) => {
+            const atReferencePlanet = mission.reference_planet_number === travelContext.originPlanetNumber;
+            const estimate = atReferencePlanet
+              ? estimateInterplanetaryTravel({
+                  coordinate: mission.coordinate!,
+                  originPlanetNumber: travelContext.originPlanetNumber,
+                  planets: travelContext.planets,
+                  system: travelContext.system,
+                  travelConfig: travelContext.travelConfig,
+                  activeCrewCount: travelContext.activeCrewCount,
+                  now: travelContext.now,
+                })
+              : null;
+            const canStart = Boolean(
+              travelContext.canStart && atReferencePlanet && estimate,
+            );
+
+            return (
+              <div className="probe-management__rescue-target" key={mission.id}>
+                <div className="probe-management__location">
+                  <span><Earth size={13} aria-hidden="true" />{mission.reference_planet_name}</span>
+                  <span aria-hidden="true">|</span>
+                  <span><LandPlot size={13} aria-hidden="true" />{mission.coordinate}</span>
+                </div>
+                <div className="probe-management__rescue-estimates">
+                  <div><Clock size={12} aria-hidden="true" /><strong>{estimate ? formatInterplanetaryTravelDuration(estimate.durationSeconds) : "—"}</strong></div>
+                  <div><Fuel size={12} aria-hidden="true" /><strong>{estimate ? formatDisplayNumber(estimate.fuel) + " U" : "—"}</strong></div>
+                  <div><Utensils size={12} aria-hidden="true" /><strong>{estimate ? formatDisplayNumber(estimate.food) + " U" : "—"}</strong></div>
+                  <div><Droplets size={12} aria-hidden="true" /><strong>{estimate ? formatDisplayNumber(estimate.water) + " L" : "—"}</strong></div>
+                </div>
+                <button
+                  type="button"
+                  className="hangar-confirm-button probe-management__rescue-start"
+                  disabled={!canStart || busy !== null}
+                  onClick={() => onStartRescueTravel(mission.coordinate!)}
+                >
+                  Rescatar
+                </button>
+              </div>
+            );
+          })}
+
           {cyclePickerProbeId === selectedProbe.id ? (
             <div className="probe-management__cycle-picker" aria-label="Ciclos de despliegue">
               {Array.from({ length: availableCycles }, (_, index) => index + 1).map((cycles) => (
@@ -458,7 +579,7 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
                   </button>
                 ) : pendingRescueScanMission ? (
                   <button type="button" title="Sondear" aria-label="Sondear"
-                    disabled={busy !== null}
+                    disabled={busy !== null || !pendingRescueScanMission.can_scan}
                     onClick={() => void runRescueOperation("scan", pendingRescueScanMission)}>
                     <Radar size={18} />
                   </button>
@@ -531,6 +652,13 @@ export function ProbeManagementPanel({ shipId, currentLocation, activeRescueMiss
                   title="Descartar contenido" aria-label={"Descartar contenido de " + probe.probe_name}
                   disabled={busy !== null}
                   onClick={() => void discardContents(probe)}>
+                  <Trash2 size={15} />
+                </button>
+              ) : probe.remaining_life_cycles <= 0 ? (
+                <button type="button" className="probe-management__discard"
+                  title="Eliminar sonda agotada" aria-label={"Eliminar sonda agotada " + probe.probe_name}
+                  disabled={busy !== null}
+                  onClick={() => void discardBrokenProbe(probe)}>
                   <Trash2 size={15} />
                 </button>
               ) : null}
