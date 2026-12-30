@@ -18,7 +18,7 @@ AS $function$
       AND goods.probe_type = 'rescue'
       AND probes.status = 'integrated'
   );
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION private.scan_rescue_mission(p_mission_id uuid, p_source text)
  RETURNS jsonb
@@ -236,7 +236,7 @@ BEGIN
     'next_scan_at', v_next_scan_at
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION private.dock_rescue_mission(p_mission_id uuid, p_source text)
  RETURNS jsonb
@@ -392,7 +392,7 @@ BEGIN
     'source', 'npc'
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION private.prevent_rescue_probe_detachment_while_towing()
  RETURNS trigger
@@ -458,7 +458,7 @@ BEGIN
   IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
   RETURN NEW;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_ship_rescue_missions_board()
  RETURNS jsonb
@@ -647,7 +647,7 @@ BEGIN
     'rescue_probe_installed', v_has_installed_probe
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION private.discard_broken_stored_probe(p_probe_instance_id uuid)
  RETURNS jsonb
@@ -705,7 +705,7 @@ BEGIN
     'deleted', true
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.discard_broken_stored_probe(p_probe_instance_id uuid)
  RETURNS jsonb
@@ -714,7 +714,7 @@ CREATE OR REPLACE FUNCTION public.discard_broken_stored_probe(p_probe_instance_i
  SET search_path TO ''
 AS $function$
   SELECT private.discard_broken_stored_probe(p_probe_instance_id);
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION private.has_installed_rescue_probe(uuid)
   FROM PUBLIC, anon, authenticated;
