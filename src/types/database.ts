@@ -2748,6 +2748,10 @@ export type Database = {
         Args: { p_probe_instance_id: string }
         Returns: Json
       }
+      discard_broken_stored_probe: {
+        Args: { p_probe_instance_id: string }
+        Returns: Json
+      }
       disembark_interstellar_carrier: {
         Args: { p_reservation_id: string }
         Returns: {
