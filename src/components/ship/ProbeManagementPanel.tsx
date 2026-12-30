@@ -216,8 +216,10 @@ export function ProbeManagementPanel({
     selectedProbe
     && selectedProbe.status === "integrated"
     && (selectedProbe.contents.length === 0 || selectedProbe.remaining_life_cycles <= 0)
-    && !activeRescueMissions.some((mission) => mission.towing)
-    && !hasPendingRescueTarget,
+    && (
+      selectedProbe.probe_type !== "rescue"
+      || (!hasActiveRescueTow && !hasPendingRescueTarget)
+    ),
   );
 
   async function execute(operation: Operation, probe: ProbeInstanceSummary, cycles?: number) {
@@ -380,7 +382,7 @@ export function ProbeManagementPanel({
   async function uninstallProbe(probe: ProbeInstanceSummary) {
     if (
       busy
-      || activeRescueMissions.some((mission) => mission.towing)
+      || (probe.probe_type === "rescue" && (hasActiveRescueTow || hasPendingRescueTarget))
       || probe.status !== "integrated"
       || (probe.contents.length > 0 && probe.remaining_life_cycles > 0)
     ) return;
@@ -393,7 +395,7 @@ export function ProbeManagementPanel({
       if (requestError) {
         setError(
           requestError.message.includes("RESCUE_PROBE_LOCKED_WHILE_TOWING")
-            ? "No puedes desinstalar la sonda mientras remolcas una nave."
+            ? "No puedes desinstalar la sonda de rescate mientras haya una nave localizada o remolcada."
             : backendErrorMessage(requestError, requestError.message),
         );
         return;
