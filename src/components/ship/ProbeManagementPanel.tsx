@@ -189,10 +189,11 @@ export function ProbeManagementPanel({
     : activeRescueMissions.find((mission) => mission.can_scan)
       ?? activeRescueMissions.find((mission) => !mission.coordinate && !mission.towing && !mission.returning)
       ?? null;
-  const foundRescueMissions = activeRescueMissions.filter(
+  const pendingFoundRescueMissions = activeRescueMissions.filter(
     (mission) => Boolean(mission.coordinate) && !mission.towing && !mission.returning,
   );
-  const hasPendingRescueTarget = foundRescueMissions.length > 0;
+  const foundRescueMissions = pendingFoundRescueMissions.filter((mission) => !mission.can_dock);
+  const hasPendingRescueTarget = pendingFoundRescueMissions.length > 0;
   const canRecover = Boolean(selectedProbe && deployed && isRecoverableHere(selectedProbe, currentLocation));
   const canDeploy = Boolean(
     selectedProbe
