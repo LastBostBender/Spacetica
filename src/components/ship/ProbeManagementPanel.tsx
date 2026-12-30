@@ -23,6 +23,7 @@ import {
 import { supabase } from "../../lib/supabase";
 import { backendErrorMessage } from "../../lib/backendErrors";
 import { formatDisplayNumber } from "../../lib/numberFormat";
+import { formatFuelQuantity } from "../../lib/shipResources";
 import {
   estimateInterplanetaryTravel,
   formatInterplanetaryTravelDuration,
@@ -543,7 +544,7 @@ export function ProbeManagementPanel({
                 </div>
                 <div className="probe-management__rescue-estimates">
                   <div><Clock size={12} aria-hidden="true" /><strong>{estimate ? formatInterplanetaryTravelDuration(estimate.durationSeconds) : "—"}</strong></div>
-                  <div><Fuel size={12} aria-hidden="true" /><strong>{estimate ? formatDisplayNumber(estimate.fuel) + " U" : "—"}</strong></div>
+                  <div><Fuel size={12} aria-hidden="true" /><strong>{estimate ? formatFuelQuantity(estimate.fuel) : "—"}</strong></div>
                   <div><Utensils size={12} aria-hidden="true" /><strong>{estimate ? formatDisplayNumber(estimate.food) + " U" : "—"}</strong></div>
                   <div><Droplets size={12} aria-hidden="true" /><strong>{estimate ? formatDisplayNumber(estimate.water) + " L" : "—"}</strong></div>
                 </div>
