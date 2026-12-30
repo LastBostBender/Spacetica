@@ -450,6 +450,9 @@ export function DashboardPage() {
   const [rescueBoard, setRescueBoard] = useState<RescueMissionBoard>(EMPTY_RESCUE_MISSION_BOARD);
   const [rescueBoardShipId, setRescueBoardShipId] = useState<string | null>(null);
   const [foundRescueNotifications, setFoundRescueNotifications] = useState<FoundRescueMissionAlert[]>([]);
+  useEffect(() => {
+    setFoundRescueNotifications([]);
+  }, [ship?.id]);
   const handleRescueDiscovered = useCallback((mission: FoundRescueMissionAlert) => {
     setFoundRescueNotifications((current) => [
       ...current.filter((item) => item.id !== mission.id),
