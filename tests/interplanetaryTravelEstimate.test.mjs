@@ -6,7 +6,7 @@ import {
 } from "../src/lib/interplanetaryTravelEstimate.ts";
 
 const baseInput = {
-  coordinate: "A6",
+  coordinate: "C6",
   originPlanetNumber: 2,
   planets: [
     { planet_number: 1, orbital_radius: 1, initial_phase: 0 },
