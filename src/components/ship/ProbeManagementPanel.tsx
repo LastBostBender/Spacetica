@@ -580,7 +580,14 @@ export function ProbeManagementPanel({
                     <Satellite size={18} />
                   </button>
                 ) : pendingRescueScanMission ? (
-                  <button type="button" title="Sondear" aria-label="Sondear"
+                  <button
+                    type="button"
+                    title={pendingRescueScanMission.can_scan
+                      ? "Sondear"
+                      : pendingRescueScanMission.next_scan_at && Date.parse(pendingRescueScanMission.next_scan_at) > travelContext.now
+                        ? "Sondeo disponible en " + formatInterplanetaryTravelDuration((Date.parse(pendingRescueScanMission.next_scan_at) - travelContext.now) / 1000)
+                        : "Sondeo no disponible en esta ubicación"}
+                    aria-label="Sondear"
                     disabled={busy !== null || !pendingRescueScanMission.can_scan}
                     onClick={() => void runRescueOperation("scan", pendingRescueScanMission)}>
                     <Radar size={18} />
