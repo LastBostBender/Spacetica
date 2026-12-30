@@ -1,7 +1,14 @@
-import { MapPin, Siren } from "lucide-react";
+import { Earth, LandPlot, MapPin, Siren } from "lucide-react";
 import type { RescueMissionBoard } from "./MissionsPanel";
 
 type RescueMissionAlert = RescueMissionBoard["available_rescue_missions"][number];
+
+export type FoundRescueMissionAlert = {
+  id: string;
+  ship_name: string;
+  reference_planet_name: string;
+  coordinate: string;
+};
 
 function formatCountdown(seconds: number): string {
   const safeSeconds = Math.max(0, seconds);
@@ -15,14 +22,18 @@ function formatCountdown(seconds: number): string {
 
 export function RescueMissionAlerts({
   missions,
+  foundMissions,
   now,
   onOpenMissions,
+  onOpenFound,
 }: {
   missions: RescueMissionAlert[];
+  foundMissions: FoundRescueMissionAlert[];
   now: number;
   onOpenMissions: () => void;
+  onOpenFound: (missionId: string) => void;
 }) {
-  if (missions.length === 0) return null;
+  if (missions.length === 0 && foundMissions.length === 0) return null;
 
   return (
     <section
@@ -60,6 +71,26 @@ export function RescueMissionAlerts({
           </article>
         );
       })}
+      {foundMissions.map((mission) => (
+        <article className="supply-alert supply-alert--rescue" key={"found:" + mission.id} role="status">
+          <Siren className="supply-alert__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
+          <div className="supply-alert__body">
+            <strong>Nave localizada: {mission.ship_name}</strong>
+            <div className="rescue-mission-alert__location">
+              <span><Earth size={10} strokeWidth={1.8} aria-hidden="true" />{mission.reference_planet_name}</span>
+              <span aria-hidden="true">|</span>
+              <span><LandPlot size={10} strokeWidth={1.8} aria-hidden="true" />{mission.coordinate}</span>
+            </div>
+            <button
+              type="button"
+              className="rescue-mission-alert__open"
+              onClick={() => onOpenFound(mission.id)}
+            >
+              Ver sonda
+            </button>
+          </div>
+        </article>
+      ))}
     </section>
   );
 }
