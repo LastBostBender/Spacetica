@@ -35,6 +35,7 @@ export type RescueMission = {
   reward_credits: number;
   accepted_at?: string | null;
   can_scan?: boolean;
+  next_scan_at?: string | null;
   can_dock?: boolean;
   towing?: boolean;
   returning?: boolean;
@@ -64,6 +65,7 @@ export type NpcRescueMission = {
   coordinate: string | null;
   side: "inner" | "outer" | null;
   can_scan: boolean;
+  next_scan_at?: string | null;
   reward_credits: number;
   accepted_at?: string | null;
   towing: boolean;
